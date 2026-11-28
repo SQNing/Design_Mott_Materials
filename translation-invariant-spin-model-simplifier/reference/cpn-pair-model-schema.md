@@ -82,6 +82,19 @@ A declaration that only repeats the identity carries no information and is
 treated as absent, so re-normalizing a payload is a fixed point and an older
 payload can still be upgraded.
 
+Deriving needs the whole bond star, not one representative per bond type: an
+operation is kept only when every declared term has a declared image, so a
+payload that carries a single representative of each family certifies nothing
+beyond the identity. This is the intended direction of the guarantee — the
+derivation can under-claim, never over-claim — but it means the sidecar has to
+emit every symmetry-equivalent bond.
+
+A payload whose exchange is not invariant under the stabiliser of its own bonds
+also ends up with fewer operations, and that is a statement about the model, not
+about the derivation: FeI2 is the concrete case, where the published `J1`
+carries a `yz` term that is odd under the 2-fold axis, so the same lattice
+certifies 24 operations with that term removed and 4 with it.
+
 The local action is `kron(U, conj(U))` on the vectorized matrix units, where `U`
 is the local basis rotation. `U` is the axial rotation of the operation in the
 standard `|S, m>` basis when `retained_local_space.factorization.kind` is
