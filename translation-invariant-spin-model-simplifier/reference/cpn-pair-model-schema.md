@@ -85,10 +85,23 @@ payload can still be upgraded.
 Deriving works on undirected bonds. `(i, j, R)` and `(j, i, -R)` are one
 physical bond — the canonical compiler folds both readings onto the same
 cluster — so a payload declares one of them, and the derivation closes the
-declared set under the reversed reading (transposing the pair matrix) before it
-checks any operation. Without that closure every operation that flips a bond
-looks like a symmetry breaking. Declaring both readings is not a way to become
-certifiable: it duplicates the terms and doubles the energy.
+declared set under the reversed reading before it checks any operation. Without
+that closure every operation that flips a bond looks like a symmetry breaking.
+Declaring both readings is not a way to become certifiable: it duplicates the
+terms and doubles the energy.
+
+The reversed reading swaps the two site axes of the pair matrix, which is
+indexed `(left_bra, right_bra, left_ket, right_ket)` with the source on the
+left. It is not the transpose of the two-index matrix: the transpose conjugates
+the operator instead of relabelling its legs, and the two agree only when the
+exchange is proportional to the identity. On FeI2 the transpose dropped two of
+the four operations and produced a declaration the strict gate rejects.
+
+Because inversion maps a bond onto its own reversed reading, a payload with one
+representative per bond family certifies the identity and inversion, and nothing
+else: every rotation needs the star. That inversion is real rather than assumed —
+it survives exactly when the exchange is symmetric under exchanging the two
+sites, so a Dzyaloshinskii-Moriya part removes it.
 
 A payload whose exchange is not invariant under the stabiliser of its own bonds
 also ends up with fewer operations, and that is a statement about the model, not

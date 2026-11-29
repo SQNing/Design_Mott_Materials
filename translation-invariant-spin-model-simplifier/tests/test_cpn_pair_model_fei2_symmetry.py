@@ -4,7 +4,12 @@ FeI2 in the Sunny.jl ``03_LSWT_SU3_FeI2`` example: a hexagonal cell with
 a = b = 4.05012, c = 6.75214, one Fe per cell, S = 1, and six exchange bonds
 with anisotropic 3x3 matrices. The official workflow reshapes the cell by
 ``[[1, 0, 0], [0, 1, -2], [0, 1, 2]]`` to hold the single-q order, so the
-reshaped model has four Fe sublattices and 176 bonds.
+reshaped model has four Fe sublattices and 88 bonds.
+
+The star is emitted with one reading per bond, which is what the contract asks
+for: ``(i, j, R)`` and ``(j, i, -R)`` are the same bond, the derivation closes
+the declared set under that reversal itself, and declaring both would count the
+exchange twice.
 
 These are the checks the toy cubic models cannot make: a real lattice, a real
 anisotropic exchange, and a supercell whose symmetry group is smaller than the
@@ -95,12 +100,15 @@ def _space_group():
 
 
 def _star(representatives=None):
-    """Propagate the representatives over the space group of the Fe sublattice.
+    """Propagate the representatives over the space group, one reading per bond.
 
     The first operation to reach an image fixes its matrix, which is the same
     convention an upstream sidecar needs when it stores one bond per type. Any
     image that two operations disagree on is reported, because it means the
     declared exchange itself breaks the symmetry that generated the star.
+
+    Only one of ``(i, j, R)`` and ``(j, i, -R)`` is kept: they are one physical
+    bond, and the derivation closes the declared set under the reversal.
     """
     representatives = REPRESENTATIVES if representatives is None else representatives
     star, conflicts = {}, []
@@ -115,6 +123,8 @@ def _star(representatives=None):
                     conflicts.append((name, key))
                 continue
             star[key] = (name, key, matrix)
+    star = {key: entry for key, entry in star.items()
+            if key >= tuple(-value for value in key)}
     return star, conflicts
 
 
@@ -156,19 +166,47 @@ def _gate(normalised_payload):
     return run_hamiltonian_symmetry_gate(canonical, SymmetryGateRequest())
 
 
-def test_representative_only_payload_certifies_nothing():
-    """One bond per type is not enough: nothing maps onto a declared partner."""
+def _rotations(normalised_payload):
+    return {tuple(tuple(int(value) for value in row)
+                  for row in operation["rotation"])
+            for operation in normalised_payload["symmetry"]["operations"]}
+
+
+IDENTITY = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+INVERSION = ((-1, 0, 0), (0, -1, 0), (0, 0, -1))
+
+
+def test_representative_only_payload_certifies_inversion_alone():
+    """One bond per type keeps the operations that permute those types.
+
+    Inversion is one of them, and that is not a formality: it maps a bond onto
+    its own reversed reading, so it is certified exactly when the exchange is
+    symmetric under exchanging the two sites. Every rotation needs the star.
+    """
     normalised = _normalised(REPRESENTATIVES)
 
-    assert normalised["symmetry_synthesis"]["mode"] == "identity-only"
-    assert len(normalised["symmetry"]["operations"]) == 1
+    assert normalised["symmetry_synthesis"]["mode"] == "derived-from-lattice"
+    assert _rotations(normalised) == {IDENTITY, INVERSION}
+
+
+def test_antisymmetric_exchange_is_not_certified_as_inversion_symmetry():
+    """A Dzyaloshinskii-Moriya part breaks the site exchange inversion relies on."""
+    exchange = np.array(J1, dtype=float).copy()
+    exchange[0, 1] += 0.05
+    exchange[1, 0] -= 0.05
+
+    symmetric = _normalised([("J1", [1, 0, 0], J1)])
+    antisymmetric = _normalised([("J1", [1, 0, 0], exchange)])
+
+    assert INVERSION in _rotations(symmetric)
+    assert INVERSION not in _rotations(antisymmetric)
 
 
 def test_published_exchange_keeps_only_the_operations_that_preserve_the_z_pm_term():
     """The published J1 is odd under the 2-fold axis, and the derivation says so."""
     star, conflicts = _star()
 
-    assert len(star) == 44
+    assert len(star) == 22
     # C2z and the vertical mirror each flip the sign of the yz term, so two of
     # the four operations that fix the bond disagree on its image.
     assert conflicts
@@ -196,7 +234,8 @@ def test_symmetrised_exchange_certifies_the_full_space_group():
     assert gate["symmetry_validation"]["target_group"]["operation_count"] == 24
 
 
-def test_one_perturbed_bond_collapses_the_certified_group():
+def test_one_perturbed_bond_drops_the_group_to_inversion_alone():
+    """Scaling one bond keeps inversion, which maps it onto itself, and nothing else."""
     star, _conflicts = _star()
     entries = []
     for name, displacement, matrix in star.values():
@@ -207,7 +246,8 @@ def test_one_perturbed_bond_collapses_the_certified_group():
 
     normalised = _normalised(entries)
 
-    assert normalised["symmetry_synthesis"]["mode"] == "identity-only"
+    assert normalised["symmetry_synthesis"]["mode"] == "derived-from-lattice"
+    assert _rotations(normalised) == {IDENTITY, INVERSION}
 
 
 def test_four_sublattice_reshaped_cell_certifies_translations_and_inversion():
@@ -226,7 +266,7 @@ def test_four_sublattice_reshaped_cell_certifies_translations_and_inversion():
     reshaped = reshape_cpn_model_to_magnetic_supercell(structural, RESHAPE)
 
     assert len(reshaped["positions"]) == 4
-    assert len(reshaped["bond_tensors"]) == 176
+    assert len(reshaped["bond_tensors"]) == 88
 
     terms = [
         {

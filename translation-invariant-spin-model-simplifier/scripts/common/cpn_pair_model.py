@@ -540,8 +540,15 @@ def _reversed_bond_term(term):
 
     ``(i, j, R)`` and ``(j, i, -R)`` describe one bond: the canonical compiler
     folds both readings onto the same cluster, so a producer declares one of
-    them. The pair matrix of the reversed reading is the transpose, because the
-    two site indices of the operator are swapped.
+    them.
+
+    The pair matrix is indexed ``(left_bra, right_bra, left_ket, right_ket)``
+    with the source site on the left, so reading the bond from its other end
+    swaps the two site axes of that four-index array. It is *not* the transpose
+    of the two-index matrix: the transpose conjugates the operator instead of
+    relabelling its legs, and the two differ whenever the exchange is not
+    proportional to the identity. On FeI2 the transpose silently dropped two of
+    the four operations and produced a declaration the strict gate rejects.
     """
     reversed_term = deepcopy(term)
     reversed_term["source"] = int(term.get("target", 0))
@@ -551,8 +558,36 @@ def _reversed_bond_term(term):
     ]
     matrix = term.get("pair_matrix")
     if isinstance(matrix, list) and matrix and all(isinstance(row, list) for row in matrix):
-        reversed_term["pair_matrix"] = [list(row) for row in zip(*matrix)]
+        reversed_term["pair_matrix"] = _swapped_pair_matrix(matrix)
     return reversed_term
+
+
+def _swapped_pair_matrix(matrix):
+    """Swap the source and target axes of a ``d^2 x d^2`` pair matrix.
+
+    The four-index view is ``(left_bra, right_bra, left_ket, right_ket)``; the
+    reversed reading keeps the same operator but puts the old right site on the
+    left, which is ``transpose(1, 0, 3, 2)``. A matrix that is not a perfect
+    square of a local dimension is returned unchanged, because there is no leg
+    structure to swap and the caller will reject it on shape grounds.
+    """
+    import numpy
+    from math import isqrt
+
+    array = _numeric_matrix(matrix)
+    if array.ndim != 2 or array.shape[0] != array.shape[1]:
+        return matrix
+    dimension = isqrt(int(array.shape[0]))
+    if dimension * dimension != array.shape[0]:
+        return matrix
+    swapped = array.reshape([dimension] * 4).transpose(1, 0, 3, 2)
+    return [
+        [
+            {"real": float(value.real), "imag": float(value.imag)}
+            for value in row
+        ]
+        for row in swapped.reshape(array.shape)
+    ]
 
 
 def _bond_term_index(payload):
