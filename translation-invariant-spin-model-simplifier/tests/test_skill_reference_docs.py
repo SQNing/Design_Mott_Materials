@@ -19,6 +19,7 @@ EXPECTED_REFERENCE_FILES = {
     "cpn-workflow-readiness-checklist.md",
     "environment.md",
     "fallback-rules.md",
+    "g5-spectral-weights-design.md",
     "independent-research-handbook.md",
     "input-schema.md",
     "lattice-structure-and-term-attachment.md",
