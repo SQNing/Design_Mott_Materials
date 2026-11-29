@@ -9,6 +9,10 @@ The recorded numbers are the ones dft2mott wrote, with the 1e-14 round-off in
 the y-bond removed. `shell` is the string "?" because the strong-coupling
 expansion does not know which shell a bond belongs to, and the consumer must
 not invent it.
+
+Two directed bonds are the right export, not a shortfall: `(i, j, R)` and
+`(j, i, -R)` are one physical bond, the compiler folds both onto one cluster,
+and declaring both would count the exchange twice.
 """
 import copy
 import sys
@@ -114,7 +118,7 @@ def test_recorded_export_validates_and_keeps_its_provenance():
 
 
 def test_recorded_export_certifies_only_the_identity():
-    """No representation and half the star: the sound answer is the floor."""
+    """Without a representation the sound answer is the floor."""
     normalised = normalize_cpn_pair_model(EXPORT)
 
     assert normalised["symmetry_synthesis"]["mode"] == "identity-only"
@@ -128,21 +132,30 @@ def test_star_alone_still_certifies_nothing_without_a_representation():
     assert normalised["symmetry_synthesis"]["mode"] == "identity-only"
 
 
-def test_declaring_the_multiplet_certifies_the_operations_that_respect_the_two_bonds():
+def test_declaring_the_multiplet_certifies_the_whole_square_lattice_group():
+    """Two undirected bonds plus the representation are enough."""
     normalised = normalize_cpn_pair_model(_declared(EXPORT))
     operations = normalised["symmetry"]["operations"]
 
     assert normalised["symmetry_synthesis"]["mode"] == "derived-from-lattice"
-    assert len(operations) == 4
+    assert len(operations) == 16
     rotations = {tuple(tuple(row) for row in operation["rotation"]) for operation in operations}
-    # Identity, the z mirror, the x<->y mirror and their product; inversion maps
-    # (1, 0, 0) to (-1, 0, 0), which this export never declared.
-    assert rotations == {
-        ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
-        ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, -1.0)),
-        ((0.0, 1.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
-        ((0.0, 1.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, -1.0)),
-    }
+    assert ((0.0, -1.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0)) in rotations
+
+
+def test_declaring_both_readings_of_a_bond_would_double_the_energy():
+    """The export stays at two directed bonds; both readings would be counted twice."""
+    both = copy.deepcopy(_declared(EXPORT))
+    for term in list(both["bond_terms"]):
+        mirror = copy.deepcopy(term)
+        mirror["translation"] = [-int(value) for value in term["translation"]]
+        both["bond_terms"].append(mirror)
+
+    one_way = compile_canonical_hamiltonian(normalize_cpn_pair_model(_declared(EXPORT)))
+    two_way = compile_canonical_hamiltonian(normalize_cpn_pair_model(both))
+
+    assert len(one_way["terms"]) == 2
+    assert len(two_way["terms"]) == 4
 
 
 def test_full_star_and_declaration_certify_the_square_lattice_group():

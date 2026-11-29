@@ -82,12 +82,13 @@ A declaration that only repeats the identity carries no information and is
 treated as absent, so re-normalizing a payload is a fixed point and an older
 payload can still be upgraded.
 
-Deriving needs the whole bond star, not one representative per bond type: an
-operation is kept only when every declared term has a declared image, so a
-payload that carries a single representative of each family certifies nothing
-beyond the identity. This is the intended direction of the guarantee — the
-derivation can under-claim, never over-claim — but it means the sidecar has to
-emit every symmetry-equivalent bond.
+Deriving works on undirected bonds. `(i, j, R)` and `(j, i, -R)` are one
+physical bond — the canonical compiler folds both readings onto the same
+cluster — so a payload declares one of them, and the derivation closes the
+declared set under the reversed reading (transposing the pair matrix) before it
+checks any operation. Without that closure every operation that flips a bond
+looks like a symmetry breaking. Declaring both readings is not a way to become
+certifiable: it duplicates the terms and doubles the energy.
 
 A payload whose exchange is not invariant under the stabiliser of its own bonds
 also ends up with fewer operations, and that is a statement about the model, not
@@ -95,21 +96,18 @@ about the derivation: FeI2 is the concrete case, where the published `J1`
 carries a `yz` term that is odd under the 2-fold axis, so the same lattice
 certifies 24 operations with that term removed and 4 with it.
 
-The two requirements are independent, and the recorded dft2mott export shows
-both. That payload is the square-lattice Hubbard example (`d = 2`, a Kramers
-doublet, `J = 4 t^2 / U = 250 meV`) and it declares two of the four
-nearest-neighbour bonds and no representation at all:
+What a producer cannot leave out is the representation. The recorded dft2mott
+export shows the whole difference: it is the square-lattice Hubbard example
+(`d = 2`, a Kramers doublet, `J = 4 t^2 / U = 250 meV`) with two undirected
+bonds, which is the right number for that lattice.
 
 | payload | operations certified |
 | --- | --- |
-| as exported | 1 |
-| plus `retained_local_space` | 4 |
-| plus the full bond star | 1 |
-| plus both | 16 (the square-lattice group, residual ~3e-13) |
+| as exported, before it declared its basis | 1 |
+| with `retained_local_space` | 16 (the square-lattice group, residual ~1e-13) |
 
-So a producer has to do two things to be certifiable: say how its retained space
-transforms, and emit every symmetry-equivalent bond. Neither is inferable, and
-the consumer does not guess either one.
+So the one thing the consumer cannot infer is how the retained space transforms,
+and it does not guess it.
 
 Both complex encodings are read: `{"real": ..., "imag": ...}` and dft2mott's
 `{"kind": "complex", "re": ..., "im": ...}`, as a bare number for a real entry.

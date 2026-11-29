@@ -535,8 +535,35 @@ def _map_bond_member(member, operation, basis_positions):
     )
 
 
+def _reversed_bond_term(term):
+    """Return the same physical bond read from its other end.
+
+    ``(i, j, R)`` and ``(j, i, -R)`` describe one bond: the canonical compiler
+    folds both readings onto the same cluster, so a producer declares one of
+    them. The pair matrix of the reversed reading is the transpose, because the
+    two site indices of the operator are swapped.
+    """
+    reversed_term = deepcopy(term)
+    reversed_term["source"] = int(term.get("target", 0))
+    reversed_term["target"] = int(term.get("source", 0))
+    reversed_term["translation"] = [
+        -int(value) for value in list(term.get("translation") or [0, 0, 0])
+    ]
+    matrix = term.get("pair_matrix")
+    if isinstance(matrix, list) and matrix and all(isinstance(row, list) for row in matrix):
+        reversed_term["pair_matrix"] = [list(row) for row in zip(*matrix)]
+    return reversed_term
+
+
 def _bond_term_index(payload):
-    """Index the declared bond terms by their directed bond identity."""
+    """Index the declared bond terms by bond identity, closed under reversal.
+
+    A term ``(i, j, R)`` is the bond between site ``i`` in the origin cell and
+    site ``j`` in the cell at ``R``. Its reversal ``(j, i, -R)`` is the same
+    bond, and the declared set is closed under that reading before any operation
+    is checked: otherwise every operation that flips a bond would look like a
+    symmetry breaking, and a correct payload would certify nothing.
+    """
     index = {}
     for term in list(payload.get("bond_terms") or []):
         if not isinstance(term, dict):
@@ -547,6 +574,11 @@ def _bond_term_index(payload):
             tuple(int(value) for value in list(term.get("translation") or [0, 0, 0])),
         )
         index.setdefault(key, []).append(term)
+    for (source, target, translation), terms in list(index.items()):
+        reversed_key = (target, source, tuple(-value for value in translation))
+        if reversed_key in index:
+            continue
+        index[reversed_key] = [_reversed_bond_term(term) for term in terms]
     return index
 
 
