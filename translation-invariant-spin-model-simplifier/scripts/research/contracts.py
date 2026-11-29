@@ -39,6 +39,65 @@ def validate_observables_block(block, backend=None):
         raise ValueError("observables block requires static.energy")
     if "dynamic" not in block:
         raise ValueError("observables block requires a dynamic field (may be deferred)")
+    dynamic = block.get("dynamic")
+    if isinstance(dynamic, dict) and "spectral_weights" in dynamic:
+        validate_spectral_weights_block(dynamic["spectral_weights"])
+    return block
+
+
+def validate_spectral_weights_block(block):
+    """Shape check for observables.dynamic.spectral_weights (stage G5).
+
+    The weights are only trustworthy when they add up: at every q the weights
+    summed over bands have to reproduce the static structure factor carried in
+    ``sum_rule``. That is the check that catches an observable operator dressed
+    in a different frame than the dynamical matrix, which no amount of
+    plausible-looking dispersion would reveal.
+    """
+    if not isinstance(block, dict):
+        raise ValueError("spectral_weights must be an object")
+    status = block.get("status")
+    if status not in {"ok", "deferred", "unsupported"}:
+        raise ValueError("spectral_weights status must be ok, deferred or unsupported")
+    if status != "ok":
+        if not block.get("reason"):
+            raise ValueError("spectral_weights %s requires a reason" % status)
+        return block
+    if not block.get("polarization"):
+        raise ValueError("spectral_weights requires a polarization")
+    broadening = block.get("broadening")
+    if not isinstance(broadening, dict) or broadening.get("kind") not in {"none", "lorentzian"}:
+        raise ValueError("spectral_weights broadening must be none or lorentzian")
+    if broadening.get("kind") == "lorentzian" and not isinstance(broadening.get("gamma"), (int, float)):
+        raise ValueError("lorentzian broadening requires a numeric gamma")
+    points = block.get("q_points")
+    if not isinstance(points, list) or not points:
+        raise ValueError("spectral_weights requires q_points")
+    totals = []
+    for point in points:
+        if not isinstance(point, dict) or not isinstance(point.get("q"), list):
+            raise ValueError("spectral_weights q point requires a q vector")
+        bands = point.get("bands")
+        if not isinstance(bands, list):
+            raise ValueError("spectral_weights q point requires bands")
+        total = 0.0
+        for band in bands:
+            if not isinstance(band, dict) or "omega" not in band or "weight" not in band:
+                raise ValueError("spectral_weights band requires omega and weight")
+            weight = float(band["weight"])
+            if weight < 0.0:
+                raise ValueError("spectral_weights band weight must be non-negative")
+            total += weight
+        totals.append(total)
+    sum_rule = block.get("sum_rule")
+    if not isinstance(sum_rule, dict) or sum_rule.get("kind") != "static_structure_factor":
+        raise ValueError("spectral_weights requires a static_structure_factor sum_rule")
+    values = sum_rule.get("values")
+    if not isinstance(values, list) or len(values) != len(totals):
+        raise ValueError("spectral_weights sum_rule must carry one value per q point")
+    for value, total in zip(values, totals):
+        if abs(float(value) - total) > 1.0e-8 * max(1.0, abs(total)):
+            raise ValueError("spectral_weights sum_rule disagrees with the band weights")
     return block
 
 
