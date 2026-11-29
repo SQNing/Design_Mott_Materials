@@ -95,6 +95,25 @@ about the derivation: FeI2 is the concrete case, where the published `J1`
 carries a `yz` term that is odd under the 2-fold axis, so the same lattice
 certifies 24 operations with that term removed and 4 with it.
 
+The two requirements are independent, and the recorded dft2mott export shows
+both. That payload is the square-lattice Hubbard example (`d = 2`, a Kramers
+doublet, `J = 4 t^2 / U = 250 meV`) and it declares two of the four
+nearest-neighbour bonds and no representation at all:
+
+| payload | operations certified |
+| --- | --- |
+| as exported | 1 |
+| plus `retained_local_space` | 4 |
+| plus the full bond star | 1 |
+| plus both | 16 (the square-lattice group, residual ~3e-13) |
+
+So a producer has to do two things to be certifiable: say how its retained space
+transforms, and emit every symmetry-equivalent bond. Neither is inferable, and
+the consumer does not guess either one.
+
+Both complex encodings are read: `{"real": ..., "imag": ...}` and dft2mott's
+`{"kind": "complex", "re": ..., "im": ...}`, as a bare number for a real entry.
+
 The local action is `kron(U, conj(U))` on the vectorized matrix units, where `U`
 is the local basis rotation. `U` is the axial rotation of the operation in the
 standard `|S, m>` basis when `retained_local_space.factorization.kind` is
