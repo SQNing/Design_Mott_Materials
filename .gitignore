@@ -46,6 +46,7 @@ translation-invariant-spin-model-simplifier/tests/*
 !translation-invariant-spin-model-simplifier/tests/test_cpn_pair_model_fei2_symmetry.py
 !translation-invariant-spin-model-simplifier/tests/test_dft2mott_effective_model_interop.py
 !translation-invariant-spin-model-simplifier/tests/test_spectral_weights_g5a.py
+!translation-invariant-spin-model-simplifier/tests/test_spectral_weights_g5a_afm.py
 !translation-invariant-spin-model-simplifier/tests/test_cpn_magnetic_supercell.py
 !translation-invariant-spin-model-simplifier/tests/test_cpn_magnetic_supercell_refinement.py
 !translation-invariant-spin-model-simplifier/tests/test_cpn_glt_refinement_bounds.py
