@@ -6,16 +6,16 @@ its dimension. Larger clusters use tensor contractions, never a dense global
 Hamiltonian. The research entrypoint supplies a symmetry-validated model.
 """
 from dataclasses import dataclass
-import itertools
 import math
 
 import numpy as np
 from scipy.sparse.linalg import ArpackError, LinearOperator
 
-from common.canonical_hamiltonian import pair_coefficient_representation
 from common.quantum_method_routing import DEFAULT_ED_MAX_DIMENSION, HARD_ED_MAX_DIMENSION
 from quantum.ed_solver import _DENSE_SECTOR_LIMIT, _lowest_eigenpairs
-from research.contracts import json_safe, restore_complex
+from research.contracts import json_safe
+from quantum.retained_operators import (compile_retained_operators, retained_layout,
+                                        integer as _integer, positive as _positive)
 
 
 _OBSERVABLES = {"gaps", "entanglement", "local_density_matrices"}
@@ -25,23 +25,6 @@ _SETTINGS = {
     "eigenvalues", "tolerance", "maxiter", "seed", "max_memory_mb", "observables",
     "entanglement_cut",
 }
-
-
-def _integer(value, name, minimum=0):
-    try:
-        parsed = int(value)
-    except (ValueError, TypeError, OverflowError) as exc:
-        raise ValueError("%s must be an integer >= %d" % (name, minimum)) from exc
-    if isinstance(value, bool) or parsed != value or parsed < minimum:
-        raise ValueError("%s must be an integer >= %d" % (name, minimum))
-    return parsed
-
-
-def _positive(value, name):
-    value = float(value)
-    if not math.isfinite(value) or value <= 0:
-        raise ValueError("%s must be positive and finite" % name)
-    return value
 
 
 @dataclass
@@ -76,28 +59,13 @@ def prepare_retained_ed(model, request):
         raise ValueError("retained-local ED boundary unsupported: only periodic is connected")
     if request.get("backend", "python") not in {"python", "auto"}:
         raise ValueError("retained-local ED requires the Python backend")
-    spaces = model.get("local_hilbert", {}).get("classical_spaces", {})
-    if not spaces or any(s.get("kind") != "complex_projective_space" for s in spaces.values()):
-        raise ValueError("retained-local ED requires retained local Hilbert spaces")
-    dimensions = {_integer(s.get("dimension"), "local dimension", 2) for s in spaces.values()}
-    if len(dimensions) != 1:
-        raise ValueError("retained-local ED requires one common local dimension")
-    d = dimensions.pop()
-    shape = request.get("supercell_shape")
-    if not isinstance(shape, (list, tuple)) or len(shape) != 3:
-        raise ValueError("quantum_cluster: supply supercell_shape as three positive integers")
-    shape = tuple(_integer(n, "supercell_shape entry", 1) for n in shape)
-    basis = model.get("lattice_structure", {}).get("basis_sites", [])
-    if not basis:
-        raise ValueError("retained-local ED requires explicit basis sites")
-    cell_count, basis_count = math.prod(shape), len(basis)
-    site_count = cell_count * basis_count
+    d, shape, basis_count, site_count = retained_layout(model, request.get("supercell_shape"))
     limit = min(_integer(request.get("max_dimension", DEFAULT_ED_MAX_DIMENSION),
                          "max_dimension", 1), HARD_ED_MAX_DIMENSION)
     # Bound exponentiation itself for malformed/astronomical cluster requests.
     if site_count > limit.bit_length() or d ** site_count > limit:
         raise ValueError("quantum-ed-dimension-exceeded: reduce the retained-local cluster "
-                         "(limit %d); generic retained DMRG/VMC routes are not connected" % limit)
+                         "(limit %d), or request quantum_ground_state_dmrg for chains/strips" % limit)
     dimension = d ** site_count
     method = str(request.get("quantum_method", request.get("method", "ed"))).lower().strip()
     if method not in {"ed", "exact_diagonalization", "lanczos", "arnoldi"}:
@@ -135,60 +103,13 @@ def prepare_retained_ed(model, request):
     if estimated > memory:
         raise ValueError("retained-local ED workspace exceeds max_memory_mb before allocation")
 
-    local_terms, mapping = {}, []
-    onsite_count = pair_count = 0
-    for term in model.get("terms", []):
-        family, cluster = term.get("operator_family"), term.get("cluster", [])
-        ref = term.get("term_ref", "unnamed term")
-        arity = {"local_operator_matrix": 1, "pair_matrix": 2}.get(family)
-        if arity is None or len(cluster) != arity or term.get("arity") != arity:
-            raise ValueError("solver-capability-mismatch: unsupported complete-model term " + ref)
-        if family == "pair_matrix" and pair_coefficient_representation(term, model) != "full_pair_operator":
-            raise ValueError("retained-local ED requires full pair operators, not operator-coefficient tensors")
-        matrix = np.asarray(restore_complex(term["coefficient"]), dtype=complex)
-        if matrix.shape != (d ** arity, d ** arity) or not np.all(np.isfinite(matrix)):
-            raise ValueError("invalid full operator matrix: " + ref)
-        if np.max(np.abs(matrix - matrix.conj().T)) > 1e-10:
-            raise ValueError("non-Hermitian full operator matrix: " + ref)
-        members = []
-        for member in cluster:
-            site = _integer(member.get("site"), "operator site")
-            translation = member.get("translation")
-            if site >= basis_count or not isinstance(translation, (list, tuple)) or len(translation) != 3:
-                raise ValueError("operator site/translation outside declared structure: " + ref)
-            shifts = []
-            for x in translation:
-                if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x) or int(x) != x:
-                    raise ValueError("operator translation must contain integers: " + ref)
-                shifts.append(int(x))
-            members.append((site, tuple(shifts)))
-        if arity == 2 and members[0][0] == members[1][0] and all(
-                (a - b) % length == 0 for a, b, length in zip(members[0][1], members[1][1], shape)):
-            raise ValueError("quantum periodic images collapse onto one site; enlarge the supercell")
-        support = tuple(members)
-        if support in local_terms:
-            # Multiple declared contributions on one support are one operator.
-            # Keep every source term in mapping even when their sum vanishes.
-            local_terms[support] = local_terms[support] + matrix
-            estimated += matrix.nbytes
-        else:
-            local_terms[support] = matrix
-        mapping.append({"term_ref": ref, "operator_family": family, "instances": cell_count})
-        onsite_count += arity == 1
-        pair_count += arity == 2
-        estimated += matrix.nbytes + cell_count * 256
+    operators = compile_retained_operators(model, shape, max_memory_mb=memory / 1024 ** 2)
+    estimated += operators.estimated_operator_bytes
     if estimated > memory:
         raise ValueError("retained-local ED operator workspace exceeds max_memory_mb before allocation")
-    expanded = []
-    for cell in itertools.product(*(range(n) for n in shape)):
-        for members, matrix in local_terms.items():
-            sites = []
-            for site, shift in members:
-                x, y, z = ((c + t) % length for c, t, length in zip(cell, shift, shape))
-                sites.append(((x * shape[1] + y) * shape[2] + z) * basis_count + site)
-            expanded.append((tuple(sites), matrix))
-    return RetainedCluster(d, shape, basis_count, site_count, dimension, expanded, mapping,
-                           onsite_count, pair_count, estimated, list(requested), cut)
+    return RetainedCluster(d, shape, basis_count, site_count, dimension, operators.terms,
+                           operators.term_mapping, operators.onsite_term_count,
+                           operators.pair_term_count, estimated, list(requested), cut)
 
 
 class LocalHamiltonian(LinearOperator):

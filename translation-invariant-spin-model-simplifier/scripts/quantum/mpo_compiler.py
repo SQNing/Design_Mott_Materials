@@ -7,17 +7,19 @@ document (``spinforge-opsum/v1``) consumed by the Julia DMRG driver; the
 spec carries an explicit 1D MPS site ordering so 2D strip geometries get a
 deterministic snake path.
 
-Scope (honest): spin-vector models with bilinear 3x3 exchange, any
-half-integer spin S. Pseudospin local_dim=N N^2xN^2 pair tensors are NOT
-compiled here (declared-not-connected until a pseudospin OpSum route is
-designed).
+The spin route keeps its existing OpSum contract. The retained-local route
+uses spinforge-local-operators/v1 with complete local matrices and explicit
+tensor-factor/site ordering; it never assigns a spin to retained levels.
 """
 
 import math
+import itertools
+from types import SimpleNamespace
 
 import numpy as np
 
 from quantum.ed_solver import _check_u1_conservation, _grouped_bonds
+from quantum.retained_operators import compile_retained_operators, integer, positive, pack_matrix
 
 _OPSUM_FORMAT = "spinforge-opsum/v1"
 _SPINS = ("Sx", "Sy", "Sz")
@@ -40,7 +42,7 @@ def mps_site_order(system):
         raise ValueError(
             "DMRG backend supports 1D chains and 2D strips (shape[2] == 1); "
             "shape %s is out of scope" % (list(system.shape),))
-    if lx == 1 and ly == 1:
+    if system.site_count < 2:
         raise ValueError("supercell shape %s has one site; DMRG is pointless"
                          % (list(system.shape),))
     if ly == 1:
@@ -105,3 +107,85 @@ def compile_opsum(system, spin, request=None):
         "max_bond_range": max_range,
         "bonds": bonds,
     }
+
+
+_RETAINED_DMRG_SETTINGS = {
+    "supercell_shape", "boundary", "backend", "seed", "max_memory_mb", "observables",
+    "dmrg_sweeps", "dmrg_maxdim", "dmrg_cutoff", "dmrg_noise", "dmrg_energy_tol",
+    "dmrg_variance_tol", "dmrg_truncation_tol", "dmrg_timeout_seconds",
+    "spin", "spin_length", "sz_total", "momentum", "compare_sectors",
+}
+
+
+def retained_operator_spec(operators, order, geometry):
+    """Serialize shared operator matrices once and map every finite instance."""
+    order = np.asarray(order, dtype=int)
+    mps_of = np.empty(operators.site_count, dtype=int)
+    mps_of[order] = np.arange(operators.site_count)
+    names, matrices, terms = {}, {}, []
+    for sites, matrix in operators.terms:
+        key = id(matrix)
+        if key not in names:
+            name = "local:%d" % len(matrices)
+            names[key] = name
+            matrices[name] = pack_matrix(matrix)
+        terms.append({"sites": [int(mps_of[i]) for i in sites], "operator_ref": names[key]})
+    return {"format": "spinforge-local-operators/v1", "site_count": operators.site_count,
+            "local_dim": operators.local_dimension, "supercell_shape": list(operators.shape),
+            "geometry": geometry, "conserve_sz": False, "boundary": "periodic",
+            "mps_order": order.tolist(), "operator_matrices": matrices, "terms": terms,
+            "term_mapping": operators.term_mapping, "onsite_term_count": operators.onsite_term_count,
+            "pair_term_count": operators.pair_term_count,
+            "basis_convention": "input retained basis; first tensor factor is the first listed site"}
+
+
+def compile_retained_opsum(model, request):
+    """Validate and compile complete retained operators for an MPS solver."""
+    unknown = set(request) - _RETAINED_DMRG_SETTINGS
+    if unknown:
+        raise ValueError("unsupported retained-local DMRG settings: " + ",".join(sorted(unknown)))
+    if any(request.get(k) is not None for k in ("spin", "spin_length", "sz_total", "momentum")) or request.get("compare_sectors"):
+        raise ValueError("retained-local DMRG needs an explicit charge/spin representation; none is inferred")
+    requested = request.get("observables", True)
+    if not isinstance(requested, bool) and (not isinstance(requested, (list, tuple)) or
+            any(k not in {"entanglement", "local_density_matrices"} for k in requested)):
+        raise ValueError("retained-local observable operator required or unsupported")
+    for key, default in (("dmrg_sweeps", 12), ("dmrg_maxdim", 200)):
+        integer(request.get(key, default), key, 1)
+    integer(request.get("seed", 0), "seed")
+    for key, default in (("dmrg_energy_tol", 1e-10), ("dmrg_variance_tol", 1e-6),
+                         ("dmrg_truncation_tol", 1e-10), ("dmrg_timeout_seconds", 3600)):
+        positive(request.get(key, default), key)
+    for key, default in (("dmrg_cutoff", 1e-12), ("dmrg_noise", 0.)):
+        value = request.get(key, default)
+        if isinstance(value, bool) or not math.isfinite(float(value)) or float(value) < 0:
+            raise ValueError(key + " must be finite and nonnegative")
+    memory = positive(request.get("max_memory_mb", 512), "max_memory_mb") * 1024 ** 2
+    operators = compile_retained_operators(model, request.get("supercell_shape"),
+        boundary=request.get("boundary", "periodic"), max_memory_mb=memory / 1024 ** 2)
+    system = SimpleNamespace(shape=operators.shape, basis_count=operators.basis_count,
+        site_count=operators.site_count, cells=list(itertools.product(*(range(n) for n in operators.shape))))
+    order, geometry = mps_site_order(system)
+    spec = retained_operator_spec(operators, order, geometry)
+    # An exact block decomposition uses at most d^2 product strings per pair.
+    # Bound MPO channels by the number crossing each MPS cut, before constructing
+    # either the MPO or the MPS. Actual SVD-compressed MPOs can be smaller.
+    n, d = operators.site_count, operators.local_dimension
+    crossing = np.zeros(n + 1, dtype=int)
+    for term in spec["terms"]:
+        if len(term["sites"]) == 2:
+            lo, hi = sorted(term["sites"])
+            crossing[lo] += d * d
+            crossing[hi] -= d * d
+    width = int(np.cumsum(crossing).max()) + 2
+    maxdim = int(request.get("dmrg_maxdim", 200))
+    if n // 2 <= maxdim.bit_length():
+        maxdim = min(maxdim, d ** (n // 2))
+    estimated = (operators.estimated_operator_bytes +
+                 64 * n * (d * d * width * width + d * maxdim * maxdim) +
+                 64 * maxdim * maxdim * d * d * width)
+    if estimated > memory:
+        raise ValueError("retained-local DMRG workspace exceeds max_memory_mb before allocation")
+    spec["estimated_workspace_bytes"] = estimated
+    spec["units"] = model.get("units", {})
+    return spec

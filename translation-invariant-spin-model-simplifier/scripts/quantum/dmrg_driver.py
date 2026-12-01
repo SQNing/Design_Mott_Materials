@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 from common.julia_environment import probe_julia_environment
-from quantum.mpo_compiler import compile_opsum
+from quantum.mpo_compiler import compile_opsum, compile_retained_opsum
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
 _DMRG_SCRIPT = _SCRIPT_DIR / "run_dmrg_itensor.jl"
@@ -54,7 +54,8 @@ def _julia_command():
 
 def solve_quantum_dmrg(system, request):
     """DMRG ground state of the periodic cluster (chains and 2D strips)."""
-    spin = float(request["spin"])
+    retained = isinstance(system, dict) and system.get("schema_version") == "canonical-hamiltonian/v1"
+    spin = None if retained else float(request["spin"])
     prefix, env_extra, julia_ok, detail = _julia_command()
     if not julia_ok:
         return _not_connected("julia route unavailable: " + detail)
@@ -65,7 +66,7 @@ def solve_quantum_dmrg(system, request):
             % (_DMRG_ENV, _DMRG_ENV))
 
     try:
-        spec = compile_opsum(system, spin, request)
+        spec = compile_retained_opsum(system, request) if retained else compile_opsum(system, spin, request)
     except ValueError as exc:
         return {"status": "invalid_request", "task": "quantum_dmrg_ground_state",
                 "blocker": str(exc)}
@@ -80,6 +81,7 @@ def solve_quantum_dmrg(system, request):
         "variance_tol": float(request.get("dmrg_variance_tol", 1e-6)),
         "truncation_tol": float(request.get("dmrg_truncation_tol", 1e-10)),
         "observables": bool(request.get("observables", True)),
+        "seed": int(request.get("seed", 0)),
     }
 
     with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8",
@@ -96,8 +98,6 @@ def solve_quantum_dmrg(system, request):
     except subprocess.TimeoutExpired:
         return {"status": "inconclusive", "backend": {"name": "ITensor.jl", "mode": "DMRG"},
                 "blocker": "dmrg subprocess exceeded timeout_seconds=%g" % timeout}
-    finally:
-        payload_path.unlink(missing_ok=True)
     if completed.returncode != 0:
         return {"status": "error",
                 "backend": {"name": "ITensor.jl", "mode": "DMRG"},
@@ -120,6 +120,14 @@ def solve_quantum_dmrg(system, request):
             "mps_order": spec["mps_order"],
             "bond_entropies": result["entanglement"]["bond_entropies"],
         }
+    if retained and spec["parameters"]["observables"]:
+        density = result.get("local_density_matrices", [])
+        observables = {"basis": "input retained basis", "mps_order": spec["mps_order"],
+                      "local_density_matrices": [
+                          {"site": spec["mps_order"][i], "matrix": record}
+                          for i, record in enumerate(density)],
+                      "bond_entropies": result["entanglement"]["bond_entropies"],
+                      "entropy_base": "e"}
     def _num(value):
         # null (None) marks non-finite diagnostics from starved runs.
         return float(value) if value is not None else float("nan")
@@ -130,15 +138,18 @@ def solve_quantum_dmrg(system, request):
         "method": "dmrg-itensor",
         "backend": {"name": "ITensor.jl", "mode": "DMRG",
                     "environment": str(_DMRG_ENV)},
-        "spin": spin,
-        "supercell_shape": list(system.shape),
+        **({"local_dimension": spec["local_dim"], "term_mapping": spec["term_mapping"],
+            "onsite_term_count": spec["onsite_term_count"], "pair_term_count": spec["pair_term_count"],
+            "estimated_workspace_bytes": spec["estimated_workspace_bytes"],
+            "input_payload_path": str(payload_path)} if retained else {"spin": spin}),
+        "supercell_shape": spec["supercell_shape"],
         "site_count": n,
         "geometry": spec["geometry"],
         "conserve_sz": spec["conserve_sz"],
         "energy": _num(result["energy"]),
         "energy_per_site": _num(result["energy_per_site"]),
         "converged": converged,
-        "claim_level": "finite_cell_ground_state",
+        "claim_level": "variational_upper_bound" if retained else "finite_cell_ground_state",
         "convergence": {
             "variance": _num(diag["variance"]),
             "variance_per_site": _num(diag["variance_per_site"]),
@@ -148,17 +159,16 @@ def solve_quantum_dmrg(system, request):
             "criteria": diag["criteria"],
             "sweep_energies": [_num(v) for v in diag["sweep_energies"]],
             "sweep_maxlinkdim": [int(v) for v in diag["sweep_maxlinkdim"]],
+            "sweep_max_truncation_error": [_num(v) for v in diag["sweep_max_truncation_error"]],
             "final_maxlinkdim": int(diag["sweep_maxlinkdim"][-1]),
         },
         "parameters": spec["parameters"],
         "observables": observables,
         "limitations": [
-            "Finite periodic cluster; claim_level is finite_cell_ground_state — "
-            "no thermodynamic-limit extrapolation is performed or implied.",
+            "Finite periodic cluster; no thermodynamic-limit extrapolation is performed or implied.",
             "2D support is strip geometry only (snake MPS ordering); wider "
             "strips need larger dmrg_maxdim budgets.",
-            "Variational DMRG energy is an upper bound when not converged; "
-            "trust only converged=true results.",
+            "Variational DMRG energy is an upper bound; convergence diagnostics do not certify the global minimum.",
             "Extensive convergence diagnostics (variance, sweep energy change) "
             "are certified per site; totals are reported for provenance.",
         ],

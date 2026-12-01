@@ -8,6 +8,7 @@ using ITensorMPS
 using JSON3
 using LinearAlgebra
 using Printf
+using Random
 
 # ---------------------------------------------------------------------------
 # Generic spin-S site type with optional Sz conservation (QN("Sz", 2m)).
@@ -56,6 +57,79 @@ ITensors.op(::OpName"Sx", t::SiteType"SpinS", s::Index) =
 ITensors.op(::OpName"Sy", t::SiteType"SpinS", s::Index) =
     (op(OpName"S+"(), t, s) - op(OpName"S-"(), t, s)) / 2im
 
+# Retained local states have no implicit angular momentum or charge labels.
+ITensors.space(::SiteType"Retained"; dim::Int) = dim
+const RETAINED_OPERATORS = Dict{String,Matrix{ComplexF64}}()
+function ITensors.op(::OpName{name}, ::SiteType"Retained", s::Index) where {name}
+    key = String(name)
+    haskey(RETAINED_OPERATORS, key) || return nothing
+    return op(RETAINED_OPERATORS[key], s)
+end
+
+function decode_matrix(record)
+    n, m = length(record.real), length(record.real[1])
+    return ComplexF64[record.real[i][j] + im * record.imag[i][j] for i in 1:n, j in 1:m]
+end
+
+function retained_opsum(payload, d)
+    for a in 1:d, b in 1:d
+        e = zeros(ComplexF64, d, d)
+        e[a,b] = 1
+        RETAINED_OPERATORS["E_$(a)_$(b)"] = e
+    end
+    matrices = Dict(String(name) => decode_matrix(record) for (name, record) in pairs(payload.operator_matrices))
+    os = OpSum()
+    count = 0
+    for term in payload.terms
+        name = String(term.operator_ref)
+        matrix = matrices[name]
+        i = Int(term.sites[1]) + 1
+        if length(term.sites) == 1
+            RETAINED_OPERATORS[name] = matrix
+            os += 1.0, name, i
+            count += 1
+        else
+            j = Int(term.sites[2]) + 1
+            # Exact block expansion H = sum_ac E_ac(i) tensor H_ac(j).
+            # This uses d^2 local products, with no SVD/rank approximation.
+            for a in 1:d, c in 1:d
+                block = matrix[((a-1)*d+1):(a*d), ((c-1)*d+1):(c*d)]
+                all(iszero, block) && continue
+                block_name = "$(name)_$(a)_$(c)"
+                RETAINED_OPERATORS[block_name] = block
+                os += 1.0, "E_$(a)_$(c)", i, block_name, j
+                count += 1
+            end
+        end
+    end
+    if count == 0
+        RETAINED_OPERATORS["Zero"] = zeros(ComplexF64, d, d)
+        os += 1.0, "Zero", 1
+    end
+    return os
+end
+
+function local_density_matrices(psi, d, nsite)
+    matrices = [zeros(ComplexF64, d, d) for _ in 1:nsite]
+    for a in 1:d, b in 1:d
+        # rho_ab = < |b><a| > in exactly the input retained basis.
+        values = expect(psi, "E_$(b)_$(a)")
+        for i in 1:nsite
+            matrices[i][a,b] = values[i]
+        end
+    end
+    return [Dict("real" => [[real(m[a,b]) for b in 1:d] for a in 1:d],
+                 "imag" => [[imag(m[a,b]) for b in 1:d] for a in 1:d]) for m in matrices]
+end
+
+mutable struct SweepTruncationObserver <: AbstractObserver
+    max_error::Float64
+end
+function ITensorMPS.measure!(observer::SweepTruncationObserver; spec, kwargs...)
+    observer.max_error = max(observer.max_error, truncerror(spec))
+    return nothing
+end
+
 # ---------------------------------------------------------------------------
 
 function bond_entropy!(psi, b, nsite)
@@ -79,6 +153,7 @@ function main()
     payload = JSON3.read(read(ARGS[1], String))
     nsite = payload.site_count
     dim = payload.local_dim
+    retained = get(payload, :format, "") == "spinforge-local-operators/v1"
     conserve = get(payload, :conserve_sz, false)
 
     params = payload.parameters
@@ -94,26 +169,29 @@ function main()
     var_tol = Float64(get(params, :variance_tol, 1e-8))
     trunc_tol = Float64(get(params, :truncation_tol, 1e-10))
     want_obs = get(params, :observables, true)
+    Random.seed!(Int(get(params, :seed, 0)))
 
-    sites = siteinds("SpinS", nsite; dim=dim, conserve_qns=conserve)
-
-    os = OpSum()
-    for bond in payload.bonds
-        i = Int(bond.source) + 1
-        j = Int(bond.target) + 1
-        for term in bond.terms
-            op_a, op_b, coefficient = term
-            os += Float64(coefficient), String(op_a), i, String(op_b), j
+    sites = retained ? siteinds("Retained", nsite; dim=dim) :
+                       siteinds("SpinS", nsite; dim=dim, conserve_qns=conserve)
+    os = retained ? retained_opsum(payload, dim) : OpSum()
+    if !retained
+        for bond in payload.bonds
+            i = Int(bond.source) + 1
+            j = Int(bond.target) + 1
+            for term in bond.terms
+                op_a, op_b, coefficient = term
+                os += Float64(coefficient), String(op_a), i, String(op_b), j
+            end
         end
     end
-    H = MPO(os, sites)
+    H = retained ? MPO(os, sites; cutoff=0.0) : MPO(os, sites)
 
     if conserve
         # Neel product state: total Sz ~ 0 for even N (valid QN sector).
         states = [isodd(i) ? 1 : dim for i in 1:nsite]
         psi = MPS(sites, states)
     else
-        psi = randomMPS(ComplexF64, sites, 4)
+        psi = randomMPS(ComplexF64, sites, min(4, maxdim_final))
     end
 
     # maxdim ramp: geometric growth to maxdim_final (guarded for tiny maxdim
@@ -125,15 +203,22 @@ function main()
 
     energies = Float64[]
     maxdims = Int[]
+    truncation_errors = Float64[]
     energy = NaN
     for k in 1:nsweeps
         sw = Sweeps(1)
         setmaxdim!(sw, ramp[min(k, length(ramp))])
         setcutoff!(sw, cutoff)
         setnoise!(sw, noise_sched[k])
-        energy, psi = dmrg(H, psi, sw; outputlevel=0)
+        observer = SweepTruncationObserver(0.0)
+        _, psi = dmrg(H, psi, sw; outputlevel=0, observer=observer)
+        # dmrg's returned eigenvalue precedes the final bond truncation. All
+        # reported energies and variances must refer to the returned MPS.
+        normalize!(psi)
+        energy = real(inner(psi', H, psi))
         push!(energies, energy)
         push!(maxdims, maxlinkdim(psi))
+        push!(truncation_errors, observer.max_error)
         @printf(stderr, "sweep %d: E = %.12f  maxlinkdim = %d\n", k, energy, maxdims[end])
     end
 
@@ -147,26 +232,30 @@ function main()
 
     variance = real(inner(H, psi, H, psi)) - energy^2
     delta_e = length(energies) > 1 ? abs(energies[end] - energies[end - 1]) : Inf
-    psi_trunc = truncate(psi; cutoff=cutoff)
-    trunc_discard = 1.0 - abs(inner(psi, psi_trunc))
+    trunc_discard = truncation_errors[end]
     # Extensive diagnostics are compared per site: an absolute total
     # variance/|ΔE| tolerance is unreachable for large N even when E/N is
     # already converged (N=40 chain: total variance 1.6e-6 with accurate E/N).
     variance_per_site = variance / nsite
     delta_e_per_site = delta_e / nsite
-    converged = (variance_per_site < var_tol) && (delta_e_per_site < e_tol) &&
-                (trunc_discard < trunc_tol)
+    converged = isfinite(variance_per_site) && (abs(variance_per_site) < var_tol) &&
+                (delta_e_per_site < e_tol) && (abs(trunc_discard) < trunc_tol)
 
     entropies = Float64[]
     sz_sz = nothing
     dot = nothing
+    densities = nothing
     if want_obs
         entropies = [bond_entropy!(copy(psi), b, nsite) for b in 1:(nsite - 1)]
-        sz = correlation_matrix(psi, "Sz", "Sz")
-        pm = correlation_matrix(psi, "S+", "S-")
-        full = real.(sz) .+ 0.5 .* real.(pm .+ permutedims(pm))
-        sz_sz = vec(real.(sz))
-        dot = vec(full)
+        if retained
+            densities = local_density_matrices(psi, dim, nsite)
+        else
+            sz = correlation_matrix(psi, "Sz", "Sz")
+            pm = correlation_matrix(psi, "S+", "S-")
+            full = real.(sz) .+ 0.5 .* real.(pm .+ permutedims(pm))
+            sz_sz = vec(real.(sz))
+            dot = vec(full)
+        end
     end
 
     result = Dict(
@@ -177,6 +266,7 @@ function main()
         "diagnostics" => Dict(
             "sweep_energies" => _json_safe(energies),
             "sweep_maxlinkdim" => maxdims,
+            "sweep_max_truncation_error" => truncation_errors,
             "variance" => _json_safe(variance),
             "variance_per_site" => _json_safe(variance_per_site),
             "delta_e_last_sweep" => _json_safe(delta_e),
@@ -184,9 +274,11 @@ function main()
             "truncation_discard" => _json_safe(trunc_discard),
             "criteria" => Dict("energy_tol_per_site" => e_tol,
                                "variance_tol_per_site" => var_tol,
-                               "truncation_tol" => trunc_tol),
+                               "truncation_tol" => trunc_tol,
+                               "truncation_definition" => "maximum discarded weight on a bond in the last sweep"),
         ),
         "entanglement" => Dict("bond_entropies" => entropies),
+        "local_density_matrices" => densities,
         "correlations" => Dict("sz_sz" => sz_sz, "dot" => dot,
                                "layout" => "row-major site x site in MPS order"),
     )

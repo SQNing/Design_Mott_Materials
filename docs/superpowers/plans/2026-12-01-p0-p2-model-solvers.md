@@ -1,0 +1,88 @@
+# P0–P2: complete model solving and physical observables
+
+Goal authorized on 2026-12-01: finish P0–P2 of the dft2model/spinforge roadmap.
+Each completed phase is tested, independently reviewed, committed and merged
+into local `main`. Keep development branches; remote publication is not part
+of this instruction. A partial milestone does not complete the parent priority.
+
+## Invariants
+
+- dft2model derives the model from hr data plus explicit physical configuration;
+  spinforge solves the supplied model. No Wannier localization.
+- Preserve complete complex onsite/pair operators, input bases, constants,
+  units, site ordering and periodic multiplicities. Never infer a physical spin
+  or magnetic moment from the retained dimension.
+- Use the public research pipeline, full-Hamiltonian symmetry checks and
+  explicit unsupported/needs_input results. No material-name solver dispatch.
+- Report numerical scope, convergence and uncertainty. Finite results and a
+  converged variational state do not prove the thermodynamic ground state.
+- Slurm work, if needed, has no assistant-imposed wall-time limit.
+
+## P0: general quantum-model handoff
+
+- [x] ED: raw dft2model export to complete local-operator finite periodic ED,
+  residual/orthogonality/resource checks and basis-independent observables.
+  Merged in `a57b285`; 204 selected tests passed, 8 opt-in benchmarks skipped.
+- [x] DMRG: compile the same onsite/pair matrices into ITensor MPOs without
+  a spin-only rewrite; support multiple basis sites, chains and strips, complex
+  local matrices and constants; reject unsupported settings before execution.
+  Validate operator reconstruction and real ITensor runs against independent
+  dense references/ED, including a non-spin three-level model and weak terms.
+  Verified: 136 targeted regression checks; 5 actual ITensor runs (complex
+  retained dimer/strip, a deliberately starved Bell-projector MPS, ordinary
+  spin dimer/N8). Independent review passed. Final-MPS expectation energies
+  and actual sweep discarded weights prevent false convergence after truncation.
+- [ ] VMC: use the same full operators in NetKet's discrete local Hilbert
+  space with a complex expressive ansatz; preserve site/basis ordering; run
+  actual optimization, energy/variance/error diagnostics and ED crosschecks.
+  Verify complex three-level and multisublattice cases, under-optimization and
+  large-Hilbert routing without an ED dimension cap.
+
+Primary files: scripts/quantum/{retained_ed,mpo_compiler,dmrg_driver,
+vmc_driver,run_vmc_netket}.py, run_dmrg_itensor.jl, research/adapters.py.
+
+## P1: physical observables, dynamics and quantum Monte Carlo
+
+- [ ] Project and export explicit physical observable matrices from dft2model;
+  preserve them through the canonical model, basis changes, reductions and
+  solver adapters. Compute magnetic moment expectations, correlations,
+  response/structure factors using these supplied operators.
+- [ ] Connect general LSWT/GSWT scattering weights and magnetic-cell folding
+  weights to the research workflow. Verify equal-time spectral sum rules,
+  complex bases, degenerate modes and folded/unfolded total weight.
+- [ ] Add ED Lanczos dynamical response with explicit observable operators,
+  frequency grids/broadening, finite-cluster provenance and sum-rule checks.
+  Follow with finite-chain MPS time evolution/response, checked against ED.
+- [ ] Connect SSE/directed-loop finite-temperature QMC for verified sign-free
+  Heisenberg/XXZ/transverse-field-Ising subclasses. Verify applicability from
+  the supplied matrices/graph, expose unsupported sign problems, include
+  thermalization, autocorrelation, independent chains and uncertainty.
+  Compare energy, heat capacity, magnetization/susceptibility and correlations
+  with exact finite-temperature small-cluster results. No ED substitution for
+  the QMC computation.
+
+Primary integration: research/adapters.py and contracts.py, classical/LSWT
+operator and spectral modules, new quantum dynamics/QMC modules, and the
+dft2model projection/export code. Inspect exact producer APIs before edits.
+
+## P2: thermodynamic-limit and transition analysis
+
+- [ ] Carry comparable sizes, temperatures, observables, uncertainty and
+  sampling provenance through classical and quantum finite-size workflows.
+- [ ] Fit crossing drift/critical temperature and finite-size scaling using
+  explicitly chosen scaling forms, fit windows and required exponents;
+  propagate Monte Carlo errors (resampling with independent-run/block data).
+- [ ] Expose goodness of fit, stability to size/window changes, uncertainty
+  and identifiability; insufficient sizes or unconverged sampling remain
+  inconclusive. Verify recovery on controlled synthetic scaling data and
+  actual solver-generated small-system data without claiming an unsupported
+  thermodynamic result.
+
+## Completion audit
+
+For every unchecked item, retain actual implementation, public-entrypoint
+evidence and scientifically independent references/tests. Run affected
+regressions and optional-backend calculations; environment availability alone
+is not evidence of a working backend. Record limits and external warnings.
+Do not mark the goal complete until all P0–P2 items above are verified and
+merged locally in the applicable repositories.

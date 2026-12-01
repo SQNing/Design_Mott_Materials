@@ -76,8 +76,20 @@ site is rejected. The default Hilbert-dimension cap is 262144, the hard cap is
 up to 1024 use dense diagonalization; larger nonscalar models use matrix-free
 ARPACK with residual and orthogonality checks. Degenerate-state observables
 refer to one returned pure state. Physical spin correlations, charge/momentum
-sectors, dynamics, finite-temperature solvers and DMRG/VMC for general retained
-operators are not yet connected to this route. QMC is not implemented.
+sectors, dynamics and finite-temperature solvers are not yet connected to this
+ED route. General retained-local VMC and QMC are still pending.
+
+The same source also supports `task: "quantum_ground_state_dmrg"` through
+ITensor. Use `dmrg_sweeps` and `dmrg_maxdim` to control the MPS optimization;
+`observables` can contain `entanglement` and `local_density_matrices`. The
+Hamiltonian's onsite and pair matrices are compiled without a spin rewrite or
+coefficient threshold. The geometry is a finite periodic chain or 2D strip
+(`supercell_shape[2] == 1`), with explicit snake ordering for strips. Multiple
+basis sites in a single cell are supported. DMRG has its own MPS/MPO workspace
+precheck and does not inherit the exponential ED dimension limit. Its energy
+is a variational upper bound; convergence diagnostics do not certify a global
+minimum. Supply the DMRG task name explicitly; incompatible task/backend
+combinations are rejected before a worker starts.
 
 See [the research workflow](translation-invariant-spin-model-simplifier/reference/research-workflow.md)
 for the complete request, recovery and reporting protocol. The original
