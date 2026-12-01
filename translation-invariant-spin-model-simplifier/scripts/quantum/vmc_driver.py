@@ -25,6 +25,7 @@ from pathlib import Path
 from quantum.ed_solver import solve_quantum_low_energy
 from quantum.mpo_compiler import compile_opsum, retained_operator_spec
 from quantum.retained_operators import compile_retained_operators, integer, positive
+from common.physical_observables import PHYSICAL_NAMES, prepare_physical_measurement, summarize_physical_measurements
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
 _VMC_SCRIPT = _SCRIPT_DIR / "run_vmc_netket.py"
@@ -45,6 +46,7 @@ _RETAINED_SETTINGS = {
     "rbm_alpha", "vmc_sampler", "vmc_exact_threshold", "vmc_n_iter", "vmc_n_samples",
     "vmc_final_samples", "vmc_n_chains", "vmc_learning_rate", "vmc_sr_diag_shift",
     "vmc_variance_tol", "vmc_timeout_seconds", "crosscheck", "crosscheck_tolerance",
+    "observable_momenta",
 }
 
 
@@ -57,7 +59,7 @@ def compile_retained_vmc(model, request):
         raise ValueError("retained-local VMC needs an explicit charge/spin representation; none is inferred")
     requested = request.get("observables", True)
     if not isinstance(requested, bool) and (not isinstance(requested, (list, tuple)) or
-            any(k != "local_density_matrices" for k in requested)):
+            any(k not in {"local_density_matrices"} | PHYSICAL_NAMES for k in requested)):
         raise ValueError("retained-local observable operator required or unsupported")
     if request.get("ansatz", "rbm") not in {"rbm", "rbm_multival"}:
         raise ValueError("retained-local ansatz must be rbm or rbm_multival (complex multivalue RBM)")
@@ -110,9 +112,18 @@ def compile_retained_vmc(model, request):
         estimated += 64 * states * (n_inputs + hidden)
     if estimated > memory:
         raise ValueError("retained-local VMC workspace exceeds max_memory_mb before allocation")
+    physical = prepare_physical_measurement(model, {**request, "max_memory_mb": (memory - estimated) / 1024 ** 2})
+    if physical:
+        estimated += physical["estimated_workspace_bytes"]
+        query_connections = max(d ** len(q["sites"]) for q in physical["queries"])
+        estimated += (64 * states if choice == "full_sum" else
+                      64 * batch * query_connections * n +
+                      64 * min(batch, 128) * query_connections * (n_inputs + hidden))
+        if estimated > memory:
+            raise ValueError("retained-local VMC physical measurement workspace exceeds max_memory_mb")
     spec = retained_operator_spec(operators, list(range(n)), "finite_periodic_graph")
     spec.update(estimated_workspace_bytes=estimated, units=model.get("units", {}),
-                vmc_sampler=choice, variational_parameter_count=parameters)
+                vmc_sampler=choice, variational_parameter_count=parameters, physical_measurement=physical)
     return spec
 
 
@@ -229,7 +240,9 @@ def solve_quantum_vmc(system, request):
         # ~1e-4..1e-3 per site; anything larger is under-optimized.
         "variance_tol": float(request.get("vmc_variance_tol", 1e-3)) * n,
         "seed": int(request.get("seed", 0)),
-        "observables": bool(request.get("observables", True)),
+        "observables": (request.get("observables", True) is True or
+                        "local_density_matrices" in (request.get("observables") or []))
+                       if retained else bool(request.get("observables", True)),
     }
 
     with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8",
@@ -270,10 +283,22 @@ def solve_quantum_vmc(system, request):
         blocker = ("under-optimized: final energy variance %.3e exceeds "
                    "variance_tol %.3e; increase vmc_n_iter or check the ansatz"
                    % (variance, spec["parameters"]["variance_tol"]))
-    elif not converged:
+    elif not result["sampling"]["convergence"]["verified"]:
         blocker = "sampling_not_converged: inspect chain agreement and effective sample count; increase sampling"
+    elif not result["physical_sampling_verified"]:
+        blocker = "physical_observable_sampling_not_converged: inspect each estimator's chain and effective-sample checks"
 
     observables = result.get("observables")
+    physical = spec.get("physical_measurement")
+    measured = result.get("physical_values", [])
+    physical_result = summarize_physical_measurements(physical,
+        [complex(z["real"], z["imag"]) for z in measured],
+        state="optimized variational state; " + result["sampling"]["method"],
+        standard_errors=result.get("physical_standard_errors")) if physical else None
+    if physical_result:
+        physical_result["sampling"] = {"verified": result["physical_sampling_verified"],
+                                       "query_diagnostics": result["physical_sampling_checks"],
+                                       "query_definition": "physical_measurement.queries in the saved input payload"}
     return {
         "status": "ok" if blocker is None else "inconclusive",
         "schema_version": _CONTRACT,
@@ -303,10 +328,12 @@ def solve_quantum_vmc(system, request):
             "variance_tol": spec["parameters"]["variance_tol"],
             "optimization_converged": result["optimization_converged"],
             "sampling_verified": result["sampling"]["convergence"]["verified"],
+            "physical_sampling_verified": result["physical_sampling_verified"],
             "energy_trajectory": result.get("energy_trajectory") or [],
             "criteria": {"variance": "variance < variance_tol", "sampling": result["sampling"]["convergence"]},
         },
         "observables": observables,
+        "physical_observables": physical_result,
         "cross_validation": crosscheck,
         "parameters": spec["parameters"],
         "limitations": [

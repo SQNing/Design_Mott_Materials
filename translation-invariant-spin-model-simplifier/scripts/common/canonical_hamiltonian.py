@@ -370,7 +370,7 @@ def compile_canonical_hamiltonian(payload):
             else:
                 terms.append(_compile_term(source, parameters, arity_hint=arity_hint, context=payload))
     terms.sort(key=lambda term: (str(term["term_ref"]), canonical_term_key(term)))
-    return {
+    result = {
         "schema_version": "canonical-hamiltonian/v1",
         "lattice_structure": deepcopy(payload.get("lattice_structure") or {}),
         "local_hilbert": deepcopy(payload.get("local_hilbert") or {}),
@@ -378,6 +378,11 @@ def compile_canonical_hamiltonian(payload):
         "terms": terms,
         "source_schema_version": payload.get("schema_version"),
     }
+    if "physical_observables" in payload:
+        from common.physical_observables import validate_physical_observables
+        result["physical_observables"] = deepcopy(payload["physical_observables"])
+        result["physical_observables"] = validate_physical_observables(result)
+    return result
 
 
 def canonical_term_key(term):

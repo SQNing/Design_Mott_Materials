@@ -37,7 +37,7 @@ def transform_model(full_model, transformation):
                        "coefficient_distances": distances,
                        "physical_error": None, "assessment": "requires_physical_validation",
                        "limitations": ["Coefficient norms alone do not bound the requested observables."]}
-    if kind != "project_local_space":
+    if kind not in {"project_local_space", "change_local_basis"}:
         raise ValueError("unsupported reduction kind: " + str(kind))
     spaces = model["local_hilbert"].get("classical_spaces", {})
     if not spaces or any(s.get("kind") != "complex_projective_space" for s in spaces.values()):
@@ -46,10 +46,12 @@ def transform_model(full_model, transformation):
     if len(dimensions) != 1:
         raise ValueError("projection requires a common local dimension")
     dimension = dimensions.pop()
-    embedding = _array(transformation.get("isometry"))
+    rotation = kind == "change_local_basis"
+    embedding = _array(transformation.get("unitary" if rotation else "isometry"))
     if (embedding.ndim != 2 or embedding.shape[0] != dimension or
-            not 2 <= embedding.shape[1] < dimension or not np.all(np.isfinite(embedding))):
-        raise ValueError("isometry must have shape N by n, with 2 <= n < N")
+            not 2 <= embedding.shape[1] <= dimension or not np.all(np.isfinite(embedding)) or
+            (embedding.shape[1] == dimension) != rotation):
+        raise ValueError("basis change requires a square unitary; projection requires N by n with 2 <= n < N")
     reduced_dimension = embedding.shape[1]
     orthogonality = float(np.linalg.norm(embedding.conj().T @ embedding - np.eye(reduced_dimension)))
     if orthogonality > 1e-10:
@@ -59,8 +61,9 @@ def transform_model(full_model, transformation):
         raise ValueError("basis_labels must identify each retained local state")
     # Row-major vectorization of P O P^dagger is (P tensor P*) vec(O).
     operator_embedding = np.kron(embedding, embedding.conjugate())
-    used_bases = {t.get("operator_basis_ref") for t in model["terms"]}
     bases = model["local_hilbert"].get("operator_bases", {})
+    used_bases = {t.get("operator_basis_ref") for t in model["terms"]} | {
+        ref for ref, basis in bases.items() if basis.get("kind") == "dense_local_matrix_units"}
     symmetry_residuals = []
     for reference in used_bases:
         basis = bases.get(reference, {})
@@ -105,13 +108,24 @@ def transform_model(full_model, transformation):
         term["coefficient"] = reduced.tolist()
     for record in spaces.values():
         record["dimension"] = reduced_dimension
+    for basis in model["local_hilbert"].get("basis_registry", {}).values():
+        if basis.get("dimension") == dimension:
+            basis["dimension"] = reduced_dimension
+            basis["basis_order"] = list(labels)
+    for record in model.get("physical_observables", {}).get("operators", []):
+        record["matrices"] = [(embedding.conj().T @ _array(matrix) @ embedding).tolist()
+                              for matrix in record["matrices"]]
+        record["projection"] = {"kind": "unitary_basis_change" if rotation else "direct_subspace_projection", "parent": record.get("projection"),
+                                "retained_dimension": reduced_dimension, "virtual_charge_corrections": "not included"}
     model["local_basis_labels"] = list(labels)
     return model, {"kind": kind, "full_dimension": dimension, "reduced_dimension": reduced_dimension,
                    "isometry": embedding.tolist(), "orthogonality_residual": orthogonality,
                    "symmetry_subspace_residuals": symmetry_residuals, "term_mapping": diagnostics,
-                   "physical_error": None, "assessment": "requires_physical_validation",
-                   "limitations": ["Direct subspace projection only; virtual-excitation corrections are not included.",
-                                   "The projection is not certified by a small coupling norm alone."]}
+                   "physical_error": 0.0 if rotation else None,
+                   "assessment": "exact_basis_change" if rotation else "requires_physical_validation",
+                   "limitations": (["Exact unitary re-expression; states and observables must use the same basis."] if rotation else
+                                   ["Direct subspace projection only; virtual-excitation corrections are not included.",
+                                    "The projection is not certified by a small coupling norm alone."])}
 
 
 def propose_reduction(root, state, action):

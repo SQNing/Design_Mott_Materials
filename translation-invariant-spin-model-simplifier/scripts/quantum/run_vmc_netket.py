@@ -12,8 +12,11 @@ Usage: python run_vmc_netket.py payload.json
 
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
 def _spin_matrices(spin):
@@ -114,6 +117,45 @@ def sampling_diagnostics(method, samples, chains, r_hat=None, tau_corr=None):
             "criteria": criteria, "minimum_effective_samples": 128, "maximum_r_hat": 1.1,
             "tau_convention": "NetKet tau_corr excludes the independent-sample 1/2 contribution",
             "scope": "Energy-chain diagnostics; not a proof of ergodicity for all observables."}
+
+
+def physical_measurements(nk, state, hilbert, plan, method):
+    from common.physical_observables import query_matrix
+    values, errors, checks = [], [], []
+    full_state = (np.asarray(state.to_array()).reshape((plan["local_dimension"],) * plan["site_count"])
+                  if isinstance(state, nk.vqs.FullSumState) else None)
+    for query in plan["queries"]:
+        matrix = query_matrix(query)
+        if full_state is not None:
+            local = np.moveaxis(full_state, query["sites"], range(len(query["sites"]))).reshape(len(matrix), -1)
+            value = np.vdot(local, matrix @ local)
+            values.append({"real": float(value.real), "imag": float(value.imag)})
+            errors.append(0.)
+            checks.append({"verified": True, "scope": "exact ansatz expectation"})
+            continue
+        real = (matrix + matrix.conj().T) / 2
+        imag = (matrix - matrix.conj().T) / (2j)
+        value, error, parts = 0j, 0., []
+        for name, factor, operator in (("real", 1., real), ("imag", 1j, imag)):
+            if np.array_equal(operator, operator[0, 0] * np.eye(len(operator))):
+                value += factor * operator[0, 0]
+                parts.append({"component": name, "verified": True, "scope": "scalar identity operator"})
+                continue
+            stats = state.expect(nk.operator.LocalOperator(hilbert, operator, query["sites"],
+                                                           dtype=complex, mel_cutoff=0.0))
+            value += factor * float(np.real(stats.mean))
+            stderr = float(np.real(stats.error_of_mean))
+            error += stderr ** 2
+            r_hat, tau = float(np.real(stats.R_hat)), float(np.real(stats.tau_corr))
+            diagnostic = sampling_diagnostics(method, int(state.n_samples), int(state.sampler.n_chains), r_hat, tau)
+            diagnostic["verified"] = bool(diagnostic["verified"] and np.isfinite(stderr))
+            parts.append({**diagnostic, "component": name,
+                          "r_hat": r_hat if np.isfinite(r_hat) else None,
+                          "tau_corr": tau if np.isfinite(tau) else None})
+        values.append({"real": value.real, "imag": value.imag})
+        errors.append(float(np.sqrt(error)))
+        checks.append({"verified": all(part["verified"] for part in parts), "estimators": parts})
+    return values, errors, checks
 
 
 def main():
@@ -229,6 +271,12 @@ def main():
         observables = {"correlation_dot_flat": corr[np.ix_(inverse, inverse)].ravel().tolist(),
                        "correlation_layout": "row-major site x site (system order)"}
 
+    physical_values, physical_errors, physical_checks = [], None, []
+    if spec.get("physical_measurement"):
+        physical_values, physical_errors, physical_checks = physical_measurements(
+            nk, vstate, hilbert, spec["physical_measurement"], method)
+    physical_verified = all(check["verified"] for check in physical_checks)
+    converged = converged and physical_verified
     result = {
         "status": "ok",
         "energy": final_energy,
@@ -254,6 +302,10 @@ def main():
             "error_scope": "Sampling uncertainty only; excludes ansatz and optimization bias.",
         },
         "observables": observables,
+        "physical_values": physical_values,
+        "physical_standard_errors": physical_errors,
+        "physical_sampling_checks": physical_checks,
+        "physical_sampling_verified": physical_verified,
     }
     print(json.dumps(result))
 

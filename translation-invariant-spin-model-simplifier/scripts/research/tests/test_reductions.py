@@ -283,8 +283,9 @@ def test_failed_subcalls_are_charged_but_not_reused_as_completed_physics(tmp_pat
         "reason": "Select two levels for comparison.",
         "transformation": {"kind": "project_local_space", "isometry": [[1, 0], [0, 1], [0, 0]]}})
     action = validation("candidate")
-    # The existing numerical adapter rejects this settings error at execution.
-    action["settings"]["experiments"][0]["settings"]["max_linear_size"] = 0
+    # Cell sizes are now checked before launch. Exercise an execution-time
+    # solver failure so this test still covers accounting and failed-cache reuse.
+    action["settings"]["experiments"][0]["settings"]["max_sweeps"] = "invalid"
     first = execute_research_action(run, action, wait=True)
     assert first["validation_status"] == "inconclusive" and first["solver_runs"] == 2, first
     assert first["reusable"] is False

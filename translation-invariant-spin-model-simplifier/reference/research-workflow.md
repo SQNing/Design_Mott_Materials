@@ -195,7 +195,13 @@ answered_within_scope 必须有覆盖 requested_tasks 的当前模型结果、�
 }
 ~~~
 
-supercell_shape 按实际键连接选择；上例适合方格模型，不能让一条键的两端映到同一 Hilbert 因子。只支持周期边界、同一局域维数和完整的一体/二体算符。自旋与动量扇区、物理关联函数和动态谱不会由局域维数自动推断，不支持的请求在 worker 启动前拒绝。默认纠缠切分为站点序列的前一半，可用 entanglement_cut 指定非空真子集；站点按 cell-major (x,y,z) 后 basis-site 排列。简并基态的密度矩阵与纠缠描述返回的一个纯态，不是简并系综。结果保存本征残差、正交误差、各 canonical term 的周期实例数和工作内存估计。
+supercell_shape 按实际键连接选择；上例适合方格模型，不能让一条键的两端映到同一 Hilbert 因子。只支持周期边界、同一局域维数和完整的一体/二体算符。自旋与动量扇区、物理算符不会由局域维数自动推断，不支持的请求在 worker 启动前拒绝。默认纠缠切分为站点序列的前一半，可用 entanglement_cut 指定非空真子集；站点按 cell-major (x,y,z) 后 basis-site 排列。简并基态的密度矩阵与纠缠描述返回的一个纯态，不是简并系综。结果保存本征残差、正交误差、各 canonical term 的周期实例数和工作内存估计。
+
+物理算符通过模型顶层 physical_observables 传递，schema_version=local-observables/v1。operators 中每项必须指定 observable_id、site、basis_ref、components、units、coordinate_frame、matrices；矩阵维数及基必须与该站点一致，必须 Hermitian 且有限。相同 observable_id 在不同站点需使用同样的分量、单位和坐标约定；不补造未声明站点上的算符。dft2model 导出的磁矩保留 mu_B 单位，不能随 Hamiltonian 的 eV→meV 换算。投影元数据明确记录直接子空间投影及未包含的虚电荷修正。
+
+ED/DMRG/VMC/CP 经典态动作的 observables 可包含 physical_observables（局域期望）和 physical_correlations（完整两点张量）；后者可配 observable_momenta，生成静态结构因子。结果在 calculation.physical_observables。关联张量顺序为 site,component,site,component；同站点分量保持矩阵乘法顺序，并保留非对易产生的虚数。Fourier 算符使用负相位，结构因子按该算符明确覆盖的站点数归一化，并同时提供原始及连通结果。observables=true 在有显式算符时自动测量局域期望。VMC 对每个 Hermitian 估计量独立检查链混合与有效样本数；采样错误、变分偏差与投影近似分开说明。结构因子的联合采样误差不由单查询误差直接相加推断。
+
+propose_reduction 的 project_local_space 同时投影 Hamiltonian、物理算符与对称表示；change_local_basis 使用 unitary 字段进行同维幺正基变换，物理矩阵与 Hamiltonian 共同变换。物理算符内容进入 model_id，改变测量定义会使旧测量缓存失效。
 
 自动推导结构对称性时同时验证 onsite 与键矩阵；输入已经显式声明的非平凡对称操作仍必须通过完整 Hamiltonian 的严格检查。预检和 worker 使用同一个有效内存上限，即 action.settings.max_memory_mb 与任务 budget.max_memory_mb 中较小者；未指定动作上限时继承任务预算。
 

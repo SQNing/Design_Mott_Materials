@@ -18,6 +18,7 @@ from pathlib import Path
 
 from common.julia_environment import probe_julia_environment
 from quantum.mpo_compiler import compile_opsum, compile_retained_opsum
+from common.physical_observables import summarize_physical_measurements
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
 _DMRG_SCRIPT = _SCRIPT_DIR / "run_dmrg_itensor.jl"
@@ -80,7 +81,9 @@ def solve_quantum_dmrg(system, request):
         "energy_tol": float(request.get("dmrg_energy_tol", 1e-10)),
         "variance_tol": float(request.get("dmrg_variance_tol", 1e-6)),
         "truncation_tol": float(request.get("dmrg_truncation_tol", 1e-10)),
-        "observables": bool(request.get("observables", True)),
+        "observables": (request.get("observables", True) is True or bool(
+            set(request.get("observables") or []) & {"local_density_matrices", "entanglement"}))
+                       if retained else bool(request.get("observables", True)),
         "seed": int(request.get("seed", 0)),
     }
 
@@ -131,6 +134,10 @@ def solve_quantum_dmrg(system, request):
     def _num(value):
         # null (None) marks non-finite diagnostics from starved runs.
         return float(value) if value is not None else float("nan")
+    physical = spec.get("physical_measurement")
+    physical_result = summarize_physical_measurements(physical,
+        [complex(z["real"], z["imag"]) for z in result.get("physical_values", [])],
+        state="expectation on the final variational MPS") if physical else None
 
     return {
         "status": "ok" if converged else "inconclusive",
@@ -164,6 +171,7 @@ def solve_quantum_dmrg(system, request):
         },
         "parameters": spec["parameters"],
         "observables": observables,
+        "physical_observables": physical_result,
         "limitations": [
             "Finite periodic cluster; no thermodynamic-limit extrapolation is performed or implied.",
             "2D support is strip geometry only (snake MPS ordering); wider "

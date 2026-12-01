@@ -77,6 +77,23 @@ def capability_for(model, task, settings):
     from common.canonical_hamiltonian import pair_coefficient_representation
     settings = settings if isinstance(settings, dict) else {}
     backend = str(settings.get("backend", "python"))
+    if task == "classical_ground_state" and _model_spaces(model) == {"complex_projective_space"}:
+        from common.physical_observables import PHYSICAL_NAMES, prepare_physical_measurement
+        from quantum.retained_operators import integer
+        try:
+            requested = settings.get("observables", True)
+            if not isinstance(requested, bool) and (not isinstance(requested, (list, tuple)) or
+                    any(name not in PHYSICAL_NAMES for name in requested)):
+                raise ValueError("unsupported classical physical observables; supply a boolean or supported name list")
+            if backend in _SUNNY_BACKENDS:
+                shape = _supercell_shape_setting(settings)
+            else:
+                from classical.cpn_local_ray_solver import _structural_dimension_from_model, _structural_supercell_shape
+                size = integer(settings.get("max_linear_size", 1), "max_linear_size", 1)
+                shape = _structural_supercell_shape(_structural_dimension_from_model(retained_payload(model)), size)
+            prepare_physical_measurement(model, {**settings, "supercell_shape": list(shape)})
+        except (ValueError, TypeError, KeyError, OverflowError) as exc:
+            return {"status": "unsupported", "blocker": str(exc)}
     # Stage D: the DMRG route is connected (environment-gated) for explicit
     # requests.
     if backend in _DMRG_BACKENDS or task == "quantum_ground_state_dmrg":
@@ -217,6 +234,8 @@ def retained_payload(canonical):
         payload["term_mapping"].append({"term_ref": term["term_ref"], "destination": destination})
     if len(payload["term_mapping"]) != len(canonical["terms"]):
         raise ValueError("incomplete canonical-to-retained mapping")
+    if "physical_observables" in canonical:
+        payload["physical_observables"] = deepcopy(canonical["physical_observables"])
     return payload
 
 
@@ -226,7 +245,8 @@ def _retained_run(model, task, settings, reference):
     if task == "classical_ground_state":
         from classical.cpn_local_ray_solver import solve_cpn_local_ray_ground_state
         allowed = set(inspect.signature(solve_cpn_local_ray_ground_state).parameters) - {"model", "progress_callback"}
-        unknown = set(settings) - allowed - {"backend", "max_memory_mb", "stationarity_tolerance"}
+        unknown = set(settings) - allowed - {"backend", "max_memory_mb", "stationarity_tolerance",
+                                            "observables", "observable_momenta"}
         if unknown:
             raise ValueError("unsupported retained-local settings: " + ",".join(sorted(unknown)))
         if int(settings.get("max_linear_size", 1) or 0) <= 0:
@@ -309,7 +329,7 @@ def _sunny_classical_run(model, settings, reference):
     if reference:
         raise ValueError("sunny classical route does not accept reference refinement; start a fresh action")
     allowed = {"supercell_shape", "starts", "seed", "wall_time_seconds",
-               "backend", "max_memory_mb", "stationarity_tolerance"}
+               "backend", "max_memory_mb", "stationarity_tolerance", "observables", "observable_momenta"}
     unknown = set(settings) - allowed
     if unknown:
         raise ValueError("unsupported sunny classical settings: " + ",".join(sorted(unknown)))
@@ -445,6 +465,11 @@ def run_calculation(inputs):
                 settings["initial_spins"] = saved["spins"]
         raw = run_three_dimensional_workflow(model, {**settings, "task": task})
     calculation = raw.get("calculation", {})
+    if task == "classical_ground_state" and calculation.get("classical_state") and _model_spaces(model) == {"complex_projective_space"}:
+        from common.physical_observables import prepare_physical_measurement, measure_product_rays
+        saved = calculation["classical_state"]
+        plan = prepare_physical_measurement(model, {**settings, "supercell_shape": saved["supercell_shape"]})
+        calculation["physical_observables"] = measure_product_rays(plan, saved)
     status = raw.get("status")
     scientific = "usable_within_scope" if status == "ok" else (
         "unsupported" if status == "unsupported" else "inconclusive")

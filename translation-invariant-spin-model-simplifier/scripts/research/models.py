@@ -135,9 +135,12 @@ def prepare_model(source, request, root, version):
             # Preserve basis names and units as interpretation metadata; no basis
             # rotation, rescaling or inferred spin representation is performed.
             for field in ("local_basis_labels", "units", "effective_model_provenance",
-                          "effective_model_uncertainty"):
+                          "effective_model_uncertainty", "physical_observables"):
                 if field in model:
                     canonical[field] = deepcopy(model[field])
+            from common.physical_observables import validate_physical_observables
+            if "physical_observables" in canonical:
+                canonical["physical_observables"] = validate_physical_observables(canonical)
             gate = run_hamiltonian_symmetry_gate(canonical, SymmetryGateRequest(
                 repair=bool(request.get("physics_policy", {}).get("symmetry_repair", False))))
             write_json(directory / "canonical.json", canonical, exclusive=True)
@@ -153,6 +156,7 @@ def prepare_model(source, request, root, version):
                 hamiltonian_hash = gate["symmetry_validation_stamp"]["hamiltonian_hash"]
                 record.update(model_id=digest({"hamiltonian_hash": hamiltonian_hash,
                                               "units": solver.get("units"),
+                                              "physical_observables": solver.get("physical_observables"),
                                               "local_basis_labels": solver.get("local_basis_labels")}),
                               hamiltonian_hash=hamiltonian_hash,
                               term_count=len(solver.get("terms", [])),

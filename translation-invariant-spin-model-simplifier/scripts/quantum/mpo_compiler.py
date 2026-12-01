@@ -20,6 +20,7 @@ import numpy as np
 
 from quantum.ed_solver import _check_u1_conservation, _grouped_bonds
 from quantum.retained_operators import compile_retained_operators, integer, positive, pack_matrix
+from common.physical_observables import PHYSICAL_NAMES, prepare_physical_measurement
 
 _OPSUM_FORMAT = "spinforge-opsum/v1"
 _SPINS = ("Sx", "Sy", "Sz")
@@ -114,6 +115,7 @@ _RETAINED_DMRG_SETTINGS = {
     "dmrg_sweeps", "dmrg_maxdim", "dmrg_cutoff", "dmrg_noise", "dmrg_energy_tol",
     "dmrg_variance_tol", "dmrg_truncation_tol", "dmrg_timeout_seconds",
     "spin", "spin_length", "sz_total", "momentum", "compare_sectors",
+    "observable_momenta",
 }
 
 
@@ -148,7 +150,7 @@ def compile_retained_opsum(model, request):
         raise ValueError("retained-local DMRG needs an explicit charge/spin representation; none is inferred")
     requested = request.get("observables", True)
     if not isinstance(requested, bool) and (not isinstance(requested, (list, tuple)) or
-            any(k not in {"entanglement", "local_density_matrices"} for k in requested)):
+            any(k not in {"entanglement", "local_density_matrices"} | PHYSICAL_NAMES for k in requested)):
         raise ValueError("retained-local observable operator required or unsupported")
     for key, default in (("dmrg_sweeps", 12), ("dmrg_maxdim", 200)):
         integer(request.get(key, default), key, 1)
@@ -186,6 +188,18 @@ def compile_retained_opsum(model, request):
                  64 * maxdim * maxdim * d * d * width)
     if estimated > memory:
         raise ValueError("retained-local DMRG workspace exceeds max_memory_mb before allocation")
+    physical = prepare_physical_measurement(model, {**request, "max_memory_mb": (memory - estimated) / 1024 ** 2})
+    if physical:
+        estimated += physical["estimated_workspace_bytes"]
+        measurement_width = d * d + 2 if any(len(q["sites"]) == 2 for q in physical["queries"]) else 2
+        estimated += (64 * n * d * d * measurement_width ** 2 +
+                      64 * maxdim * maxdim * d * d * measurement_width)
+        if estimated > memory:
+            raise ValueError("retained-local DMRG physical measurement workspace exceeds max_memory_mb")
+        mps_of = np.argsort(order)
+        for query in physical["queries"]:
+            query["sites"] = [int(mps_of[i]) for i in query["sites"]]
+    spec["physical_measurement"] = physical
     spec["estimated_workspace_bytes"] = estimated
     spec["units"] = model.get("units", {})
     return spec

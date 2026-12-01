@@ -75,9 +75,9 @@ site is rejected. The default Hilbert-dimension cap is 262144, the hard cap is
 4194304, and workspace must also fit the configured memory budget. Dimensions
 up to 1024 use dense diagonalization; larger nonscalar models use matrix-free
 ARPACK with residual and orthogonality checks. Degenerate-state observables
-refer to one returned pure state. Physical spin correlations, charge/momentum
-sectors, dynamics and finite-temperature solvers are not yet connected to this
-ED route. General retained-local finite-temperature QMC is still pending.
+refer to one returned pure state. Charge/momentum sectors, dynamics and
+finite-temperature solvers are not yet connected to this ED route. General
+retained-local finite-temperature QMC is still pending.
 
 The same source also supports `task: "quantum_ground_state_dmrg"` through
 ITensor. Use `dmrg_sweeps` and `dmrg_maxdim` to control the MPS optimization;
@@ -108,6 +108,25 @@ variance alone does not certify a ground state. Sampled results use the claim
 Metropolis results must also pass energy-chain agreement and effective-sample
 checks. The optional `"exact"` sampler draws independent samples from an
 enumerated probability table; its single dummy chain does not use `vmc_n_chains`.
+
+Physical measurements use explicit `physical_observables` in the input model
+(`local-observables/v1`), as exported by dft2model. Each operator names its
+observable, basis site, retained basis, components, units, coordinate frame and
+Hermitian matrices. No magnetic moment is inferred from the local dimension.
+ED, DMRG, VMC and CP product-state calculations measure these operators with
+`observables: ["physical_observables", "physical_correlations"]`. Supply
+`observable_momenta` in primitive reciprocal lattice units for static structure
+factors. Results are in `calculation.physical_observables`, including the supplied
+units, site order, connected correlations and projection provenance. The Fourier
+operator uses a negative phase; structure factors divide by the number of sites
+explicitly covered by that observable. With `observables: true`, local physical
+expectations are measured automatically when the model supplies them.
+
+Local-space projections and `change_local_basis` transformations apply the same
+isometry to the Hamiltonian and physical matrices. VMC separately verifies the
+sampling of every requested Hermitian estimator; energy convergence alone does
+not certify magnetic measurements. Individual estimator errors exclude ansatz
+bias; no joint covariance error is claimed for a sampled structure factor.
 
 See [the research workflow](translation-invariant-spin-model-simplifier/reference/research-workflow.md)
 for the complete request, recovery and reporting protocol. The original

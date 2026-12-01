@@ -258,6 +258,17 @@ function main()
         end
     end
 
+    physical_values = []
+    physical_plan = get(payload, :physical_measurement, nothing)
+    if !isnothing(physical_plan)
+        for query in physical_plan.queries
+            measurement = (operator_matrices=Dict("Physical" => query.matrix),
+                           terms=[(operator_ref="Physical", sites=query.sites)])
+            observable = MPO(retained_opsum(measurement, dim), sites; cutoff=0.0)
+            value = inner(psi', observable, psi)
+            push!(physical_values, Dict("real" => real(value), "imag" => imag(value)))
+        end
+    end
     result = Dict(
         "status" => "ok",
         "energy" => _json_safe(energy),
@@ -279,6 +290,7 @@ function main()
         ),
         "entanglement" => Dict("bond_entropies" => entropies),
         "local_density_matrices" => densities,
+        "physical_values" => physical_values,
         "correlations" => Dict("sz_sz" => sz_sz, "dot" => dot,
                                "layout" => "row-major site x site in MPS order"),
     )

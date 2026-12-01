@@ -47,10 +47,17 @@ vmc_driver,run_vmc_netket}.py, run_dmrg_itensor.jl, research/adapters.py.
 
 ## P1: physical observables, dynamics and quantum Monte Carlo
 
-- [ ] Project and export explicit physical observable matrices from dft2model;
+- [x] Project and export explicit physical observable matrices from dft2model;
   preserve them through the canonical model, basis changes, reductions and
   solver adapters. Compute magnetic moment expectations, correlations,
   response/structure factors using these supplied operators.
+  Verified: producer 129 tests passed; consumer 152 selected regressions passed
+  (one cache-accounting fixture updated for earlier request validation), plus
+  three real ITensor/NetKet measurement runs. Independent review passed.
+  Covers complex-basis covariance, same-site noncommuting correlations, CP
+  product states, primitive-reciprocal static structure factors, hr-to-ED
+  magnetic normalization, and per-observable VMC sampling diagnostics. Dynamic
+  response remains the separate phase below.
 - [ ] Connect general LSWT/GSWT scattering weights and magnetic-cell folding
   weights to the research workflow. Verify equal-time spectral sum rules,
   complex bases, degenerate modes and folded/unfolded total weight.

@@ -16,14 +16,15 @@ from quantum.ed_solver import _DENSE_SECTOR_LIMIT, _lowest_eigenpairs
 from research.contracts import json_safe
 from quantum.retained_operators import (compile_retained_operators, retained_layout,
                                         integer as _integer, positive as _positive)
+from common.physical_observables import PHYSICAL_NAMES, prepare_physical_measurement, measure_state_vector
 
 
-_OBSERVABLES = {"gaps", "entanglement", "local_density_matrices"}
+_OBSERVABLES = {"gaps", "entanglement", "local_density_matrices"} | PHYSICAL_NAMES
 _SETTINGS = {
     "supercell_shape", "max_dimension", "quantum_method", "method", "backend",
     "spin", "spin_length", "sz_total", "momentum", "compare_sectors", "boundary",
     "eigenvalues", "tolerance", "maxiter", "seed", "max_memory_mb", "observables",
-    "entanglement_cut",
+    "entanglement_cut", "observable_momenta",
 }
 
 
@@ -41,6 +42,7 @@ class RetainedCluster:
     estimated_workspace_bytes: int
     observables: list
     entanglement_cut: list
+    physical_plan: dict | None
 
 
 def prepare_retained_ed(model, request):
@@ -107,9 +109,12 @@ def prepare_retained_ed(model, request):
     estimated += operators.estimated_operator_bytes
     if estimated > memory:
         raise ValueError("retained-local ED operator workspace exceeds max_memory_mb before allocation")
+    physical = prepare_physical_measurement(model, {**request, "max_memory_mb": (memory - estimated) / 1024 ** 2})
+    if physical:
+        estimated += physical["estimated_workspace_bytes"]
     return RetainedCluster(d, shape, basis_count, site_count, dimension, operators.terms,
                            operators.term_mapping, operators.onsite_term_count,
-                           operators.pair_term_count, estimated, list(requested), cut)
+                           operators.pair_term_count, estimated, list(requested), cut, physical)
 
 
 class LocalHamiltonian(LinearOperator):
@@ -249,6 +254,7 @@ def solve_retained_low_energy(model, request):
         "term_mapping": cluster.term_mapping, "boundary": "periodic",
         "site_order": "cell-major (x,y,z), then basis-site; first site is the most significant tensor factor",
         "observables": _observables(cluster, values, vectors, converged, residuals) if cluster.observables else None,
+        "physical_observables": measure_state_vector(cluster.physical_plan, vectors[:, 0]) if vectors.shape[1] else None,
         "limitations": [
             "Full finite periodic retained Hilbert space; no thermodynamic-limit claim.",
             "No spin, conserved charge, or physical moment inferred from the local dimension.",
