@@ -75,7 +75,9 @@ def _permutation_parity(permutation):
     return -1 if inversions % 2 else 1
 
 
-def _clean_numeric(value, *, tolerance=1.0e-14):
+def _clean_numeric(value, *, tolerance=0.0):
+    # Coefficients are physical input, including weak sign-changing terms.
+    # Serialization must not silently apply an absolute Hamiltonian cutoff.
     array = np.asarray(value, dtype=complex)
     if array.ndim == 0:
         scalar = complex(array.item())

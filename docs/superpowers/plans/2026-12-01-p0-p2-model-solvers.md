@@ -82,13 +82,22 @@ vmc_driver,run_vmc_netket}.py, run_dmrg_itensor.jl, research/adapters.py.
   norm/energy drift, frequency quadrature and a finite-time tail bound gate
   convergence. ED uses full reorthogonalization and independent connected
   equal-time weight. Both expose finite-cluster, pure-state and window limits.
-- [ ] Connect SSE/directed-loop finite-temperature QMC for verified sign-free
+- [x] Connect SSE/directed-loop finite-temperature QMC for verified sign-free
   Heisenberg/XXZ/transverse-field-Ising subclasses. Verify applicability from
   the supplied matrices/graph, expose unsupported sign problems, include
   thermalization, autocorrelation, independent chains and uncertainty.
   Compare energy, heat capacity, magnetization/susceptibility and correlations
   with exact finite-temperature small-cluster results. No ED substitution for
   the QMC computation.
+  Verified: 23 SSE tests and 83 affected canonical/symmetry/retained-model
+  regressions passed; independent review accepted after frozen-chain and
+  scalar-offset numerical fixes. Actual XXZ+field, TFIM and ferromagnetic
+  chain estimators agree with independent thermal ED for E/C/M/Kubo response
+  and correlations. Both retained and ordinary-spin public workflows pass;
+  a real 32-site short run correctly remains inconclusive. Complete finite
+  graph sign checks, PSD-kernel Poisson cutoff bound, physical diagonal
+  operators, independent-chain/split diagnostics and resampling blocks are
+  recorded. Coefficient serialization no longer silently clears weak terms.
 
 Primary integration: research/adapters.py and contracts.py, classical/LSWT
 operator and spectral modules, new quantum dynamics/QMC modules, and the

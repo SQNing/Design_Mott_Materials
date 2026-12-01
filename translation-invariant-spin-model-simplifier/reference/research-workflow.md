@@ -209,6 +209,11 @@ propose_reduction 的 project_local_space 同时投影 Hamiltonian、物理算�
 
 task=quantum_ground_state_vmc 使用 NetKet 的通用离散局域空间和复数多值 RBM，保持完整 onsite/pair 矩阵及输入基顺序。vmc_sampler=full_sum 对当前变分态精确求和，不对角化求基态；metropolis 进行实际采样，auto 在维数不超过 vmc_exact_threshold（默认 20000）时选 full_sum，否则选 metropolis。另有 exact 模式，从枚举得到的概率分布独立抽样，仍有采样误差。优化由 vmc_n_iter、rbm_alpha、vmc_learning_rate 控制；采样设置包括 vmc_n_samples、vmc_final_samples、vmc_n_chains 和 seed。observables 支持 local_density_matrices；crosscheck=true 在 ED 资源范围内比较能量。方差阈值 vmc_variance_tol 按站点计，未满足时为 inconclusive。输出误差对应总能量，并单独给出每站点误差；不包含 ansatz 偏差。低方差也可能来自激发态，不能据此证明全局基态。
 
+task=quantum_thermodynamics 配合 quantum_method=sse 可进行真实 SSE 有限温采样。
+完整二能级矩阵先接受 XXZ／横场 Ising 顶点和有限周期图的符号检查；普通自旋需明确 spin=0.5。
+物理磁矩必须提供 observable_id、component 及对应的对角矩阵。能量、热容、Kubo 磁化率、关联和 Binder 累积量带独立链诊断与分块误差；短采样或冻结链给出 inconclusive。
+接口、限制与可重采样的数据格式见 [quantum-sse.md](quantum-sse.md)。
+
 VMC 的 full_sum 输出 variational_upper_bound，采样输出 variational_energy_estimate。采样还需通过能量链的一致性（R_hat 不超过 1.1）和有效样本数（至少 128）检查；方差低但采样检查失败仍返回 inconclusive。exact 枚举抽样使用一个 dummy chain，vmc_n_chains 对它不适用。统计诊断不证明所有可观测量的遍历性。
 
 MC 接口保留温度、误差、相关时间和有效样本数。已有采样器没有证实平衡性，因此单次 MC 输出为 inconclusive，不能据此宣布临界温度或临界指数。有限簇量子谱要求有限 Hilbert 空间、内存上限与本征残差；周期映像落到同一个自旋的量子配置会明确拒绝。

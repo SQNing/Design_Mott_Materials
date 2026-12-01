@@ -110,6 +110,16 @@ def capability_for(model, task, settings):
             return {"status": "unsupported", "blocker": str(exc)}
     # Stage D: the DMRG route is connected (environment-gated) for explicit
     # requests.
+    if backend in {"sse","qmc","quantum-sse-python"} or settings.get("quantum_method") in {"sse","qmc","directed_loop"}:
+        if task != "quantum_thermodynamics" or backend not in {"python","auto","sse","qmc","quantum-sse-python"}:
+            return {"status":"unsupported","blocker":"SSE requires quantum_thermodynamics with a compatible backend"}
+        from quantum.sse_driver import compile_sse
+        try:
+            compile_sse(model,settings)
+        except (ValueError,TypeError,KeyError,OverflowError) as exc:
+            return {"status":"unsupported","blocker":str(exc)}
+        cap = next(c for c in registered_research_solver_capabilities() if c["solver_id"]=="quantum-sse-python")
+        return {"status":"supported",**cap}
     if backend in _DMRG_BACKENDS or task == "quantum_ground_state_dmrg":
         if task != "quantum_ground_state_dmrg" or backend not in _DMRG_BACKENDS | {"python", "auto"}:
             return {"status": "unsupported", "blocker":
@@ -458,6 +468,10 @@ def run_calculation(inputs):
         from quantum.retained_ed import solve_retained_low_energy
         calculation = solve_retained_low_energy(model, settings)
         raw = {"status": calculation["status"], "calculation": calculation}
+    elif solver == "quantum-sse-python":
+        from quantum.sse_driver import solve_sse
+        calculation = solve_sse(model,settings)
+        raw = {"status":calculation["status"],"calculation":calculation}
     elif solver == "quantum-dmrg-itensor" and _model_spaces(model) == {"complex_projective_space"}:
         from quantum.dmrg_driver import solve_quantum_dmrg
         calculation = solve_quantum_dmrg(model, settings)
@@ -544,7 +558,12 @@ def run_calculation(inputs):
         suggestions.append({"type": "calculate", "task": task,
                             "reason": "Compare independent seeds and longer burn-in/sampling; inspect finite-size effects.",
                             "requires_agent_choice": True})
-    if task == "quantum_thermodynamics" and calculation:
+    if task == "quantum_thermodynamics" and calculation and solver == "quantum-sse-python":
+        diagnostics.append({"kind":"sse_independent_chain_sampling",
+            "satisfied":calculation["sampling"]["equilibration_verified"],
+            "details":[row["diagnostics"] for row in calculation["grid"]]})
+        scopes.append("Finite-temperature SSE on the complete verified sign-free finite model.")
+    if task == "quantum_thermodynamics" and calculation and solver != "quantum-sse-python":
         grid = calculation.get("grid", [])
         consistency = calculation.get("consistency")
         diagnostics.append({"kind": "ftlm_tpq_consistency",
