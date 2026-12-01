@@ -230,6 +230,34 @@ def test_pseudospin_multiplet_actions_are_not_the_identity():
     assert rotating
 
 
+def test_derived_symmetry_includes_onsite_fields_and_preserves_the_full_model():
+    payload = _cubic_chain_payload((1.0, 1.0, 1.0))
+    payload["onsite_terms"] = [{
+        "kind": "local_operator_matrix", "site": 0,
+        "payload": {"matrix": [[1.0, 0.0], [0.0, -1.0]]},
+    }]
+    normalized = normalize_cpn_pair_model(payload)
+    # A field along z preserves only rotations that keep the axial z direction.
+    assert normalized["symmetry_synthesis"]["operation_count"] == 8
+    canonical = compile_canonical_hamiltonian(normalized)
+    assert sum(t["operator_family"] == "local_operator_matrix" for t in canonical["terms"]) == 1
+    gate = run_hamiltonian_symmetry_gate(canonical)
+    assert gate["status"] == "ok", gate
+
+
+def test_explicit_symmetry_is_not_silently_reduced_when_onsite_breaks_it():
+    normalized = normalize_cpn_pair_model(_cubic_chain_payload((1.0, 1.0, 1.0)))
+    normalized["onsite_terms"] = [{
+        "kind": "local_operator_matrix", "site": 0,
+        "payload": {"matrix": [[1.0, 0.0], [0.0, -1.0]]},
+    }]
+    # Once explicitly declared, the producer's group must pass the strict gate.
+    redeclared = normalize_cpn_pair_model(normalized)
+    assert len(redeclared["symmetry"]["operations"]) == 48
+    gate = run_hamiltonian_symmetry_gate(compile_canonical_hamiltonian(redeclared))
+    assert gate["status"] != "ok"
+
+
 def test_multi_sublattice_pair_model_certifies_sublattice_permuting_operations():
     matrix = _exchange_pair_matrix((1.0, 1.0, 1.0))
     bond_terms = []

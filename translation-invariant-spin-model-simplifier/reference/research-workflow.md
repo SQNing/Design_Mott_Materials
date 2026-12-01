@@ -41,7 +41,7 @@ render_research_report(run_dir, output_dir)
 }
 ~~~
 
-示例中的 model 要替换为完整 lattice-term-contract/v1 或 canonical-hamiltonian/v1；不能只保留 schema 字段。也可使用 source.path 读结构化模型，或 source.kind=text/document/latex 配合 source.text/source.path 输入 UTF-8 原文。原始资料单独保存，不把预期答案放进数值输入。
+示例中的 model 要替换为完整 lattice-term-contract/v1 或 canonical-hamiltonian/v1；不能只保留 schema 字段。也可使用 source.path 读结构化模型，或 source.kind=text/document/latex 配合 source.text/source.path 输入 UTF-8 原文。dft2model 导出的 schema_version=1、model_bond_label=cpn_pair_model 可直接放入 model 或通过 source.kind=model_file、source.path 读取；onsite、pair matrix 和 energy_unit 都进入规范模型。原始资料单独保存，不把预期答案放进数值输入。
 
 完整模型要求结构、局域空间、相互作用和声明的结构对称操作。缺少关键物理约定时返回 needs_input。宿主读取问题，结合原始材料提取模型；需要研究者作出的选择必须得到明确答复。宿主可以通过 provide_input.model 送入提取的完整模型，或通过 request_updates.agent_normalized_document 使用已有受约束文档归一化接口。用户不需要手写内部 JSON。
 
@@ -166,17 +166,38 @@ answered_within_scope 必须有覆盖 requested_tasks 的当前模型结果、�
 | 模型/任务 | 当前能力与限制 |
 | --- | --- |
 | 普通自旋 | 完整双线性交换张量；有限周期定长经典搜索、谐波谱、MC、尺寸比较、有限簇量子低能谱、Fourier 诊断 |
-| 保留 N 能级 | 同一局域维数、完整 Hermitian onsite 矩阵和一般 pair matrix；CP 局域射线优化与 Python GSWT，保留全部 N-1 激发 |
+| 保留 N 能级 | 同一局域维数、完整 Hermitian onsite 矩阵和一般 pair matrix；CP 局域射线优化与 Python GSWT，保留全部 N-1 激发；quantum_low_energy 接通完整局域算符的有限周期簇 ED |
 | 单独偶极任务 | model.kind=dipolar_geometry，显式 lattice_vectors、fractional_positions、moments；task=dipolar_ewald |
 | 不支持项 | 完整模型含当前求解器不支持的项时停止，保存原项；不截断为双线性模型 |
 | Sunny（CPN） | settings.backend=sunny 时接通 `sunny-cpn-minimize`（task=classical_ground_state）与 Sunny 有限温采样（task=classical_monte_carlo，temperatures/pt_temperatures/wl_bounds）。仅限保留 N 能级 CPN 模型；Julia 环境探测失败时返回 `backend-not-connected: julia-unavailable`，不回退到 Python 后端 |
-| 量子任务 | task=quantum_low_energy 走 matrix-free ARPACK。路由前做 Hilbert 维数估计：缺 spin/local_dim 或超胞定义时返回 needs_input（quantum_cluster）；维数超上限（默认 262144，硬上限 4194304）时返回 `quantum-ed-dimension-exceeded` 并列出替代路线；保留多能级模型的量子路线尚未接通（显式 blocker） |
-| 声明未接通后端 | quantum-dmrg-itensor 与 quantum-vmc-netket 已在注册表声明；task=quantum_ground_state_dmrg/quantum_ground_state_vmc 或 settings.backend=dmrg/itensor/vmc/netket 一律返回 `backend-not-connected: <solver_id>` |
+| 量子 ED | task=quantum_low_energy：普通自旋可指定已支持的守恒扇区；保留能级走 retained-local-ed-python，不从局域维数推断 spin。保留能级 Hilbert 维数不超过 1024 时稠密对角化，更大时用 matrix-free ARPACK；默认维数上限 262144，硬上限 4194304，还需通过内存预检 |
+| 其它量子后端 | 普通自旋已有 FTLM/TPQ，以及依赖环境的 ITensor DMRG、NetKet VMC 接口；这些接口尚不支持一般 retained-local onsite/pair 算符。一般保留能级的有限温、DMRG/VMC 和 QMC 仍待接通 |
 | 显式指定其它后端 | 除上述已接通路由外，未连接到此入口的请求返回 backend-not-connected，适配层不自动替换后端 |
 
 矩阵单位基的对称作用用 dimension² × dimension² 的显式 symmetry_actions 表示；它对局域算符矩阵按 row-major 的 (bra,ket) 索引作用。pair_matrix 存储为 (left_bra,right_bra;left_ket,right_ket)，换端是交换两个 Hilbert 因子，不是 Hermitian 转置。
 
 历史接口也用 pair_matrix 名称存储算符基上的系数张量。规范化会记录 coefficient_representation，区分 full_pair_operator 与 operator_coefficient_tensor；只有前者进入新的保留能级求解器。原有系数张量的对称变换语义保持兼容。
+
+保留能级量子动作示例：
+
+~~~json
+{
+  "action_id": "retained-ed",
+  "type": "calculate",
+  "task": "quantum_low_energy",
+  "reason": "在指定有限周期簇上直接求解完整局域算符。",
+  "settings": {
+    "supercell_shape": [2, 2, 1],
+    "eigenvalues": 4,
+    "boundary": "periodic",
+    "observables": ["gaps", "entanglement", "local_density_matrices"]
+  }
+}
+~~~
+
+supercell_shape 按实际键连接选择；上例适合方格模型，不能让一条键的两端映到同一 Hilbert 因子。只支持周期边界、同一局域维数和完整的一体/二体算符。自旋与动量扇区、物理关联函数和动态谱不会由局域维数自动推断，不支持的请求在 worker 启动前拒绝。默认纠缠切分为站点序列的前一半，可用 entanglement_cut 指定非空真子集；站点按 cell-major (x,y,z) 后 basis-site 排列。简并基态的密度矩阵与纠缠描述返回的一个纯态，不是简并系综。结果保存本征残差、正交误差、各 canonical term 的周期实例数和工作内存估计。
+
+自动推导结构对称性时同时验证 onsite 与键矩阵；输入已经显式声明的非平凡对称操作仍必须通过完整 Hamiltonian 的严格检查。预检和 worker 使用同一个有效内存上限，即 action.settings.max_memory_mb 与任务 budget.max_memory_mb 中较小者；未指定动作上限时继承任务预算。
 
 MC 接口保留温度、误差、相关时间和有效样本数。已有采样器没有证实平衡性，因此单次 MC 输出为 inconclusive，不能据此宣布临界温度或临界指数。有限簇量子谱要求有限 Hilbert 空间、内存上限与本征残差；周期映像落到同一个自旋的量子配置会明确拒绝。
 

@@ -104,9 +104,18 @@ def capability_for(model, task, settings):
     families = {t["operator_family"] for t in terms}
     if task in _QUANTUM_TASKS:
         if spaces and spaces.issubset({"complex_projective_space"}):
+            if task == "quantum_low_energy":
+                from quantum.retained_ed import prepare_retained_ed
+                try:
+                    prepare_retained_ed(model, settings)
+                except (ValueError, TypeError, KeyError, OverflowError) as exc:
+                    return {"status": "unsupported", "blocker": str(exc)}
+                capability = next(cap for cap in registered_research_solver_capabilities()
+                                  if cap["solver_id"] == "retained-local-ed-python")
+                return {"status": "supported", **capability}
             return {"status": "unsupported",
-                    "blocker": ("quantum route for retained local multiplets is not connected; "
-                                "classical CP^(N-1) solvers remain available")}
+                    "blocker": ("quantum thermodynamics for retained local multiplets is not connected; "
+                                "quantum_low_energy and classical CP^(N-1) solvers remain available")}
         decision = quantum_method_stage_decision(model, settings)
         if decision["status"] != "ok":
             blocker = decision.get("blocker") or decision.get("question", {}).get("id")
@@ -386,6 +395,10 @@ def run_calculation(inputs):
         raw = _sunny_thermodynamics_run(model, settings, reference)
     elif solver == "retained-local-python":
         raw = _retained_run(model, task, settings, reference)
+    elif solver == "retained-local-ed-python":
+        from quantum.retained_ed import solve_retained_low_energy
+        calculation = solve_retained_low_energy(model, settings)
+        raw = {"status": calculation["status"], "calculation": calculation}
     else:
         from three_dimensional.workflow import run_three_dimensional_workflow
         if reference:
@@ -489,11 +502,14 @@ def run_calculation(inputs):
         scopes.append("Exact finite-cluster eigenpairs in the reported symmetry sector; "
                       "no thermodynamic-limit or infinite-lattice claim.")
         if calculation.get("observables"):
-            validate_observables_block(calculation["observables"], backend="ed-sparse-sector")
+            backend = "ed-retained-local" if solver == "retained-local-ed-python" else "ed-sparse-sector"
+            validate_observables_block(calculation["observables"], backend=backend)
             scopes.append("Observables follow observables/v1 on the primary-sector ground state.")
         suggestions.append({"type": "calculate", "task": task,
-                            "reason": "Compare larger commensurate clusters or add compare_sectors "
-                                      "for cross-sector gaps before extending claims.",
+                            "reason": ("Compare larger commensurate retained-local clusters before extending claims."
+                                       if solver == "retained-local-ed-python" else
+                                       "Compare larger commensurate clusters or add compare_sectors "
+                                       "for cross-sector gaps before extending claims."),
                             "requires_agent_choice": True})
     if task == "fourier_exchange_spectrum" and status == "ok":
         scientific = "diagnostic_only"

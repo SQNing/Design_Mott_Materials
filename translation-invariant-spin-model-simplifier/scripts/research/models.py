@@ -36,6 +36,8 @@ def load_source(request):
 def source_term_count(source):
     if isinstance(source.get("terms"), list):
         return len(source["terms"])
+    if source.get("schema_version") == 1 and source.get("model_bond_label") == "cpn_pair_model":
+        return len(source.get("onsite_terms", [])) + len(source.get("bond_terms", []))
     attachments = source.get("term_attachments", {})
     return sum(len(attachments.get(key, [])) for key in ("site_terms", "bond_terms", "higher_body_terms"))
 
@@ -103,6 +105,10 @@ def prepare_model(source, request, root, version):
             model = deepcopy(model["model"])
             model["effective_model_provenance"] = effective_provenance
             model["effective_model_uncertainty"] = effective_uncertainty
+        elif model.get("schema_version") == 1 and model.get("model_bond_label") == "cpn_pair_model":
+            from common.cpn_pair_model import normalize_cpn_pair_model, validate_cpn_pair_model
+            validate_cpn_pair_model(model)
+            model = normalize_cpn_pair_model(model)
         elif model.get("schema_version") not in {"lattice-term-contract/v1", "canonical-hamiltonian/v1"}:
             from input.normalize_input import normalize_input
             model = normalize_input(model)

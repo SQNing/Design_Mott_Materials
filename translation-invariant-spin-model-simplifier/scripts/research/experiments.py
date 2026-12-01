@@ -24,15 +24,15 @@ def cached_result(path, fingerprint, identity):
 def make_job(root, case, role, model, task, settings, identity, memory, reference_fingerprint=None):
     from research.adapters import capability_for
     import math
-    cap = capability_for(model["model"], task, settings)
-    if cap["status"] != "supported":
-        raise ValueError(role + " experiment unsupported: " + cap["blocker"])
     solver_settings = deepcopy(settings)
     requested = solver_settings.get("max_memory_mb", memory)
     if (isinstance(requested, bool) or not isinstance(requested, (int, float)) or
             not math.isfinite(requested) or requested <= 0):
         raise ValueError("max_memory_mb must be positive and finite")
     solver_settings["max_memory_mb"] = min(float(requested), memory)
+    cap = capability_for(model["model"], task, solver_settings)
+    if cap["status"] != "supported":
+        raise ValueError(role + " experiment unsupported: " + cap["blocker"])
     fingerprint = digest({"model_id": model["model_id"], "task": task, "settings": solver_settings,
                           "reference": reference_fingerprint, "code_identity": identity})
     cache = str(Path(root) / "validation-cache" / (fingerprint + ".json"))

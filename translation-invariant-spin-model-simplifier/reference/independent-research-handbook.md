@@ -53,7 +53,9 @@ Useful tasks:
 - `classical_ground_state`: classical fixed-length reference.
 - `spin_wave_spectrum`: requires `reference_result` from a usable classical
   ground state.
-- `quantum_low_energy`: ED for small Hilbert spaces, with sector controls.
+- `quantum_low_energy`: ED for finite Hilbert spaces. Ordinary spin models have
+  sector controls; general retained-local onsite/pair matrices use the full
+  periodic Hilbert space without inferring a spin or conserved charge.
 - `quantum_thermodynamics`: FTLM/TPQ where connected.
 - `quantum_ground_state_dmrg`: 1D chains and 2D strip geometry only.
 - `quantum_ground_state_vmc`: variational upper bound; expect an energy above

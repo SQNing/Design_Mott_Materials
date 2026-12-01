@@ -1,6 +1,6 @@
 # spinforge
 
-This repository currently includes the Codex skill [`translation-invariant-spin-model-simplifier`](translation-invariant-spin-model-simplifier), which simplifies periodic spin Hamiltonians and prepares them for classical and linear-spin-wave analysis.
+This repository includes the Codex skill [`translation-invariant-spin-model-simplifier`](translation-invariant-spin-model-simplifier), which normalizes periodic spin and retained-local Hamiltonians and connects them to classical, spin-wave and finite-cluster quantum solvers.
 
 Current classical-stage highlights:
 
@@ -23,6 +23,66 @@ For the pseudospin-orbital route, the internal target contract is now the canoni
 - two-site bond operators are always `N^2 x N^2` matrices on the site-local tensor-product space
 - legacy `VR_hr.dat` / `many_body_hr` files are adapter formats into that canonical payload, not the
   conceptual model definition
+
+## Quantum ED from a dft2model export
+
+The research workflow accepts dft2model's `effective_model.json` directly as a
+`cpn_pair_model` source. The `quantum_low_energy` task solves its complete complex
+Hermitian onsite and pair operators in the retained local basis. It supports
+multiple basis sites with a common local dimension and preserves periodic bond
+multiplicities, tensor-factor order, onsite offsets and the input energy unit.
+It does not infer a spin representation from the number of retained levels.
+
+For example, save this as `request.json`, replacing the source path:
+
+```json
+{
+  "question": "Compute the finite-periodic-cluster low-energy spectrum.",
+  "source": {"kind": "model_file", "path": "/path/to/effective_model.json"},
+  "requested_tasks": ["quantum_low_energy"],
+  "budget": {"max_memory_mb": 2048}
+}
+```
+
+Save the calculation as `action.json`:
+
+```json
+{
+  "action_id": "retained-ed",
+  "type": "calculate",
+  "task": "quantum_low_energy",
+  "reason": "Solve the full exported operators on an explicit finite cluster.",
+  "settings": {
+    "supercell_shape": [2, 2, 1],
+    "eigenvalues": 4,
+    "boundary": "periodic",
+    "observables": ["gaps", "entanglement", "local_density_matrices"]
+  }
+}
+```
+
+Run from `translation-invariant-spin-model-simplifier`:
+
+```bash
+python scripts/cli/research_workflow.py prepare --request request.json --run-dir RUN
+python scripts/cli/research_workflow.py step --run-dir RUN --action action.json --wait
+python scripts/cli/research_workflow.py report --run-dir RUN --output-dir REPORT
+```
+
+Choose the cluster for the supplied model: the example shape is suitable for
+the square-lattice example; any pair whose periodic images collapse onto one
+site is rejected. The default Hilbert-dimension cap is 262144, the hard cap is
+4194304, and workspace must also fit the configured memory budget. Dimensions
+up to 1024 use dense diagonalization; larger nonscalar models use matrix-free
+ARPACK with residual and orthogonality checks. Degenerate-state observables
+refer to one returned pure state. Physical spin correlations, charge/momentum
+sectors, dynamics, finite-temperature solvers and DMRG/VMC for general retained
+operators are not yet connected to this route. QMC is not implemented.
+
+See [the research workflow](translation-invariant-spin-model-simplifier/reference/research-workflow.md)
+for the complete request, recovery and reporting protocol. The original
+`wannier90_hr.dat` is consumed by dft2model; spinforge consumes the resulting
+many-body model, not the single-particle hopping file as an interaction model.
 
 ## Quick Install
 

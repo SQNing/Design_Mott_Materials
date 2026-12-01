@@ -154,8 +154,9 @@ def test_declaring_both_readings_of_a_bond_would_double_the_energy():
     one_way = compile_canonical_hamiltonian(normalize_cpn_pair_model(_declared(EXPORT)))
     two_way = compile_canonical_hamiltonian(normalize_cpn_pair_model(both))
 
-    assert len(one_way["terms"]) == 2
-    assert len(two_way["terms"]) == 4
+    assert len(one_way["terms"]) == 3  # two bonds and the explicit onsite term
+    assert len(two_way["terms"]) == 5
+    assert sum(t["operator_family"] == "local_operator_matrix" for t in one_way["terms"]) == 1
 
 
 def test_full_star_and_declaration_certify_the_square_lattice_group():
@@ -173,6 +174,7 @@ def test_complex_entries_in_the_dft2mott_encoding_survive_the_compiler():
     payload["bond_terms"][0]["pair_matrix"][0][0] = {"kind": "complex", "re": 1.0, "im": 0.5}
 
     canonical = compile_canonical_hamiltonian(normalize_cpn_pair_model(payload))
-    coefficient = canonical["terms"][0]["coefficient"]
+    coefficient = next(term["coefficient"] for term in canonical["terms"]
+                       if term["term_ref"] == "term:retained_pair_0")
 
     assert complex(coefficient[0][0]) == 1.0 + 0.5j

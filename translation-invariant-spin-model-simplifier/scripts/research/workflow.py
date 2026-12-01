@@ -288,6 +288,13 @@ def _launch(root, state, action):
                         scientific_status=state["model"]["status"])
     model = read_json(Path(state["model"]["directory"]) / "solver_model.json")
     task = task_name(action.get("task"))
+    budget = view["budget"]
+    settings = deepcopy(action.get("settings", {}))
+    if not isinstance(settings, dict):
+        raise ValueError("settings must be an object")
+    settings["max_memory_mb"] = min(float(settings.get("max_memory_mb", budget["max_memory_mb"])),
+                                    budget["max_memory_mb"])
+    requested_timeout = settings.pop("wall_time_seconds", budget["max_wall_time_seconds"])
     # Scope the identity to the code groups this task actually executes so
     # caches and references survive edits to unrelated solver backends.
     identity = code_identity(groups=task_code_groups(task))
@@ -301,7 +308,7 @@ def _launch(root, state, action):
         comparison = prepare_mechanism_test(root, state, action, identity)
         capability = {"status": "supported", "solver_id": "mechanism-response"}
     else:
-        capability = capability_for(model, task, action.get("settings", {}))
+        capability = capability_for(model, task, settings)
     if capability["status"] != "supported":
         return _blocked(root, state, action, capability["blocker"], scientific_status="unsupported")
     reference = None
@@ -337,19 +344,13 @@ def _launch(root, state, action):
     if registry_candidate:
         result, source_run = registry_candidate
         return _reuse_result(root, state, action, result, source=source_run)
-    budget = view["budget"]
     planned_runs = comparison["planned_solver_runs"] if comparison else 1
     if view["solver_runs"] + planned_runs > budget["max_solver_runs"]:
         return _blocked(root, state, action, "solver-run-budget-exhausted")
     remaining = budget["max_wall_time_seconds"] - view["compute_seconds"]
     if remaining <= 0:
         return _blocked(root, state, action, "wall-time-budget-exhausted")
-    settings = deepcopy(action.get("settings", {}))
-    if not isinstance(settings, dict):
-        raise ValueError("settings must be an object")
-    settings["max_memory_mb"] = min(float(settings.get("max_memory_mb", budget["max_memory_mb"])),
-                                    budget["max_memory_mb"])
-    timeout = min(float(settings.pop("wall_time_seconds", remaining)), remaining)
+    timeout = min(float(requested_timeout), remaining)
     if timeout <= 0:
         raise ValueError("wall_time_seconds must be positive")
     directory = root / "steps" / action["action_id"]

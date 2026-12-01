@@ -730,6 +730,33 @@ def _operation_preserves_terms(operation, action, term_index, basis_positions):
     return True
 
 
+def _onsite_term_index(payload):
+    """Sum all declared onsite matrices at each site for symmetry checking."""
+    index = {}
+    for term in payload.get("onsite_terms", []):
+        site = term["site"]
+        matrix = _numeric_matrix(term["payload"]["matrix"])
+        index[site] = index[site] + matrix if site in index else matrix
+    return index
+
+
+def _operation_preserves_onsite_terms(operation, action, term_index, basis_positions):
+    import numpy
+
+    for site, matrix in term_index.items():
+        image = _resolve_basis_position(
+            _fractional_image(basis_positions[site], operation["rotation"], operation["translation"]),
+            basis_positions,
+        )
+        if image is None:
+            return False
+        transformed = numpy.asarray(action, dtype=complex) @ matrix.reshape(-1)
+        partner = term_index.get(image[0], numpy.zeros_like(matrix))
+        if not _matrices_match(transformed.reshape(matrix.shape).tolist(), partner.tolist()):
+            return False
+    return True
+
+
 def _structure_field(payload, name):
     structure = payload.get("structure")
     if not isinstance(structure, dict):
@@ -903,8 +930,27 @@ def _lattice_structure_from_bond_terms(bond_terms, payload):
 
 def _term_attachments_from_bond_terms(payload):
     local_basis_refs = ["basis:retained_local", "basis:retained_local"]
+    site_terms = []
     bond_terms = []
     candidate_terms = []
+    for index, term in enumerate(list(payload.get("onsite_terms") or [])):
+        if term.get("kind") != "local_operator_matrix":
+            raise ValueError("unsupported-onsite-term-kind")
+        site = term.get("site")
+        if isinstance(site, bool) or not isinstance(site, int) or not 0 <= site < _magnetic_site_count(payload):
+            raise ValueError("onsite-term-site-outside-declared-structure")
+        attachment = {
+            "term_ref": f"term:retained_onsite_{index}",
+            "cluster": [{"site": site, "translation": [0, 0, 0]}],
+            "attach_to": {"kind": "explicit_cluster", "orientation": "explicit"},
+            "operator_basis_ref": "op_basis:retained_local_matrix",
+            "operator_channel": "local_operator_matrix",
+            "payload": {"kind": "local_operator_matrix",
+                        "matrix": _structured_pair_matrix(term.get("payload", {}).get("matrix"))},
+            "provenance": {"entry_refs": list(term.get("entry_refs") or [])},
+        }
+        site_terms.append(attachment)
+        candidate_terms.append(deepcopy(attachment))
     for index, term in enumerate(list(payload.get("bond_terms") or [])):
         term_ref = f"term:retained_pair_{index}"
         orbit_ref = _orbit_ref_for_bond_term(index)
@@ -936,10 +982,10 @@ def _term_attachments_from_bond_terms(payload):
         }
         bond_terms.append(attachment)
         candidate_terms.append(deepcopy(attachment))
-    term_refs = [term["term_ref"] for term in bond_terms]
+    term_refs = [term["term_ref"] for term in site_terms + bond_terms]
     orbit_refs = [term["attach_to"]["orbit_ref"] for term in bond_terms]
     return {
-        "site_terms": [],
+        "site_terms": site_terms,
         "bond_terms": bond_terms,
         "higher_body_terms": [],
         "candidate_terms": candidate_terms,
@@ -951,7 +997,7 @@ def _term_attachments_from_bond_terms(payload):
                 "bond_orbit_refs": orbit_refs,
             }
         ]
-        if bond_terms
+        if term_refs
         else [],
     }
 
@@ -961,9 +1007,9 @@ def _derived_symmetry(payload):
 
     The crystal group is only a candidate set: a CPN payload may describe a
     magnetic order, an anisotropic exchange model, or a bond subset that breaks
-    part of it. Every candidate is therefore verified against the declared bond
-    terms, with the local action its retained space implies, and the identity is
-    the floor.
+    part of it. Every candidate is therefore verified against the declared
+    onsite and bond terms, with the local action its retained space implies,
+    and the identity is the floor.
     """
     candidates = _space_group_operations(payload)
     if len(candidates) <= 1:
@@ -973,13 +1019,15 @@ def _derived_symmetry(payload):
         return []
     positions = _magnetic_positions(payload)
     term_index = _bond_term_index(payload)
-    if not positions or not term_index:
+    onsite_index = _onsite_term_index(payload)
+    if not positions or not (term_index or onsite_index):
         return []
     verified = [
         (operation, action)
         for operation, action in zip(candidates, actions)
         if action is not None
         and _operation_preserves_terms(operation, action, term_index, positions)
+        and _operation_preserves_onsite_terms(operation, action, onsite_index, positions)
     ]
     if len(verified) <= 1:
         return []
@@ -1053,6 +1101,8 @@ def _resolved_symmetry_contract(payload):
 def _attach_lattice_term_contract(normalized):
     bond_terms = list(normalized.get("bond_terms") or [])
     normalized["schema_version"] = "lattice-term-contract/v1"
+    # Validate term supports before symmetry derivation indexes site positions.
+    normalized["term_attachments"] = _term_attachments_from_bond_terms(normalized)
     symmetry, symmetry_actions, synthesis = _resolved_symmetry_contract(
         normalized
     )
@@ -1064,7 +1114,6 @@ def _attach_lattice_term_contract(normalized):
     normalized["lattice_structure"] = _lattice_structure_from_bond_terms(
         bond_terms, normalized
     )
-    normalized["term_attachments"] = _term_attachments_from_bond_terms(normalized)
     normalized["solver_request"] = {
         "task": "classical_ground_state",
         "preferred_methods": ["auto"],
@@ -1080,6 +1129,8 @@ def _attach_lattice_term_contract(normalized):
     }
     normalized.setdefault("parameters", {})
     normalized.setdefault("provenance", {})
+    if normalized.get("energy_unit"):
+        normalized.setdefault("units", {"energy": normalized["energy_unit"]})
     return normalized
 
 
@@ -1144,7 +1195,7 @@ def validate_cpn_pair_model(payload):
         if not isinstance(term, dict):
             raise ValueError("onsite-term-must-be-dict")
         if term.get("kind") != "local_operator_matrix":
-            continue
+            raise ValueError("unsupported-onsite-term-kind")
         matrix = term.get("payload", {}).get("matrix")
         _validate_serialized_matrix(
             matrix,
