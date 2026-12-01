@@ -1,0 +1,222 @@
+FFFFFF.F.FF.FF                                                           [100%]
+=================================== FAILURES ===================================
+_ test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature[onsite-2] _
+
+dimension = 2, kind = 'onsite'
+
+    @pytest.mark.parametrize('dimension',[2,3,4])
+    @pytest.mark.parametrize('kind',['onsite','pair'])
+    def test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature(dimension,kind):
+        from lswt.python_glswt_driver import run_python_glswt_driver
+        rng=np.random.default_rng(73);ray=rng.normal(size=dimension)+1j*rng.normal(size=dimension)
+        matrix=np.eye(dimension if kind=='onsite' else dimension**2)
+        result=run_python_glswt_driver(local_payload(dimension,ray,[matrix],kind))
+>       assert result['status']=='ok',result
+E       AssertionError: {'backend': {'implementation': 'local-frame-quadratic-expansion', 'name': 'python-glswt'}, 'classical_reference': {}, ...: [1.420228866726892e-29, 1.420228866726892e-29], ...}, 'omega': 3.3306690738754696e-16, 'q': [0.173, 0.0, 0.0]}], ...}
+E       assert 'inconclusive' == 'ok'
+E         
+E         - ok
+E         + inconclusive
+
+tests/test_semidefinite_bosonic_spectrum.py:140: AssertionError
+_ test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature[onsite-3] _
+
+dimension = 3, kind = 'onsite'
+
+    @pytest.mark.parametrize('dimension',[2,3,4])
+    @pytest.mark.parametrize('kind',['onsite','pair'])
+    def test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature(dimension,kind):
+        from lswt.python_glswt_driver import run_python_glswt_driver
+        rng=np.random.default_rng(73);ray=rng.normal(size=dimension)+1j*rng.normal(size=dimension)
+        matrix=np.eye(dimension if kind=='onsite' else dimension**2)
+        result=run_python_glswt_driver(local_payload(dimension,ray,[matrix],kind))
+>       assert result['status']=='ok',result
+E       AssertionError: {'backend': {'implementation': 'local-frame-quadratic-expansion', 'name': 'python-glswt'}, 'classical_reference': {}, ..., 1.6424987136541758e-30, 1.6424987136541758e-30], ...}, 'omega': 7.542278121523849e-18, 'q': [0.173, 0.0, 0.0]}], ...}
+E       assert 'inconclusive' == 'ok'
+E         
+E         - ok
+E         + inconclusive
+
+tests/test_semidefinite_bosonic_spectrum.py:140: AssertionError
+_ test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature[onsite-4] _
+
+dimension = 4, kind = 'onsite'
+
+    @pytest.mark.parametrize('dimension',[2,3,4])
+    @pytest.mark.parametrize('kind',['onsite','pair'])
+    def test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature(dimension,kind):
+        from lswt.python_glswt_driver import run_python_glswt_driver
+        rng=np.random.default_rng(73);ray=rng.normal(size=dimension)+1j*rng.normal(size=dimension)
+        matrix=np.eye(dimension if kind=='onsite' else dimension**2)
+        result=run_python_glswt_driver(local_payload(dimension,ray,[matrix],kind))
+>       assert result['status']=='ok',result
+E       AssertionError: {'backend': {'implementation': 'local-frame-quadratic-expansion', 'name': 'python-glswt'}, 'classical_reference': {}, ..., 2.4388632799337378e-29, 2.4388632799337378e-29], ...}, 'omega': 6.289758985183903e-17, 'q': [0.173, 0.0, 0.0]}], ...}
+E       assert 'inconclusive' == 'ok'
+E         
+E         - ok
+E         + inconclusive
+
+tests/test_semidefinite_bosonic_spectrum.py:140: AssertionError
+_ test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature[pair-2] _
+
+dimension = 2, kind = 'pair'
+
+    @pytest.mark.parametrize('dimension',[2,3,4])
+    @pytest.mark.parametrize('kind',['onsite','pair'])
+    def test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature(dimension,kind):
+        from lswt.python_glswt_driver import run_python_glswt_driver
+        rng=np.random.default_rng(73);ray=rng.normal(size=dimension)+1j*rng.normal(size=dimension)
+        matrix=np.eye(dimension if kind=='onsite' else dimension**2)
+        result=run_python_glswt_driver(local_payload(dimension,ray,[matrix],kind))
+>       assert result['status']=='ok',result
+E       AssertionError: {'backend': {'implementation': 'local-frame-quadratic-expansion', 'name': 'python-glswt'}, 'classical_reference': {}, ...': [3.169964978746384e-29, 3.169964978746384e-29], ...}, 'omega': 4.440892098500624e-16, 'q': [0.173, 0.0, 0.0]}], ...}
+E       assert 'inconclusive' == 'ok'
+E         
+E         - ok
+E         + inconclusive
+
+tests/test_semidefinite_bosonic_spectrum.py:140: AssertionError
+_ test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature[pair-3] _
+
+dimension = 3, kind = 'pair'
+
+    @pytest.mark.parametrize('dimension',[2,3,4])
+    @pytest.mark.parametrize('kind',['onsite','pair'])
+    def test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature(dimension,kind):
+        from lswt.python_glswt_driver import run_python_glswt_driver
+        rng=np.random.default_rng(73);ray=rng.normal(size=dimension)+1j*rng.normal(size=dimension)
+        matrix=np.eye(dimension if kind=='onsite' else dimension**2)
+        result=run_python_glswt_driver(local_payload(dimension,ray,[matrix],kind))
+>       assert result['status']=='ok',result
+E       AssertionError: {'backend': {'implementation': 'local-frame-quadratic-expansion', 'name': 'python-glswt'}, 'classical_reference': {}, ..., 4.9819163729617024e-30, 4.916013496530906e-30], ...}, 'omega': 1.4802323983151667e-17, 'q': [0.173, 0.0, 0.0]}], ...}
+E       assert 'inconclusive' == 'ok'
+E         
+E         - ok
+E         + inconclusive
+
+tests/test_semidefinite_bosonic_spectrum.py:140: AssertionError
+_ test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature[pair-4] _
+
+dimension = 4, kind = 'pair'
+
+    @pytest.mark.parametrize('dimension',[2,3,4])
+    @pytest.mark.parametrize('kind',['onsite','pair'])
+    def test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature(dimension,kind):
+        from lswt.python_glswt_driver import run_python_glswt_driver
+        rng=np.random.default_rng(73);ray=rng.normal(size=dimension)+1j*rng.normal(size=dimension)
+        matrix=np.eye(dimension if kind=='onsite' else dimension**2)
+        result=run_python_glswt_driver(local_payload(dimension,ray,[matrix],kind))
+>       assert result['status']=='ok',result
+E       AssertionError: {'backend': {'implementation': 'local-frame-quadratic-expansion', 'name': 'python-glswt'}, 'classical_reference': {}, ...8, 5.322928755312001e-29, 5.313376231327762e-29], ...}, 'omega': 1.0223012617518469e-16, 'q': [0.173, 0.0, 0.0]}], ...}
+E       assert 'inconclusive' == 'ok'
+E         
+E         - ok
+E         + inconclusive
+
+tests/test_semidefinite_bosonic_spectrum.py:140: AssertionError
+_ test_cancelled_input_terms_preserve_their_pre_cancellation_error_history[1-pair] _
+
+kind = 'pair', seed = 1
+
+    @pytest.mark.parametrize('kind',['onsite','pair'])
+    @pytest.mark.parametrize('seed',[1,6])
+    def test_cancelled_input_terms_preserve_their_pre_cancellation_error_history(kind,seed):
+        from lswt.python_glswt_driver import run_python_glswt_driver
+        rng=np.random.default_rng(seed);ray=rng.normal(size=2)+1j*rng.normal(size=2)
+        x=np.array([[0.,1.],[1.,0.]]);z=np.diag([1.,-1.])
+        if kind=='pair':x=np.kron(x,x);z=np.kron(z,z)
+        result=run_python_glswt_driver(local_payload(2,ray,[x,z,-(x+z)],kind))
+>       assert result['status']=='ok',result
+E       AssertionError: {'backend': {'implementation': 'local-frame-quadratic-expansion', 'name': 'python-glswt'}, 'classical_reference': {}, ... [1.2269822529328702e-29, 1.2269063832334463e-29], ...}, 'omega': 7.507641277457558e-17, 'q': [0.173, 0.0, 0.0]}], ...}
+E       assert 'inconclusive' == 'ok'
+E         
+E         - ok
+E         + inconclusive
+
+tests/test_semidefinite_bosonic_spectrum.py:153: AssertionError
+_ test_cancelled_input_terms_preserve_their_pre_cancellation_error_history[6-pair] _
+
+kind = 'pair', seed = 6
+
+    @pytest.mark.parametrize('kind',['onsite','pair'])
+    @pytest.mark.parametrize('seed',[1,6])
+    def test_cancelled_input_terms_preserve_their_pre_cancellation_error_history(kind,seed):
+        from lswt.python_glswt_driver import run_python_glswt_driver
+        rng=np.random.default_rng(seed);ray=rng.normal(size=2)+1j*rng.normal(size=2)
+        x=np.array([[0.,1.],[1.,0.]]);z=np.diag([1.,-1.])
+        if kind=='pair':x=np.kron(x,x);z=np.kron(z,z)
+        result=run_python_glswt_driver(local_payload(2,ray,[x,z,-(x+z)],kind))
+>       assert result['status']=='ok',result
+E       AssertionError: {'backend': {'implementation': 'local-frame-quadratic-expansion', 'name': 'python-glswt'}, 'classical_reference': {}, ..._roundoff_bounds': [3.118028079148344e-29, 3.1625213365224253e-29], ...}, 'omega': None, 'q': [0.173, 0.0, 0.0]}], ...}
+E       assert 'inconclusive' == 'ok'
+E         
+E         - ok
+E         + inconclusive
+
+tests/test_semidefinite_bosonic_spectrum.py:153: AssertionError
+___ test_large_scalar_origin_does_not_erase_resolvable_offdiagonal_splitting ___
+
+    def test_large_scalar_origin_does_not_erase_resolvable_offdiagonal_splitting():
+        from lswt.python_glswt_driver import run_python_glswt_driver
+        matrix=np.array([[1e12,1e-12],[1e-12,1e12]])
+        result=run_python_glswt_driver(local_payload(2,[1.,-1.],[matrix],'onsite'))
+>       assert result['status']=='ok',result
+E       AssertionError: {'backend': {'implementation': 'local-frame-quadratic-expansion', 'name': 'python-glswt'}, 'classical_reference': {}, ...unds': [1.5612511283791264e-17, 1.5612511283791264e-17], ...}, 'omega': 0.0003662109375, 'q': [0.173, 0.0, 0.0]}], ...}
+E       assert 'inconclusive' == 'ok'
+E         
+E         - ok
+E         + inconclusive
+
+tests/test_semidefinite_bosonic_spectrum.py:161: AssertionError
+_ test_finite_extreme_scales_do_not_overflow_or_underflow_residual_norms[1e+200] _
+
+scale = 1e+200
+
+    @pytest.mark.parametrize('scale',[1e-200,1e200])
+    def test_finite_extreme_scales_do_not_overflow_or_underflow_residual_norms(scale):
+        rng=np.random.default_rng(129)
+        a=rng.normal(size=(4,4))+1j*rng.normal(size=(4,4));h=a.conj().T@a+np.eye(4)
+        reference=spectrum(h);result=spectrum(scale*h)
+        assert result['stable']
+>       np.testing.assert_allclose(np.array(result['bands'])/scale,reference['bands'],rtol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-12, atol=0
+E       
+E       Mismatched elements: 2 / 2 (100%)
+E       Mismatch at indices:
+E        [0]: 0.0 (ACTUAL), 3.4192877654914464 (DESIRED)
+E        [1]: 0.0 (ACTUAL), 11.087777945121257 (DESIRED)
+E       Max absolute difference among violations: 11.08777795
+E       Max relative difference among violations: 1.
+E        ACTUAL: array([0., 0.])
+E        DESIRED: array([ 3.419288, 11.087778])
+
+tests/test_semidefinite_bosonic_spectrum.py:171: AssertionError
+_____ test_nonfinite_intermediate_cannot_be_reported_as_stable_zero_modes ______
+
+    def test_nonfinite_intermediate_cannot_be_reported_as_stable_zero_modes():
+        with np.errstate(over='ignore',invalid='ignore'):
+>           with pytest.raises(ValueError,match='numerical range'):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_semidefinite_bosonic_spectrum.py:177: Failed
+=============================== warnings summary ===============================
+tests/test_semidefinite_bosonic_spectrum.py::test_finite_extreme_scales_do_not_overflow_or_underflow_residual_norms[1e+200]
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/numpy/linalg/_linalg.py:2804: RuntimeWarning: overflow encountered in multiply
+    s = (x.conj() * x).real
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature[onsite-2]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature[onsite-3]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature[onsite-4]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature[pair-2]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature[pair-3]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_scalar_identity_has_no_frame_dependent_gaps_or_negative_curvature[pair-4]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_cancelled_input_terms_preserve_their_pre_cancellation_error_history[1-pair]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_cancelled_input_terms_preserve_their_pre_cancellation_error_history[6-pair]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_large_scalar_origin_does_not_erase_resolvable_offdiagonal_splitting
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_finite_extreme_scales_do_not_overflow_or_underflow_residual_norms[1e+200]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_nonfinite_intermediate_cannot_be_reported_as_stable_zero_modes
+11 failed, 3 passed, 14 deselected, 1 warning in 0.40s

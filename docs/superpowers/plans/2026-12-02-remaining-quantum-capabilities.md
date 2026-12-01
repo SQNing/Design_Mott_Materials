@@ -53,7 +53,7 @@ TFIM, XX and AKLT periodic chains plus open XX N=20/40 all pass independent
 reference comparisons. Maximum per-site E/C/S error 5.62e-5. Independent review
 ready; all three findings closed. Evidence: docs/superpowers/validation/2026-12-02-thermal-mps/.
 
-## E4: GSWT zero modes (active)
+## E4: GSWT zero modes (complete)
 
 Reproduce the cubic-AF baseline failure. Diagnose the non-Hermitian dynamical
 matrix near Goldstone modes; use the Hermitian positive-semidefinite quadratic
@@ -63,6 +63,12 @@ Cover frequencies and spectral-weight consistency, rotated reference states,
 real unstable modes, zero-point quadrature, and the original public CLI test.
 Benchmark square/simple-cubic Heisenberg LSWT dispersion against analytic
 literature formulas, with the exact normalization and momentum folding stated.
+
+Accepted on studio2: 73 related tests; final square/cubic dispersion error
+6.22e-15 / 1.03e-14, same-mesh zero-point error <=1.67e-16, and finite-momentum
+transverse-weight error <=3.89e-16. Original cubic-AF CLI passes. Four independent
+review findings closed; ready within the local-ray scope. No tolerance increase
+or artificial gap. Evidence: docs/superpowers/validation/2026-12-02-gswt/.
 
 ## Evidence and integration
 

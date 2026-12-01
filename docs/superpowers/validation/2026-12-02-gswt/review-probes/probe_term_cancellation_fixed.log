@@ -1,0 +1,8 @@
+{"seed": 0, "status": "ok", "stationary": true, "minimum": -4.440892098500626e-16, "bounds": [4.344246575479082e-13, 4.344246575479082e-13], "bands": [0.0]}
+{"seed": 1, "status": "ok", "stationary": true, "minimum": 0.0, "bounds": [4.555278770309781e-13, 4.555278770309781e-13], "bands": [0.0]}
+{"seed": 2, "status": "ok", "stationary": true, "minimum": 2.220446049250313e-16, "bounds": [3.943000148997893e-13, 3.943000148997893e-13], "bands": [0.0]}
+{"seed": 3, "status": "ok", "stationary": true, "minimum": 0.0, "bounds": [5.774152013669504e-13, 5.774152013669504e-13], "bands": [0.0]}
+{"seed": 4, "status": "ok", "stationary": true, "minimum": 8.881784197001252e-16, "bounds": [4.909245400089722e-13, 4.909245400089722e-13], "bands": [0.0]}
+{"seed": 5, "status": "ok", "stationary": true, "minimum": 1.1102230246251565e-16, "bounds": [5.444880645265926e-13, 5.444880645265926e-13], "bands": [0.0]}
+{"seed": 6, "status": "ok", "stationary": true, "minimum": 0.0, "bounds": [5.534043658955021e-13, 5.534043658955021e-13], "bands": [0.0]}
+{"seed": 7, "status": "ok", "stationary": true, "minimum": 0.0, "bounds": [4.4607246685068633e-13, 4.4607246685068633e-13], "bands": [0.0]}

@@ -243,11 +243,30 @@ def _q_vector_to_internal_reciprocal_basis(payload, q_vector):
     return [float(value) for value in (transform @ np.array(q_vector, dtype=float))]
 
 
-def _block_add(mapping, key, value):
+def _block_add(mapping, key, value, *, error_mapping=None, roundoff=None):
+    if error_mapping is not None:
+        # Preserve each source contribution, including cancellation inside a
+        # real-space block before the Fourier sum sees that block.
+        added_error = np.asarray(roundoff, dtype=float) + 8 * np.finfo(float).eps * (
+            abs(mapping.get(key, 0.)) + abs(value))
+        error_mapping[key] = error_mapping.get(key, 0.) + added_error
     if key not in mapping:
         mapping[key] = np.array(value, dtype=complex)
     else:
         mapping[key] = mapping[key] + np.array(value, dtype=complex)
+
+
+def _without_scalar_origin(matrix):
+    """Remove an exact scalar operator before rotating a local matrix.
+
+    Keeping a large identity through frame contractions would inject its
+    roundoff into physically unrelated small excitation gaps.
+    """
+    centered = np.array(matrix, dtype=complex, copy=True)
+    origin = float(centered[0, 0].real)
+    diagonal = np.diag_indices_from(centered)
+    centered[diagonal] -= origin
+    return centered
 
 
 def _phase_factor_from_rule(rule, source_phase, target_phase):
@@ -307,6 +326,9 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
     normal_terms = {}
     hole_terms = {}
     pair_terms = {}
+    normal_error_terms = {}
+    hole_error_terms = {}
+    pair_error_terms = {}
 
     for source_cell in cells:
         for coupling in payload.get("pair_couplings", []):
@@ -338,11 +360,12 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
                 if isinstance(phase_by_site_cell, dict)
                 else 0.0
             )
-            rotated = _rotated_pair_tensor(
-                _deserialize_pair_matrix(coupling["pair_matrix"]),
-                source_frame,
-                target_frame,
-            )
+            centered_pair = _without_scalar_origin(_deserialize_pair_matrix(coupling["pair_matrix"]))
+            rotated = _rotated_pair_tensor(centered_pair, source_frame, target_frame)
+            # Absolute contraction before subtraction supplies an entrywise
+            # arithmetic scale; unrelated small blocks keep their own scale.
+            rotated_error = (64 * np.finfo(float).eps * (4 * local_dimension**2 + 1)
+                * _rotated_pair_tensor(abs(centered_pair), abs(source_frame), abs(target_frame)).real)
 
             e00 = complex(rotated[0, 0, 0, 0])
 
@@ -376,6 +399,8 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
                     source_phase,
                 )
                 * (rotated[1:, 1:, 0, 0] - e00 * identity),
+                error_mapping=normal_error_terms,
+                roundoff=rotated_error[1:, 1:, 0, 0] + rotated_error[0, 0, 0, 0] * identity.real,
             )
             _block_add(
                 hole_terms,
@@ -386,6 +411,8 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
                     source_phase,
                 )
                 * np.transpose(rotated[1:, 1:, 0, 0] - e00 * identity),
+                error_mapping=hole_error_terms,
+                roundoff=(rotated_error[1:, 1:, 0, 0] + rotated_error[0, 0, 0, 0] * identity.real).T,
             )
             _block_add(
                 normal_terms,
@@ -396,6 +423,8 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
                     target_phase,
                 )
                 * (rotated[0, 0, 1:, 1:] - e00 * identity),
+                error_mapping=normal_error_terms,
+                roundoff=rotated_error[0, 0, 1:, 1:] + rotated_error[0, 0, 0, 0] * identity.real,
             )
             _block_add(
                 hole_terms,
@@ -406,6 +435,8 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
                     target_phase,
                 )
                 * np.transpose(rotated[0, 0, 1:, 1:] - e00 * identity),
+                error_mapping=hole_error_terms,
+                roundoff=(rotated_error[0, 0, 1:, 1:] + rotated_error[0, 0, 0, 0] * identity.real).T,
             )
             normal_forward = rotated[1:, 0, 0, 1:]
             hole_forward = np.transpose(rotated[1:, 0, 0, 1:])
@@ -424,6 +455,7 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
                     target_phase,
                 )
                 * normal_forward,
+                error_mapping=normal_error_terms, roundoff=rotated_error[1:, 0, 0, 1:],
             )
             _block_add(
                 hole_terms,
@@ -434,6 +466,7 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
                     target_phase,
                 )
                 * hole_forward,
+                error_mapping=hole_error_terms, roundoff=rotated_error[1:, 0, 0, 1:].T,
             )
             _block_add(
                 normal_terms,
@@ -444,6 +477,7 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
                     source_phase,
                 )
                 * normal_backward,
+                error_mapping=normal_error_terms, roundoff=rotated_error[0, 1:, 1:, 0].T,
             )
             _block_add(
                 hole_terms,
@@ -454,6 +488,7 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
                     source_phase,
                 )
                 * hole_backward,
+                error_mapping=hole_error_terms, roundoff=rotated_error[0, 1:, 1:, 0],
             )
             _block_add(
                 pair_terms,
@@ -464,6 +499,7 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
                     target_phase,
                 )
                 * rotated[1:, 0, 1:, 0],
+                error_mapping=pair_error_terms, roundoff=rotated_error[1:, 0, 1:, 0],
             )
 
     for onsite_term in payload.get("onsite_terms", []):
@@ -475,6 +511,7 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
             raise ValueError(
                 f"onsite term matrix shape {onsite_matrix.shape} does not match local_dimension={local_dimension}"
             )
+        onsite_matrix = _without_scalar_origin(onsite_matrix)
         for cell in cells:
             mode_site = (cell, site)
             site_index = lookup[mode_site]
@@ -484,6 +521,9 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
             )
             frame = frames[mode_site]
             rotated_onsite = frame.conjugate().T @ onsite_matrix @ frame
+            rotated_error = (64 * np.finfo(float).eps * (2 * local_dimension + 1)
+                             * (abs(frame).T @ abs(onsite_matrix) @ abs(frame)))
+            quadratic_error = rotated_error[1:, 1:] + rotated_error[0, 0] * identity.real
             e00 = complex(rotated_onsite[0, 0])
             phase = (phase_by_site_cell or {}).get(mode_site, 0.)
             linear_dag[site_index] += rotated_onsite[1:, 0] * _phase_factor_from_rule(
@@ -494,11 +534,13 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
                 normal_terms,
                 (site_index, site_index, (0, 0, 0)),
                 rotated_onsite[1:, 1:] - e00 * identity,
+                error_mapping=normal_error_terms, roundoff=quadratic_error,
             )
             _block_add(
                 hole_terms,
                 (site_index, site_index, (0, 0, 0)),
                 np.transpose(rotated_onsite[1:, 1:] - e00 * identity),
+                error_mapping=hole_error_terms, roundoff=quadratic_error.T,
             )
 
     return {
@@ -512,6 +554,9 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
         "normal_terms": normal_terms,
         "hole_terms": hole_terms,
         "pair_terms": pair_terms,
+        "normal_error_terms": normal_error_terms,
+        "hole_error_terms": hole_error_terms,
+        "pair_error_terms": pair_error_terms,
         "frames": frames,
         "rotating_frame": rotating_frame,
     }
@@ -557,6 +602,32 @@ def _sigma3_metric(mode_count):
     identity = np.eye(mode_count, dtype=complex)
     zeros = np.zeros((mode_count, mode_count), dtype=complex)
     return np.block([[identity, zeros], [zeros, -identity]])
+
+
+def _k_hessian_roundoff(terms):
+    """Entrywise Fourier-sum cancellation scale, independent of momentum.
+
+    A numerically cancelled diagonal can be much smaller than the real-space
+    contributions that formed it. Keep that arithmetic history without using
+    the largest interaction elsewhere to erase a small independent block.
+    """
+    e=int(terms['excited_dimension']);m=int(terms['mode_site_count'])*e
+    errors=[]
+    for name in ('normal_terms','pair_terms','hole_terms'):
+        magnitude=np.zeros((m,m));count=np.zeros((m,m));source_error=np.zeros((m,m))
+        for key,block in terms.get(name,{}).items():
+            source,target,_=key
+            row=slice(source*e,(source+1)*e);col=slice(target*e,(target+1)*e)
+            magnitude[row,col]+=abs(block);count[row,col]+=(abs(block)>0)
+            error=terms.get(name.replace('_terms','_error_terms'),{}).get(key,np.zeros_like(block.real))
+            source_error[row,col]+=error
+            if name=='pair_terms':
+                magnitude[col,row]+=abs(block.T);count[col,row]+=(abs(block.T)>0)
+                source_error[col,row]+=error.T
+        error=source_error+64*np.finfo(float).eps*np.maximum(1,count)*magnitude
+        errors.append(error if name=='pair_terms' else (error+error.T)/2)
+    normal,pair,hole=errors
+    return np.block([[normal,pair],[pair.T,hole]])
 
 
 def _bdg_hamiltonian_from_blocks(normal, pair, hole=None):
@@ -846,12 +917,15 @@ def _quadratic_terms(payload):
 
 
 def _solve_local_rays_python_glswt(payload, *, stationarity_tolerance=1e-8, eigenvalue_tolerance=1e-8):
+    from lswt.semidefinite_spectrum import bosonic_spectrum
     terms = _quadratic_terms(payload)
+    assembly_error = _k_hessian_roundoff(terms)
     mode_count = int(terms["mode_site_count"] * terms["excited_dimension"])
     dispersion = []
     max_antihermitian_norm = 0.0
     max_pair_asymmetry_norm = 0.0
     max_complex_eigenvalue_count = 0
+    all_positive_semidefinite = True
 
     for raw_q_vector in payload.get("q_path", []):
         raw_q_vector = [float(value) for value in raw_q_vector]
@@ -866,20 +940,20 @@ def _solve_local_rays_python_glswt(payload, *, stationarity_tolerance=1e-8, eige
             float(np.linalg.norm(pair - pair.T)),
         )
 
-        dynamical_matrix = _dynamical_matrix_from_blocks(normal, pair, hole=hole)
-        eigenvalues, eigenvectors = np.linalg.eig(dynamical_matrix)
+        numerical = bosonic_spectrum(_bdg_hamiltonian_from_blocks(normal,pair,hole),
+            stability_tolerance=eigenvalue_tolerance,assembly_error=assembly_error)
+        all_positive_semidefinite &= numerical['stable']
         max_complex_eigenvalue_count = max(
             max_complex_eigenvalue_count,
-            int(sum(abs(float(np.imag(value))) > eigenvalue_tolerance for value in eigenvalues)),
+            numerical['complex_eigenvalue_count'],
         )
-        bands, _modes = _bdg_modes_from_eigen(
-            eigenvalues, eigenvectors, mode_count, tolerance=eigenvalue_tolerance
-        )
+        bands = numerical['bands']
         dispersion.append(
             {
                 "q": raw_q_vector,
                 "bands": bands,
                 "omega": float(min(bands)) if bands else None,
+                "numerical_diagnostics": numerical,
             }
         )
 
@@ -888,7 +962,7 @@ def _solve_local_rays_python_glswt(payload, *, stationarity_tolerance=1e-8, eige
     quadratic_phase_dressing_consistency = terms.get("quadratic_phase_dressing_consistency")
     rotating_frame_metadata_phase_sample_cross_check = terms.get("rotating_frame_metadata_phase_sample_cross_check")
     return {
-        "status": "ok",
+        "status": "ok" if all_positive_semidefinite and stationarity["is_stationary"] else "inconclusive",
         "backend": {"name": "python-glswt", "implementation": "local-frame-quadratic-expansion"},
         "payload_kind": str(payload.get("payload_kind", "python_glswt_local_rays")),
         "dispersion": dispersion,
@@ -903,6 +977,7 @@ def _solve_local_rays_python_glswt(payload, *, stationarity_tolerance=1e-8, eige
                 "max_A_antihermitian_norm": max_antihermitian_norm,
                 "max_B_asymmetry_norm": max_pair_asymmetry_norm,
                 "max_complex_eigenvalue_count": int(max_complex_eigenvalue_count),
+                "all_hessian_positive_semidefinite":bool(all_positive_semidefinite),
             },
             **({"quadratic_phase_dressing": quadratic_phase_dressing} if isinstance(quadratic_phase_dressing, dict) else {}),
             **(

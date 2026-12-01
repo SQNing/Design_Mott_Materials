@@ -327,8 +327,7 @@ def _retained_run(model, task, settings, reference):
             "Size convergence remains separate from stationarity."]
     else:
         from lswt.build_python_glswt_payload import build_python_glswt_payload
-        from lswt.python_glswt_solver import (solve_python_glswt, _quadratic_terms,
-                                            _assemble_k_blocks, _bdg_hamiltonian_from_blocks)
+        from lswt.python_glswt_solver import solve_python_glswt
         classical = reference["calculation"]["classical_state"]
         shape = classical["supercell_shape"]
         q = np.asarray(settings["reduced_momenta"], dtype=float)
@@ -343,18 +342,19 @@ def _retained_run(model, task, settings, reference):
         glswt = build_python_glswt_payload(payload, classical_state=classical)
         tolerance = float(settings.get("stability_tolerance", 1e-7))
         calculation = solve_python_glswt(glswt, stationarity_tolerance=tolerance, eigenvalue_tolerance=tolerance)
-        # Existing kernel diagnostics count complex modes but do not test positive
-        # quadratic energy. Check the same BdG Hessian used by the spin adapter.
-        terms = _quadratic_terms(glswt)
-        minimum = min(float(np.linalg.eigvalsh(_bdg_hamiltonian_from_blocks(
-            *_assemble_k_blocks(terms, point)))[0]) for point in glswt["q_path"])
+        # The shared kernel certifies curvature using arithmetic error bounds.
+        # Keep the unrounded minimum as a diagnostic, not a second absolute gate.
+        minimum = min(point["numerical_diagnostics"]["minimum_hessian_eigenvalue"]
+                      for point in calculation["dispersion"])
         d = calculation["diagnostics"]
         stable = (d["stationarity"]["is_stationary"] and
-                  d["bogoliubov"]["max_complex_eigenvalue_count"] == 0 and minimum >= -tolerance and
+                  d['bogoliubov']['all_hessian_positive_semidefinite'] and
+                  d["bogoliubov"]["max_complex_eigenvalue_count"] == 0 and
                   all(len(p["bands"]) == d["bogoliubov"]["mode_count"] for p in calculation["dispersion"]))
         calculation["status"] = "ok" if stable else "inconclusive"
         calculation["stability"] = {"is_stationary": d["stationarity"]["is_stationary"],
                                      "minimum_bdg_hessian_eigenvalue": minimum,
+                                     "all_hessian_positive_semidefinite": d["bogoliubov"]["all_hessian_positive_semidefinite"],
                                      "scope": "requested q points only"}
         calculation["supercell_shape"] = shape
         calculation["momentum_coordinates"] = "primitive-reciprocal-lattice-units"

@@ -1,7 +1,8 @@
 # dft2model / spinforge：求解能力与验证结果
 
 本轮先完成相互作用原子 Hamiltonian 的全谱和态分析，再完成晶格 ED 分块、
-DMRG/VMC 几何与扇区修正、通用有限温与抽样接口。每个计算阶段均已独立复核，
+DMRG/VMC 几何与扇区修正、一般局域混合对称、跨 sector 态性质、通用有限温与
+MPS 纯化及 GSWT 零模处理。每个计算阶段均已独立复核，
 并合并到各仓库的本地 `main`；数值验证全部在 `studio2` 运行，没有推送远端。
 
 ## 原子 ED 与晶格 ED
@@ -17,7 +18,7 @@ DMRG/VMC 几何与扇区修正、通用有限温与抽样接口。每个计算�
 | 原子本征态性质 | 期望、方差、守恒性、好量子数、简并消解、占据数、一体密度矩阵、块/完整本征矢及 Kramers 检查 | S/L/J 需实际基底中的物理矩阵；SOC/晶场破坏的量不能强行贴标签 |
 | 晶格全谱 | `eigenvalues: "all"`；可用 `eigenvalues_only: true` 只保存能量 | “完整”针对所选空间；单个 sector 的全谱不是所有 sector 的全谱 |
 | 晶格分块 | 显式整数守恒荷；站点置换及一般局域幺正矩阵生成的有限群；非阿贝尔 irrep 行 | 一般混合使用有资源预检的密集表示；不自动处理连续群 |
-| 晶格态分析 | 普通自旋的总自旋、磁化、平移及逐态性质；完整 retained-local 路径的显式物理算符、关联和密度矩阵 | 新 product-sector 路径目前输出 sector 标签和局域密度矩阵；额外物理算符、纠缠及跨 sector 动力学尚未接通 |
+| 晶格态分析 | 总自旋/磁化、显式物理算符的完整作用、方差、关联、密度矩阵、纠缠及指定 sector 之间的跃迁矩阵 | 量子数需守恒证书；跨 sector 输出离散 Lehmann 能量和权重，尚非通用跨 sector 时间演化/谱展宽 |
 
 没有固定 N 或 Hilbert 维数硬上限。内存预检在枚举、群投影、对角化及输出前执行；
 显式 `max_dimension` 是用户选择的限制。全谱的 dense 存储随块维数平方增长，
@@ -77,7 +78,7 @@ QuSpin 在本轮用作独立 benchmark。
 `basis_samples` 输出 Gibbs 密度矩阵在输入计算基中的构型抽样：exact 使用精确
 分布；TPQ 使用明确标记的估计分布，样本共享该分布的估计误差。MPS 则从近似纯化态
 测量物理基底，样本共享时间步和截断偏差。
-SSE 当前不输出完整基底概率、熵或自由能；要求这些量应选择 exact/TPQ。
+SSE 当前不输出完整基底概率、熵或自由能；要求这些量应选择 exact/TPQ/MPS。
 
 这实现了“完整有限 Hamiltonian 可以交给统一入口”，但不是普适高效地消除符号
 问题：TPQ 不要求正 Monte Carlo 权重，却仍保存随 Hilbert 维数增长的向量/Krylov
@@ -115,6 +116,7 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 | MPS 纯化开链 XX，N=20/40，beta=0..4 | 有限自由费米子解析热迹 | N40 每站点 E/C/S 最大误差 1.06e-6 / 3.25e-6 / 7.12e-6 |
 | 局域维数 2x3x2，带有序三体矩阵 | SciPy `expm` | E/C/基底概率最大误差 6.67e-16 |
 | 四站点 SSE，两个温度 | QuSpin 全谱热迹 | E/C 最大偏差 1.52 个标准误差 |
+| 方格 / 简单立方 S=1/2 AF Heisenberg，GSWT | 解析谐波色散、独立 BZ 积分及横向谱权重 | 色散最大误差 6.22e-15 / 1.03e-14；同网格零点能误差 ≤1.67e-16；谱权重误差 ≤3.89e-16 |
 
 TPQ 案例使用 96 个随机相位向量、最多 100 个 Lanczos 向量；SSE 每个温度使用
 4 条链、2000 次预热及 12000 次生产扫描。这些误差条仅描述相应统计估计；单个种子
@@ -133,6 +135,10 @@ SrMnO3 输入验证 N=2/3/4 的 45/120/210 个态。
 | ED irrep / `9fb2c35` | [177 affected tests](superpowers/validation/2026-12-01-lattice-irrep-sectors/README.md) | [irrep benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/ed_irrep_benchmark.py) |
 | DMRG/VMC / `ec73b6c` | [45、58、25 项相关验收](superpowers/validation/2026-12-01-mps-vmc/README.md) | [geometry benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/mps_geometry_benchmark.py) |
 | 通用有限温 / `53dae93` | [173 passed、2 skipped、1 deselected](superpowers/validation/2026-12-01-generic-thermal/README.md) | [thermal benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/thermal_benchmark.py) |
+| 一般混合对称 / `37b3665` | [131 项相关验收](superpowers/validation/2026-12-02-mixed-symmetry/README.md) | [混合对称 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/mixed_symmetry_benchmark.py) |
+| 跨 sector 态性质 / `4b59139` | [130 项 + 3 live 验收](superpowers/validation/2026-12-02-cross-sector/README.md) | [跃迁 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/cross_sector_benchmark.py) |
+| 有限温 MPS / `4a16c81` | [48 项 + 4 live 控制](superpowers/validation/2026-12-02-thermal-mps/README.md) | [纯化 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/thermal_mps_benchmark.py) |
+| GSWT 零模 / 本次 phase | [回归、装配误差与文献模型](superpowers/validation/2026-12-02-gswt/README.md) | [GSWT benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/gswt_goldstone_benchmark.py) |
 
 这些测试集合有重叠，不能相加当成全仓库唯一测试数。DMRG 与 VMC 各跳过一个可选大
 benchmark；有限温跳过两个可选大 FTLM benchmark。默认数值接口没有因此设置尺寸
@@ -159,12 +165,21 @@ pytest 验收使用 Python 3.14.6；NetKet 测试使用其独立 Python 3.11 环
 有限温 MPS 的输入、原始三组细化结果及测试见
 [纯化验收记录](superpowers/validation/2026-12-02-thermal-mps/README.md)。
 
-## 已知的独立旧问题
+## GSWT 修复与仍需控制的误差
 
-原有 cubic-AF GSWT CLI 测试在未修改基线 `ec73b6c` 也返回 `inconclusive`：
-Goldstone 模的数值虚频约 1.3055e-7，略高于默认容差 1e-7。这不是本轮热迹造成的
-回归，本轮未降低容差来使它通过；最终验收明确排除此一项。基线日志和完整输出在
-[有限温验收记录](superpowers/validation/2026-12-01-generic-thermal/README.md)中保留。
+原有 cubic-AF CLI 的伪虚频问题已修复，原测试已纳入本次验收并通过。对算术精度内
+半正定的完整玻色 Hessian，使用等价的 Hermitian 问题求非零频率，避免直接对角化
+Goldstone 点的非正规动力学矩阵。未增大物理稳定性容差，也未添加人为能隙。
+局域标量能量原点在旋转前分离；装配误差保留各原始项的贡献，防止抵消后丢失精度
+信息。真实负曲率、非驻定参考态及非有限数值计算仍不能返回成功。
+
+方格/立方 AF 取 J=1、S=1/2，磁性 BZ 每方向 4/8/16 点的零点修正分别为
+[-0.1567277445, -0.1578003369, -0.1579291944] 和
+[-0.1455540621, -0.1457264098, -0.1457363555]。与独立同网格公式符合机器精度，
+但末两网格的差仍约 1.29e-4 / 9.95e-6，不是热力学极限已收敛的证明。
+精确配对 Goldstone 点的频率可返回零；若请求其有限范数谐波真空谱权重，仍明确
+返回 unsupported，因为稳定零频本身不保证存在这个真空。完整证据见
+[GSWT 验收记录](superpowers/validation/2026-12-02-gswt/README.md)。
 
 动力学的有限簇、截断、时间步和谱展宽误差，以及临界标度的尺寸区间、指数和修正
 形式仍需针对研究问题检查。此次接口和 benchmark 不等价于自动确认任意模型的

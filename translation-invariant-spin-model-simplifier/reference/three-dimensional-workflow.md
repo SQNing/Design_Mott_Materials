@@ -34,6 +34,23 @@ Fourier kernel nor the finite-cell kernels assume one or two spatial dimensions.
 | `quantum_low_energy` | Matrix-free finite-cluster quantum eigenproblem | Low eigenvalues and residuals; no dense many-body Hamiltonian, but vectors still scale exponentially |
 | `dipolar_ewald` | Periodic 3D point-dipole energy and moment gradient | Separate geometry/moment calculation with explicit boundary and cutoff comparison; see below |
 
+For local-ray GSWT, a stationary reference and an arithmetic positive-semidefinite
+quadratic Hessian are required at each requested momentum and zero-point mesh.
+The nonzero frequencies are obtained from the Hermitian form of the bosonic
+problem, avoiding non-Hermitian Jordan-block roundoff at Goldstone points.
+Diagnostics retain the raw Hessian minimum, entrywise assembly error estimates,
+unresolved directions and zero-mode counts. Local scalar origins are separated
+before frame contractions; source-term cancellation retains its error history.
+An independent weak block is not tested against the largest interaction elsewhere.
+Resolvable negative curvature remains inconclusive, even if its magnitude is
+smaller than the requested stability tolerance; numerical overflow cannot become
+a successful all-zero spectrum. Reference stationarity is checked separately.
+
+These are frequency diagnostics. An exact paired zero mode can lack a finite
+positive-norm harmonic vacuum: its frequency is available, while a spectral-weight
+request requiring that vacuum reports unsupported. Finite-momentum weights and
+zero-point quadrature remain subject to their own approximation and mesh checks.
+
 The new spin-bond route currently accepts retained terms of family
 `bilinear_exchange_tensor` or `bilinear_exchange_matrix`. It does **not** silently
 drop onsite fields/anisotropy, biquadratic, ring, chirality, generic retained-local

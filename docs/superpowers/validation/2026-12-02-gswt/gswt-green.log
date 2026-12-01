@@ -1,0 +1,21 @@
+..............F...................                                       [100%]
+=================================== FAILURES ===================================
+___________ test_spin_one_gswt_retains_the_second_local_excited_mode ___________
+
+    def test_spin_one_gswt_retains_the_second_local_excited_mode():
+        from three_dimensional.workflow import run_three_dimensional_workflow
+        result = run_three_dimensional_workflow(cubic_model(-1), {
+            "task": "spin_wave_spectrum", "supercell_shape": [1, 1, 1], "spin": 1.0,
+            "reference_spins": [[0, 0, 1]],
+            "reduced_momenta": [[0, 0, 0], [0.5, 0, 0], [0.5, 0.5, 0.5]],
+        })
+>       assert result["status"] == "ok"
+E       AssertionError: assert 'inconclusive' == 'ok'
+E         
+E         - ok
+E         + inconclusive
+
+scripts/three_dimensional/tests/test_workflow.py:132: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/three_dimensional/tests/test_workflow.py::test_spin_one_gswt_retains_the_second_local_excited_mode
+1 failed, 33 passed in 4.62s

@@ -1,0 +1,229 @@
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+____ test_rotated_paired_goldstone_is_real_without_a_fictitious_gap[1e-16] _____
+
+scale = 1e-16
+
+    @pytest.mark.parametrize('scale',[1e-16,1.,1e16])
+    def test_rotated_paired_goldstone_is_real_without_a_fictitious_gap(scale):
+        rng=np.random.default_rng(84)
+        u=np.linalg.qr(rng.normal(size=(3,3))+1j*rng.normal(size=(3,3)))[0]
+        v=np.linalg.qr(rng.normal(size=(3,3))+1j*rng.normal(size=(3,3)))[0]
+        w=np.block([[u,np.zeros((3,3))],[np.zeros((3,3)),v]])
+        base=np.block([[np.eye(3),np.eye(3)],[np.eye(3),np.eye(3)]])
+>       result=spectrum(scale*w@base@w.conj().T)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_semidefinite_bosonic_spectrum.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h = array([[ 1.00000000e-16-6.27727950e-34j, -3.92644608e-33-7.15165254e-34j,
+        -1.24087917e-33-1.23866054e-33j,  2....9231e-17j,  1.74169789e-32+8.04403065e-33j,
+        -1.57848649e-33+3.08736531e-33j,  1.00000000e-16+1.33014695e-33j]])
+
+    def spectrum(h):
+>       from lswt.semidefinite_spectrum import bosonic_spectrum
+E       ModuleNotFoundError: No module named 'lswt.semidefinite_spectrum'
+
+tests/test_semidefinite_bosonic_spectrum.py:10: ModuleNotFoundError
+_____ test_rotated_paired_goldstone_is_real_without_a_fictitious_gap[1.0] ______
+
+scale = 1.0
+
+    @pytest.mark.parametrize('scale',[1e-16,1.,1e16])
+    def test_rotated_paired_goldstone_is_real_without_a_fictitious_gap(scale):
+        rng=np.random.default_rng(84)
+        u=np.linalg.qr(rng.normal(size=(3,3))+1j*rng.normal(size=(3,3)))[0]
+        v=np.linalg.qr(rng.normal(size=(3,3))+1j*rng.normal(size=(3,3)))[0]
+        w=np.block([[u,np.zeros((3,3))],[np.zeros((3,3)),v]])
+        base=np.block([[np.eye(3),np.eye(3)],[np.eye(3),np.eye(3)]])
+>       result=spectrum(scale*w@base@w.conj().T)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_semidefinite_bosonic_spectrum.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h = array([[ 1.00000000e+00-1.68736417e-17j,  5.77329226e-18-1.43294143e-17j,
+         4.08314573e-17+3.61043447e-18j,  2....9231e-01j,  1.89663856e-16+5.71764596e-17j,
+        -7.07491980e-18+2.96251425e-17j,  1.00000000e+00+2.64296524e-18j]])
+
+    def spectrum(h):
+>       from lswt.semidefinite_spectrum import bosonic_spectrum
+E       ModuleNotFoundError: No module named 'lswt.semidefinite_spectrum'
+
+tests/test_semidefinite_bosonic_spectrum.py:10: ModuleNotFoundError
+____ test_rotated_paired_goldstone_is_real_without_a_fictitious_gap[1e+16] _____
+
+scale = 1e+16
+
+    @pytest.mark.parametrize('scale',[1e-16,1.,1e16])
+    def test_rotated_paired_goldstone_is_real_without_a_fictitious_gap(scale):
+        rng=np.random.default_rng(84)
+        u=np.linalg.qr(rng.normal(size=(3,3))+1j*rng.normal(size=(3,3)))[0]
+        v=np.linalg.qr(rng.normal(size=(3,3))+1j*rng.normal(size=(3,3)))[0]
+        w=np.block([[u,np.zeros((3,3))],[np.zeros((3,3)),v]])
+        base=np.block([[np.eye(3),np.eye(3)],[np.eye(3),np.eye(3)]])
+>       result=spectrum(scale*w@base@w.conj().T)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_semidefinite_bosonic_spectrum.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h = array([[ 1.00000000e+16+1.75336948e-01j,  3.05529590e-03-1.31664220e-01j,
+         2.17259296e-01+4.21623552e-01j,  2....9231e+15j,  1.67039750e+00+7.01879733e-01j,
+        -7.96818897e-02+3.23024913e-01j,  1.00000000e+16+9.15613683e-05j]])
+
+    def spectrum(h):
+>       from lswt.semidefinite_spectrum import bosonic_spectrum
+E       ModuleNotFoundError: No module named 'lswt.semidefinite_spectrum'
+
+tests/test_semidefinite_bosonic_spectrum.py:10: ModuleNotFoundError
+____ test_resolvable_tiny_gaps_are_not_clipped_by_user_stability_tolerance _____
+
+    def test_resolvable_tiny_gaps_are_not_clipped_by_user_stability_tolerance():
+>       result=spectrum(np.diag([1e-20,1.,1e-20,1.]))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_semidefinite_bosonic_spectrum.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h = array([[1.e-20, 0.e+00, 0.e+00, 0.e+00],
+       [0.e+00, 1.e+00, 0.e+00, 0.e+00],
+       [0.e+00, 0.e+00, 1.e-20, 0.e+00],
+       [0.e+00, 0.e+00, 0.e+00, 1.e+00]])
+
+    def spectrum(h):
+>       from lswt.semidefinite_spectrum import bosonic_spectrum
+E       ModuleNotFoundError: No module named 'lswt.semidefinite_spectrum'
+
+tests/test_semidefinite_bosonic_spectrum.py:10: ModuleNotFoundError
+____ test_negative_curvature_is_not_regularized_into_a_stable_spectrum[h0] _____
+
+h = array([[1., 2.],
+       [2., 1.]])
+
+    @pytest.mark.parametrize('h',[np.array([[1.,2.],[2.,1.]]),-np.eye(2),np.diag([-1e-20,1.])])
+    def test_negative_curvature_is_not_regularized_into_a_stable_spectrum(h):
+>       result=spectrum(h)
+               ^^^^^^^^^^^
+
+tests/test_semidefinite_bosonic_spectrum.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h = array([[1., 2.],
+       [2., 1.]])
+
+    def spectrum(h):
+>       from lswt.semidefinite_spectrum import bosonic_spectrum
+E       ModuleNotFoundError: No module named 'lswt.semidefinite_spectrum'
+
+tests/test_semidefinite_bosonic_spectrum.py:10: ModuleNotFoundError
+____ test_negative_curvature_is_not_regularized_into_a_stable_spectrum[h1] _____
+
+h = array([[-1., -0.],
+       [-0., -1.]])
+
+    @pytest.mark.parametrize('h',[np.array([[1.,2.],[2.,1.]]),-np.eye(2),np.diag([-1e-20,1.])])
+    def test_negative_curvature_is_not_regularized_into_a_stable_spectrum(h):
+>       result=spectrum(h)
+               ^^^^^^^^^^^
+
+tests/test_semidefinite_bosonic_spectrum.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h = array([[-1., -0.],
+       [-0., -1.]])
+
+    def spectrum(h):
+>       from lswt.semidefinite_spectrum import bosonic_spectrum
+E       ModuleNotFoundError: No module named 'lswt.semidefinite_spectrum'
+
+tests/test_semidefinite_bosonic_spectrum.py:10: ModuleNotFoundError
+____ test_negative_curvature_is_not_regularized_into_a_stable_spectrum[h2] _____
+
+h = array([[-1.e-20,  0.e+00],
+       [ 0.e+00,  1.e+00]])
+
+    @pytest.mark.parametrize('h',[np.array([[1.,2.],[2.,1.]]),-np.eye(2),np.diag([-1e-20,1.])])
+    def test_negative_curvature_is_not_regularized_into_a_stable_spectrum(h):
+>       result=spectrum(h)
+               ^^^^^^^^^^^
+
+tests/test_semidefinite_bosonic_spectrum.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h = array([[-1.e-20,  0.e+00],
+       [ 0.e+00,  1.e+00]])
+
+    def spectrum(h):
+>       from lswt.semidefinite_spectrum import bosonic_spectrum
+E       ModuleNotFoundError: No module named 'lswt.semidefinite_spectrum'
+
+tests/test_semidefinite_bosonic_spectrum.py:10: ModuleNotFoundError
+___ test_nonreciprocal_particle_and_hole_frequencies_are_not_forced_to_pair ____
+
+    def test_nonreciprocal_particle_and_hole_frequencies_are_not_forced_to_pair():
+>       result=spectrum(np.diag([.2,1.7]))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_semidefinite_bosonic_spectrum.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h = array([[0.2, 0. ],
+       [0. , 1.7]])
+
+    def spectrum(h):
+>       from lswt.semidefinite_spectrum import bosonic_spectrum
+E       ModuleNotFoundError: No module named 'lswt.semidefinite_spectrum'
+
+tests/test_semidefinite_bosonic_spectrum.py:10: ModuleNotFoundError
+_____ test_gapped_paired_spectrum_matches_independent_dynamic_eigenproblem _____
+
+    def test_gapped_paired_spectrum_matches_independent_dynamic_eigenproblem():
+        rng=np.random.default_rng(182)
+        a=rng.normal(size=(8,8))+1j*rng.normal(size=(8,8))
+        h=a.conj().T@a+np.eye(8)
+        eta=np.diag([1]*4+[-1]*4)
+        reference=np.linalg.eigvals(eta@h)
+>       result=spectrum(h)
+               ^^^^^^^^^^^
+
+tests/test_semidefinite_bosonic_spectrum.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h = array([[24.88803867+8.41914519e-17j, -5.21956622-6.47709541e+00j,
+         6.8932864 +2.61626209e+00j, -2.99419092+5.3...97559+9.76332392e+00j,  0.66964277-2.33692987e+00j,
+         4.82284907-2.50831548e+00j, 12.77199149+5.11666334e-17j]])
+
+    def spectrum(h):
+>       from lswt.semidefinite_spectrum import bosonic_spectrum
+E       ModuleNotFoundError: No module named 'lswt.semidefinite_spectrum'
+
+tests/test_semidefinite_bosonic_spectrum.py:10: ModuleNotFoundError
+__________ test_public_cubic_af_goldstone_and_real_unstable_reference __________
+
+    def test_public_cubic_af_goldstone_and_real_unstable_reference():
+        from three_dimensional.examples import cubic_input
+        from three_dimensional.workflow import run_three_dimensional_workflow
+        model=cubic_input(1.,{})['model'];direction=np.array([.23,.67,.71]);direction/=np.linalg.norm(direction)
+        neel=[(.5*(-1)**sum(cell)*direction).tolist() for cell in np.ndindex(2,2,2)]
+        request={'task':'spin_wave_spectrum','spin':.5,'supercell_shape':[2,2,2],
+            'reference_spins':neel,'reduced_momenta':[[0.,0.,0.],[.13,.21,.08]]}
+        result=run_three_dimensional_workflow(model,request)
+        assert result['status']=='ok',result
+>       assert result['calculation']['stability']['maximum_imaginary_frequency']==0.
+E       assert 1.7352201176703553e-08 == 0.0
+
+tests/test_semidefinite_bosonic_spectrum.py:67: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_rotated_paired_goldstone_is_real_without_a_fictitious_gap[1e-16]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_rotated_paired_goldstone_is_real_without_a_fictitious_gap[1.0]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_rotated_paired_goldstone_is_real_without_a_fictitious_gap[1e+16]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_resolvable_tiny_gaps_are_not_clipped_by_user_stability_tolerance
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_negative_curvature_is_not_regularized_into_a_stable_spectrum[h0]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_negative_curvature_is_not_regularized_into_a_stable_spectrum[h1]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_negative_curvature_is_not_regularized_into_a_stable_spectrum[h2]
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_nonreciprocal_particle_and_hole_frequencies_are_not_forced_to_pair
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_gapped_paired_spectrum_matches_independent_dynamic_eigenproblem
+FAILED tests/test_semidefinite_bosonic_spectrum.py::test_public_cubic_af_goldstone_and_real_unstable_reference
+10 failed in 0.68s

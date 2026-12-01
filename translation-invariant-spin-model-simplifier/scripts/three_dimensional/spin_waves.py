@@ -4,10 +4,11 @@ import numpy as np
 
 from common.model_analysis import _complex_payload
 from lswt.python_glswt_solver import (
-    _assemble_k_blocks, _bdg_hamiltonian_from_blocks, _dynamical_matrix_from_blocks,
-    _positive_branches, _quadratic_terms, _stationarity_diagnostics,
+    _assemble_k_blocks, _bdg_hamiltonian_from_blocks,
+    _quadratic_terms, _stationarity_diagnostics, _k_hessian_roundoff,
     solve_python_glswt,
 )
+from lswt.semidefinite_spectrum import bosonic_spectrum
 from three_dimensional.quantum_operators import spin_operators, pair_operator
 from three_dimensional.spin_system import minimize_fixed_length, supercell_shape
 
@@ -54,11 +55,13 @@ def spin_wave_spectrum(system, request):
     for record, q in zip(result["dispersion"], q_path):
         record["q"] = q.tolist()
     terms = _quadratic_terms(payload)
+    assembly_error = _k_hessian_roundoff(terms)
     stationarity = _stationarity_diagnostics(terms, tolerance=tolerance)
     result["stability"] = {"is_stationary": stationarity["is_stationary"],
                            "linear_term_max_norm": stationarity["linear_term_max_norm"],
                            "minimum_bdg_hessian_eigenvalue": None,
                            "maximum_imaginary_frequency": 0.0,
+                           "all_hessian_positive_semidefinite":True,
                            "scope": "requested q points and zero-point quadrature only"}
     stable = bool(stationarity["is_stationary"])
 
@@ -66,15 +69,16 @@ def spin_wave_spectrum(system, request):
         nonlocal stable
         normal, pair, hole = _assemble_k_blocks(terms, q)
         hessian = _bdg_hamiltonian_from_blocks(normal, pair, hole)
-        minimum = float(np.linalg.eigvalsh(hessian)[0])
-        eigenvalues = np.linalg.eigvals(_dynamical_matrix_from_blocks(normal, pair, hole))
-        imaginary = float(np.max(np.abs(eigenvalues.imag)))
-        frequencies = _positive_branches(eigenvalues, len(normal), tolerance=tolerance)
+        numerical=bosonic_spectrum(hessian,stability_tolerance=tolerance,assembly_error=assembly_error)
+        minimum=numerical['minimum_hessian_eigenvalue']
+        imaginary=numerical['maximum_imaginary_frequency']
+        frequencies=numerical['bands']
+        result['stability']['all_hessian_positive_semidefinite'] &= numerical['stable']
         previous = result["stability"]["minimum_bdg_hessian_eigenvalue"]
         result["stability"]["minimum_bdg_hessian_eigenvalue"] = minimum if previous is None else min(previous, minimum)
         result["stability"]["maximum_imaginary_frequency"] = max(
             result["stability"]["maximum_imaginary_frequency"], imaginary)
-        if minimum < -tolerance or imaginary > tolerance or len(frequencies) != len(normal):
+        if not numerical['stable'] or imaginary > tolerance or len(frequencies) != len(normal):
             stable = False
             return None
         return 0.5 * (float(np.sum(np.real(frequencies))) - float(np.trace(normal).real))
