@@ -163,9 +163,19 @@ def quantum_method_stage_decision(model, settings=None, method=None,
     if not math.isfinite(memory_mb) or memory_mb <= 0:
         raise ValueError("max_memory_mb must be positive and finite")
     try:
-        selected_basis,basis_bytes = basis_workspace_bytes(sites,(local-1)/2,settings.get("sz_total"),
-            momentum=settings.get("momentum") is not None,shape=shape,
-            chunk_size=int(settings.get("assembly_chunk_size",100000)),max_memory_bytes=memory_mb*1024**2)
+        if settings.get("charge_sectors") is not None:
+            from quantum.product_sectors import charge_labels,product_basis
+            records=list(settings["charge_sectors"])
+            if settings.get("sz_total") is not None:
+                records.append({"name":"two_total_sz","local_values":[2*i-(local-1) for i in range(local)],
+                    "total":2*float(settings["sz_total"])})
+            basis_count=len((model.get("lattice_structure",{}) or {}).get("basis_sites",[])) or 1
+            charges,totals=charge_labels(records,sites,local,basis_count)
+            selected_basis,basis_bytes=product_basis(sites,local,charges,totals,memory_mb,count_only=True)
+        else:
+            selected_basis,basis_bytes = basis_workspace_bytes(sites,(local-1)/2,settings.get("sz_total"),
+                momentum=settings.get("momentum") is not None,shape=shape,
+                chunk_size=int(settings.get("assembly_chunk_size",100000)),max_memory_bytes=memory_mb*1024**2)
     except ValueError as exc:
         if "max_memory_mb" not in str(exc):
             raise

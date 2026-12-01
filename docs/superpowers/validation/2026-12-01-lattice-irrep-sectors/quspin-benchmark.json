@@ -1,0 +1,5367 @@
+{
+  "host": "zhanghuanlideMac-Studio.local",
+  "python": "3.11.16 (main, Sep  2 2026, 23:33:55) [Clang 21.1.8 ]",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "quspin": "1.0.1",
+    "spglib": "2.8.0"
+  },
+  "source_sha256": {
+    "common/__init__.py": "17d1c9e1abd6a9647df5042154541a6188b594cc8d2202462ba706ee5e4681dd",
+    "common/bond_orbits.py": "c0a218c73973a9b01f0eb024737289a92ac41e83290314153ca5acab9a38eab0",
+    "common/bravais_kpaths.py": "2a7f54d6bb67679962f0cfaef432da46c6d24617ca1d052b1bb68ecf23203183",
+    "common/canonical_hamiltonian.py": "0cd9deba8324fb1be987fccfee0e48b643f9fea31cd661932d602cbb11d1e1d4",
+    "common/canonicalize_pseudospin_bond_orbits.py": "c88d901c4bd7e1e681b24b20623e7607fdfacdad99116ab2ea89eeab5abea723",
+    "common/classical_bond_label_resolution.py": "638e13d40193e7299126b93d9fa2a8eab545aecf3ad6c27e2eebb8ade64cc7f4",
+    "common/classical_contract_resolution.py": "5ef81e1838b6b348e8d858632a68f245fa314ce9b2becd7eb86dcb54cdfcb8d1",
+    "common/classical_output_compatibility.py": "a9f170cd9939a8bfbbfb86464afae91f12a640754525c10bd6697e3bdf996e3d",
+    "common/classical_reference_payloads.py": "1927ed64972d049ee9663b83f66b3b606c69565bfbf8b78eea74a45ba5b529a2",
+    "common/classical_solver_bond_label_routing.py": "d9aae640b8fda613bf43704899dc5a5bb90a34e4128a9808be90528e9ea47446",
+    "common/classical_state_result.py": "87e7552505ea6403cd76e41f3a4966a650c42775040e5c7ee7095b99e9d1488e",
+    "common/cpn_classical_state.py": "c59e93a7897f0069759964d2f7bd402f6a79093ad98dd8a8e11fd1cb75150d64",
+    "common/cpn_local_observables.py": "3ff21dedbfc4a51977e15a1e2440dd96c128bb07a82e0894579d9aecf7e0f856",
+    "common/cpn_magnetic_supercell.py": "36b0e1ec450382adf0562604b8c249acc4299c3aa76aa24f5cb11085574b6adf",
+    "common/cpn_pair_model.py": "310ad9fcfcfc99f9522ebe23a3b27675ec887c55f1ae6e09a33adc23f55fb8a0",
+    "common/document_reader_downstream_orchestration.py": "ee8e54d12d7284df94371d2ace49cd9efbc14a0a3fce24416c6525d2d31f8515",
+    "common/downstream_stage_execution.py": "048d3f29159ce3c69cb1ecfaedd7babb7c53a3c96f12edfdd9934d9a7e8d975a",
+    "common/downstream_stage_routing.py": "b2d504112022493b101115847bac576ba640cfd755ab39f41791f08c310a38b0",
+    "common/fei2_official_sunny_reproduction.py": "32fe7e394d79f46984cdc91ebb6fc61f6f83d8949dc4d1c000f99465d1714bd9",
+    "common/finite_size_scaling.py": "6d3759a426c5335ac0daec2ff6876b4ee7abaed63d823ca262eefb1006a92b3e",
+    "common/hamiltonian_symmetry_action.py": "3e1f2db92ecac3477aa75b8860ff373fb068b5d8a91ac6b82379473db2ae83f3",
+    "common/hamiltonian_symmetry_gate.py": "01986c91974bffd188867f83d7d74676cf922188ec7b515f237f70e9cc36059d",
+    "common/infer_many_body_hr_pair_identity_from_structure.py": "c975623c59ba407bb78f26604c458c901eabd4813e0537fbaa353da7ef2cddad",
+    "common/julia_environment.py": "7badb6c0fe815a09947adb87cdb129b9b9b87f8cf90b096f091f9c673caa2038",
+    "common/lattice_geometry.py": "3ba9a8ffadd74cbf07e108ee6c141b7f36de89f07c1ef5e0aba2e89f38bb3acd",
+    "common/lattice_structure_builder.py": "98173238cc6ec0142ca903c531540f1739e01b95115b14b9488e0ab4c89216d2",
+    "common/lattice_term_contract.py": "f4851f684164469dec26fef6313c2e055ff714cb54690b21b1d612e30de1fb22",
+    "common/lswt_failure_analysis.py": "641d05807d0fa1e0bcca39cf1f95ba2d402b453cb050a9bd295465b1db54931d",
+    "common/many_body_hr_orbital_to_atom_mapping.py": "dbfac235434132e2d3170baf8ce335ac6d569ba7354abfecb51b268067f821e0",
+    "common/many_body_hr_pair_identity_sidecar.py": "813689224f73b534f4388e4f1f9fa233f302c4886104cd877b736db8830b08ee",
+    "common/mc_statistics.py": "151728e1e436e6529343445ae0e7b42db5355a0389bc6c9d3ceb736412a37028",
+    "common/model_analysis.py": "1bfeb2bb342a0603253faec2792958cc2d16d6cacdaebf859bb8b608df6274e5",
+    "common/onsite_terms.py": "3ef3525b42cd960756ef2b9e1bbbb81663d601a7c639e0d3445a544e600a27ba",
+    "common/operator_family_symmetry.py": "c760637505f4baeb46de96d057b650e20977e0eae03cb998a73855b3e20190cb",
+    "common/orbital_representation.py": "30cd4f708410a308811a9fd72ffcfe7f607dc72e7b7d4df123b3f2a9d439739d",
+    "common/physical_observables.py": "be4a73df7c6f117d5118d460bc264bf1b0de5839ff1e4f1d2ecc55893438c047",
+    "common/pseudospin_orbital_conventions.py": "d8d037057ac0b9c1ad179c046d9dd9eb4309d855b507360ce7ac5b66d4127603",
+    "common/pseudospin_orbital_onsite_adapter.py": "e0ff4dc87c3e2f2c93f763233d8ab8215a7371206eb6730386a0f54c16a7acf2",
+    "common/quadratic_phase_dressing.py": "51708db425df57f9fbd195a6e62e4d15a8a088da4291e3f18f52ef7687016fac",
+    "common/quantum_method_routing.py": "b6232f78ef9c0dc5ed4a8cd9c83b2a900630521b6f0a61afc9d593bd2a2990c4",
+    "common/realize_pseudospin_bond_blocks.py": "0f622ae846f3a25c7b29020073145b1fb0bbffbfc580bc554cb95357f93fbfe1",
+    "common/rotating_frame_consistency.py": "9f3b435cffe0f21e79a133cfcaf33f2ab5f7f5a9474d9aaef0a1ea060cc31a6b",
+    "common/rotating_frame_metadata.py": "f4b121ab2bce4d4e473eb37221c2ba400ae79b54f53f7e74b353756d7d2523f0",
+    "common/rotating_frame_realization.py": "e40108dbc3340faf3d884512faddf9b4f5e456179be3ccf526fa2a0677b616a9",
+    "common/solver_capability_registry.py": "81d5dfb01e418047213687455213c02b193c8ae675e4ee6eaf9beaeb309a878d",
+    "common/spin_only_onsite_adapter.py": "97961195d3ff4cbb152a01023db8601801e1ac8ba632393fc7d71e506f538096",
+    "common/sunny_bond_adapter.py": "9fbc0b44fd9f697eba38ee2b5ea99076efbe3465af3fdba96594af6b6bacf71d",
+    "common/symmetry_explanations.py": "f0b715d8d86aa6b0dd2297efe45bdda4f07cedb8fcd7dc6d51e4301e6a8922dd",
+    "common/term_attachment_builder.py": "c276767635a2b2e11c135416e164912c3dadb119fe8b9bff14ea91eba01390bc",
+    "quantum/__init__.py": "2b28d6d92570ea5a4880421caa7cf1400b778a441e86fd279fed956a133e9081",
+    "quantum/discrete_sectors.py": "456962b757c618d0996d21c13b74a9def1c231bc6ac41c218fe728baa0c8f17d",
+    "quantum/dmrg_driver.py": "7d1ecaf75eebbaf20378d3c25b8412d446eef6ff2751a82d76caebb5d1155ae5",
+    "quantum/dynamical_response.py": "b846fee24d508fddfaa43ed58fdb90199eab54a4b18c5bcceca0516154f55c1a",
+    "quantum/ed_observables.py": "7d5e4d653f17be941483dc31e86bf270b0c21082f9816b92892b2b0891c14b92",
+    "quantum/ed_sectors.py": "9d52c934b4ef511fb94654284cc2ee7724768b9e03a595562a43eaf272958517",
+    "quantum/ed_solver.py": "92bb7d24a9fd6d81fec45306c10093b7e39e3ae9141c1038aa517f77b3bf55b9",
+    "quantum/eigenstate_analysis.py": "232f0c9ef43f4623a5a67d834c6711300d5107c2aab58b8bb578c472fc4108c9",
+    "quantum/eigenstate_operators.py": "923ce15deb03ff522ba71d5eb4a7ee68a0b517ad29f9ff7fe026dd62af7057d8",
+    "quantum/finite_groups.py": "4beee36d36a2925ae66b1acc25815cd2b64ada41549deca97b030470eca2427a",
+    "quantum/ftlm.py": "407336c72dabb2db75d2f49f563649491b2c43de97c47bae51849227745e2a7a",
+    "quantum/mpo_compiler.py": "9c23b56c7571cc6f661eeb2012d032614a42f4545f99731d917c8aee98d35705",
+    "quantum/product_sectors.py": "a8c82edae21704a54552cdc43ec549cc2f86e7bf691a5fe5c2539579f76c887b",
+    "quantum/retained_ed.py": "f8bf8268e691b705844ae7e4cb993f91119d51578b112bb9396f418a27e92658",
+    "quantum/retained_operators.py": "6da27d43df2f9ffe9978eefc746a37e68e974ab0cc781808056d192835bd0779",
+    "quantum/run_vmc_netket.py": "1c7f1c87403437fd4a3d4a5bfbae59485f4986e862db54b968442a9f820f6481",
+    "quantum/sse_driver.py": "bf8b826d0360addf9ff38ba2b7b42c38a1315571d9cec6218f6e279df2189355",
+    "quantum/sse_qmc.py": "a2461fce064d1e5e6cc532b69656f608d1c84dee1ffb1a0e51b6306318d1a743",
+    "quantum/vmc_driver.py": "e24be396a3b48ad9c6a63335c57b84b02de85854445741709359bdaf5896561b",
+    "three_dimensional/__init__.py": "565a84efd7eeb77974dff94ff50b5cbe0fbdb0df637e9a0fdeebd58da676409a",
+    "three_dimensional/ewald.py": "d536ee9e443db11ce1b928c2e81450cb69b2f6257bb8bea9f102b0af8dd419ac",
+    "three_dimensional/examples.py": "7c4b54664090d09b4b1a7b1352a7d49182fdf635b7b44705c64e39be2a5954d1",
+    "three_dimensional/ground_state.py": "7f9c2fef0a4dcf7f082416ed3b486da5ee100a73fcf9e767d6c42cd9739b2599",
+    "three_dimensional/monte_carlo.py": "9f38b96af6ca994cd3544e9799aa14d04d3dc07c4a8c875638b897d368f6c82f",
+    "three_dimensional/quantum_operators.py": "0fc06758e3fb0b3a4e9590a58c036849fdc39f0c6e2b1ce1b78c34aa13890eb7",
+    "three_dimensional/spin_payload.py": "6e07107ae260dca5be9b0e1fedd16347183ebb3341acbabc81251336dd34d759",
+    "three_dimensional/spin_system.py": "e909843afc6e976d7e11849e63854e7149cf1e2ba2156144b377c9d23d214b23",
+    "three_dimensional/spin_waves.py": "b3d0b20479cdd06a01b34b27f16290d0590ca2f6b83fef1642a7531dadb205c7",
+    "three_dimensional/workflow.py": "73d910fef48ea09e8a338957a455a35f478b5e083be8ce09364aaa03ddd14303"
+  },
+  "reference": "https://quspin.github.io/QuSpin/generated/quspin.basis.spin_basis_1d.html",
+  "results": [
+    {
+      "N": 12,
+      "request": {
+        "task": "quantum_low_energy",
+        "spin": 0.5,
+        "supercell_shape": [
+          12,
+          1,
+          1
+        ],
+        "sz_total": 0,
+        "momentum": [
+          0,
+          0,
+          0
+        ],
+        "eigenvalues": 2,
+        "max_memory_mb": 16384,
+        "seed": 7,
+        "tolerance": 1e-12,
+        "symmetry_sector": {
+          "generators": [
+            {
+              "name": "reflection",
+              "sites": [
+                11,
+                10,
+                9,
+                8,
+                7,
+                6,
+                5,
+                4,
+                3,
+                2,
+                1,
+                0
+              ]
+            },
+            {
+              "name": "spin_flip",
+              "local_permutation": [
+                1,
+                0
+              ]
+            }
+          ],
+          "characters": {
+            "reflection": 1,
+            "spin_flip": 1
+          }
+        }
+      },
+      "calculation": {
+        "status": "ok",
+        "method": "sparse-sector-dense-lapack",
+        "spin": 0.5,
+        "supercell_shape": [
+          12,
+          1,
+          1
+        ],
+        "site_count": 12,
+        "sector": {
+          "sz_total": 0,
+          "momentum": [
+            0,
+            0,
+            0
+          ],
+          "basis_kind": "sz+momentum+irrep",
+          "sector_dimension": 35,
+          "sz_basis_dimension": 924,
+          "hilbert_dimension": 4096,
+          "translation_group_order": 12,
+          "translation_orbits": 80,
+          "incompatible_orbits_dropped": 45,
+          "symmetry_sector": {
+            "characters": {
+              "reflection": 1,
+              "spin_flip": 1
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "reflection": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 0.0
+                },
+                "spin_flip": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 0.0
+                }
+              }
+            },
+            "group": {
+              "order": 4,
+              "representation": "unitary image on selected product basis",
+              "generator_names": [
+                "reflection",
+                "spin_flip"
+              ],
+              "generator_indices": [
+                1,
+                2
+              ],
+              "conjugacy_classes": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "characters": [
+                [
+                  {
+                    "kind": "complex",
+                    "re": 1.0000000000000002,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": -1.0,
+                    "im": 1.5407439555097883e-33
+                  },
+                  {
+                    "kind": "complex",
+                    "re": -1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 3.0814879110195767e-33
+                  }
+                ],
+                [
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  }
+                ],
+                [
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": -1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": -1.0,
+                    "im": 4.9303806576313216e-32
+                  }
+                ],
+                [
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": -0.9999999999999998,
+                    "im": -4.9303806576313205e-32
+                  },
+                  {
+                    "kind": "complex",
+                    "re": -0.9999999999999998,
+                    "im": 0.0
+                  }
+                ]
+              ],
+              "irrep_dimensions": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "estimated_peak_memory_bytes": 169472
+            },
+            "certificates": [
+              {
+                "name": "reflection",
+                "status": "conserved",
+                "scope": "full_cluster",
+                "method": "canonical-support-unitary-covariance",
+                "relative_error": 0.0
+              },
+              {
+                "name": "spin_flip",
+                "status": "conserved",
+                "scope": "full_cluster",
+                "method": "canonical-support-unitary-covariance",
+                "relative_error": 0.0
+              }
+            ],
+            "closure_error": 1.6514520575114212e-16,
+            "dimension_before": 80
+          }
+        },
+        "hilbert_dimension": 4096,
+        "eigenvalues": [
+          -5.387390917445205,
+          -4.070529325963522
+        ],
+        "spectrum_complete": false,
+        "spectrum_scope": "selected_sector",
+        "eigenvectors_computed": true,
+        "residual_norms": [
+          3.029745082810603e-15,
+          2.1843775239169155e-15
+        ],
+        "energy_per_site": -0.44894924312043377,
+        "converged": true,
+        "matrix_vector_products": 0,
+        "eigenvector_orthogonality_error": 7.022071136189137e-16,
+        "compare_sectors": [],
+        "observables": null,
+        "eigenstate_analysis": null,
+        "dense_hamiltonian_allocated": true,
+        "sector_dense_diagonalized": true,
+        "estimated_workspace_bytes": 1820640,
+        "boundary": "periodic",
+        "seed": 7,
+        "limitations": [
+          "Exact eigenpairs of the finite periodic cluster in the reported symmetry sector; no thermodynamic-limit claim.",
+          "Momentum labels refer to the supercell translation group k = 2*pi*n_i/L_i.",
+          "Observables are evaluated on the ground state of the primary sector unless stated otherwise."
+        ],
+        "spin_coordinate_frame": "global Cartesian (crystallographic axes)",
+        "bridge_metadata": {
+          "bridge_kind": "validated_canonical_spin_only",
+          "symmetry_validation_required": true,
+          "global_frame_converted_terms": []
+        }
+      },
+      "quspin_dimension": 35,
+      "quspin_eigenvalues": [
+        -5.387390917445201,
+        -4.070529325963521
+      ],
+      "max_energy_error": 4.440892098500626e-15,
+      "spinforge_seconds": 0.013732499442994595
+    },
+    {
+      "N": 24,
+      "request": {
+        "task": "quantum_low_energy",
+        "spin": 0.5,
+        "supercell_shape": [
+          24,
+          1,
+          1
+        ],
+        "sz_total": 0,
+        "momentum": [
+          0,
+          0,
+          0
+        ],
+        "eigenvalues": 2,
+        "max_memory_mb": 16384,
+        "seed": 7,
+        "tolerance": 1e-12,
+        "symmetry_sector": {
+          "generators": [
+            {
+              "name": "reflection",
+              "sites": [
+                23,
+                22,
+                21,
+                20,
+                19,
+                18,
+                17,
+                16,
+                15,
+                14,
+                13,
+                12,
+                11,
+                10,
+                9,
+                8,
+                7,
+                6,
+                5,
+                4,
+                3,
+                2,
+                1,
+                0
+              ]
+            },
+            {
+              "name": "spin_flip",
+              "local_permutation": [
+                1,
+                0
+              ]
+            }
+          ],
+          "characters": {
+            "reflection": 1,
+            "spin_flip": 1
+          }
+        }
+      },
+      "calculation": {
+        "status": "ok",
+        "method": "sparse-sector-arpack-lanczos",
+        "spin": 0.5,
+        "supercell_shape": [
+          24,
+          1,
+          1
+        ],
+        "site_count": 24,
+        "sector": {
+          "sz_total": 0,
+          "momentum": [
+            0,
+            0,
+            0
+          ],
+          "basis_kind": "sz+momentum+irrep",
+          "sector_dimension": 28968,
+          "sz_basis_dimension": 2704156,
+          "hilbert_dimension": 16777216,
+          "translation_group_order": 24,
+          "translation_orbits": 112720,
+          "incompatible_orbits_dropped": 83752,
+          "symmetry_sector": {
+            "characters": {
+              "reflection": 1,
+              "spin_flip": 1
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "reflection": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 0.0
+                },
+                "spin_flip": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 0.0
+                }
+              }
+            },
+            "group": {
+              "order": 4,
+              "representation": "unitary image on selected product basis",
+              "generator_names": [
+                "reflection",
+                "spin_flip"
+              ],
+              "generator_indices": [
+                1,
+                2
+              ],
+              "conjugacy_classes": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "characters": [
+                [
+                  {
+                    "kind": "complex",
+                    "re": 1.0000000000000002,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": -1.0,
+                    "im": 1.5407439555097883e-33
+                  },
+                  {
+                    "kind": "complex",
+                    "re": -1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 3.0814879110195767e-33
+                  }
+                ],
+                [
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  }
+                ],
+                [
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": -1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": -1.0,
+                    "im": 4.9303806576313216e-32
+                  }
+                ],
+                [
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": 1.0,
+                    "im": 0.0
+                  },
+                  {
+                    "kind": "complex",
+                    "re": -0.9999999999999998,
+                    "im": -4.9303806576313205e-32
+                  },
+                  {
+                    "kind": "complex",
+                    "re": -0.9999999999999998,
+                    "im": 0.0
+                  }
+                ]
+              ],
+              "irrep_dimensions": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "estimated_peak_memory_bytes": 230856192
+            },
+            "certificates": [
+              {
+                "name": "reflection",
+                "status": "conserved",
+                "scope": "full_cluster",
+                "method": "canonical-support-unitary-covariance",
+                "relative_error": 0.0
+              },
+              {
+                "name": "spin_flip",
+                "status": "conserved",
+                "scope": "full_cluster",
+                "method": "canonical-support-unitary-covariance",
+                "relative_error": 0.0
+              }
+            ],
+            "closure_error": 8.844270321412165e-17,
+            "dimension_before": 112720
+          }
+        },
+        "hilbert_dimension": 16777216,
+        "eigenvalues": [
+          -10.670014516537236,
+          -9.967721622473471
+        ],
+        "spectrum_complete": false,
+        "spectrum_scope": "selected_sector",
+        "eigenvectors_computed": true,
+        "residual_norms": [
+          8.126915451609232e-14,
+          2.4231484525730975e-13
+        ],
+        "energy_per_site": -0.4445839381890515,
+        "converged": true,
+        "matrix_vector_products": 94,
+        "eigenvector_orthogonality_error": 5.293709506493017e-16,
+        "compare_sectors": [],
+        "observables": null,
+        "eigenstate_analysis": null,
+        "dense_hamiltonian_allocated": false,
+        "sector_dense_diagonalized": false,
+        "estimated_workspace_bytes": 5777333760,
+        "boundary": "periodic",
+        "seed": 7,
+        "limitations": [
+          "Exact eigenpairs of the finite periodic cluster in the reported symmetry sector; no thermodynamic-limit claim.",
+          "Momentum labels refer to the supercell translation group k = 2*pi*n_i/L_i.",
+          "Observables are evaluated on the ground state of the primary sector unless stated otherwise."
+        ],
+        "spin_coordinate_frame": "global Cartesian (crystallographic axes)",
+        "bridge_metadata": {
+          "bridge_kind": "validated_canonical_spin_only",
+          "symmetry_validation_required": true,
+          "global_frame_converted_terms": []
+        }
+      },
+      "quspin_dimension": 28968,
+      "quspin_eigenvalues": [
+        -10.67001451653723,
+        -9.967721622473476
+      ],
+      "max_energy_error": 5.329070518200751e-15,
+      "spinforge_seconds": 23.946309666149318
+    },
+    {
+      "N": 6,
+      "local_dimension": 3,
+      "request": {
+        "supercell_shape": [
+          6,
+          1,
+          1
+        ],
+        "eigenvalues": "all",
+        "max_memory_mb": 1024,
+        "charge_sectors": [
+          {
+            "name": "N",
+            "local_values": [
+              0,
+              1,
+              2
+            ],
+            "total": 6
+          }
+        ],
+        "symmetry_sector": {
+          "generators": [
+            {
+              "name": "T",
+              "sites": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                0
+              ]
+            },
+            {
+              "name": "P",
+              "sites": [
+                5,
+                4,
+                3,
+                2,
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "calculation": {
+        "status": "ok",
+        "method": "product-charge-irrep-ed",
+        "local_dimension": 3,
+        "site_count": 6,
+        "supercell_shape": [
+          6,
+          1,
+          1
+        ],
+        "boundary": "periodic",
+        "hilbert_dimension": 729,
+        "sector": {
+          "basis_kind": "charge+irrep",
+          "sector_dimension": 141,
+          "charge_basis_dimension": 141,
+          "hilbert_dimension": 729,
+          "charges": [
+            {
+              "name": "N",
+              "local_values": [
+                0,
+                1,
+                2
+              ],
+              "total": 6
+            }
+          ],
+          "certificates": [
+            {
+              "name": "N",
+              "total": 6,
+              "status": "conserved",
+              "scope": "full_cluster",
+              "method": "canonical-support-forbidden-charge-transitions",
+              "relative_error": 0.0
+            },
+            {
+              "name": "T",
+              "status": "conserved",
+              "scope": "full_cluster",
+              "method": "canonical-support-unitary-covariance",
+              "relative_error": 0.0
+            },
+            {
+              "name": "P",
+              "status": "conserved",
+              "scope": "full_cluster",
+              "method": "canonical-support-unitary-covariance",
+              "relative_error": 0.0
+            }
+          ]
+        },
+        "eigenvalues": [
+          -8.617423181814234,
+          -7.89679581919031,
+          -6.461718147684706,
+          -6.121783536905391,
+          -6.121783536905386,
+          -6.084884590640653,
+          -6.084884590640648,
+          -5.449489742783165,
+          -5.0000000000000036,
+          -4.797898501620552,
+          -4.758388188304467,
+          -4.758388188304466,
+          -4.705820606965335,
+          -4.705820606965333,
+          -4.62619806852729,
+          -4.626198068527288,
+          -4.2988390765433175,
+          -4.094113810146546,
+          -4.094113810146543,
+          -3.96337189823893,
+          -3.963371898238929,
+          -3.7817282337768647,
+          -3.781728233776862,
+          -3.73710555743806,
+          -3.448678027325065,
+          -3.414213562373094,
+          -3.3607208190829567,
+          -3.3607208190829567,
+          -3.3515581874811993,
+          -3.3515581874811975,
+          -3.3302341723500204,
+          -3.0000000000000018,
+          -3.000000000000001,
+          -2.9999999999999947,
+          -2.828427124746174,
+          -2.815648836403671,
+          -2.815648836403671,
+          -2.7763917376754614,
+          -2.732050807568884,
+          -2.5927678448526734,
+          -2.5927678448526725,
+          -2.328164909411554,
+          -2.1774096808992836,
+          -2.1774096808992836,
+          -2.1018200493868493,
+          -2.101820049386844,
+          -2.0,
+          -1.9999999999999958,
+          -1.999999999999994,
+          -1.8703428856551911,
+          -1.8703428856551902,
+          -1.73205080756886,
+          -1.6899645321346963,
+          -1.6899645321346928,
+          -1.51513804712807,
+          -1.51513804712807,
+          -1.4892885718100743,
+          -1.4142135623730916,
+          -1.4142135623730916,
+          -1.4142135623730907,
+          -1.3880646532123937,
+          -1.383852262019903,
+          -1.383852262019902,
+          -1.208599671329732,
+          -1.2085996713297311,
+          -0.9814059085593103,
+          -0.9814059085593085,
+          -0.8020045282767658,
+          -0.8020045282767649,
+          -0.7184807538083826,
+          -0.7184807538083817,
+          -0.7003897761331974,
+          -0.6244006157644197,
+          -0.6244006157644197,
+          -0.5857864376269009,
+          -0.5615528128088301,
+          -0.5505102572168206,
+          -0.3390470562068979,
+          -0.058972985753222185,
+          -0.058972985753221296,
+          6.661338147750939e-16,
+          1.1102230246251565e-15,
+          3.3306690738754696e-15,
+          3.3306690738754696e-15,
+          5.10702591327572e-15,
+          6.8833827526759706e-15,
+          0.32163717426329685,
+          0.32163717426329774,
+          0.32486912943335056,
+          0.32486912943335233,
+          0.522981407055841,
+          0.5229814070558436,
+          0.5901291083850311,
+          0.5901291083850329,
+          0.6243426329950184,
+          0.6243426329950188,
+          0.7108314535516864,
+          0.7320508075688712,
+          0.8419411343550125,
+          0.8419411343550143,
+          0.9999999999999989,
+          1.1413361156553636,
+          1.1413361156553636,
+          1.1921394722375698,
+          1.4142135623730876,
+          1.4142135623730876,
+          1.4142135623730983,
+          1.4608111271891115,
+          1.4608111271891133,
+          1.6624560621731759,
+          1.7320508075688787,
+          1.9749712266642543,
+          1.9749712266642547,
+          1.99999999999999,
+          1.9999999999999936,
+          1.999999999999999,
+          2.0,
+          2.494648440447671,
+          2.597569168336313,
+          2.597569168336313,
+          2.609371990038551,
+          2.609371990038552,
+          2.8284271247461907,
+          2.8557725066359785,
+          2.8557725066359803,
+          3.000000000000001,
+          3.0000000000000018,
+          3.0000000000000027,
+          3.061779675027137,
+          3.0617796750271404,
+          3.084602911991708,
+          3.2475444026299893,
+          3.247544402629991,
+          3.5615528128088307,
+          3.686903729755712,
+          3.77845711825839,
+          4.214319743377536,
+          4.214319743377537,
+          4.999999999999994,
+          4.999999999999997,
+          6.000000000000003
+        ],
+        "residual_norms": [
+          2.8904110604406836e-14,
+          2.554243027262532e-14,
+          2.5697260266979634e-14,
+          1.1624456438934963e-14,
+          9.138469266986694e-15,
+          4.736182685760724e-15,
+          3.699081321644146e-15,
+          1.5047696399989645e-14,
+          1.0849838762708407e-14,
+          1.748122084025472e-14,
+          5.173795826982152e-15,
+          5.431935274236337e-15,
+          1.1435608462792435e-14,
+          1.15594483001649e-14,
+          1.8694160915170536e-14,
+          1.8166627209170553e-14,
+          6.027027151239497e-15,
+          9.675392778435388e-15,
+          8.351656105962225e-15,
+          4.592909502469986e-15,
+          6.316299052439331e-15,
+          1.2730160642524315e-14,
+          1.0155004849938336e-14,
+          1.935363415764847e-14,
+          1.3933437183338257e-14,
+          2.8353363037553383e-15,
+          4.179606074198819e-15,
+          4.06059971573332e-15,
+          8.321484245009103e-15,
+          7.99483595094102e-15,
+          1.2042993614796792e-14,
+          9.858937617895824e-15,
+          1.157841518665958e-14,
+          7.58451308271772e-15,
+          1.7107282494254735e-14,
+          7.32360523792081e-15,
+          7.939014249189267e-15,
+          1.1694340557982636e-14,
+          6.047544925036935e-15,
+          8.937229026884985e-15,
+          8.00208934562678e-15,
+          1.8962735950926962e-14,
+          6.60056720528866e-15,
+          6.124031122303324e-15,
+          1.0505972220793067e-14,
+          7.056490758427308e-15,
+          5.223665360207076e-16,
+          6.9377391127616206e-15,
+          9.167787347274769e-15,
+          8.233118646503193e-15,
+          8.000987743119911e-15,
+          1.7467587326173997e-14,
+          1.3449134766167756e-14,
+          1.168597927948609e-14,
+          6.5389038537966604e-15,
+          6.066772030873194e-15,
+          9.215990099411418e-15,
+          8.430891595121241e-15,
+          7.956256129224023e-15,
+          4.633451834132815e-15,
+          7.989941767591742e-15,
+          7.838102076292551e-15,
+          7.966041540293585e-15,
+          5.70178036356752e-15,
+          6.569291200420276e-15,
+          1.0759057839846323e-14,
+          9.58032950155339e-15,
+          7.853640785115093e-15,
+          9.327153508322867e-15,
+          8.638155739480944e-15,
+          8.826559578148016e-15,
+          1.183787872799087e-14,
+          7.464428094467714e-15,
+          7.017670919383434e-15,
+          4.528861073043059e-15,
+          8.083460197962185e-16,
+          4.4946771827594335e-15,
+          1.2341165285652451e-14,
+          1.0446154624254758e-14,
+          9.54474780939162e-15,
+          1.3695909827323168e-14,
+          1.819383406742269e-15,
+          7.698985973416106e-15,
+          6.18502775440963e-15,
+          8.073483754608087e-15,
+          8.611611837430603e-15,
+          8.632061812409397e-15,
+          8.772795577864082e-15,
+          1.0278787629576803e-14,
+          7.902401144844781e-15,
+          1.2517949228175907e-14,
+          7.48865015415257e-15,
+          5.6134983768552286e-15,
+          6.62564142498486e-15,
+          7.049319349684517e-15,
+          7.463534571637008e-15,
+          7.136158384327673e-15,
+          6.419981918281336e-15,
+          6.6448804087765895e-15,
+          8.160086864599495e-15,
+          6.211866164539737e-15,
+          9.144543272241217e-15,
+          8.28013951064104e-15,
+          1.6317679119986332e-14,
+          1.3629907838167811e-14,
+          1.3052956852042809e-14,
+          4.485222149261597e-15,
+          8.548920927109332e-15,
+          1.0012907603696549e-14,
+          9.255265021892396e-15,
+          6.7447762031354324e-15,
+          7.657045098502834e-15,
+          6.827406504474861e-15,
+          1.421224380781428e-14,
+          1.2537187501601589e-14,
+          1.0682257016648438e-14,
+          2.1560526548821906e-15,
+          1.2845654397049237e-14,
+          9.716508134166337e-15,
+          1.0191137673156525e-14,
+          7.619048090578261e-15,
+          6.7856497723094946e-15,
+          3.9224825225513435e-15,
+          1.5664947306116956e-14,
+          1.2226977409461287e-14,
+          1.9745587431671993e-15,
+          9.349551879791352e-15,
+          7.702562926913615e-15,
+          1.184070450916761e-14,
+          1.561982964384608e-14,
+          1.1635629234062389e-14,
+          8.080905027637267e-15,
+          8.23391646474638e-15,
+          1.782710604906007e-15,
+          3.8201863277670165e-15,
+          1.3788797072923764e-14,
+          4.57293771805595e-15,
+          3.5196509079968815e-15,
+          1.2032501337168891e-14,
+          8.330717402725478e-15,
+          6.959292025593889e-15
+        ],
+        "energy_per_site": -1.4362371969690388,
+        "converged": true,
+        "eigenvector_orthogonality_error": 5.625949287693848e-14,
+        "spectrum_complete": true,
+        "spectrum_scope": "selected_sector",
+        "eigenvectors_computed": true,
+        "dense_hamiltonian_allocated": true,
+        "sector_dense_diagonalized": true,
+        "blocks": [
+          {
+            "label": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            },
+            "dimension": 22,
+            "closure_error": 1.19250694287201e-15,
+            "eigenvalues": [
+              -6.084884590640648,
+              -4.758388188304467,
+              -3.963371898238929,
+              -3.3607208190829567,
+              -3.3515581874811993,
+              -3.0000000000000018,
+              -2.1774096808992836,
+              -1.8703428856551911,
+              -1.4142135623730916,
+              -1.208599671329732,
+              -0.8020045282767658,
+              -0.6244006157644197,
+              5.10702591327572e-15,
+              0.32163717426329685,
+              0.522981407055841,
+              0.8419411343550125,
+              1.4142135623730876,
+              1.99999999999999,
+              2.597569168336313,
+              2.8557725066359785,
+              3.061779675027137,
+              4.999999999999994
+            ],
+            "spectrum_complete": true,
+            "converged": true,
+            "centered_eigenvalues": [
+              -5.318927143832138,
+              -3.9924307414959563,
+              -3.197414451430418,
+              -2.594763372274446,
+              -2.5856007406726884,
+              -2.234042553191491,
+              -1.4114522340907731,
+              -1.1043854388466805,
+              -0.648256115564581,
+              -0.4426422245212214,
+              -0.03604708146825519,
+              0.1415568310440909,
+              0.7659574468085157,
+              1.0875946210718075,
+              1.2889388538643516,
+              1.6078985811635231,
+              2.1801710091815982,
+              2.7659574468085006,
+              3.3635266151448233,
+              3.621729953444489,
+              3.8277371218356473,
+              5.765957446808504
+            ],
+            "energy_offset": -0.7659574468085106,
+            "eigenvector_orthogonality_error": 3.2654685144527996e-14,
+            "numerical_issue": null,
+            "residual_norms": [
+              3.699081321644146e-15,
+              5.173795826982152e-15,
+              6.316299052439331e-15,
+              4.06059971573332e-15,
+              8.321484245009103e-15,
+              9.858937617895824e-15,
+              6.60056720528866e-15,
+              8.233118646503193e-15,
+              8.430891595121241e-15,
+              5.70178036356752e-15,
+              7.853640785115093e-15,
+              7.464428094467714e-15,
+              8.073483754608087e-15,
+              8.632061812409397e-15,
+              1.2517949228175907e-14,
+              6.6448804087765895e-15,
+              1.3629907838167811e-14,
+              1.421224380781428e-14,
+              9.716508134166337e-15,
+              1.5664947306116956e-14,
+              1.184070450916761e-14,
+              1.2032501337168891e-14
+            ],
+            "method": "dense-lapack",
+            "matrix_vector_products": 0
+          },
+          {
+            "label": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            },
+            "dimension": 22,
+            "closure_error": 1.1080059408917112e-15,
+            "eigenvalues": [
+              -6.084884590640653,
+              -4.758388188304466,
+              -3.96337189823893,
+              -3.3607208190829567,
+              -3.3515581874811975,
+              -3.000000000000001,
+              -2.1774096808992836,
+              -1.8703428856551902,
+              -1.4142135623730916,
+              -1.2085996713297311,
+              -0.8020045282767649,
+              -0.6244006157644197,
+              3.3306690738754696e-15,
+              0.32163717426329774,
+              0.5229814070558436,
+              0.8419411343550143,
+              1.4142135623730876,
+              1.9999999999999936,
+              2.597569168336313,
+              2.8557725066359803,
+              3.0617796750271404,
+              4.999999999999997
+            ],
+            "spectrum_complete": true,
+            "converged": true,
+            "centered_eigenvalues": [
+              -5.318927143832142,
+              -3.992430741495956,
+              -3.197414451430419,
+              -2.5947633722744463,
+              -2.585600740672687,
+              -2.23404255319149,
+              -1.4114522340907731,
+              -1.1043854388466796,
+              -0.648256115564581,
+              -0.4426422245212205,
+              -0.036047081468254305,
+              0.1415568310440909,
+              0.765957446808514,
+              1.0875946210718084,
+              1.2889388538643543,
+              1.607898581163525,
+              2.1801710091815982,
+              2.765957446808504,
+              3.3635266151448233,
+              3.6217299534444907,
+              3.827737121835651,
+              5.765957446808508
+            ],
+            "energy_offset": -0.7659574468085106,
+            "eigenvector_orthogonality_error": 2.3296811150364603e-14,
+            "numerical_issue": null,
+            "residual_norms": [
+              4.736182685760724e-15,
+              5.431935274236337e-15,
+              4.592909502469986e-15,
+              4.179606074198819e-15,
+              7.99483595094102e-15,
+              1.157841518665958e-14,
+              6.124031122303324e-15,
+              8.000987743119911e-15,
+              7.956256129224023e-15,
+              6.569291200420276e-15,
+              9.327153508322867e-15,
+              7.017670919383434e-15,
+              7.698985973416106e-15,
+              8.772795577864082e-15,
+              7.48865015415257e-15,
+              8.160086864599495e-15,
+              1.3052956852042809e-14,
+              1.2537187501601589e-14,
+              1.0191137673156525e-14,
+              1.2226977409461287e-14,
+              1.561982964384608e-14,
+              8.330717402725478e-15
+            ],
+            "method": "dense-lapack",
+            "matrix_vector_products": 0
+          },
+          {
+            "label": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            },
+            "dimension": 24,
+            "closure_error": 1.5183217573270956e-15,
+            "eigenvalues": [
+              -6.121783536905391,
+              -4.705820606965335,
+              -4.626198068527288,
+              -4.094113810146546,
+              -3.7817282337768647,
+              -2.815648836403671,
+              -2.5927678448526734,
+              -2.1018200493868493,
+              -1.6899645321346963,
+              -1.51513804712807,
+              -1.383852262019903,
+              -0.9814059085593103,
+              -0.7184807538083817,
+              -0.058972985753222185,
+              0.32486912943335056,
+              0.5901291083850329,
+              0.6243426329950188,
+              1.1413361156553636,
+              1.4608111271891133,
+              1.9749712266642543,
+              2.609371990038552,
+              3.0000000000000018,
+              3.2475444026299893,
+              4.214319743377537
+            ],
+            "spectrum_complete": true,
+            "converged": true,
+            "centered_eigenvalues": [
+              -5.355826090096881,
+              -3.9398631601568246,
+              -3.860240621718778,
+              -3.328156363338036,
+              -3.0157707869683543,
+              -2.0496913895951607,
+              -1.826810398044163,
+              -1.3358626025783389,
+              -0.9240070853261857,
+              -0.7491806003195594,
+              -0.6178948152113923,
+              -0.21544846175079968,
+              0.04747669300012891,
+              0.7069844610552884,
+              1.0908265762418612,
+              1.3560865551935435,
+              1.3903000798035294,
+              1.9072935624638743,
+              2.226768573997624,
+              2.740928673472765,
+              3.3753294368470623,
+              3.7659574468085126,
+              4.0135018494385,
+              4.980277190186047
+            ],
+            "energy_offset": -0.7659574468085106,
+            "eigenvector_orthogonality_error": 2.398033641674971e-14,
+            "numerical_issue": null,
+            "residual_norms": [
+              1.1624456438934963e-14,
+              1.1435608462792435e-14,
+              1.8166627209170553e-14,
+              9.675392778435388e-15,
+              1.2730160642524315e-14,
+              7.32360523792081e-15,
+              8.937229026884985e-15,
+              1.0505972220793067e-14,
+              1.3449134766167756e-14,
+              6.5389038537966604e-15,
+              7.838102076292551e-15,
+              1.0759057839846323e-14,
+              8.826559578148016e-15,
+              1.0446154624254758e-14,
+              1.0278787629576803e-14,
+              6.62564142498486e-15,
+              7.463534571637008e-15,
+              9.144543272241217e-15,
+              1.0012907603696549e-14,
+              7.657045098502834e-15,
+              6.7856497723094946e-15,
+              9.349551879791352e-15,
+              8.080905027637267e-15,
+              3.5196509079968815e-15
+            ],
+            "method": "dense-lapack",
+            "matrix_vector_products": 0
+          },
+          {
+            "label": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            },
+            "dimension": 24,
+            "closure_error": 1.519015293781347e-15,
+            "eigenvalues": [
+              -6.121783536905386,
+              -4.705820606965333,
+              -4.62619806852729,
+              -4.094113810146543,
+              -3.781728233776862,
+              -2.815648836403671,
+              -2.5927678448526725,
+              -2.101820049386844,
+              -1.6899645321346928,
+              -1.51513804712807,
+              -1.383852262019902,
+              -0.9814059085593085,
+              -0.7184807538083826,
+              -0.058972985753221296,
+              0.32486912943335233,
+              0.5901291083850311,
+              0.6243426329950184,
+              1.1413361156553636,
+              1.4608111271891115,
+              1.9749712266642547,
+              2.609371990038551,
+              3.0000000000000027,
+              3.247544402629991,
+              4.214319743377536
+            ],
+            "spectrum_complete": true,
+            "converged": true,
+            "centered_eigenvalues": [
+              -5.355826090096875,
+              -3.939863160156823,
+              -3.8602406217187797,
+              -3.3281563633380324,
+              -3.0157707869683517,
+              -2.0496913895951607,
+              -1.8268103980441621,
+              -1.3358626025783336,
+              -0.9240070853261821,
+              -0.7491806003195594,
+              -0.6178948152113914,
+              -0.2154484617507979,
+              0.04747669300012802,
+              0.7069844610552893,
+              1.090826576241863,
+              1.3560865551935417,
+              1.390300079803529,
+              1.9072935624638743,
+              2.226768573997622,
+              2.7409286734727654,
+              3.375329436847062,
+              3.765957446808513,
+              4.0135018494385015,
+              4.9802771901860465
+            ],
+            "energy_offset": -0.7659574468085106,
+            "eigenvector_orthogonality_error": 5.625949287693848e-14,
+            "numerical_issue": null,
+            "residual_norms": [
+              9.138469266986694e-15,
+              1.15594483001649e-14,
+              1.8694160915170536e-14,
+              8.351656105962225e-15,
+              1.0155004849938336e-14,
+              7.939014249189267e-15,
+              8.00208934562678e-15,
+              7.056490758427308e-15,
+              1.168597927948609e-14,
+              6.066772030873194e-15,
+              7.966041540293585e-15,
+              9.58032950155339e-15,
+              8.638155739480944e-15,
+              9.54474780939162e-15,
+              7.902401144844781e-15,
+              5.6134983768552286e-15,
+              7.049319349684517e-15,
+              8.28013951064104e-15,
+              8.548920927109332e-15,
+              6.827406504474861e-15,
+              7.619048090578261e-15,
+              7.702562926913615e-15,
+              8.23391646474638e-15,
+              4.57293771805595e-15
+            ],
+            "method": "dense-lapack",
+            "matrix_vector_products": 0
+          },
+          {
+            "label": {
+              "irrep_index": 2,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 9.622540222783471e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 2.590709532023114e-17
+                }
+              }
+            },
+            "dimension": 8,
+            "closure_error": 1.0651951117300242e-16,
+            "eigenvalues": [
+              -5.0000000000000036,
+              -2.828427124746174,
+              -1.999999999999994,
+              -1.73205080756886,
+              1.1102230246251565e-15,
+              6.8833827526759706e-15,
+              1.7320508075688787,
+              2.8284271247461907
+            ],
+            "spectrum_complete": true,
+            "converged": true,
+            "centered_eigenvalues": [
+              -4.234042553191493,
+              -2.0624696779376634,
+              -1.2340425531914834,
+              -0.9660933607603495,
+              0.7659574468085117,
+              0.7659574468085175,
+              2.4980082543773894,
+              3.5943845715547016
+            ],
+            "energy_offset": -0.7659574468085106,
+            "eigenvector_orthogonality_error": 1.8465847674395e-15,
+            "numerical_issue": null,
+            "residual_norms": [
+              1.0849838762708407e-14,
+              1.7107282494254735e-14,
+              9.167787347274769e-15,
+              1.7467587326173997e-14,
+              1.819383406742269e-15,
+              8.611611837430603e-15,
+              6.7447762031354324e-15,
+              3.9224825225513435e-15
+            ],
+            "method": "dense-lapack",
+            "matrix_vector_products": 0
+          },
+          {
+            "label": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            },
+            "dimension": 18,
+            "closure_error": 1.350962729275318e-16,
+            "eigenvalues": [
+              -8.617423181814234,
+              -6.461718147684706,
+              -4.797898501620552,
+              -3.448678027325065,
+              -3.3302341723500204,
+              -2.7763917376754614,
+              -2.0,
+              -1.9999999999999958,
+              -1.4892885718100743,
+              -0.3390470562068979,
+              3.3306690738754696e-15,
+              0.7108314535516864,
+              0.9999999999999989,
+              1.1921394722375698,
+              2.494648440447671,
+              3.084602911991708,
+              3.77845711825839,
+              6.000000000000003
+            ],
+            "spectrum_complete": true,
+            "converged": true,
+            "centered_eigenvalues": [
+              -7.851465735005722,
+              -5.695760700876195,
+              -4.031941054812042,
+              -2.6827205805165546,
+              -2.56427672554151,
+              -2.010434290866951,
+              -1.2340425531914896,
+              -1.2340425531914851,
+              -0.7233311250015637,
+              0.42691039060161273,
+              0.765957446808514,
+              1.476788900360197,
+              1.7659574468085095,
+              1.9580969190460804,
+              3.260605887256182,
+              3.8505603588002186,
+              4.544414565066901,
+              6.765957446808513
+            ],
+            "energy_offset": -0.7659574468085106,
+            "eigenvector_orthogonality_error": 2.0163243684443937e-14,
+            "numerical_issue": null,
+            "residual_norms": [
+              2.8904110604406836e-14,
+              2.5697260266979634e-14,
+              1.748122084025472e-14,
+              1.3933437183338257e-14,
+              1.2042993614796792e-14,
+              1.1694340557982636e-14,
+              5.223665360207076e-16,
+              6.9377391127616206e-15,
+              9.215990099411418e-15,
+              1.2341165285652451e-14,
+              6.18502775440963e-15,
+              7.136158384327673e-15,
+              6.211866164539737e-15,
+              1.6317679119986332e-14,
+              1.2845654397049237e-14,
+              1.1635629234062389e-14,
+              1.3788797072923764e-14,
+              6.959292025593889e-15
+            ],
+            "method": "dense-lapack",
+            "matrix_vector_products": 0
+          },
+          {
+            "label": {
+              "irrep_index": 4,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999999,
+                  "im": -3.7493876636912735e-18
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 2.823443369042672e-16
+                }
+              }
+            },
+            "dimension": 10,
+            "closure_error": 9.122504655536911e-17,
+            "eigenvalues": [
+              -5.449489742783165,
+              -2.9999999999999947,
+              -2.732050807568884,
+              -1.4142135623730907,
+              -0.5615528128088301,
+              -0.5505102572168206,
+              0.7320508075688712,
+              1.4142135623730983,
+              3.000000000000001,
+              3.5615528128088307
+            ],
+            "spectrum_complete": true,
+            "converged": true,
+            "centered_eigenvalues": [
+              -4.683532295974654,
+              -2.2340425531914843,
+              -1.9660933607603734,
+              -0.6482561155645801,
+              0.20440463399968056,
+              0.21544718959169007,
+              1.4980082543773818,
+              2.180171009181609,
+              3.7659574468085117,
+              4.327510259617341
+            ],
+            "energy_offset": -0.7659574468085106,
+            "eigenvector_orthogonality_error": 1.7027934097613076e-15,
+            "numerical_issue": null,
+            "residual_norms": [
+              1.5047696399989645e-14,
+              7.58451308271772e-15,
+              6.047544925036935e-15,
+              4.633451834132815e-15,
+              8.083460197962185e-16,
+              4.4946771827594335e-15,
+              6.419981918281336e-15,
+              4.485222149261597e-15,
+              1.9745587431671993e-15,
+              1.782710604906007e-15
+            ],
+            "method": "dense-lapack",
+            "matrix_vector_products": 0
+          },
+          {
+            "label": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            },
+            "dimension": 13,
+            "closure_error": 1.1158086262813808e-16,
+            "eigenvalues": [
+              -7.89679581919031,
+              -4.2988390765433175,
+              -3.73710555743806,
+              -3.414213562373094,
+              -2.328164909411554,
+              -1.3880646532123937,
+              -0.7003897761331974,
+              -0.5857864376269009,
+              6.661338147750939e-16,
+              1.6624560621731759,
+              1.999999999999999,
+              2.0,
+              3.686903729755712
+            ],
+            "spectrum_complete": true,
+            "converged": true,
+            "centered_eigenvalues": [
+              -7.1308383723818,
+              -3.532881629734807,
+              -2.9711481106295494,
+              -2.6482561155645836,
+              -1.5622074626030438,
+              -0.6221072064038831,
+              0.06556767067531322,
+              0.18017100918160978,
+              0.7659574468085113,
+              2.4284135089816865,
+              2.7659574468085095,
+              2.765957446808511,
+              4.452861176564222
+            ],
+            "energy_offset": -0.7659574468085106,
+            "eigenvector_orthogonality_error": 2.84131113133785e-15,
+            "numerical_issue": null,
+            "residual_norms": [
+              2.554243027262532e-14,
+              6.027027151239497e-15,
+              1.935363415764847e-14,
+              2.8353363037553383e-15,
+              1.8962735950926962e-14,
+              7.989941767591742e-15,
+              1.183787872799087e-14,
+              4.528861073043059e-15,
+              1.3695909827323168e-14,
+              9.255265021892396e-15,
+              1.0682257016648438e-14,
+              2.1560526548821906e-15,
+              3.8201863277670165e-15
+            ],
+            "method": "dense-lapack",
+            "matrix_vector_products": 0
+          }
+        ],
+        "symmetry_group": {
+          "order": 12,
+          "representation": "unitary image on selected product basis",
+          "generator_names": [
+            "T",
+            "P"
+          ],
+          "generator_indices": [
+            1,
+            2
+          ],
+          "conjugacy_classes": [
+            [
+              0
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              2,
+              7,
+              8
+            ],
+            [
+              3,
+              10
+            ],
+            [
+              4,
+              5,
+              11
+            ],
+            [
+              6
+            ]
+          ],
+          "characters": [
+            [
+              {
+                "kind": "complex",
+                "re": 2.0000000000000004,
+                "im": 0.0
+              },
+              {
+                "kind": "complex",
+                "re": 0.9999999999999999,
+                "im": 1.813470104626969e-16
+              },
+              {
+                "kind": "complex",
+                "re": -7.343632000951396e-17,
+                "im": -2.1936117109492246e-17
+              },
+              {
+                "kind": "complex",
+                "re": -0.9999999999999999,
+                "im": -1.8134701046269695e-16
+              },
+              {
+                "kind": "complex",
+                "re": 7.343632000951376e-17,
+                "im": 2.193611710949221e-17
+              },
+              {
+                "kind": "complex",
+                "re": -2.0,
+                "im": 0.0
+              }
+            ],
+            [
+              {
+                "kind": "complex",
+                "re": 1.9999999999999998,
+                "im": 0.0
+              },
+              {
+                "kind": "complex",
+                "re": -1.0,
+                "im": -3.3452624672628376e-16
+              },
+              {
+                "kind": "complex",
+                "re": 1.605982612620333e-16,
+                "im": -4.4529311763909785e-17
+              },
+              {
+                "kind": "complex",
+                "re": -1.0,
+                "im": -3.3452624672628357e-16
+              },
+              {
+                "kind": "complex",
+                "re": 1.6059826126203368e-16,
+                "im": -4.4529311763909736e-17
+              },
+              {
+                "kind": "complex",
+                "re": 1.9999999999999998,
+                "im": -9.860761315262644e-32
+              }
+            ],
+            [
+              {
+                "kind": "complex",
+                "re": 1.0000000000000002,
+                "im": 0.0
+              },
+              {
+                "kind": "complex",
+                "re": 1.0,
+                "im": 9.622540222783471e-17
+              },
+              {
+                "kind": "complex",
+                "re": -0.9999999999999998,
+                "im": 2.590709532023114e-17
+              },
+              {
+                "kind": "complex",
+                "re": 1.0,
+                "im": 9.622540222783458e-17
+              },
+              {
+                "kind": "complex",
+                "re": -0.9999999999999998,
+                "im": 2.5907095320231075e-17
+              },
+              {
+                "kind": "complex",
+                "re": 1.0000000000000002,
+                "im": 0.0
+              }
+            ],
+            [
+              {
+                "kind": "complex",
+                "re": 1.0,
+                "im": 0.0
+              },
+              {
+                "kind": "complex",
+                "re": 1.0,
+                "im": -8.284932692496168e-17
+              },
+              {
+                "kind": "complex",
+                "re": 1.0,
+                "im": -2.494352052278762e-16
+              },
+              {
+                "kind": "complex",
+                "re": 0.9999999999999998,
+                "im": -8.284932692496178e-17
+              },
+              {
+                "kind": "complex",
+                "re": 1.0,
+                "im": -2.494352052278762e-16
+              },
+              {
+                "kind": "complex",
+                "re": 1.0,
+                "im": 0.0
+              }
+            ],
+            [
+              {
+                "kind": "complex",
+                "re": 0.9999999999999999,
+                "im": 0.0
+              },
+              {
+                "kind": "complex",
+                "re": -0.9999999999999999,
+                "im": -3.7493876636912735e-18
+              },
+              {
+                "kind": "complex",
+                "re": 1.0,
+                "im": 2.823443369042672e-16
+              },
+              {
+                "kind": "complex",
+                "re": 0.9999999999999999,
+                "im": 3.749387663691323e-18
+              },
+              {
+                "kind": "complex",
+                "re": -1.0,
+                "im": -2.823443369042672e-16
+              },
+              {
+                "kind": "complex",
+                "re": -0.9999999999999999,
+                "im": 4.930380657631323e-32
+              }
+            ],
+            [
+              {
+                "kind": "complex",
+                "re": 0.9999999999999998,
+                "im": 0.0
+              },
+              {
+                "kind": "complex",
+                "re": -0.9999999999999998,
+                "im": 7.081657157576927e-17
+              },
+              {
+                "kind": "complex",
+                "re": -1.0,
+                "im": 1.7063685300639621e-16
+              },
+              {
+                "kind": "complex",
+                "re": 0.9999999999999998,
+                "im": -7.081657157576929e-17
+              },
+              {
+                "kind": "complex",
+                "re": 1.0000000000000002,
+                "im": -1.706368530063963e-16
+              },
+              {
+                "kind": "complex",
+                "re": -0.9999999999999998,
+                "im": 0.0
+              }
+            ]
+          ],
+          "irrep_dimensions": [
+            2,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "estimated_peak_memory_bytes": 4155792
+        },
+        "eigenstate_analysis": null,
+        "observables": null,
+        "state_labels": [
+          {
+            "energy": -8.617423181814234,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -7.89679581919031,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -6.461718147684706,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -6.121783536905391,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -6.121783536905386,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -6.084884590640653,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -6.084884590640648,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -5.449489742783165,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 4,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999999,
+                  "im": -3.7493876636912735e-18
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 2.823443369042672e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -5.0000000000000036,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 2,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 9.622540222783471e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 2.590709532023114e-17
+                }
+              }
+            }
+          },
+          {
+            "energy": -4.797898501620552,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -4.758388188304467,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -4.758388188304466,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -4.705820606965335,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -4.705820606965333,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -4.62619806852729,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -4.626198068527288,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -4.2988390765433175,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -4.094113810146546,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -4.094113810146543,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -3.96337189823893,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -3.963371898238929,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -3.7817282337768647,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -3.781728233776862,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -3.73710555743806,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -3.448678027325065,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -3.414213562373094,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -3.3607208190829567,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -3.3607208190829567,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -3.3515581874811993,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -3.3515581874811975,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -3.3302341723500204,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -3.0000000000000018,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -3.000000000000001,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -2.9999999999999947,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 4,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999999,
+                  "im": -3.7493876636912735e-18
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 2.823443369042672e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -2.828427124746174,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 2,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 9.622540222783471e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 2.590709532023114e-17
+                }
+              }
+            }
+          },
+          {
+            "energy": -2.815648836403671,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -2.815648836403671,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -2.7763917376754614,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -2.732050807568884,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 4,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999999,
+                  "im": -3.7493876636912735e-18
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 2.823443369042672e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -2.5927678448526734,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -2.5927678448526725,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -2.328164909411554,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -2.1774096808992836,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -2.1774096808992836,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -2.1018200493868493,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -2.101820049386844,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -2.0,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -1.9999999999999958,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -1.999999999999994,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 2,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 9.622540222783471e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 2.590709532023114e-17
+                }
+              }
+            }
+          },
+          {
+            "energy": -1.8703428856551911,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -1.8703428856551902,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -1.73205080756886,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 2,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 9.622540222783471e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 2.590709532023114e-17
+                }
+              }
+            }
+          },
+          {
+            "energy": -1.6899645321346963,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -1.6899645321346928,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -1.51513804712807,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -1.51513804712807,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -1.4892885718100743,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -1.4142135623730916,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -1.4142135623730916,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -1.4142135623730907,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 4,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999999,
+                  "im": -3.7493876636912735e-18
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 2.823443369042672e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -1.3880646532123937,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -1.383852262019903,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -1.383852262019902,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -1.208599671329732,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -1.2085996713297311,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -0.9814059085593103,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -0.9814059085593085,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -0.8020045282767658,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -0.8020045282767649,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -0.7184807538083826,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -0.7184807538083817,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -0.7003897761331974,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -0.6244006157644197,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -0.6244006157644197,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": -0.5857864376269009,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -0.5615528128088301,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 4,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999999,
+                  "im": -3.7493876636912735e-18
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 2.823443369042672e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -0.5505102572168206,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 4,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999999,
+                  "im": -3.7493876636912735e-18
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 2.823443369042672e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -0.3390470562068979,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": -0.058972985753222185,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": -0.058972985753221296,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 6.661338147750939e-16,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 1.1102230246251565e-15,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 2,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 9.622540222783471e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 2.590709532023114e-17
+                }
+              }
+            }
+          },
+          {
+            "energy": 3.3306690738754696e-15,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 3.3306690738754696e-15,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 5.10702591327572e-15,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 6.8833827526759706e-15,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 2,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 9.622540222783471e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 2.590709532023114e-17
+                }
+              }
+            }
+          },
+          {
+            "energy": 0.32163717426329685,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 0.32163717426329774,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 0.32486912943335056,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 0.32486912943335233,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 0.522981407055841,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 0.5229814070558436,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 0.5901291083850311,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 0.5901291083850329,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 0.6243426329950184,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 0.6243426329950188,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 0.7108314535516864,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 0.7320508075688712,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 4,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999999,
+                  "im": -3.7493876636912735e-18
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 2.823443369042672e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 0.8419411343550125,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 0.8419411343550143,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 0.9999999999999989,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 1.1413361156553636,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 1.1413361156553636,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 1.1921394722375698,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 1.4142135623730876,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 1.4142135623730876,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 1.4142135623730983,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 4,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999999,
+                  "im": -3.7493876636912735e-18
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 2.823443369042672e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 1.4608111271891115,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 1.4608111271891133,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 1.6624560621731759,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 1.7320508075688787,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 2,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 9.622540222783471e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 2.590709532023114e-17
+                }
+              }
+            }
+          },
+          {
+            "energy": 1.9749712266642543,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 1.9749712266642547,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 1.99999999999999,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 1.9999999999999936,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 1.999999999999999,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 2.0,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 2.494648440447671,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 2.597569168336313,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 2.597569168336313,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 2.609371990038551,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 2.609371990038552,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 2.8284271247461907,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 2,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 9.622540222783471e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 2.590709532023114e-17
+                }
+              }
+            }
+          },
+          {
+            "energy": 2.8557725066359785,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 2.8557725066359803,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 3.000000000000001,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 4,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999999,
+                  "im": -3.7493876636912735e-18
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 2.823443369042672e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 3.0000000000000018,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 3.0000000000000027,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 3.061779675027137,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 3.0617796750271404,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 3.084602911991708,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 3.2475444026299893,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 3.247544402629991,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 3.5615528128088307,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 4,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999999,
+                  "im": -3.7493876636912735e-18
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": 2.823443369042672e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 3.686903729755712,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 5,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -0.9999999999999998,
+                  "im": 7.081657157576927e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": 1.7063685300639621e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 3.77845711825839,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          },
+          {
+            "energy": 4.214319743377536,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 4.214319743377537,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 1,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": -1.0,
+                  "im": -3.3452624672628376e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.605982612620333e-16,
+                  "im": -4.4529311763909785e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 4.999999999999994,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 0
+            }
+          },
+          {
+            "energy": 4.999999999999997,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 0,
+              "irrep_dimension": 2,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 0.9999999999999999,
+                  "im": 1.813470104626969e-16
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": -7.343632000951396e-17,
+                  "im": -2.1936117109492246e-17
+                }
+              },
+              "row": 1
+            }
+          },
+          {
+            "energy": 6.000000000000003,
+            "quantum_numbers": {
+              "N": 6
+            },
+            "irrep": {
+              "irrep_index": 3,
+              "irrep_dimension": 1,
+              "generator_characters": {
+                "T": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -8.284932692496168e-17
+                },
+                "P": {
+                  "kind": "complex",
+                  "re": 1.0,
+                  "im": -2.494352052278762e-16
+                }
+              }
+            }
+          }
+        ],
+        "ground_state_properties": null,
+        "estimated_workspace_bytes": 4606304,
+        "term_mapping": [
+          {
+            "term_ref": "term:retained_pair_0",
+            "operator_family": "pair_matrix",
+            "instances": 6
+          }
+        ],
+        "onsite_term_count": 0,
+        "pair_term_count": 1,
+        "limitations": [
+          "Finite cluster only; charge and irrep labels are supplied and certified, not inferred.",
+          "Returned levels are globally sorted across the selected irrep blocks; partial spectra do not complete multiplets.",
+          "General additional operators/dynamics require explicit inter-sector actions; this path reports certified sector labels and local density matrices."
+        ]
+      },
+      "quspin_dimension": 141,
+      "quspin_eigenvalues": [
+        -8.617423181814196,
+        -7.8967958191903165,
+        -6.461718147684693,
+        -6.121783536905401,
+        -6.121783536905395,
+        -6.084884590640656,
+        -6.084884590640646,
+        -5.449489742783177,
+        -4.999999999999999,
+        -4.797898501620562,
+        -4.758388188304465,
+        -4.758388188304464,
+        -4.705820606965349,
+        -4.705820606965341,
+        -4.626198068527291,
+        -4.626198068527289,
+        -4.298839076543309,
+        -4.094113810146547,
+        -4.0941138101465375,
+        -3.96337189823893,
+        -3.9633718982389277,
+        -3.781728233776856,
+        -3.7817282337768527,
+        -3.7371055574380825,
+        -3.4486780273250632,
+        -3.414213562373091,
+        -3.360720819082966,
+        -3.3607208190829545,
+        -3.351558187481198,
+        -3.351558187481193,
+        -3.3302341723500333,
+        -3.0000000000000036,
+        -3.0000000000000018,
+        -3.0000000000000013,
+        -2.8284271247461876,
+        -2.8156488364036742,
+        -2.815648836403672,
+        -2.7763917376754708,
+        -2.7320508075688803,
+        -2.592767844852677,
+        -2.592767844852672,
+        -2.3281649094115613,
+        -2.1774096808992836,
+        -2.17740968089928,
+        -2.101820049386843,
+        -2.1018200493868417,
+        -2.000000000000001,
+        -1.9999999999999998,
+        -1.9999999999999987,
+        -1.8703428856551931,
+        -1.870342885655192,
+        -1.7320508075688763,
+        -1.6899645321346985,
+        -1.6899645321346963,
+        -1.5151380471280718,
+        -1.5151380471280707,
+        -1.4892885718100786,
+        -1.4142135623730945,
+        -1.4142135623730936,
+        -1.4142135623730936,
+        -1.3880646532123935,
+        -1.3838522620199034,
+        -1.383852262019902,
+        -1.208599671329732,
+        -1.2085996713297307,
+        -0.9814059085593109,
+        -0.9814059085593096,
+        -0.8020045282767654,
+        -0.8020045282767648,
+        -0.7184807538083844,
+        -0.7184807538083837,
+        -0.7003897761332033,
+        -0.6244006157644233,
+        -0.6244006157644214,
+        -0.5857864376269042,
+        -0.5615528128088296,
+        -0.5505102572168219,
+        -0.3390470562068971,
+        -0.058972985753220075,
+        -0.05897298575321978,
+        -1.62490579993271e-15,
+        -1.0078856013553631e-15,
+        -6.488252732296455e-16,
+        -5.604136146637776e-16,
+        1.0277252861330779e-16,
+        5.638769537052904e-16,
+        0.3216371742632942,
+        0.32163717426329463,
+        0.32486912943335244,
+        0.3248691294333529,
+        0.522981407055841,
+        0.522981407055843,
+        0.5901291083850292,
+        0.5901291083850295,
+        0.624342632995015,
+        0.6243426329950164,
+        0.7108314535516931,
+        0.7320508075688784,
+        0.8419411343550116,
+        0.8419411343550129,
+        1.0,
+        1.1413361156553625,
+        1.1413361156553687,
+        1.1921394722375678,
+        1.4142135623730951,
+        1.4142135623730958,
+        1.4142135623730967,
+        1.4608111271891033,
+        1.4608111271891124,
+        1.662456062173177,
+        1.7320508075688774,
+        1.9749712266642536,
+        1.9749712266642565,
+        1.9999999999999993,
+        2.0000000000000004,
+        2.000000000000001,
+        2.0000000000000013,
+        2.494648440447674,
+        2.5975691683363107,
+        2.5975691683363196,
+        2.609371990038546,
+        2.6093719900385492,
+        2.8284271247461907,
+        2.85577250663599,
+        2.8557725066359922,
+        2.9999999999999996,
+        3.0000000000000004,
+        3.0000000000000044,
+        3.061779675027141,
+        3.061779675027143,
+        3.084602911991707,
+        3.2475444026299805,
+        3.2475444026299884,
+        3.561552812808827,
+        3.6869037297557044,
+        3.7784571182583857,
+        4.2143197433775335,
+        4.21431974337754,
+        4.9999999999999885,
+        5.000000000000013,
+        5.9999999999999885
+      ],
+      "max_energy_error": 3.730349362740526e-14,
+      "spinforge_seconds": 0.06423658318817616
+    }
+  ]
+}

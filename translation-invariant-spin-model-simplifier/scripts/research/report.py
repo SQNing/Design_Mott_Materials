@@ -13,7 +13,8 @@ def _summary(calculation):
               "infinite_lattice_certified", "ground_state_evidence", "convergence", "stability",
               "eigenvalues", "residual_norms", "hilbert_dimension", "sampling", "cutoff_comparison",
               "sector", "eigenstate_analysis", "spectrum_complete", "spectrum_scope",
-              "eigenvectors_computed", "dense_hamiltonian_allocated")
+              "eigenvectors_computed", "dense_hamiltonian_allocated",
+              "blocks", "symmetry_group", "state_labels", "ground_state_properties")
     result = {key: calculation[key] for key in fields if key in calculation}
     if "compare_sectors" in calculation:
         result["compare_sectors"] = [

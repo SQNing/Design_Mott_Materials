@@ -1,0 +1,30 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+________________ test_nonabelian_character_projectors_and_rows _________________
+scripts/quantum/tests/test_discrete_sectors.py:14: in test_nonabelian_character_projectors_and_rows
+    from quantum.finite_groups import monomial_blocks
+E   ModuleNotFoundError: No module named 'quantum.finite_groups'
+___________________ test_nonunitary_group_action_is_rejected ___________________
+scripts/quantum/tests/test_discrete_sectors.py:31: in test_nonunitary_group_action_is_rejected
+    from quantum.finite_groups import monomial_blocks
+E   ModuleNotFoundError: No module named 'quantum.finite_groups'
+______________ test_spin_parity_and_flip_partition_momentum_block ______________
+scripts/quantum/tests/test_discrete_sectors.py:51: in test_spin_parity_and_flip_partition_momentum_block
+    assert calc["sector"]["symmetry_sector"]["characters"]==req["symmetry_sector"]["characters"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'symmetry_sector'
+______________ test_reflection_rejected_at_incompatible_momentum _______________
+scripts/quantum/tests/test_discrete_sectors.py:63: in test_reflection_rejected_at_incompatible_momentum
+    assert result["status"] != "ok"
+E   AssertionError: assert 'ok' != 'ok'
+___________ test_false_full_hamiltonian_symmetry_cannot_be_projected ___________
+scripts/quantum/tests/test_discrete_sectors.py:73: in test_false_full_hamiltonian_symmetry_cannot_be_projected
+    assert result["status"] != "ok"
+E   AssertionError: assert 'ok' != 'ok'
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_discrete_sectors.py::test_nonabelian_character_projectors_and_rows
+FAILED scripts/quantum/tests/test_discrete_sectors.py::test_nonunitary_group_action_is_rejected
+FAILED scripts/quantum/tests/test_discrete_sectors.py::test_spin_parity_and_flip_partition_momentum_block
+FAILED scripts/quantum/tests/test_discrete_sectors.py::test_reflection_rejected_at_incompatible_momentum
+FAILED scripts/quantum/tests/test_discrete_sectors.py::test_false_full_hamiltonian_symmetry_cannot_be_projected
+5 failed in 0.50s

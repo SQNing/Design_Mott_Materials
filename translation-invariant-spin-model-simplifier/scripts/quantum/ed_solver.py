@@ -269,6 +269,12 @@ def _sector_result(system, spin, sz_total, momentum, count, request):
     hamiltonian, states, codes, sector, group_order, estimated = _assemble_sector(
         system, spin, sz_total, momentum, max_memory_mb,
         chunk_size=int(request.get("assembly_chunk_size", 100000)))
+    if request.get("symmetry_sector") is not None:
+        from quantum.discrete_sectors import refine_spin_sector
+        remaining=max_memory_mb-estimated/1024**2
+        hamiltonian,sector,extra=refine_spin_sector(hamiltonian,states,codes,sector,
+            system,spin,request["symmetry_sector"],remaining)
+        estimated+=extra
     dimension = sector["dimension"]
     if dimension == 0:
         raise ValueError("selected symmetry sector is empty")
@@ -319,7 +325,7 @@ def _sector_result(system, spin, sz_total, momentum, count, request):
         operators = spin_state_operators({"states": states, "codes": codes, "sector": sector},
                                          system, spin, options)
         vectors, analysis = analyze_eigenstates(hamiltonian, values, vectors, operators, options,
-            scope="full_cluster" if sz_total is None and momentum is None else "selected_invariant_sector",
+            scope="full_cluster" if sz_total is None and momentum is None and request.get("symmetry_sector") is None else "selected_invariant_sector",
             complete_ordered_spectrum=(method == "dense-lapack" or len(values) == dimension))
     residuals = [float(np.linalg.norm(hamiltonian @ vectors[:, k] - values[k] * vectors[:, k]))
                  for k in range(vectors.shape[1])]
@@ -345,6 +351,8 @@ def _public_sector_block(result, sz_total, momentum, site_count, local_dim):
         parts.append("sz")
     if momentum is not None:
         parts.append("momentum")
+    if sector.get("symmetry_sector"):
+        parts.append("irrep")
     return {"sz_total": sz_total, "momentum": momentum,
             "basis_kind": "+".join(parts) or "full",
             "sector_dimension": sector["dimension"],
@@ -352,7 +360,8 @@ def _public_sector_block(result, sz_total, momentum, site_count, local_dim):
             "hilbert_dimension": int(local_dim) ** int(site_count),
             "translation_group_order": result["group_order"],
             "translation_orbits": sector["orbits_total"],
-            "incompatible_orbits_dropped": sector["orbits_total"] - sector["dimension"]}
+            "incompatible_orbits_dropped": sector["orbits_total"] - sector["dimension"],
+            **({"symmetry_sector":sector["symmetry_sector"]} if sector.get("symmetry_sector") else {})}
 
 
 def _attach_eigenstate_properties(outcome, system, spin, request):
@@ -373,6 +382,10 @@ def _attach_eigenstate_properties(outcome, system, spin, request):
 
 def solve_quantum_low_energy(system, request):
     """Finite-cluster ED with optional Sz/momentum sectors and observables."""
+    extra=request.get("symmetry_sector")
+    if request.get("charge_sectors") is not None or (isinstance(extra,dict) and extra.get("characters") is None):
+        from quantum.product_sectors import solve_spin_irrep_ed
+        return solve_spin_irrep_ed(system,request)
     from quantum.ed_observables import compute_observables
     spin = float(request["spin"])
     d = spin_dimension(spin)
@@ -429,7 +442,8 @@ def solve_quantum_low_energy(system, request):
         extra_k = extra.get("momentum")
         if extra_k is not None:
             extra_k = [int(round(float(v))) for v in extra_k]
-        outcome = _sector_result(system, spin, extra_sz, extra_k, count, comparison_request)
+        outcome = _sector_result(system, spin, extra_sz, extra_k, count,
+            {**comparison_request,"symmetry_sector":extra.get("symmetry_sector",request.get("symmetry_sector"))})
         estimated_peak = max(estimated_peak, outcome["estimated_bytes"] + persistent + comparison_reserve)
         _attach_eigenstate_properties(outcome, system, spin,
                                      {**request, "sz_total": extra_sz, "momentum": extra_k})
@@ -440,7 +454,7 @@ def solve_quantum_low_energy(system, request):
                         "residual_norms": outcome["residuals"],
                         "eigenstate_analysis": outcome["eigenstate_analysis"],
                         "spectrum_complete": bool(outcome["converged"] and len(outcome["eigenvalues"])==outcome["sector"]["dimension"]),
-                        "spectrum_scope": "full_hilbert_space" if extra_sz is None and extra_k is None else "selected_sector",
+                        "spectrum_scope": "full_hilbert_space" if extra_sz is None and extra_k is None and extra.get("symmetry_sector",request.get("symmetry_sector")) is None else "selected_sector",
                         "eigenvectors_computed": not request.get("eigenvalues_only",False),
                         "method": outcome["method"],
                         "dense_hamiltonian_allocated": outcome["method"] == "dense-lapack",
@@ -464,7 +478,7 @@ def solve_quantum_low_energy(system, request):
         "hilbert_dimension": sector_block["hilbert_dimension"],
         "eigenvalues": [float(v) for v in values],
         "spectrum_complete": bool(primary["converged"] and len(values)==primary["sector"]["dimension"]),
-        "spectrum_scope": "full_hilbert_space" if sz_total is None and momentum is None else "selected_sector",
+        "spectrum_scope": "full_hilbert_space" if sz_total is None and momentum is None and request.get("symmetry_sector") is None else "selected_sector",
         "eigenvectors_computed": not request.get("eigenvalues_only",False),
         "residual_norms": primary["residuals"],
         "energy_per_site": float(values[0]) / system.site_count if len(values) else None,

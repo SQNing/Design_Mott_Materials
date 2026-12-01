@@ -23,13 +23,23 @@ full spectra (N=4,6), N=24 Sz=0/k=0 low energies and the Bethe benchmark passed.
 Independent review found no remaining blocker within B1 scope. Evidence lives
 in `docs/superpowers/validation/2026-12-01-lattice-full-spectrum/`.
 
-## B2: generic charge and finite-group irrep sectors
+## B2: generic charge and finite-group irrep sectors (complete)
 
 Support explicitly supplied conserved local charges and compatible finite-group
 representations for retained models; keep physical operator identities explicit.
 Verify global Hamiltonian symmetries, full sector coverage, irreps and row
 decomposition. Reuse validated finite-group mathematics without an implicit
 sibling checkout dependency. Benchmark actual symmetry reduction and energies.
+
+Implemented explicit simultaneous integer charges, inequivalent-site labels,
+unitary monomial groups, non-Abelian irrep rows and the ordinary-spin fast path
+for additional generator characters. Full-Hamiltonian certificates precede
+projection. Operators leaving a spin irrep retain their outside-sector variance.
+Verified 177 affected tests plus independent QuSpin N=12/24 symmetry blocks and
+the full qutrit L=6 charge-sector spectrum. Independent review: ready within
+reviewed scope. Evidence: `docs/superpowers/validation/2026-12-01-lattice-irrep-sectors/`.
+General local mixing unitaries and cross-sector property operators are explicit
+remaining capabilities, not implied by the monomial-group implementation.
 
 ## B3: MPS geometry and VMC limitations
 

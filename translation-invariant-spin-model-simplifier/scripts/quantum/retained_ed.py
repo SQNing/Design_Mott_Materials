@@ -28,6 +28,7 @@ _SETTINGS = {
     "eigenvalues", "eigenvalues_only", "tolerance", "maxiter", "seed", "max_memory_mb", "observables",
     "entanglement_cut", "observable_momenta",
     "dynamics", "eigenstate_analysis",
+    "charge_sectors", "symmetry_sector",
 }
 
 
@@ -58,6 +59,9 @@ def prepare_retained_ed(model, request):
     the order of the local tensor factors. Finite-periodic image multiplicities
     are preserved. A pair collapsing onto one Hilbert factor is rejected.
     """
+    if request.get("charge_sectors") is not None or request.get("symmetry_sector") is not None:
+        from quantum.product_sectors import prepare_product_ed
+        return prepare_product_ed(model,request)
     if model.get("schema_version") != "canonical-hamiltonian/v1":
         raise ValueError("retained-local ED requires a validated canonical Hamiltonian")
     unknown = set(request) - _SETTINGS
@@ -224,6 +228,9 @@ def _observables(cluster, values, vectors, converged, residuals):
 
 
 def solve_retained_low_energy(model, request):
+    if request.get("charge_sectors") is not None or request.get("symmetry_sector") is not None:
+        from quantum.product_sectors import solve_product_ed
+        return solve_product_ed(model,request)
     cluster = prepare_retained_ed(model, request)
     operator = LocalHamiltonian(cluster)
     count = requested_levels(request.get("eigenvalues",2),cluster.dimension)

@@ -105,13 +105,17 @@ def spin_state_operators(primary, system, spin, options):
         np.add.at(result, rep[valid], vector[valid] * weight)
         return result
     projections = m[states].sum(axis=1)
-    def sz(vector):
-        factor = projections if vector.ndim == 1 else projections[:, None]
-        return restrict(lift(vector) * factor)
+    def projected(action):
+        def apply(vector):
+            return restrict(action(lift(vector)))
+        def outside(vector):
+            acted=action(lift(vector))
+            return float(np.linalg.norm(acted-lift(restrict(acted))))
+        return apply,outside
+    sz,sz_outside=projected(lambda vector:vector*(projections if vector.ndim==1 else projections[:,None]))
     s2_diagonal = projections ** 2 + n * spin * (spin + 1) - (m[states] ** 2).sum(axis=1)
-    def s2(vector):
-        lifted = lift(vector)
-        diagonal = s2_diagonal if vector.ndim == 1 else s2_diagonal[:, None]
+    def s2_base(lifted):
+        diagonal = s2_diagonal if lifted.ndim == 1 else s2_diagonal[:, None]
         acted = diagonal * lifted
         for i in range(n):
             for j in range(i + 1, n):
@@ -125,10 +129,11 @@ def spin_state_operators(primary, system, spin, options):
                     found = codes[rows] == destinations
                     indices, rows = indices[found], rows[found]
                     amplitude = left[states[indices, i]] * right[states[indices, j]]
-                    if vector.ndim > 1:
+                    if lifted.ndim > 1:
                         amplitude = amplitude[:, None]
                     acted[rows] += amplitude * lifted[indices]
-        return restrict(acted)
+        return acted
+    s2,s2_outside=projected(s2_base)
     bonds = _grouped_bonds(system)
     isotropic_error = max((relative_norm(matrix - np.eye(3) * np.trace(matrix) / 3,
                                         np.linalg.norm(matrix)) for matrix in bonds.values()), default=0.)
@@ -145,9 +150,9 @@ def spin_state_operators(primary, system, spin, options):
           "method": "relative-grouped-exchange-U1-check", "scope": "full_cluster",
           "max_relative_forbidden_ladder_coefficient": u1_error, "tolerance": options["tolerance"]}
     result = [StateOperator("total_spin_squared", "hermitian", s2, n * spin * (n * spin + 1), su2,
-                            {"definition": "total spin squared", "units": "hbar^2", "spin_casimir": True}),
+                            {"definition": "total spin squared", "units": "hbar^2", "spin_casimir": True},outside_norm=s2_outside),
               StateOperator("total_sz", "hermitian", sz, n * spin, u1,
-                            {"definition": "sum of local Sz", "units": "hbar"})]
+                            {"definition": "sum of local Sz", "units": "hbar"},outside_norm=sz_outside)]
     # Translation is checked on complete grouped exchange tensors, not on
     # just the low-energy eigenvectors or a random matrix probe.
     for axis, length in enumerate(system.shape):
@@ -166,15 +171,15 @@ def spin_state_operators(primary, system, spin, options):
         rows = np.searchsorted(codes, destinations)
         if np.any(rows >= size) or np.any(codes[rows] != destinations):
             raise ValueError("translation does not close the ED product-state basis")
-        def translate(vector, rows=rows):
-            lifted = lift(vector)
+        def translate_base(lifted, rows=rows):
             acted = np.empty_like(lifted)
             acted[rows] = lifted
-            return restrict(acted)
+            return acted
+        translate,translate_outside=projected(translate_base)
         result.append(StateOperator("translation_" + "xyz"[axis], "unitary", translate, 1.,
             {"status": "conserved" if relative <= options["tolerance"] else "not_verified",
              "method": "complete-grouped-exchange-permutation", "scope": "full_cluster",
              "relative_operator_difference_bound": float(relative), "tolerance": options["tolerance"]},
             {"period": int(length), "axis": axis,
-             "definition": "active positive primitive-cell translation; eigenvalue exp(+2*pi*i*n/L)"}))
+             "definition": "active positive primitive-cell translation; eigenvalue exp(+2*pi*i*n/L)"},outside_norm=translate_outside))
     return result

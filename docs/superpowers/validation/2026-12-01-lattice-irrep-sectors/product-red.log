@@ -1,0 +1,39 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_qutrit_number_sector_matches_independent_full_matrix ___________
+scripts/quantum/tests/test_product_sectors.py:15: in test_qutrit_number_sector_matches_independent_full_matrix
+    from quantum.product_sectors import solve_product_ed
+E   ModuleNotFoundError: No module named 'quantum.product_sectors'
+______________ test_selected_charge_does_not_enumerate_full_space ______________
+scripts/quantum/tests/test_product_sectors.py:31: in test_selected_charge_does_not_enumerate_full_space
+    from quantum.product_sectors import solve_product_ed
+E   ModuleNotFoundError: No module named 'quantum.product_sectors'
+_______ test_two_independent_charges_and_nonabelian_irreps_cover_sector ________
+scripts/quantum/tests/test_product_sectors.py:41: in test_two_independent_charges_and_nonabelian_irreps_cover_sector
+    from quantum.product_sectors import solve_product_ed
+E   ModuleNotFoundError: No module named 'quantum.product_sectors'
+_________ test_charge_conservation_checks_full_hamiltonian_and_offsets _________
+scripts/quantum/tests/test_product_sectors.py:57: in test_charge_conservation_checks_full_hamiltonian_and_offsets
+    from quantum.product_sectors import solve_product_ed
+E   ModuleNotFoundError: No module named 'quantum.product_sectors'
+________________ test_public_research_retained_charge_and_irrep ________________
+scripts/quantum/tests/test_product_sectors.py:70: in test_public_research_retained_charge_and_irrep
+    assert result["scientific_status"]=="usable_within_scope",result
+E   AssertionError: {'blocker': 'unsupported retained-local ED settings: charge_sectors,symmetry_sector', 'diagnostics': [], 'execution_status': 'not_started', 'finished_at': 1796138027.863172, ...}
+E   assert 'unsupported' == 'usable_within_scope'
+E     
+E     - usable_within_scope
+E     + unsupported
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_product_sectors.py::test_public_research_retained_charge_and_irrep
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_product_sectors.py::test_qutrit_number_sector_matches_independent_full_matrix
+FAILED scripts/quantum/tests/test_product_sectors.py::test_selected_charge_does_not_enumerate_full_space
+FAILED scripts/quantum/tests/test_product_sectors.py::test_two_independent_charges_and_nonabelian_irreps_cover_sector
+FAILED scripts/quantum/tests/test_product_sectors.py::test_charge_conservation_checks_full_hamiltonian_and_offsets
+FAILED scripts/quantum/tests/test_product_sectors.py::test_public_research_retained_charge_and_irrep
+5 failed, 1 warning in 0.26s

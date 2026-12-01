@@ -74,7 +74,74 @@
 
 这表示两个站点的 Hilbert 因子交换，`sites[i]` 是原站点 i 的目的站点。它不包含
 未提供的轨道、自旋旋转或内部相位。检查失败时不能解释成反演宇称。更一般的空间群
-irrep 分解和反幺正时间反演标签不在当前接口内；时间反演不能简单当成 ±1 宇称。
+有限群 irrep 分块使用下面的 `symmetry_sector` 接口。反幺正时间反演标签不在
+该接口内；时间反演不能简单当成 ±1 宇称。
+
+## 固定守恒荷和有限群不可约表示
+
+retained-local 模型可在基底枚举前固定一个或多个显式整数守恒荷。例如三个三能级
+位点上，每个局域基矢携带粒子数 0、1、2：
+
+```json
+{
+  "supercell_shape": [3, 1, 1],
+  "charge_sectors": [{"name": "N", "local_values": [0, 1, 2], "total": 3}],
+  "symmetry_sector": {
+    "generators": [
+      {"name": "T", "sites": [1, 2, 0]},
+      {"name": "P", "sites": [0, 2, 1]}
+    ]
+  },
+  "eigenvalues": "all",
+  "eigenstate_analysis": true,
+  "observables": ["gaps", "local_density_matrices"]
+}
+```
+
+只在完整 Hamiltonian 确实守恒这些荷和生成元时运行。`values_by_basis` 可替代
+`local_values`，为原胞内不同基底站点分别给出标签；分数荷应明确乘以公分母变成整数。
+生成元可同时指定 `local_permutation` 和单位模 `local_phases`，表示同一局域幺正
+单项矩阵作用于各站点。该接口不假设任意局域幺正矩阵都是单项矩阵。
+
+不选择 irrep 时返回全部不可约块，非阿贝尔 irrep 默认进一步分到各行。结果包含
+群阶、共轭类、特征标表、生成元特征标、irrep 维数和行号。`irrep` 可选表中一个
+索引；一维 irrep 更适合用 `characters: {"T": 1, "P": 1}` 指定所有生成元本征值。
+表描述的是所选荷扇区上的群表示像；若某些群元素在该扇区作用相同，商掉表示核后
+的群阶可能更小。必须同时阅读特征标和生成元名称，不能把数值索引当成材料点群名称。
+
+`blocks` 保存每块的维数、能级、残差和完整性；顶层能级在所选块之间排序，整数
+`eigenvalues` 截取其中最低若干级，`"all"` 保留全部。`max_dimension` 检查每个实际
+求解块。计数、基底、群投影和对角化均受 `max_memory_mb` 预检约束。非阿贝尔行
+分解当前有密集工作区，其成本也会报告并检查。
+
+此分块路径的逐态分析报告已验证的 sector 荷/irrep 和局域密度矩阵。任意附加物理
+算符、跨扇区动力学及该路径的纠缠尚需显式的跨扇区算符作用；接口会明确拒绝，
+不会把投影后的算符当成原算符。未请求分块的原有完整 retained-local ED 路径仍支持
+前述物理观测量与动力学。
+
+普通自旋模型可在 `sz_total`、`momentum` 之上继续指定一维生成元特征标，例如六位点链：
+
+```json
+{
+  "spin": 0.5, "supercell_shape": [6, 1, 1], "sz_total": 0,
+  "momentum": [0, 0, 0],
+  "symmetry_sector": {
+    "generators": [
+      {"name": "reflection", "sites": [5, 4, 3, 2, 1, 0]},
+      {"name": "spin_flip", "local_permutation": [1, 0]}
+    ],
+    "characters": {"reflection": 1, "spin_flip": 1}
+  }
+}
+```
+
+在一般动量处，反射把 k 映到 −k，单个动量扇区不能同时指定反射宇称；必须处理
+整个动量星。普通路径会拒绝这种不相容的选择。额外分块后，原有总 Sz、总自旋
+平方和平移算符分析还会计入离开所选 irrep 的分量，避免虚假的零方差。
+若普通自旋请求省略 `characters`，则改走通用 product-sector ED，直接使用明确给定
+spin 的完整局域自旋矩阵，并求所有非阿贝尔 irrep 行；可同时固定 `sz_total` 或
+显式 `charge_sectors`。这条路径用生成元描述完整动量星，不能另加单个 `momentum`。
+其性质输出范围与上面的通用 product-sector 路径一致。
 
 ## 如何读结果
 

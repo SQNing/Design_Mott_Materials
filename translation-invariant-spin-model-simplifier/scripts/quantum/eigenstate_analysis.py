@@ -105,6 +105,7 @@ class StateOperator:
     conservation: dict
     metadata: dict
     identity_offset: float = 0.
+    outside_norm: object = None
 
 
 def unverified(method):
@@ -119,6 +120,8 @@ def exact_conservation(hamiltonian, operator, tolerance, scope):
     # Remove the energy origin: a huge constant shift must not hide a broken symmetry.
     dimension = hamiltonian.shape[0]
     identity = np.eye(dimension, dtype=complex)
+    if operator.outside_norm is not None and operator.outside_norm(identity)>tolerance*max(operator.norm_bound,np.finfo(float).tiny):
+        return {"status":"not_verified","method":"operator-leaves-selected-sector","scope":scope}
     h = np.asarray(hamiltonian @ identity)
     q = np.asarray(operator.apply(identity))
     h -= np.trace(h) / dimension * identity
@@ -171,6 +174,9 @@ def analyze_eigenstates(hamiltonian, values, vectors, operators, options, *,
                 small = block.conj().T @ acted
                 leakage = relative_norm(acted - block @ small,
                                         operator.norm_bound * np.sqrt(len(indices)))
+                if operator.outside_norm is not None:
+                    leakage=float(np.hypot(leakage,operator.outside_norm(block)/max(
+                        operator.norm_bound*np.sqrt(len(indices)),np.finfo(float).tiny)))
                 event = {"operator": operator.name, "state_indices": indices,
                          "relative_subspace_leakage": leakage}
                 attempts.append(event)
@@ -220,6 +226,8 @@ def analyze_eigenstates(hamiltonian, values, vectors, operators, options, *,
             mean = np.vdot(psi, acted)
             reported_mean = mean + operator.identity_offset
             residual = float(np.linalg.norm(acted - mean * psi))
+            if operator.outside_norm is not None:
+                residual=float(np.hypot(residual,operator.outside_norm(psi)))
             sharp = residual <= tolerance * max(operator.norm_bound, np.finfo(float).tiny)
             good = bool(sharp and operator.conservation["status"] == "conserved"
                         and orthogonality <= 1e-7
