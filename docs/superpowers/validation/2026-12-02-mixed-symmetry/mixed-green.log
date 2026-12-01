@@ -1,0 +1,12 @@
+.......                                                                  [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_mixed_symmetry.py::test_mixed_nonabelian_rows_recover_rotated_aklt_full_spectrum
+scripts/quantum/tests/test_mixed_symmetry.py::test_uniform_mixing_with_charge_degeneracy_and_character_selection
+scripts/quantum/tests/test_mixed_symmetry.py::test_mixing_cannot_project_away_charge_leakage
+scripts/quantum/tests/test_mixed_symmetry.py::test_mixing_requires_unitarity_and_full_hamiltonian_symmetry
+scripts/quantum/tests/test_mixed_symmetry.py::test_public_mixed_symmetry_route
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+7 passed, 5 warnings in 0.75s

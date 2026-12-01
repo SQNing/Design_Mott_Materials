@@ -253,13 +253,19 @@ def prepare_product_ed(model,request,*,operators=None):
             raise ValueError("symmetry_sector requires a list of generators")
         group_preparation_bytes=persistent+diagnostic_bytes+256*(n+d+len(states))*len(spec["generators"])
         check_memory(group_preparation_bytes,memory,"finite-group action/certificate workspace")
-        generators=parse_generators(spec,n,d)
-        certificates+=certify_generators(operators.terms,d,generators)
-        actions=[product_action(states,codes,d,g) for g in generators]
-        blocks,group=monomial_blocks(actions,[g[0] for g in generators],
-            memory_mb=memory-persistent/1024**2,max_order=spec.get("max_group_order"),
-            characters=restore_complex(spec.get("characters")),irrep=spec.get("irrep"),
-            resolve_rows=spec.get("resolve_rows",True))
+        from quantum.mixed_symmetry import requires_general_action,mixed_blocks
+        if requires_general_action(spec):
+            blocks,group,mixed_certificates=mixed_blocks(operators.terms,states,codes,d,spec,
+                memory_mb=memory-persistent/1024**2)
+            certificates+=mixed_certificates
+        else:
+            generators=parse_generators(spec,n,d)
+            certificates+=certify_generators(operators.terms,d,generators)
+            actions=[product_action(states,codes,d,g) for g in generators]
+            blocks,group=monomial_blocks(actions,[g[0] for g in generators],
+                memory_mb=memory-persistent/1024**2,max_order=spec.get("max_group_order"),
+                characters=restore_complex(spec.get("characters")),irrep=spec.get("irrep"),
+                resolve_rows=spec.get("resolve_rows",True))
     else:
         blocks=[({},sparse.eye(len(states),format="csr",dtype=complex))]
     persistent+=sum(24*q.nnz+8*q.shape[0] for _,q in blocks)

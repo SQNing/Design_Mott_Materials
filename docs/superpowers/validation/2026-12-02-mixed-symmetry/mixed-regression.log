@@ -1,0 +1,16 @@
+........................................................................ [ 57%]
+......................................................                   [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_mixed_symmetry.py: 5 warnings
+scripts/quantum/tests/test_product_sectors.py: 12 warnings
+scripts/quantum/tests/test_eigenstate_analysis.py: 21 warnings
+scripts/quantum/tests/test_retained_ed.py: 28 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+scripts/quantum/tests/test_retained_ed.py::test_real_dft2model_export_file_reaches_quantum_ed
+  /Users/zhanghuanli/.codex-validation/atomic-spectrum-2YgFN8fR/src/dft2mott_model/analysis.py:97: RuntimeWarning: invalid value encountered in divide
+    x /= np.linalg.norm(x)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+126 passed, 67 warnings in 3.95s

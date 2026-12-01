@@ -16,7 +16,7 @@ DMRG/VMC 几何与扇区修正、通用有限温与抽样接口。每个计算�
 | 原子分块 | N、已提供并验证的对称生成元、有限非阿贝尔群及行分解；包括一般轨道混合矩阵 | 一般混合矩阵的 dense 路径有更高工作区需求；不猜测 A1g 等材料标签 |
 | 原子本征态性质 | 期望、方差、守恒性、好量子数、简并消解、占据数、一体密度矩阵、块/完整本征矢及 Kramers 检查 | S/L/J 需实际基底中的物理矩阵；SOC/晶场破坏的量不能强行贴标签 |
 | 晶格全谱 | `eigenvalues: "all"`；可用 `eigenvalues_only: true` 只保存能量 | “完整”针对所选空间；单个 sector 的全谱不是所有 sector 的全谱 |
-| 晶格分块 | 显式整数守恒荷；站点置换、局域置换/相位生成的有限群；非阿贝尔 irrep 行 | 当前通用 product-sector 路径不支持一般局域混合幺正矩阵 |
+| 晶格分块 | 显式整数守恒荷；站点置换及一般局域幺正矩阵生成的有限群；非阿贝尔 irrep 行 | 一般混合使用有资源预检的密集表示；不自动处理连续群 |
 | 晶格态分析 | 普通自旋的总自旋、磁化、平移及逐态性质；完整 retained-local 路径的显式物理算符、关联和密度矩阵 | 新 product-sector 路径目前输出 sector 标签和局域密度矩阵；额外物理算符、纠缠及跨 sector 动力学尚未接通 |
 
 没有固定 N 或 Hilbert 维数硬上限。内存预检在枚举、群投影、对角化及输出前执行；
@@ -31,6 +31,10 @@ DMRG/VMC 几何与扇区修正、通用有限温与抽样接口。每个计算�
 入口：[原子全谱示例](../../dft2model/examples/atomic_spectrum/README.md)、
 [晶格 ED 和本征态分析](../translation-invariant-spin-model-simplifier/reference/ed-eigenstate-analysis.md)。
 前者链接假设两个仓库按本地布局并列放置。
+
+一般局域混合的后续验收使用复旋转 AKLT 链：4/6 站点全部能级与独立 QuSpin
+组装最大误差为 1.07e-14 / 4.80e-14，且恢复精确零能基态。
+见 [AKLT 混合对称 benchmark](superpowers/validation/2026-12-02-mixed-symmetry/README.md)。
 
 ## DMRG 与 VMC
 

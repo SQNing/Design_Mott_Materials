@@ -1,0 +1,52 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_resolvable_small_group_phase_is_not_collapsed_to_identity[8e-15] _____
+
+angle = 8e-15
+
+    @pytest.mark.parametrize('angle',[2*np.pi/10**10,8e-15])
+    def test_resolvable_small_group_phase_is_not_collapsed_to_identity(angle):
+        from quantum.product_sectors import solve_product_ed
+        x=np.array([[0,1],[1,0]])
+        u=np.cos(angle)*np.eye(2)+1j*np.sin(angle)*x
+        model=canonical(pair_model(2,[(0,x)],[]))
+        with pytest.raises(ValueError,match="larger than|unresolved|precision"):
+>           solve_product_ed(model,{"supercell_shape":[1,1,1],"eigenvalues":"all",
+                "symmetry_sector":{"generators":[{"name":"r","local_unitary":u.tolist()}],
+                    "characters":{"r":1},"max_group_order":2}})
+
+scripts/quantum/tests/test_mixed_symmetry.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/product_sectors.py:298: in solve_product_ed
+    prepared=prepare_product_ed(model,request,operators=operators)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/quantum/product_sectors.py:258: in prepare_product_ed
+    blocks,group,mixed_certificates=mixed_blocks(operators.terms,states,codes,d,spec,
+scripts/quantum/mixed_symmetry.py:176: in mixed_blocks
+    order=len(elements);classes,inv=conjugacy_classes(table)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+table = array([[0, 1],
+       [1, 1]])
+
+    def conjugacy_classes(table):
+        """Conjugacy classes of the group given by its multiplication table."""
+        m = len(table)
+        inv = np.empty(m, dtype=int)
+        for i in range(m):
+>           inv[i] = int(np.flatnonzero(table[i] == 0)[0])
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           IndexError: index 0 is out of bounds for axis 0 with size 0
+
+scripts/quantum/finite_groups.py:79: IndexError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_mixed_symmetry.py::test_resolvable_small_group_phase_is_not_collapsed_to_identity[6.283185307179586e-10]
+scripts/quantum/tests/test_mixed_symmetry.py::test_resolvable_small_group_phase_is_not_collapsed_to_identity[8e-15]
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_mixed_symmetry.py::test_resolvable_small_group_phase_is_not_collapsed_to_identity[8e-15]
+1 failed, 1 passed, 10 deselected, 2 warnings in 0.27s

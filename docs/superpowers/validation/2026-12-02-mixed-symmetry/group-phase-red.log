@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_resolvable_small_group_phase_is_not_collapsed_to_identity ________
+
+    def test_resolvable_small_group_phase_is_not_collapsed_to_identity():
+        from quantum.product_sectors import solve_product_ed
+        x=np.array([[0,1],[1,0]])
+        angle=2*np.pi/10**10
+        u=np.cos(angle)*np.eye(2)+1j*np.sin(angle)*x
+        model=canonical(pair_model(2,[(0,x)],[]))
+>       with pytest.raises(ValueError,match="larger than|unresolved|precision"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_mixed_symmetry.py:123: Failed
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_mixed_symmetry.py::test_resolvable_small_group_phase_is_not_collapsed_to_identity
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_mixed_symmetry.py::test_resolvable_small_group_phase_is_not_collapsed_to_identity
+1 failed, 10 deselected, 1 warning in 0.25s

@@ -1,0 +1,232 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+________ test_mixed_nonabelian_rows_recover_rotated_aklt_full_spectrum _________
+
+    def test_mixed_nonabelian_rows_recover_rotated_aklt_full_spectrum():
+        from quantum.product_sectors import solve_product_ed
+        pair,generators=aklt_rotated()
+        model=canonical(pair_model(3,[],[(0,0,[1,0,0],pair)]))
+>       result=solve_product_ed(model,{"supercell_shape":[4,1,1],"eigenvalues":"all",
+            "symmetry_sector":{"generators":generators},"eigenstate_analysis":True})
+
+scripts/quantum/tests/test_mixed_symmetry.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/product_sectors.py:292: in solve_product_ed
+    prepared=prepare_product_ed(model,request,operators=operators)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/quantum/product_sectors.py:256: in prepare_product_ed
+    generators=parse_generators(spec,n,d)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'generators': [{'local_unitary': [[(-0.3719402806769825-0.7885522423388485j), (-0.34060335880760945+0.329242127699748...468243j), (0.07859093436416242-0.015816861783570238j), (-0.002462056438877163+2.860198013713923e-18j)]], 'name': 's'}]}
+n = 4, d = 3
+
+    def parse_generators(spec,n,d):
+        if not isinstance(spec,dict) or set(spec)-{"generators","characters","irrep","resolve_rows","max_group_order"}:
+            raise ValueError("symmetry_sector requires generators and optional characters or irrep")
+        if spec.get("characters") is not None and spec.get("irrep") is not None:
+            raise ValueError("select characters or an irrep index, not both")
+        records=spec.get("generators")
+        if not isinstance(records,list) or not records:
+            raise ValueError("symmetry_sector generators must be a nonempty list")
+        parsed=[]
+        names=set()
+        for record in records:
+            if not isinstance(record,dict) or set(record)-{"name","sites","local_permutation","local_phases"}:
+>               raise ValueError("symmetry generator requires name, sites and/or local_permutation/local_phases")
+E               ValueError: symmetry generator requires name, sites and/or local_permutation/local_phases
+
+scripts/quantum/discrete_sectors.py:23: ValueError
+______ test_uniform_mixing_with_charge_degeneracy_and_character_selection ______
+
+    def test_uniform_mixing_with_charge_degeneracy_and_character_selection():
+        from quantum.product_sectors import solve_product_ed
+        u=np.eye(3);u[:2,:2]=np.array([[1,1],[1,-1]])/np.sqrt(2)
+        model=canonical(pair_model(3,[],[(0,0,[1,0,0],exchange(3))]))
+>       result=solve_product_ed(model,{"supercell_shape":[3,1,1],"eigenvalues":"all",
+            "charge_sectors":[{"name":"N","local_values":[0,0,1],"total":1}],
+            "symmetry_sector":{"generators":[{"name":"u","local_unitary":u.tolist()}],"characters":{"u":1}}})
+
+scripts/quantum/tests/test_mixed_symmetry.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/product_sectors.py:292: in solve_product_ed
+    prepared=prepare_product_ed(model,request,operators=operators)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/quantum/product_sectors.py:256: in prepare_product_ed
+    generators=parse_generators(spec,n,d)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'characters': {'u': 1}, 'generators': [{'local_unitary': [[0.7071067811865475, 0.7071067811865475, 0.0], [0.7071067811865475, -0.7071067811865475, 0.0], [0.0, 0.0, 1.0]], 'name': 'u'}]}
+n = 3, d = 3
+
+    def parse_generators(spec,n,d):
+        if not isinstance(spec,dict) or set(spec)-{"generators","characters","irrep","resolve_rows","max_group_order"}:
+            raise ValueError("symmetry_sector requires generators and optional characters or irrep")
+        if spec.get("characters") is not None and spec.get("irrep") is not None:
+            raise ValueError("select characters or an irrep index, not both")
+        records=spec.get("generators")
+        if not isinstance(records,list) or not records:
+            raise ValueError("symmetry_sector generators must be a nonempty list")
+        parsed=[]
+        names=set()
+        for record in records:
+            if not isinstance(record,dict) or set(record)-{"name","sites","local_permutation","local_phases"}:
+>               raise ValueError("symmetry generator requires name, sites and/or local_permutation/local_phases")
+E               ValueError: symmetry generator requires name, sites and/or local_permutation/local_phases
+
+scripts/quantum/discrete_sectors.py:23: ValueError
+_______________ test_site_dependent_mixing_with_site_permutation _______________
+
+    def test_site_dependent_mixing_with_site_permutation():
+>       from quantum.mixed_symmetry import mixed_blocks
+E       ModuleNotFoundError: No module named 'quantum.mixed_symmetry'
+
+scripts/quantum/tests/test_mixed_symmetry.py:53: ModuleNotFoundError
+________________ test_mixing_cannot_project_away_charge_leakage ________________
+
+    def test_mixing_cannot_project_away_charge_leakage():
+        from quantum.product_sectors import solve_product_ed
+        model=canonical(pair_model(2,[],[(0,0,[1,0,0],exchange(2))]))
+        with pytest.raises(ValueError,match="preserve.*charge|selected.*basis"):
+>           solve_product_ed(model,{"supercell_shape":[2,1,1],
+                "charge_sectors":[{"name":"N","local_values":[0,1],"total":1}],
+                "symmetry_sector":{"generators":[{"name":"u","local_unitary":(np.array([[1,1],[1,-1]])/np.sqrt(2)).tolist()}]}})
+
+scripts/quantum/tests/test_mixed_symmetry.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/product_sectors.py:292: in solve_product_ed
+    prepared=prepare_product_ed(model,request,operators=operators)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/quantum/product_sectors.py:256: in prepare_product_ed
+    generators=parse_generators(spec,n,d)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'generators': [{'local_unitary': [[0.7071067811865475, 0.7071067811865475], [0.7071067811865475, -0.7071067811865475]], 'name': 'u'}]}
+n = 2, d = 2
+
+    def parse_generators(spec,n,d):
+        if not isinstance(spec,dict) or set(spec)-{"generators","characters","irrep","resolve_rows","max_group_order"}:
+            raise ValueError("symmetry_sector requires generators and optional characters or irrep")
+        if spec.get("characters") is not None and spec.get("irrep") is not None:
+            raise ValueError("select characters or an irrep index, not both")
+        records=spec.get("generators")
+        if not isinstance(records,list) or not records:
+            raise ValueError("symmetry_sector generators must be a nonempty list")
+        parsed=[]
+        names=set()
+        for record in records:
+            if not isinstance(record,dict) or set(record)-{"name","sites","local_permutation","local_phases"}:
+>               raise ValueError("symmetry generator requires name, sites and/or local_permutation/local_phases")
+E               ValueError: symmetry generator requires name, sites and/or local_permutation/local_phases
+
+scripts/quantum/discrete_sectors.py:23: ValueError
+
+During handling of the above exception, another exception occurred:
+
+    def test_mixing_cannot_project_away_charge_leakage():
+        from quantum.product_sectors import solve_product_ed
+        model=canonical(pair_model(2,[],[(0,0,[1,0,0],exchange(2))]))
+>       with pytest.raises(ValueError,match="preserve.*charge|selected.*basis"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'preserve.*charge|selected.*basis'
+E         Actual message: 'symmetry generator requires name, sites and/or local_permutation/local_phases'
+
+scripts/quantum/tests/test_mixed_symmetry.py:66: AssertionError
+_________ test_mixing_requires_unitarity_and_full_hamiltonian_symmetry _________
+
+    def test_mixing_requires_unitarity_and_full_hamiltonian_symmetry():
+        from quantum.product_sectors import solve_product_ed
+        model=canonical(pair_model(2,[(0,1e10*np.eye(2)+np.diag([0.,1.]))],[]))
+        for u,message in (([[1,1],[0,1]],"unitary"),(np.array([[1,1],[1,-1]])/np.sqrt(2),"commute")):
+            with pytest.raises(ValueError,match=message):
+>               solve_product_ed(model,{"supercell_shape":[1,1,1],"symmetry_sector":{"generators":[{"name":"u","local_unitary":np.asarray(u).tolist()}]}})
+
+scripts/quantum/tests/test_mixed_symmetry.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/product_sectors.py:292: in solve_product_ed
+    prepared=prepare_product_ed(model,request,operators=operators)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/quantum/product_sectors.py:256: in prepare_product_ed
+    generators=parse_generators(spec,n,d)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'generators': [{'local_unitary': [[1, 1], [0, 1]], 'name': 'u'}]}, n = 1
+d = 2
+
+    def parse_generators(spec,n,d):
+        if not isinstance(spec,dict) or set(spec)-{"generators","characters","irrep","resolve_rows","max_group_order"}:
+            raise ValueError("symmetry_sector requires generators and optional characters or irrep")
+        if spec.get("characters") is not None and spec.get("irrep") is not None:
+            raise ValueError("select characters or an irrep index, not both")
+        records=spec.get("generators")
+        if not isinstance(records,list) or not records:
+            raise ValueError("symmetry_sector generators must be a nonempty list")
+        parsed=[]
+        names=set()
+        for record in records:
+            if not isinstance(record,dict) or set(record)-{"name","sites","local_permutation","local_phases"}:
+>               raise ValueError("symmetry generator requires name, sites and/or local_permutation/local_phases")
+E               ValueError: symmetry generator requires name, sites and/or local_permutation/local_phases
+
+scripts/quantum/discrete_sectors.py:23: ValueError
+
+During handling of the above exception, another exception occurred:
+
+    def test_mixing_requires_unitarity_and_full_hamiltonian_symmetry():
+        from quantum.product_sectors import solve_product_ed
+        model=canonical(pair_model(2,[(0,1e10*np.eye(2)+np.diag([0.,1.]))],[]))
+        for u,message in (([[1,1],[0,1]],"unitary"),(np.array([[1,1],[1,-1]])/np.sqrt(2),"commute")):
+>           with pytest.raises(ValueError,match=message):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'unitary'
+E             Actual message: 'symmetry generator requires name, sites and/or local_permutation/local_phases'
+
+scripts/quantum/tests/test_mixed_symmetry.py:76: AssertionError
+___________ test_mixed_projectors_check_memory_and_user_group_limit ____________
+
+    def test_mixed_projectors_check_memory_and_user_group_limit():
+>       from quantum.mixed_symmetry import mixed_blocks
+E       ModuleNotFoundError: No module named 'quantum.mixed_symmetry'
+
+scripts/quantum/tests/test_mixed_symmetry.py:81: ModuleNotFoundError
+_______________________ test_public_mixed_symmetry_route _______________________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-63/test_public_mixed_symmetry_rou0')
+
+    def test_public_mixed_symmetry_route(tmp_path):
+        pair,generators=aklt_rotated()
+        result,_=run_ed(tmp_path,pair_model(3,[],[(0,0,[1,0,0],pair)]),
+            supercell_shape=[3,1,1],eigenvalues="all",symmetry_sector={"generators":generators})
+>       assert result["scientific_status"]=="usable_within_scope",result
+E       AssertionError: {'blocker': 'symmetry generator requires name, sites and/or local_permutation/local_phases', 'diagnostics': [], 'execution_status': 'not_started', 'finished_at': 1796150407.9886432, ...}
+E       assert 'unsupported' == 'usable_within_scope'
+E         
+E         - usable_within_scope
+E         + unsupported
+
+scripts/quantum/tests/test_mixed_symmetry.py:95: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_mixed_symmetry.py::test_mixed_nonabelian_rows_recover_rotated_aklt_full_spectrum
+scripts/quantum/tests/test_mixed_symmetry.py::test_uniform_mixing_with_charge_degeneracy_and_character_selection
+scripts/quantum/tests/test_mixed_symmetry.py::test_mixing_cannot_project_away_charge_leakage
+scripts/quantum/tests/test_mixed_symmetry.py::test_mixing_requires_unitarity_and_full_hamiltonian_symmetry
+scripts/quantum/tests/test_mixed_symmetry.py::test_public_mixed_symmetry_route
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_mixed_symmetry.py::test_mixed_nonabelian_rows_recover_rotated_aklt_full_spectrum
+FAILED scripts/quantum/tests/test_mixed_symmetry.py::test_uniform_mixing_with_charge_degeneracy_and_character_selection
+FAILED scripts/quantum/tests/test_mixed_symmetry.py::test_site_dependent_mixing_with_site_permutation
+FAILED scripts/quantum/tests/test_mixed_symmetry.py::test_mixing_cannot_project_away_charge_leakage
+FAILED scripts/quantum/tests/test_mixed_symmetry.py::test_mixing_requires_unitarity_and_full_hamiltonian_symmetry
+FAILED scripts/quantum/tests/test_mixed_symmetry.py::test_mixed_projectors_check_memory_and_user_group_limit
+FAILED scripts/quantum/tests/test_mixed_symmetry.py::test_public_mixed_symmetry_route
+7 failed, 5 warnings in 0.39s
