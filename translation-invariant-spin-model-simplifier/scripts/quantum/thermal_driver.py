@@ -4,11 +4,12 @@ import numpy as np
 from quantum.retained_operators import compile_retained_operators,integer,positive,retained_layout
 from quantum.thermal_hamiltonian import ThermalHamiltonian,local_hamiltonian
 from quantum.thermal_trace import thermal_options,thermal_workspace,thermal_trace
+from quantum.thermal_mps import MPS_SETTINGS
 
 _GENERIC={"temperatures","betas","thermal_method","max_memory_mb","max_dimension",
     "random_samples","krylov_steps","krylov_tolerance","thermal_exact_threshold",
     "basis_samples","return_probabilities","seed"}
-_SETTINGS=_GENERIC|{"supercell_shape","boundary","backend","quantum_method","method","spin",
+_SETTINGS=_GENERIC|MPS_SETTINGS|{"supercell_shape","boundary","backend","quantum_method","method","spin",
     "task","symmetry_repair","observables","observable_momenta","sse_settings"}
 
 
@@ -81,10 +82,16 @@ def prepare_thermal(model,request):
     if len(set(selectors))>1:
         raise ValueError("conflicting thermal method selectors")
     method=selectors[0] if selectors else "auto"
-    if method not in {"auto","exact","tpq"}:
-        raise ValueError("generic quantum_method must be auto, exact, or tpq; use explicit SSE route for sse")
+    if method=='purification':method='mps'
+    if method not in {"auto","exact","tpq","mps"}:
+        raise ValueError("generic quantum_method must be auto, exact, tpq or mps; use explicit SSE route for sse")
+    if method in {'exact','tpq'} and set(request)&MPS_SETTINGS:
+        raise ValueError('MPS controls require quantum_method mps or auto')
+    if method=='mps':
+        unused=set(request)&{'random_samples','krylov_steps','krylov_tolerance','thermal_exact_threshold','sse_settings'}
+        if unused:raise ValueError('explicit MPS does not use these TPQ/SSE controls: '+','.join(sorted(unused)))
     options_request={k:v for k,v in request.items() if k in _GENERIC}
-    options_request["thermal_method"]=method
+    options_request["thermal_method"]='auto' if method=='mps' else method
     options=thermal_options(options_request); memory=options["memory"]/1024**2
     spaces={s.get("kind") for s in model.get("local_hilbert",{}).get("classical_spaces",{}).values()}
     if spaces=={"complex_projective_space"}:
@@ -132,6 +139,8 @@ def prepare_thermal(model,request):
         "expansion_tail_tolerance","rhat_limit","min_effective_samples"}
     if not isinstance(sse_controls,dict) or set(sse_controls)-allowed_sse_controls:
         raise ValueError("sse_settings may only contain SSE sampling controls")
+    if method=='mps':
+        return _prepare_model_mps(model,request,spaces,d,shape,n,selection)
     if method=="auto" and "betas" not in request:
         sse_request={k:request[k] for k in ("supercell_shape","boundary","temperatures","spin","max_memory_mb","seed") if k in request}
         sse_request.update(sse_controls,quantum_method="sse")
@@ -150,6 +159,8 @@ def prepare_thermal(model,request):
     if method=="auto" and generic_method!="exact" and selection["sse_eligible"] and sse_can_measure:
         selection.update(selected="sse",reason="complete Hamiltonian passed supported-vertex and sign checks")
         return {"method":"sse","sse_request":sse_request,"selection":selection}
+    if method=='auto' and generic_method is None:
+        return _prepare_model_mps(model,request,spaces,d,shape,n,selection)
     # Full-model generic vector route: complete arbitrary local matrices, no sign restriction.
     thermal_workspace(descriptor,options)
     if spaces=={"complex_projective_space"}:
@@ -185,6 +196,18 @@ def solve_generic_thermodynamics(model,request):
     if plan["method"]=="sse":
         from quantum.sse_driver import solve_sse
         result=solve_sse(model,plan["sse_request"])
+    elif plan['method']=='mps':
+        from quantum.thermal_mps import run_purification
+        timeout=None if request.get('mps_timeout_seconds') is None else positive(request['mps_timeout_seconds'],'mps_timeout_seconds')
+        result=run_purification(plan['spec'],timeout=timeout)
+        result.update(supercell_shape=list(plan['shape']),units=plan['units'],term_mapping=plan['term_mapping'])
+        if plan['physical_plan'] and result.get('grid'):
+            from common.physical_observables import summarize_physical_measurements
+            from research.contracts import restore_complex
+            for row in result['grid']:
+                values=[restore_complex(row['observables'][f'query:{i}']['value']) for i in range(len(plan['physical_plan']['queries']))]
+                row['physical_observables']=summarize_physical_measurements(plan['physical_plan'],values,
+                    state='finite-temperature MPS purification; see separate time-step and bond refinement diagnostics')
     else:
         result=thermal_trace(plan["hamiltonian"],plan["request"],observables=plan["observables"])
         n=plan["site_count"]
@@ -207,3 +230,35 @@ def solve_generic_thermodynamics(model,request):
     result["method_selection"]=plan["selection"]
     result.setdefault("schema_version","thermodynamics/v1")
     return result
+
+
+def _prepare_model_mps(model,request,spaces,d,shape,n,selection):
+    from types import SimpleNamespace
+    from quantum.mpo_compiler import mps_site_order
+    from quantum.thermal_mps import prepare_local_purification,_LOCAL_SETTINGS
+    from quantum.finite_groups import check_memory
+    from common.physical_observables import prepare_physical_measurement,query_matrix
+    memory=positive(request.get('max_memory_mb',512),'max_memory_mb')
+    if request.get('return_probabilities'):
+        raise ValueError('MPS does not enumerate full basis probabilities; use basis_samples or an affordable exact/TPQ trace')
+    if spaces=={'complex_projective_space'}:
+        compiled=compile_retained_operators(model,shape,max_memory_mb=memory)
+        terms=compiled.terms;mapping=compiled.term_mapping
+        geometry=SimpleNamespace(shape=shape,basis_count=compiled.basis_count,site_count=n,cells=list(np.ndindex(*shape)))
+        physical=prepare_physical_measurement(model,request)
+    else:
+        from quantum.discrete_sectors import spin_local_terms
+        geometry=_spin_system(model,request)
+        check_memory(128*d**4*max(1,len(geometry.source))+1024*n,memory,'MPS physical spin matrices')
+        terms=spin_local_terms(geometry,request['spin']);physical=None
+        mapping=[{'term_ref':t['term_ref'],'instances':math.prod(shape)} for t in model['terms']]
+    order,kind=mps_site_order(geometry,request)
+    settings={k:v for k,v in request.items() if k in _LOCAL_SETTINGS};settings['mps_order']=order.tolist()
+    queries={f'query:{i}':[(q['sites'],query_matrix(q))] for i,q in enumerate(physical['queries'])} if physical else {}
+    spec=prepare_local_purification([d]*n,terms,settings,observables=queries)
+    extra=physical['estimated_workspace_bytes'] if physical else 0
+    spec['estimated_workspace_bytes']+=extra
+    check_memory(spec['estimated_workspace_bytes'],memory,'MPS and physical measurement plan')
+    selection.update(selected='mps',reason='complete local-matrix purification; Hilbert vectors are not allocated')
+    return {'method':'mps','spec':spec,'physical_plan':physical,'selection':selection,'geometry':kind,
+        'site_count':n,'shape':shape,'term_mapping':mapping,'units':model.get('units',{'energy':'input coefficient units'})}

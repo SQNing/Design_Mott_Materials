@@ -1,0 +1,66 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+______________ test_large_local_space_preflight_uses_mps_storage _______________
+
+    def test_large_local_space_preflight_uses_mps_storage():
+>       from quantum.thermal_mps import prepare_local_purification
+E       ModuleNotFoundError: No module named 'quantum.thermal_mps'
+
+scripts/quantum/tests/test_thermal_mps.py:11: ModuleNotFoundError
+___ test_public_mps_route_and_automatic_fallback_precede_hilbert_allocation ____
+
+    def test_public_mps_route_and_automatic_fallback_precede_hilbert_allocation():
+        from quantum.thermal_driver import prepare_thermal
+        model=canonical(pair_model(3,[(0,np.diag([0.,1.,2.]))],[]))
+        settings={'supercell_shape':[40,1,1],'temperatures':[1.],'max_memory_mb':256,'mps_maxdim':8}
+>       explicit=prepare_thermal(model,{**settings,'quantum_method':'mps'})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/quantum/tests/test_thermal_mps.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = {'lattice_structure': {'basis_sites': [{'position': [0.0, 0.0, 0.0], 'site_ref': 'site:0'}], 'bond_orbits': [], 'highe...ite:0', ...}]}, 'schema_version': 'canonical-hamiltonian/v1', 'source_schema_version': 'lattice-term-contract/v1', ...}
+request = {'max_memory_mb': 256, 'mps_maxdim': 8, 'quantum_method': 'mps', 'supercell_shape': [40, 1, 1], ...}
+
+    def prepare_thermal(model,request):
+        """Preflight resources and route without allocating a Hilbert-space vector."""
+        unknown=set(request)-_SETTINGS
+        if unknown:
+>           raise ValueError("unsupported generic thermal settings: "+",".join(sorted(unknown)))
+E           ValueError: unsupported generic thermal settings: mps_maxdim
+
+scripts/quantum/thermal_driver.py:75: ValueError
+_____________ test_purification_checks_full_matrices_and_resources _____________
+
+    def test_purification_checks_full_matrices_and_resources():
+>       from quantum.thermal_mps import prepare_local_purification
+E       ModuleNotFoundError: No module named 'quantum.thermal_mps'
+
+scripts/quantum/tests/test_thermal_mps.py:31: ModuleNotFoundError
+______ test_mps_order_preserves_tensor_factor_order_and_mixed_dimensions _______
+
+    def test_mps_order_preserves_tensor_factor_order_and_mixed_dimensions():
+>       from quantum.thermal_mps import prepare_local_purification
+E       ModuleNotFoundError: No module named 'quantum.thermal_mps'
+
+scripts/quantum/tests/test_thermal_mps.py:44: ModuleNotFoundError
+__________ test_infinite_temperature_and_uncoupled_mixed_levels_live ___________
+
+    def test_infinite_temperature_and_uncoupled_mixed_levels_live():
+>       from quantum.thermal_mps import solve_local_purification
+E       ModuleNotFoundError: No module named 'quantum.thermal_mps'
+
+scripts/quantum/tests/test_thermal_mps.py:54: ModuleNotFoundError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_thermal_mps.py::test_public_mps_route_and_automatic_fallback_precede_hilbert_allocation
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_thermal_mps.py::test_large_local_space_preflight_uses_mps_storage
+FAILED scripts/quantum/tests/test_thermal_mps.py::test_public_mps_route_and_automatic_fallback_precede_hilbert_allocation
+FAILED scripts/quantum/tests/test_thermal_mps.py::test_purification_checks_full_matrices_and_resources
+FAILED scripts/quantum/tests/test_thermal_mps.py::test_mps_order_preserves_tensor_factor_order_and_mixed_dimensions
+FAILED scripts/quantum/tests/test_thermal_mps.py::test_infinite_temperature_and_uncoupled_mixed_levels_live
+5 failed, 1 warning in 0.27s

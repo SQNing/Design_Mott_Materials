@@ -36,8 +36,9 @@ meV，不能直接当作 Kelvin。物理算符保持自身单位，例如磁矩�
 | exact | 小空间且稠密内存足够时，完整谱计算对数配分函数、能量、自由能、热容、熵及物理算符 |
 | SSE | 更大空间在完整局域矩阵、支持顶点和符号检查全部通过时可选；不分配全 Hilbert 向量 |
 | TPQ | 一般实/复 Hermitian H，用随机热态估计热迹；不要求正 Monte Carlo 权重 |
+| MPS purification | 显式选择，或 auto 的全 Hilbert 向量预算不足且 SSE 不适用时；用纯化 MPS 表示完整有限温系综 |
 
-`quantum_method` 可显式设为 `exact` 或 `tpq`。显式 `sse`/`qmc` 请求保留严格的
+`quantum_method` 可显式设为 `exact`、`tpq`、`mps`（别名 `purification`）。显式 `sse`/`qmc` 请求保留严格的
 SSE 能力检查；要允许其它方法接手，使用 `auto`。自动路由记录 `method_selection`
 及 SSE 不适用的原因。局域维数不等于二、复数矩阵、顶点类型或符号检查失败是不同
 原因，不能一概解释为已证明存在不可消除的符号问题。
@@ -63,10 +64,11 @@ jackknife；它不包含有限样本偏差、Krylov 截断、浮点误差或有�
 
 - exact 给出 `exact_gibbs_diagonal` 的独立分类抽样；任意非对易 Hamiltonian 都可测量其基底分布。
 - TPQ 给出 `tpq_estimated_gibbs_diagonal`；样本对同一个估计分布条件独立，共享该分布的估计误差。
+- MPS 给出 `purification_approximate_gibbs_diagonal`，从最终纯化态作 Born 抽样并丢弃辅助态标签；共享时间步和 MPS 截断偏差。
 - 这些不是能量本征态抽样，也不是逐个样本都含有全部非对易物理量；一般算符期望直接从热迹计算。
 
 `return_probabilities=true` 同时输出基底概率。SSE 当前不输出这种完整基底分布，
-所以请求它或 `basis_samples` 会让自动路由使用 exact/TPQ。SSE 的熵、自由能不是
+所以请求它会让自动路由使用 exact/TPQ；MPS 支持 `basis_samples`，但不枚举整个基底概率。SSE 的熵、自由能不是
 现有算符串估计器的输出；要求这些量时显式选择 exact/TPQ。
 
 ## 有限矩阵、稀疏矩阵和任意局域维数
@@ -116,6 +118,63 @@ python -m quantum.thermal_cli \
   --output thermal-result.json
 ```
 
+## 有限温 MPS
+
+MPS 后端使用 ITensorMPS/ITensors。每个站点把维数为 d 的物理态与辅助态融合为
+维数 d²，初始态是各站点物理—辅助最大纠缠对的乘积。只让 Hamiltonian 作用于
+物理部分，采用二阶对称虚时间分解，累计每一步归一化以计算 logZ。
+能量和热容由完整 H 与 H² 的收缩得到，熵和自由能由 logZ 得到。
+
+```json
+{
+  "quantum_method": "mps", "supercell_shape": [20, 1, 1],
+  "betas": [0, 0.5, 1, 2], "mps_beta_step": 0.05,
+  "mps_maxdim": 64, "mps_cutoff": 1e-12,
+  "mps_convergence_tolerance": 1e-4,
+  "mps_truncation_tolerance": 1e-8,
+  "max_memory_mb": 4096, "basis_samples": 1000
+}
+```
+
+普通自旋模型另需明确的 `spin`；一般多重态不提供该字段。
+默认运行三个独立的演化：给定步长/键维数、半步长/同键维数、半步长/双倍键维数
+及十分之一 cutoff。最终报告第三个结果。`diagnostics.time_step_differences` 与
+`bond_refinement_differences` 分别比较步长和键维数/截断，广延量按每站点比较；
+显式算符按其输入单位比较。`refinement_difference` 不是统计标准误差或严格误差界。
+任何诊断未过阈值时，结果为 `inconclusive`。
+
+虚时间演化本来就改变范数，不能把范数变化全当成截断误差。相邻门在截断前直接
+收缩得到精确作用范数，再与截断后范数比较。非相邻门先移动站点至相邻、施加门、
+再恢复次序，分别记录两个酉移动和局域门 SVD 的范数损失，避免不同阶段相互抵消。仍应检查累计丢弃范数、不同键维数及时间步，
+不应只看单步最大值。通过经验收敛诊断不证明任意温度或无限尺寸的精确性。
+
+站点次序沿用有限 1D/2D/3D 蛇形排序，也接受 `mps_order`。没有固定链长、宽度或
+局域维数上限；资源预检覆盖完整局域门、MPO、MPS、热容所需的双 MPO 收缩、细化运行和输出。宽截面、低温
+或大局域维数可能需要很大资源。默认没有执行超时，只有显式 `mps_timeout_seconds`
+会施加用户要求的超时。
+
+非周期、不同局域维数的有限 onsite/pair 图可使用低层接口：
+
+```python
+from quantum.thermal_mps import solve_local_purification
+result = solve_local_purification(
+    [2, 3, 2], [((2, 1), pair_matrix_6_by_6), ((0,), onsite_2_by_2)],
+    {"betas": [0, 1, 2], "mps_maxdim": 32, "max_memory_mb": 2048},
+    observables={"measured_operator": [((1,), local_3_by_3)]},
+)
+```
+
+矩阵严格按列出的张量因子顺序解释。不从局域维数推断 spin、粒子数或费米符号。
+当前 MPS 门路线支持 onsite/pair；更高体数矩阵仍可用上面的通用热迹 API。
+Hamiltonian 与物理算符的标量常数分别保存；演化、涨落和细化比较使用中心化量，
+最后恢复常数，避免大能量零点或大实数背景掩盖小的复数响应。
+
+后端环境使用现有 `SPINFORGE_JULIA_CMD` 与 `SPINFORGE_DMRG_PROJECT`，缺少时明确
+返回 `backend-not-connected`，不会伪造结果或静默改用其它模型。
+
+方法参考：[Verstraete, García-Ripoll and Cirac (2004)](https://arxiv.org/abs/cond-mat/0406426)、
+[ITensorMPS 时间演化文档](https://docs.itensor.org/ITensorMPS/stable/tutorials/MPSTimeEvolution.html)。
+
 ## 能力边界
 
 任意有限 Hermitian 矩阵有统一计算入口；不意味着任意大问题都能高效解决。
@@ -123,7 +182,7 @@ exact 的稠密存储约随维数平方增长，TPQ 至少保存 Hilbert 空间�
 多站点乘积空间维数仍呈指数增长。符号问题模型可交给复振幅方法，但不能据此声称
 普适高效地解决了符号问题。无限维局域空间需要用户选择物理截断。
 
-后端是 NumPy/SciPy 的精确/随机热迹及仓库内的 SSE；DMRG 使用 ITensorMPS/ITensors，
+后端是 NumPy/SciPy 的精确/随机热迹、仓库内的 SSE 和 ITensorMPS 纯化；DMRG 也使用 ITensorMPS/ITensors，
 基态 VMC 使用 NetKet。旧的普通自旋 FTLM/TPQ 积分接口保留给显式 legacy 请求，
 包括 `method=ftlm/both` 或 `samples/lanczos_steps/fields`；新接口使用
 `quantum_method=tpq`、`random_samples` 和 `krylov_steps`。

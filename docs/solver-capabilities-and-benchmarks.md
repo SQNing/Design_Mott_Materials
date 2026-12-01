@@ -69,12 +69,14 @@ VMC 接通 NetKet，当前试探态是复多值 RBM。它有三个独立的误�
 
 `quantum_thermodynamics` 的 `quantum_method: "auto"` 在小空间用全谱热迹，
 符合完整矩阵、顶点和符号检查的较大二能级模型可用 SSE，其余使用复振幅随机热态
-TPQ。后端为仓库内的 SSE 与 NumPy/SciPy 热迹实现；TeNPy、QuSpin 不是产品求解依赖，
+TPQ；若完整向量预算不足，则可转到 ITensorMPS 纯化。后端包括仓库内 SSE、
+NumPy/SciPy 热迹和 ITensorMPS/ITensors；TeNPy、QuSpin 不是产品求解依赖，
 QuSpin 在本轮用作独立 benchmark。
 
 一般多重态已可计算能量、热容、熵、自由能、对数配分函数及显式物理算符。
 `basis_samples` 输出 Gibbs 密度矩阵在输入计算基中的构型抽样：exact 使用精确
-分布；TPQ 使用明确标记的估计分布，样本共享该分布的估计误差。
+分布；TPQ 使用明确标记的估计分布，样本共享该分布的估计误差。MPS 则从近似纯化态
+测量物理基底，样本共享时间步和截断偏差。
 SSE 当前不输出完整基底概率、熵或自由能；要求这些量应选择 exact/TPQ。
 
 这实现了“完整有限 Hamiltonian 可以交给统一入口”，但不是普适高效地消除符号
@@ -85,8 +87,8 @@ matvec 中；局域张量接口不自动补 Jordan–Wigner 串。显式选择�
 
 TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限制。诊断未通过会返回
 `inconclusive`，不会把结果标成精确。规范模型的有限温 charge/irrep 路由尚未实现；
-可以将预先限制的矩阵交给低层 API，但结果仅是该空间的系综。有限温 MPS 不在本轮
-实现中。温度沿用模型能量单位，k_B=1，不会自动把 meV 当作 Kelvin。
+可以将预先限制的矩阵交给低层 API，但结果仅是该空间的系综。有限温 MPS 已连接完整 onsite/pair 矩阵、虚时间/键维数分别细化，以及基底 Born 抽样。
+它保留有限纠缠与时间步误差，检查未通过会标为 inconclusive。温度沿用模型能量单位，k_B=1，不会自动把 meV 当作 Kelvin。
 
 完整的 Python/JSON 例子见
 [通用有限温与 Hamiltonian 采样](../translation-invariant-spin-model-simplifier/reference/quantum-thermal.md)。
@@ -109,6 +111,8 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 | 同一铁磁模型，NetKet RBM `full_sum` | QuSpin ED | 总能量残差 7.89e-5；保留变分误差，不称精确 |
 | 四个复旋转三能级站点，exact 热迹 | QuSpin 全谱热迹 | 每站点 E/C/S 最大误差 5.94e-15 |
 | 六个复旋转三能级站点，TPQ 热迹 | QuSpin 全谱热迹 | 4 个温度共 12 项 E/C/S 偏差均小于 1 个标准误差，最大 0.998 |
+| MPS 纯化 TFIM4 / XX6 / AKLT4 | QuSpin 有限温全谱热迹 | E/C/S 每站点最大误差 5.62e-5 |
+| MPS 纯化开链 XX，N=20/40，beta=0..4 | 有限自由费米子解析热迹 | N40 每站点 E/C/S 最大误差 1.06e-6 / 3.25e-6 / 7.12e-6 |
 | 局域维数 2x3x2，带有序三体矩阵 | SciPy `expm` | E/C/基底概率最大误差 6.67e-16 |
 | 四站点 SSE，两个温度 | QuSpin 全谱热迹 | E/C 最大偏差 1.52 个标准误差 |
 
@@ -151,6 +155,9 @@ pytest 验收使用 Python 3.14.6；NetKet 测试使用其独立 Python 3.11 环
 跨 sector 性质接口与完整证据见
 [本征态分析使用说明](../translation-invariant-spin-model-simplifier/reference/ed-eigenstate-analysis.md)及
 [2026-12-02 验证记录](superpowers/validation/2026-12-02-cross-sector/README.md)。
+
+有限温 MPS 的输入、原始三组细化结果及测试见
+[纯化验收记录](superpowers/validation/2026-12-02-thermal-mps/README.md)。
 
 ## 已知的独立旧问题
 

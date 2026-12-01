@@ -37,7 +37,7 @@ Heisenberg/AKLT N=4/6 transition bins agree with QuSpin to 2.03e-14 in
 energy and 6.33e-15 in weight. Independent review ready after six boundary
 corrections. Evidence: docs/superpowers/validation/2026-12-02-cross-sector/.
 
-## E3: finite-temperature MPS (active)
+## E3: finite-temperature MPS (complete)
 
 Implement a generic purification backend with ITensorMPS/ITensors, preserving
 complete onsite/pair matrices, local basis and physical observables. Imaginary
@@ -48,7 +48,12 @@ Benchmark finite transverse-field Ising/XX chains against QuSpin; compare larger
 XX-chain thermal results with the independently evaluated free-fermion solution.
 Include a three-level AKLT thermal comparison to test genuine multiplets.
 
-## E4: GSWT zero modes (pending)
+Accepted on studio2: 48 short routing/thermal tests and four unique live controls;
+TFIM, XX and AKLT periodic chains plus open XX N=20/40 all pass independent
+reference comparisons. Maximum per-site E/C/S error 5.62e-5. Independent review
+ready; all three findings closed. Evidence: docs/superpowers/validation/2026-12-02-thermal-mps/.
+
+## E4: GSWT zero modes (active)
 
 Reproduce the cubic-AF baseline failure. Diagnose the non-Hermitian dynamical
 matrix near Goldstone modes; use the Hermitian positive-semidefinite quadratic

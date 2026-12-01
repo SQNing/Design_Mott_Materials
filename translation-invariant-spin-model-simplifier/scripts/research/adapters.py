@@ -615,7 +615,7 @@ def run_calculation(inputs):
         diagnostics.append({"kind":"generic_thermal_convergence","satisfied":status=="ok",
             "details":calculation.get("convergence",calculation.get("sampling")),
             "method_selection":calculation["method_selection"]})
-        scopes.append("Complete finite-model Gibbs trace: exact spectrum, stochastic thermal vectors, or verified SSE as recorded. "
+        scopes.append("Complete finite-model Gibbs calculation: exact spectrum, stochastic thermal vectors, verified SSE or MPS purification as recorded. "
                       "Stochastic and truncation errors are separate; no thermodynamic-limit certification.")
     if task == "quantum_thermodynamics" and calculation and solver not in {"quantum-sse-python","quantum-thermal-python"}:
         grid = calculation.get("grid", [])
