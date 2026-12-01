@@ -1,5 +1,6 @@
 """A host agent chooses actions; this module validates and records them."""
 from copy import deepcopy
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -295,6 +296,10 @@ def _launch(root, state, action):
     settings["max_memory_mb"] = min(float(settings.get("max_memory_mb", budget["max_memory_mb"])),
                                     budget["max_memory_mb"])
     requested_timeout = settings.pop("wall_time_seconds", budget["max_wall_time_seconds"])
+    if requested_timeout is not None and (isinstance(requested_timeout, bool) or
+            not isinstance(requested_timeout, (int, float)) or
+            not math.isfinite(requested_timeout) or requested_timeout <= 0):
+        raise ValueError("wall_time_seconds must be positive and finite or null")
     # Scope the identity to the code groups this task actually executes so
     # caches and references survive edits to unrelated solver backends.
     identity = code_identity(groups=task_code_groups(task))
@@ -347,12 +352,15 @@ def _launch(root, state, action):
     planned_runs = comparison["planned_solver_runs"] if comparison else 1
     if view["solver_runs"] + planned_runs > budget["max_solver_runs"]:
         return _blocked(root, state, action, "solver-run-budget-exhausted")
-    remaining = budget["max_wall_time_seconds"] - view["compute_seconds"]
-    if remaining <= 0:
+    remaining = (None if budget["max_wall_time_seconds"] is None else
+                 budget["max_wall_time_seconds"] - view["compute_seconds"])
+    if remaining is not None and any(s["execution"].get("time_accounting", {}).get("kind") ==
+                                     "unmeasured_interruption" for s in view["steps"]):
+        return _blocked(root, state, action, "finite-wall-time-budget-has-unmeasured-interruption")
+    if remaining is not None and remaining <= 0:
         return _blocked(root, state, action, "wall-time-budget-exhausted")
-    timeout = min(float(requested_timeout), remaining)
-    if timeout <= 0:
-        raise ValueError("wall_time_seconds must be positive")
+    limits = [float(t) for t in (requested_timeout, remaining) if t is not None]
+    timeout = min(limits) if limits else None
     directory = root / "steps" / action["action_id"]
     directory.mkdir(parents=True, exist_ok=False)
     write_json(directory / "action.json", action, exclusive=True)

@@ -45,12 +45,15 @@ def _sunny_capability(model, task):
 def _dmrg_capability():
     """Environment-gated ITensor DMRG route; explicit unavailability, never fallback."""
     from pathlib import Path
+    import os
     probe = probe_julia_environment()
     if not probe["available"]:
         return {"status": "unsupported",
                 "blocker": "backend-not-connected: julia-unavailable (%s)" % probe["detail"],
                 "julia_probe": probe}
-    manifest = Path(__file__).resolve().parents[2] / ".julia-env-dmrg" / "Manifest.toml"
+    project = Path(os.environ.get("SPINFORGE_DMRG_PROJECT",
+                   Path(__file__).resolve().parents[2] / ".julia-env-dmrg"))
+    manifest = project / "Manifest.toml"
     if not manifest.is_file():
         return {"status": "unsupported",
                 "blocker": ("backend-not-connected: itensor-environment-not-instantiated "
@@ -138,6 +141,12 @@ def capability_for(model, task, settings):
                 compile_retained_opsum(model, settings)
             except (ValueError, TypeError, KeyError, OverflowError) as exc:
                 return {"status": "unsupported", "blocker": str(exc)}
+        else:
+            from quantum.mpo_compiler import validate_spin_variational_request
+            try:
+                validate_spin_variational_request(settings)
+            except (ValueError, TypeError) as exc:
+                return {"status": "unsupported", "blocker": str(exc)}
         return _dmrg_capability()
     if backend in _VMC_BACKENDS or task == "quantum_ground_state_vmc":
         if task != "quantum_ground_state_vmc" or backend not in _VMC_BACKENDS | {"python", "auto"}:
@@ -148,6 +157,12 @@ def capability_for(model, task, settings):
             try:
                 compile_retained_vmc(model, settings)
             except (ValueError, TypeError, KeyError, OverflowError) as exc:
+                return {"status": "unsupported", "blocker": str(exc)}
+        else:
+            from quantum.mpo_compiler import validate_spin_variational_request
+            try:
+                validate_spin_variational_request(settings)
+            except (ValueError, TypeError) as exc:
                 return {"status": "unsupported", "blocker": str(exc)}
         return _vmc_capability()
     # Explicit requests for declared-but-not-connected backends fail closed.

@@ -1,0 +1,8 @@
+..........s...................................                           [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_retained_dmrg.py: 15 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+45 passed, 1 skipped, 15 warnings in 664.93s (0:11:04)

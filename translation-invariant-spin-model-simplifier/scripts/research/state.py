@@ -180,6 +180,9 @@ def _time_accounting(directory, execution, result):
                 "note": ("Recorded through completion." if terminal else
                          "Recorded through the last checkpoint; an interruption tail is unmeasured.")}
     interrupted = execution.get("status") == "interrupted"
+    if interrupted and execution.get("timeout_seconds") is None:
+        return {"seconds": 0., "kind": "unmeasured_interruption", "uncertain": True,
+                "note": "No timing checkpoint or finite reservation survives; elapsed compute time is unknown."}
     return {"seconds": _execution_seconds(execution),
             "kind": "legacy_timeout_reservation" if interrupted else "live_wall_clock",
             "uncertain": interrupted,

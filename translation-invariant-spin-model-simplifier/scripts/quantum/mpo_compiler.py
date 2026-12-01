@@ -26,38 +26,57 @@ _OPSUM_FORMAT = "spinforge-opsum/v1"
 _SPINS = ("Sx", "Sy", "Sz")
 
 
-def mps_site_order(system):
+def validate_spin_variational_request(request):
+    """Reject physical restrictions that the spin MPS/VMC routes cannot apply."""
+    if request.get("boundary","periodic")!="periodic":
+        raise ValueError("MPS/VMC spin compilation currently supports periodic boundary only")
+    for key in ("momentum","compare_sectors","charge_sectors","symmetry_sector","symmetry_sectors"):
+        if request.get(key) not in (None,[],False):
+            raise ValueError("spin MPS/VMC does not implement "+key+"; only explicit sz_total sectors are connected")
+
+
+def mps_site_order(system,request=None):
     """Deterministic 1D MPS ordering of the periodic supercell.
 
-    1D shapes use the natural cell order. 2D strips (shape[2] == 1) use a
-    snake path along the shorter in-plane direction: bonds stay as short as
-    possible in MPS distance, which is what DMRG needs for 2D. 3D shapes are
-    rejected (stage D promises chains and strips only).
+    Finite cells in any spatial direction use a snake path. The longest
+    direction is traversed slowly, so smaller cross sections stay together.
+    A user-supplied order is a bijection of the original cluster site indices.
 
     Returns (order, geometry) where order[mps_index] = system site index.
     """
-    lx, ly, lz = (int(v) for v in system.shape)
+    request=request or {}
+    validate_spin_variational_request(request)
+    shape=tuple(int(v) for v in system.shape)
     basis = system.basis_count
     cells = np.asarray(system.cells)
-    if lz != 1:
-        raise ValueError(
-            "DMRG backend supports 1D chains and 2D strips (shape[2] == 1); "
-            "shape %s is out of scope" % (list(system.shape),))
-    if system.site_count < 2:
-        raise ValueError("supercell shape %s has one site; DMRG is pointless"
-                         % (list(system.shape),))
-    if ly == 1:
-        order = np.arange(system.site_count, dtype=int)
-        return order, "chain"
-    # Snake: walk x columns; within a column walk y back and forth.
-    order = []
+    memory=positive(request.get("max_memory_mb",512),"max_memory_mb")*1024**2
+    if 512*system.site_count>memory:
+        raise ValueError("MPS site-order workspace exceeds max_memory_mb")
+    if request.get("mps_order") is not None:
+        order=request["mps_order"]
+        if (not isinstance(order,(list,tuple)) or len(order)!=system.site_count or
+            any(isinstance(i,bool) or not isinstance(i,int) for i in order) or
+            sorted(order)!=list(range(system.site_count))):
+            raise ValueError("mps_order must be a bijective permutation of all cluster sites")
+        return np.asarray(order,int),"custom"
+    axes=sorted(range(3),key=lambda a:(-shape[a],a))
+    def walk(level):
+        if level==3:
+            return [()]
+        tail=walk(level+1)
+        return [(i,)+rest for i in range(shape[axes[level]])
+                for rest in (tail if i%2==0 else tail[::-1])]
     cell_of = {tuple(int(v) for v in cell): idx for idx, cell in enumerate(cells)}
-    for x in range(lx):
-        ys = range(ly) if x % 2 == 0 else range(ly - 1, -1, -1)
-        for y in ys:
-            cell = cell_of[(x, y, 0)]
-            order.extend(range(cell * basis, (cell + 1) * basis))
-    return np.asarray(order, dtype=int), "strip"
+    order=[]
+    for coordinates in walk(0):
+        cell=[0,0,0]
+        for axis,value in zip(axes,coordinates):
+            cell[axis]=value
+        index=cell_of[tuple(cell)]
+        order.extend(range(index*basis,(index+1)*basis))
+    spatial=sum(length>1 for length in shape)
+    geometry="chain" if spatial<=1 else "strip" if spatial==2 else "finite_3d"
+    return np.asarray(order,dtype=int),geometry
 
 
 def compile_opsum(system, spin, request=None):
@@ -67,6 +86,7 @@ def compile_opsum(system, spin, request=None):
     Raises ValueError on out-of-scope input (fail-closed, caller maps to
     invalid_request).
     """
+    request=request or {}
     d = int(round(2 * float(spin) + 1))
     if d < 2 or abs(d - (2 * float(spin) + 1)) > 1e-12:
         raise ValueError("spin must be a positive integer or half-integer")
@@ -77,7 +97,22 @@ def compile_opsum(system, spin, request=None):
     except ValueError:
         conserve_sz = False
 
-    order, geometry = mps_site_order(system)
+    sz_total=request.get("sz_total")
+    initial=None
+    if sz_total is not None:
+        from quantum.ed_sectors import _target_digit_sum
+        if not conserve_sz:
+            raise ValueError("requested sz_total is not conserved by the complete Hamiltonian")
+        _,up_sum=_target_digit_sum(system.site_count,spin,sz_total)
+        # Julia SpinS uses descending m, hence this many downward steps.
+        remaining=system.site_count*(d-1)-up_sum
+        initial=[]
+        for _ in range(system.site_count):
+            digit=min(d-1,remaining)
+            initial.append(digit)
+            remaining-=digit
+        np.random.default_rng(int(request.get("seed",0))).shuffle(initial)
+    order, geometry = mps_site_order(system,request)
     mps_of = np.empty(system.site_count, dtype=int)
     mps_of[order] = np.arange(system.site_count)
 
@@ -88,7 +123,7 @@ def compile_opsum(system, spin, request=None):
         for a in range(3):
             for b in range(3):
                 coefficient = float(matrix[a, b])
-                if abs(coefficient) > 1e-14:
+                if coefficient != 0:
                     terms.append([_SPINS[a], _SPINS[b], coefficient])
         if terms:
             bonds.append({"source": int(mps_of[i]), "target": int(mps_of[j]),
@@ -103,7 +138,10 @@ def compile_opsum(system, spin, request=None):
         "local_dim": d,
         "geometry": geometry,
         "supercell_shape": [int(v) for v in system.shape],
-        "conserve_sz": conserve_sz,
+        "has_u1_symmetry":conserve_sz,
+        "conserve_sz":sz_total is not None,
+        "sz_total":None if sz_total is None else float(sz_total),
+        "initial_spin_digits":initial,
         "mps_order": [int(v) for v in order],
         "max_bond_range": max_range,
         "bonds": bonds,
@@ -117,7 +155,31 @@ _RETAINED_DMRG_SETTINGS = {
     "spin", "spin_length", "sz_total", "momentum", "compare_sectors",
     "observable_momenta",
     "dynamics",
+    "mps_order",
 }
+
+
+def estimate_spin_mps_workspace(spec,request):
+    """Conservative MPO/MPS storage estimate; no geometry or width cutoff."""
+    n,d=spec["site_count"],spec["local_dim"]
+    maxdim=integer(request.get("dmrg_maxdim",200),"dmrg_maxdim",1)
+    integer(request.get("dmrg_sweeps",12),"dmrg_sweeps",1)
+    memory=positive(request.get("max_memory_mb",512),"max_memory_mb")*1024**2
+    if n//2<=maxdim.bit_length():
+        maxdim=min(maxdim,d**(n//2))
+    crossing=np.zeros(n+1,dtype=np.int64)
+    for bond in spec["bonds"]:
+        lo,hi=sorted([bond["source"],bond["target"]])
+        crossing[lo]+=len(bond["terms"])
+        crossing[hi]-=len(bond["terms"])
+    width=int(np.cumsum(crossing).max(initial=0))+2
+    estimate=64*n*(d*d*width*width+d*maxdim*maxdim)+64*maxdim*maxdim*d*d*width
+    estimate+=64*d*maxdim*maxdim*width*width  # environment plus both physical-leg intermediates in <H^2>
+    if request.get("observables",True):
+        estimate+=512*n*n+4096*n  # complex correlation arrays and JSON graphs
+    if estimate>memory:
+        raise ValueError("spin DMRG MPO/MPS workspace exceeds max_memory_mb; adjust bond dimension, ordering or memory budget")
+    return {"estimated_workspace_bytes":estimate,"mpo_channel_upper_bound":width,"effective_maxdim_bound":maxdim}
 
 
 def retained_operator_spec(operators, order, geometry):
@@ -157,8 +219,10 @@ def compile_retained_opsum(model, request):
         integer(request.get(key, default), key, 1)
     integer(request.get("seed", 0), "seed")
     for key, default in (("dmrg_energy_tol", 1e-10), ("dmrg_variance_tol", 1e-6),
-                         ("dmrg_truncation_tol", 1e-10), ("dmrg_timeout_seconds", 3600)):
+                         ("dmrg_truncation_tol", 1e-10)):
         positive(request.get(key, default), key)
+    if request.get("dmrg_timeout_seconds") is not None:
+        positive(request["dmrg_timeout_seconds"],"dmrg_timeout_seconds")
     for key, default in (("dmrg_cutoff", 1e-12), ("dmrg_noise", 0.)):
         value = request.get(key, default)
         if isinstance(value, bool) or not math.isfinite(float(value)) or float(value) < 0:
@@ -168,7 +232,7 @@ def compile_retained_opsum(model, request):
         boundary=request.get("boundary", "periodic"), max_memory_mb=memory / 1024 ** 2)
     system = SimpleNamespace(shape=operators.shape, basis_count=operators.basis_count,
         site_count=operators.site_count, cells=list(itertools.product(*(range(n) for n in operators.shape))))
-    order, geometry = mps_site_order(system)
+    order, geometry = mps_site_order(system,request)
     spec = retained_operator_spec(operators, order, geometry)
     # An exact block decomposition uses at most d^2 product strings per pair.
     # Bound MPO channels by the number crossing each MPS cut, before constructing
@@ -186,7 +250,12 @@ def compile_retained_opsum(model, request):
         maxdim = min(maxdim, d ** (n // 2))
     estimated = (operators.estimated_operator_bytes +
                  64 * n * (d * d * width * width + d * maxdim * maxdim) +
-                 64 * maxdim * maxdim * d * d * width)
+                 64 * maxdim * maxdim * d * d * width+
+                 64 * d * maxdim * maxdim * width * width)
+    if requested:
+        estimated+=4096*n
+        if requested is True or "local_density_matrices" in requested:
+            estimated+=1024*n*d*d
     if estimated > memory:
         raise ValueError("retained-local DMRG workspace exceeds max_memory_mb before allocation")
     physical = prepare_physical_measurement(model, {**request, "max_memory_mb": (memory - estimated) / 1024 ** 2})

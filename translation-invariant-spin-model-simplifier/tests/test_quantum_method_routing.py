@@ -86,8 +86,8 @@ class QuantumMethodDecisionTests(unittest.TestCase):
                 spin_model(), {"supercell_shape": [1, 1, 1], "spin": 0.5,
                                "quantum_method": method})
             self.assertEqual(decision["status"], "unsupported", method)
-            self.assertIn("backend-not-connected", decision["blocker"])
-            self.assertEqual(decision["declared_backend"], solver_id)
+            self.assertIn("task/backend mismatch", decision["blocker"])
+            self.assertEqual(decision["required_task"],"quantum_ground_state_"+("dmrg" if "dmrg" in solver_id else "vmc"))
 
     def test_unknown_method_needs_input(self):
         decision = quantum_method_stage_decision(

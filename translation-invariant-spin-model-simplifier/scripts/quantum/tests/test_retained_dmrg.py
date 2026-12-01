@@ -103,7 +103,7 @@ def test_backend_and_task_must_describe_the_same_calculation(task, backend):
     ({"spin": 1}, "representation"),
     ({"sz_total": 0}, "representation"),
     ({"dmrg_maxdim": 0}, "dmrg_maxdim"),
-    ({"supercell_shape": [2, 2, 2]}, "strips"),
+    ({"mps_order": [0,0]}, "bijective"),
     ({"observables": ["correlations"]}, "operator"),
     ({"max_memory_mb": 1e-6}, "workspace"),
 ])

@@ -28,7 +28,10 @@ def _spin_matrices(spin):
         mi = m[i]
         sp[i + 1, i] = np.sqrt(spin * (spin + 1) - mi * (mi + 1))
     sm = sp.T
-    return {"Sx": (sp + sm) / 2.0, "Sy": (sp - sm) / 2.0j, "Sz": sz}
+    # NetKet's explicitly selected modern Spin ordering is descending m.
+    # Reverse both tensor axes of our ladder construction to match it.
+    return {name:matrix[::-1,::-1] for name,matrix in
+            {"Sx": (sp + sm) / 2.0, "Sy": (sp - sm) / 2.0j, "Sz": sz}.items()}
 
 
 def build_hamiltonian(nk, spec):
@@ -44,7 +47,7 @@ def build_hamiltonian(nk, spec):
                                             term["sites"], dtype=complex, mel_cutoff=0.0)
         return hilbert, ha, complex
     hilbert = nk.hilbert.Spin(s=spec["spin"] - 0.0, N=spec["site_count"],
-                              total_sz=0.0 if spec.get("conserve_sz") else None)
+                              total_sz=spec.get("sz_total"),inverted_ordering=False)
     mats = _spin_matrices(spec["spin"])
     # Unique edges with one bond-operator per edge (per-color GraphOperator).
     edges = []
@@ -192,16 +195,16 @@ def main():
     exact_threshold = int(params.get("exact_threshold", 20000))
     use_exact = (sampler_choice == "exact"
                  or (sampler_choice == "auto"
-                     and hilbert.n_states <= exact_threshold))
+                     and hilbert.is_indexable and hilbert.n_states <= exact_threshold))
     full_sum = sampler_choice == "full_sum"
     if full_sum:
         vstate = nk.vqs.FullSumState(hilbert, model, seed=int(params.get("seed", 0)), chunk_size=128)
     elif use_exact:
         sampler = nk.sampler.ExactSampler(hilbert)
     elif spec.get("conserve_sz"):
-        sampler = nk.sampler.MetropolisExchange(hilbert, graph=nk.graph.Graph(
-            edges=[[b["source"], b["target"]] for b in spec["bonds"]]),
-            n_chains=int(params.get("n_chains", 16)))
+        from quantum.netket_sampling import SpinRedistributionRule
+        sampler = nk.sampler.MetropolisSampler(hilbert,rule=SpinRedistributionRule(spec["local_dim"]),
+            n_chains=int(params.get("n_chains",16)))
     else:
         sampler = nk.sampler.MetropolisLocal(hilbert,
                                              n_chains=int(params.get("n_chains", 16)))
@@ -255,7 +258,7 @@ def main():
     observables = None
     if params.get("observables", True) and spec["format"] == "spinforge-local-operators/v1":
         observables = retained_density_matrices(nk, vstate, hilbert, n, spec["local_dim"])
-    elif params.get("observables", True) and n <= int(params.get("max_corr_sites", 64)):
+    elif params.get("observables", True):
         mats = _spin_matrices(spec["spin"])
         pair = sum(np.kron(mats[a], mats[a]) for a in ("Sx", "Sy", "Sz"))
         onsite = sum(mats[a] @ mats[a] for a in ("Sx", "Sy", "Sz"))
@@ -300,6 +303,9 @@ def main():
             "tau_corr": tau_corr if tau_corr is not None and np.isfinite(tau_corr) else None,
             "convergence": sampling_check,
             "error_scope": "Sampling uncertainty only; excludes ansatz and optimization bias.",
+            "transition_rule":("pair-sum-redistribution-on-connected-proposal-chain" if
+                not full_sum and not use_exact and spec.get("conserve_sz") else
+                "local-state-update" if not full_sum and not use_exact else "explicit-state-enumeration"),
         },
         "observables": observables,
         "physical_values": physical_values,

@@ -170,8 +170,8 @@ answered_within_scope 必须有覆盖 requested_tasks 的当前模型结果、�
 | 单独偶极任务 | model.kind=dipolar_geometry，显式 lattice_vectors、fractional_positions、moments；task=dipolar_ewald |
 | 不支持项 | 完整模型含当前求解器不支持的项时停止，保存原项；不截断为双线性模型 |
 | Sunny（CPN） | settings.backend=sunny 时接通 `sunny-cpn-minimize`（task=classical_ground_state）与 Sunny 有限温采样（task=classical_monte_carlo，temperatures/pt_temperatures/wl_bounds）。仅限保留 N 能级 CPN 模型；Julia 环境探测失败时返回 `backend-not-connected: julia-unavailable`，不回退到 Python 后端 |
-| 量子 ED | task=quantum_low_energy：普通自旋可指定已支持的守恒扇区；保留能级走 retained-local-ed-python，不从局域维数推断 spin。保留能级 Hilbert 维数不超过 1024 时稠密对角化，更大时用 matrix-free ARPACK；默认维数上限 262144，硬上限 4194304，还需通过内存预检 |
-| 其它量子后端 | 普通自旋已有 FTLM/TPQ，以及依赖环境的 ITensor DMRG、NetKet VMC 接口。DMRG 与 VMC 也接受一般 retained-local onsite/pair 算符；DMRG 限有限周期链/二维条带，VMC 支持一般有限周期图。一般保留能级有限温与 QMC 仍待接通 |
+| 量子 ED | task=quantum_low_energy：支持 eigenvalues="all" 全谱与 eigenvalues_only；局域能级可指定整数 charge_sectors 与有限单项式群的不可约表示/行分块，不从维数推断 spin。没有默认 N 或 Hilbert 维数硬上限；1024 是自动稠密/迭代选择阈值，全谱仍走稠密分块，并按实际块和输出预检内存。max_dimension 仅作为用户显式约束 |
+| 其它量子后端 | 普通自旋已有 FTLM/TPQ，以及 ITensor DMRG、NetKet VMC 接口。DMRG/VMC 也接受一般 retained-local onsite/pair 算符，支持有限周期链、二维与三维几何及自定义排序。SSE 已接通经验证的二能级模型；一般保留能级有限温仍待接通 |
 | 显式指定其它后端 | 除上述已接通路由外，未连接到此入口的请求返回 backend-not-connected，适配层不自动替换后端 |
 
 矩阵单位基的对称作用用 dimension² × dimension² 的显式 symmetry_actions 表示；它对局域算符矩阵按 row-major 的 (bra,ket) 索引作用。pair_matrix 存储为 (left_bra,right_bra;left_ket,right_ket)，换端是交换两个 Hilbert 因子，不是 Hermitian 转置。
@@ -255,3 +255,13 @@ PYTHONPATH=scripts python -B -m research.examples --output-dir NEW_INPUT_DIRECTO
 ~~~
 
 examples 只生成模型与请求，不携带预期物理答案。验收测试的期望值留在测试层。实际宿主操作与输出位置见 stage-one-acceptance.md。
+
+## MPS/VMC 的空间、收敛和运行预算
+
+普通自旋默认在完整 Hilbert 空间优化；只有显式设置 sz_total 才限制磁化，并先验证其守恒性。不能因为 Hamiltonian 有 U(1) 对称性就自动假定零磁化是基态。尚未实现的动量、一般 charge/irrep 限制与开边界请求会被拒绝。两位点 DMRG 至少需要两个站点；单站点可使用 ED。
+
+有限周期链、二维和三维几何都可用蛇形 MPS 排序，也可用 mps_order 指定站点置换。不设置链长或条带宽度硬上限。ITensorMPS 的 dmrg_maxdim 是 MPS 键维数上限，dmrg_cutoff 是变分态的截断控制。Hamiltonian MPO 用 cutoff=0.0 编译以保留非零耦合。三维或宽二维截面通常需要更大的键维数；允许输入并不保证可负担或收敛。内存估计包含双 MPO 能量方差环境、关联矩阵、输出及 MPS/MPO 工作区。
+
+NetKet 的复数 RBM 由 rbm_alpha 控制容量。误差有三种来源：有限网络的表达能力、优化未找到全局最小值、Monte Carlo 有限样本/混合不足。full_sum 消除采样误差，仍保留前两项。exact sampler 只是从当前变分态精确抽样，并不是精确求解基态。自旋大于 1/2 的固定磁化采样使用守恒的双站点再分配更新，可以改变各能级占据数；单纯交换更新会错误地额外固定占据数。输出分别报告变分能量、方差、采样诊断和可执行的同扇区 ED 对照。
+
+不显式指定时，DMRG/VMC 子进程及 research 总预算均无墙钟截止时间。用户给出的 dmrg_timeout_seconds、vmc_timeout_seconds、wall_time_seconds 或 budget.max_wall_time_seconds 仍生效。max_memory_mb 是可调资源预算，不是 N 上限。环境可由 SPINFORGE_DMRG_PROJECT 和 SPINFORGE_NETKET_PYTHON 指定，记录在结果来源身份中。

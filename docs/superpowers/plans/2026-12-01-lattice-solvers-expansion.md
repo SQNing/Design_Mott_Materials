@@ -41,14 +41,24 @@ reviewed scope. Evidence: `docs/superpowers/validation/2026-12-01-lattice-irrep-
 General local mixing unitaries and cross-sector property operators are explicit
 remaining capabilities, not implied by the monomial-group implementation.
 
-## B3: MPS geometry and VMC limitations
+## B3: MPS geometry and VMC limitations (complete)
 
 Expose general finite-cell site orderings; remove the fixed shape[2]==1 rule.
 Bond dimension, truncation, convergence and estimated memory remain explicit
 user controls. Document VMC ansatz, optimization and sampling bias separately.
 Verify actual optional backends in isolated studio2 environments where feasible.
 
-## C: general finite temperature and automatic method selection
+Implemented finite 3D/custom orderings, explicit rather than implicit Sz sectors,
+ergodic fixed-magnetization updates for higher spins, complete Hamiltonian MPOs,
+resource checks including backend index intermediates, and unlimited default
+wall-clock execution (explicit user budgets remain effective). Actual backends:
+45 DMRG/research tests and 58 VMC-related tests passed, each with one optional
+larger benchmark skipped; final resource refinements passed 25 focused tests.
+QuSpin independently checked 3D DMRG, full-space ferromagnetic DMRG and VMC.
+Independent final review: ready. Evidence is under
+`docs/superpowers/validation/2026-12-01-mps-vmc/`.
+
+## C: general finite temperature and automatic method selection (active)
 
 Route the complete canonical Hamiltonian through verified sign-free QMC or
 generic complex-Hermitian exact/Krylov thermal methods. Support arbitrary finite

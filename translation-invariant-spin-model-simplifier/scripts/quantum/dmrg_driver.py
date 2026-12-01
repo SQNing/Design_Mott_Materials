@@ -17,13 +17,14 @@ import tempfile
 from pathlib import Path
 
 from common.julia_environment import probe_julia_environment
-from quantum.mpo_compiler import compile_opsum, compile_retained_opsum
+from quantum.mpo_compiler import compile_opsum, compile_retained_opsum,estimate_spin_mps_workspace
+from quantum.retained_operators import positive
 from common.physical_observables import summarize_physical_measurements
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
 _DMRG_SCRIPT = _SCRIPT_DIR / "run_dmrg_itensor.jl"
 _PROJECT_ROOT = _SCRIPT_DIR.parents[1]
-_DMRG_ENV = _PROJECT_ROOT / ".julia-env-dmrg"
+_DMRG_ENV = Path(os.environ.get("SPINFORGE_DMRG_PROJECT",str(_PROJECT_ROOT / ".julia-env-dmrg")))
 
 _CONTRACT = "dmrg_ground_state/v1"
 
@@ -68,6 +69,10 @@ def solve_quantum_dmrg(system, request):
 
     try:
         spec = compile_retained_opsum(system, request) if retained else compile_opsum(system, spin, request)
+        if spec["site_count"]<2:
+            raise ValueError("two-site DMRG requires at least two sites; quantum_low_energy supports a single site")
+        if not retained:
+            spec.update(estimate_spin_mps_workspace(spec,request))
     except ValueError as exc:
         return {"status": "invalid_request", "task": "quantum_dmrg_ground_state",
                 "blocker": str(exc)}
@@ -94,7 +99,7 @@ def solve_quantum_dmrg(system, request):
     env = dict(os.environ)
     env.update(env_extra)
     command = prefix + [str(_DMRG_SCRIPT), str(payload_path)]
-    timeout = float(request.get("dmrg_timeout_seconds", 3600))
+    timeout = None if request.get("dmrg_timeout_seconds") is None else positive(request["dmrg_timeout_seconds"],"dmrg_timeout_seconds")
     try:
         completed = subprocess.run(command, capture_output=True, text=True,
                                    timeout=timeout, env=env)
@@ -161,10 +166,13 @@ def solve_quantum_dmrg(system, request):
         "site_count": n,
         "geometry": spec["geometry"],
         "conserve_sz": spec["conserve_sz"],
+        "has_u1_symmetry":spec.get("has_u1_symmetry"),"sz_total":spec.get("sz_total"),
+        "mps_order":spec["mps_order"],
+        "estimated_workspace_bytes":spec["estimated_workspace_bytes"],
         "energy": _num(result["energy"]),
         "energy_per_site": _num(result["energy_per_site"]),
         "converged": converged,
-        "claim_level": "variational_upper_bound" if retained else "finite_cell_ground_state",
+        "claim_level": "variational_upper_bound",
         "convergence": {
             "variance": _num(diag["variance"]),
             "variance_per_site": _num(diag["variance_per_site"]),
@@ -182,8 +190,7 @@ def solve_quantum_dmrg(system, request):
         "physical_observables": physical_result,
         "limitations": [
             "Finite periodic cluster; no thermodynamic-limit extrapolation is performed or implied.",
-            "2D support is strip geometry only (snake MPS ordering); wider "
-            "strips need larger dmrg_maxdim budgets.",
+            "Any finite geometry can be mapped to this MPS ordering; wider cuts may require much larger bond dimension.",
             "Variational DMRG energy is an upper bound; convergence diagnostics do not certify the global minimum.",
             "Extensive convergence diagnostics (variance, sweep energy change) "
             "are certified per site; totals are reported for provenance.",

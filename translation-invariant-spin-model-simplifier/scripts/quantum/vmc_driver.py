@@ -17,6 +17,7 @@ Task entry: ``solve_quantum_vmc(system, request)`` (workflow dispatch).
 """
 
 import json
+import os
 import math
 import subprocess
 import tempfile
@@ -31,12 +32,12 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 _VMC_SCRIPT = _SCRIPT_DIR / "run_vmc_netket.py"
 _PROJECT_ROOT = _SCRIPT_DIR.parents[1]
 _VENV = _PROJECT_ROOT / ".venv-netket"
-_VENV_PYTHON = _VENV / "bin" / "python"
+_VENV_PYTHON = Path(os.environ.get("SPINFORGE_NETKET_PYTHON",str(_VENV / "bin" / "python")))
 
 _CONTRACT = "vmc_ground_state/v1"
 
 # Cross-validation is exact only up to this size (dense ED).
-_CROSSCHECK_MAX_SITES = 20
+_CROSSCHECK_MAX_SITES = None  # selected ED space is checked against its memory budget
 
 _NETKET_VERSION_CACHE = None
 
@@ -74,9 +75,11 @@ def compile_retained_vmc(model, request):
         integer(request.get(key, default), key, 1)
     integer(request.get("seed", 0), "seed")
     for key, default in (("vmc_learning_rate", .02), ("vmc_sr_diag_shift", .01),
-                         ("vmc_variance_tol", 1e-3), ("vmc_timeout_seconds", 3600),
+                         ("vmc_variance_tol", 1e-3),
                          ("crosscheck_tolerance", 1e-6)):
         positive(request.get(key, default), key)
+    if request.get("vmc_timeout_seconds") is not None:
+        positive(request["vmc_timeout_seconds"],"vmc_timeout_seconds")
     memory = positive(request.get("max_memory_mb", 512), "max_memory_mb") * 1024 ** 2
     operators = compile_retained_operators(model, request.get("supercell_shape"),
         boundary=request.get("boundary", "periodic"), max_memory_mb=memory / 1024 ** 2)
@@ -87,8 +90,11 @@ def compile_retained_vmc(model, request):
     enumerable = n <= threshold.bit_length() and d ** n <= threshold
     if choice == "auto":
         choice = "full_sum" if enumerable else "metropolis"
-    if choice in {"full_sum", "exact"} and not enumerable:
-        raise ValueError("enumeration workspace exceeds vmc_exact_threshold; use metropolis or increase the explicit budget")
+    if choice in {"full_sum", "exact"}:
+        if n*math.log(d)>math.log(max(memory/(64*n),1)):
+            raise ValueError("enumeration workspace exceeds max_memory_mb")
+        if "vmc_exact_threshold" in request and d**n>threshold:
+            raise ValueError("enumeration workspace exceeds the user's vmc_exact_threshold")
     n_inputs = n * d
     hidden = int(request.get("rbm_alpha", 2)) * n_inputs
     parameters = (n_inputs + 1) * hidden + n_inputs
@@ -161,13 +167,101 @@ def _probe_netket():
     return (str(_VENV_PYTHON), True, _NETKET_VERSION_CACHE)
 
 
-def _crosscheck(system, spin, energy_per_site, energy_stderr, n_sites):
+def _spin_index_workspace(n,d,sz_total,memory):
+    """NetKet 3.x constrained-sum index peak, before any enumeration.
+
+    Its index first enumerates combinations of bounded-occupation slots and
+    gathers a (combinations, particles, sites) temporary, then deduplicates.
+    The final sector dimension alone is not a storage bound.
+    """
+    if sz_total is None:
+        return 0
+    particles=int(round(n*(d-1)/2-float(sz_total)))  # descending physical-m basis
+    if particles==0:
+        return 128*n
+    slots=n*(d-1)
+    unit=32*(particles*n+particles+2*n+4)
+    generic_count=d**n
+    generic_bytes=64*generic_count*(n+2)
+    copies=1
+    k=min(particles,slots-particles)
+    for i in range(1,k+1):
+        copies=copies*(slots-k+i)//i
+        if copies>=generic_count:
+            return generic_bytes  # NetKet selects its generic index on a tie, too
+        if copies*unit>memory and generic_bytes>memory:
+            return int(memory)+1  # an early lower bound already exceeds budget
+    return 16*n*n*(d-1)+copies*unit
+
+
+def compile_spin_vmc(system,request):
+    """Same complete spin operators, with sampling-specific resource checks."""
+    from quantum.ed_sectors import basis_dimension
+    spec=compile_opsum(system,float(request["spin"]),request)
+    n,d=spec["site_count"],spec["local_dim"]
+    memory=positive(request.get("max_memory_mb",512),"max_memory_mb")*1024**2
+    choice=request.get("vmc_sampler","auto")
+    automatic=choice=="auto"
+    if choice not in {"auto","exact","full_sum","metropolis"}:
+        raise ValueError("vmc_sampler must be auto, exact, full_sum or metropolis")
+    threshold=integer(request.get("vmc_exact_threshold",20000),"vmc_exact_threshold",1)
+    dimension=basis_dimension(n,float(request["spin"]),request.get("sz_total"))
+    index_bytes=0
+    fallback=None
+    if choice=="auto":
+        choice="exact" if dimension<=threshold else "metropolis"
+    if choice in {"full_sum","exact"}:
+        if dimension>memory/max(64*n,1):
+            raise ValueError("VMC enumeration workspace exceeds max_memory_mb")
+        if "vmc_exact_threshold" in request and dimension>threshold:
+            raise ValueError("VMC enumeration exceeds the user's vmc_exact_threshold")
+        index_bytes=_spin_index_workspace(n,d,request.get("sz_total"),memory)
+        if index_bytes>memory:
+            if automatic:
+                choice,index_bytes,fallback="metropolis",0,"exact-sampler index workspace exceeds max_memory_mb"
+            else:
+                raise ValueError("NetKet constrained index enumeration workspace exceeds max_memory_mb")
+    alpha=integer(request.get("rbm_alpha",2),"rbm_alpha",1)
+    ansatz=request.get("ansatz","rbm")
+    if ansatz not in {"rbm","rbm_multival","jastrow"}:
+        raise ValueError("unknown VMC ansatz")
+    inputs=n*d if ansatz=="rbm_multival" else n
+    hidden=alpha*inputs
+    parameters=(inputs+1)*hidden+inputs if ansatz!="jastrow" else n*n
+    batch=max(integer(request.get("vmc_n_samples",2048),"vmc_n_samples",1),
+              integer(request.get("vmc_final_samples",8192),"vmc_final_samples",1))
+    chains=integer(request.get("vmc_n_chains",16),"vmc_n_chains",1)
+    batch=math.ceil(batch/chains)*chains
+    integer(request.get("vmc_n_iter",300),"vmc_n_iter",1)
+    states=dimension if choice in {"full_sum","exact"} else 0
+    if choice=="full_sum":
+        batch=states
+    connectivity=1+len(spec["bonds"])*d*d
+    estimate=(index_bytes+192*d*d+96*len(spec["bonds"])*d**4+256*parameters+
+        64*batch*(inputs+hidden+connectivity*n)+64*min(batch,128)*connectivity*(inputs+hidden)+
+        64*states*(n+connectivity)+(64*states*(inputs+hidden) if choice=="exact" else 0))
+    if request.get("observables",True):
+        estimate+=1024*n*n
+    if estimate>memory:
+        if automatic and choice in {"full_sum","exact"}:
+            result=compile_spin_vmc(system,{**request,"vmc_sampler":"metropolis"})
+            result["sampling_selection_reason"]="exact-sampler workspace exceeds max_memory_mb"
+            return result
+        raise ValueError("spin VMC workspace exceeds max_memory_mb before allocation")
+    spec.update(vmc_sampler=choice,estimated_workspace_bytes=estimate,
+                estimated_index_workspace_bytes=index_bytes,sampling_selection_reason=fallback)
+    return spec
+
+
+def _crosscheck(system, spin, energy_per_site, energy_stderr, n_sites,request=None):
     """Exact-diagonalization reference comparison (small systems only)."""
-    if n_sites > _CROSSCHECK_MAX_SITES:
-        return None
-    reference = solve_quantum_low_energy(system, {
-        "spin": spin, "eigenvalues": 1, "observables": False,
-    })
+    request=request or {}
+    try:
+        reference = solve_quantum_low_energy(system, {
+            "spin": spin, "eigenvalues": 1, "observables": [],
+            "sz_total":request.get("sz_total"),"max_memory_mb":request.get("max_memory_mb",512)})
+    except (ValueError,MemoryError) as exc:
+        return {"consistent":None,"blocker":"reference ED unavailable: "+str(exc)}
     if reference.get("status") != "ok":
         return {"consistent": None,
                 "blocker": "reference ED unavailable: "
@@ -219,7 +313,7 @@ def solve_quantum_vmc(system, request):
         return _not_connected(detail)
 
     try:
-        spec = compile_retained_vmc(system, request) if retained else compile_opsum(system, spin, request)
+        spec = compile_retained_vmc(system, request) if retained else compile_spin_vmc(system,request)
     except ValueError as exc:
         return {"status": "invalid_request", "task": "quantum_vmc_ground_state",
                 "blocker": str(exc)}
@@ -249,7 +343,7 @@ def solve_quantum_vmc(system, request):
                                      delete=False) as handle:
         payload_path = Path(handle.name)
         json.dump(spec, handle)
-    timeout = float(request.get("vmc_timeout_seconds", 3600))
+    timeout = None if request.get("vmc_timeout_seconds") is None else positive(request["vmc_timeout_seconds"],"vmc_timeout_seconds")
     try:
         completed = subprocess.run([python_path, str(_VMC_SCRIPT),
                                     str(payload_path)],
@@ -275,7 +369,7 @@ def solve_quantum_vmc(system, request):
     blocker = None
     if request.get("crosscheck", False):
         crosscheck = (_retained_crosscheck(system, request, energy_per_site, energy_stderr, n)
-                      if retained else _crosscheck(system, spin, energy_per_site, energy_stderr, n))
+                      if retained else _crosscheck(system, spin, energy_per_site, energy_stderr, n,request))
         if crosscheck and crosscheck.get("consistent") is False:
             blocker = ("cross_method_inconsistent: VMC E/N=%.10f vs ED "
                        "%.10f" % (energy_per_site, crosscheck["reference_energy_per_site"]))
@@ -304,7 +398,7 @@ def solve_quantum_vmc(system, request):
         "schema_version": _CONTRACT,
         "method": "vmc-netket-" + ansatz,
         "backend": {"name": "netket", "mode": "VMC",
-                    "environment": str(_VENV), "versions": detail},
+                    "environment": str(_VENV_PYTHON.parent.parent),"python":str(_VENV_PYTHON), "versions": detail},
         **({"local_dimension": spec["local_dim"], "term_mapping": spec["term_mapping"],
             "onsite_term_count": spec["onsite_term_count"], "pair_term_count": spec["pair_term_count"],
             "estimated_workspace_bytes": spec["estimated_workspace_bytes"]} if retained else {"spin": spin}),
@@ -312,6 +406,9 @@ def solve_quantum_vmc(system, request):
         "supercell_shape": spec["supercell_shape"],
         "site_count": n,
         "conserve_sz": spec["conserve_sz"],
+        "has_u1_symmetry":spec.get("has_u1_symmetry"),"sz_total":spec.get("sz_total"),
+        "site_order":spec["mps_order"],
+        "estimated_workspace_bytes":spec["estimated_workspace_bytes"],
         "ansatz": ansatz,
         "n_parameters": int(result.get("n_parameters", 0)),
         "energy": float(result["energy"]),

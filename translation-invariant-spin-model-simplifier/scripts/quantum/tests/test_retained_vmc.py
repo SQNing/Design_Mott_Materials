@@ -90,10 +90,10 @@ def test_real_complex_three_level_vmc_optimization_matches_ed(tmp_path):
         assert np.allclose(rho, expected_rho, atol=2e-3)
 
 
-def test_full_sum_enumeration_limit_is_explicit():
+def test_full_sum_enumeration_is_memory_limited():
     from quantum.vmc_driver import compile_retained_vmc
     model = canonical(pair_model(3, [(0, np.diag([0., 1., 2.]))], []))
-    with pytest.raises(ValueError, match="enumeration workspace"):
+    with pytest.raises(ValueError, match="max_memory_mb"):
         compile_retained_vmc(model, {"supercell_shape": [12, 1, 1], "vmc_sampler": "full_sum"})
 
 

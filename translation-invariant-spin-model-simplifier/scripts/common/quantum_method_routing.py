@@ -2,9 +2,8 @@
 
 The gates here decide, before any worker launches, whether a quantum task can
 run on a connected backend. They never guess: an oversized exact-
-diagonalization request stops with an explicit blocker naming the viable
-alternatives, and declared-but-not-connected backends (DMRG, VMC) fail closed
-with ``backend-not-connected``.
+diagonalization request stops with an explicit resource reason. DMRG and VMC
+use their own connected research tasks and environment capability probes.
 """
 
 from __future__ import annotations
@@ -29,9 +28,9 @@ METHOD_ALIASES = {
     "qvmc": "vmc",
 }
 
-NOT_CONNECTED_BACKENDS = {
-    "dmrg": "quantum-dmrg-itensor",
-    "vmc": "quantum-vmc-netket",
+METHOD_TASKS = {
+    "dmrg": "quantum_ground_state_dmrg",
+    "vmc": "quantum_ground_state_vmc",
 }
 
 
@@ -137,14 +136,14 @@ def quantum_method_stage_decision(model, settings=None, method=None,
         return {"status": "needs_input",
                 "question": {"id": "quantum_method",
                              "prompt": ("Unknown quantum method %r. Choose one of "
-                                        "ed (connected), dmrg or vmc (declared, not connected)."
+                                        "ed, or the dedicated dmrg/vmc ground-state task."
                                         % requested)},
                 "recommended": "ed", "options": ["ed", "dmrg", "vmc"]}
-    if canonical in NOT_CONNECTED_BACKENDS:
+    if canonical in METHOD_TASKS:
         return {"status": "unsupported",
-                "blocker": "backend-not-connected: " + NOT_CONNECTED_BACKENDS[canonical],
-                "declared_backend": NOT_CONNECTED_BACKENDS[canonical],
-                "alternatives": ["ed with a smaller cluster", "classical/LSWT routes already connected"]}
+                "blocker": "task/backend mismatch: use "+METHOD_TASKS[canonical]+" for "+canonical,
+                "required_task":METHOD_TASKS[canonical],
+                "alternatives": [METHOD_TASKS[canonical]]}
     shape = settings.get("supercell_shape")
     sites = cluster_site_count(model,shape)
     local = local_quantum_dimension(model,settings)

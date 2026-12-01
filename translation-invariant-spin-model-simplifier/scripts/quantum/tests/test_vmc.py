@@ -20,6 +20,7 @@ def run_vmc(model, **overrides):
     request = {
         "task": "quantum_ground_state_vmc",
         "spin": 0.5,
+        "sz_total":0,
         "supercell_shape": [8, 1, 1],
         "seed": 7,
         "vmc_n_iter": 300,
@@ -77,6 +78,7 @@ def test_under_optimization_triggers_alarm():
 
 def test_non_u1_model_runs_without_sz_conservation():
     result = run_vmc(kitaev_chain_model(), supercell_shape=[6, 1, 1],
+                     sz_total=None,
                      vmc_n_iter=150, vmc_n_samples=512,
                      vmc_final_samples=1024, crosscheck=False)
     if result["status"] == "backend-not-connected":

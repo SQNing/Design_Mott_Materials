@@ -186,11 +186,14 @@ function main()
             end
         end
     end
-    H = retained ? MPO(os, sites; cutoff=0.0) : MPO(os, sites)
+    # Hamiltonian construction never truncates weak couplings. State/MPS
+    # truncation remains an explicit variational control during sweeps.
+    H = MPO(os, sites; cutoff=0.0)
 
     if conserve
-        # Neel product state: total Sz ~ 0 for even N (valid QN sector).
-        states = [isodd(i) ? 1 : dim for i in 1:nsite]
+        # The Python compiler validates the requested total Sz and converts
+        # it to digits in this descending-m basis. No implicit Neel sector.
+        states = [Int(digit)+1 for digit in payload.initial_spin_digits]
         psi = MPS(sites, states)
     else
         psi = randomMPS(ComplexF64, sites, min(4, maxdim_final))
@@ -254,7 +257,8 @@ function main()
         else
             sz = correlation_matrix(psi, "Sz", "Sz")
             pm = correlation_matrix(psi, "S+", "S-")
-            full = real.(sz) .+ 0.5 .* real.(pm .+ permutedims(pm))
+            mp = correlation_matrix(psi, "S-", "S+")
+            full = real.(sz) .+ 0.5 .* real.(pm .+ mp)
             sz_sz = vec(real.(sz))
             dot = vec(full)
         end

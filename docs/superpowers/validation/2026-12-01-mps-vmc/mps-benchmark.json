@@ -1,0 +1,829 @@
+{
+  "host": "zhanghuanlideMac-Studio.local",
+  "python": "3.11.16 (main, Sep  2 2026, 23:33:55) [Clang 21.1.8 ]",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "quspin": "1.0.1"
+  },
+  "source_sha256": {
+    "common/__init__.py": "17d1c9e1abd6a9647df5042154541a6188b594cc8d2202462ba706ee5e4681dd",
+    "common/bond_orbits.py": "c0a218c73973a9b01f0eb024737289a92ac41e83290314153ca5acab9a38eab0",
+    "common/bravais_kpaths.py": "2a7f54d6bb67679962f0cfaef432da46c6d24617ca1d052b1bb68ecf23203183",
+    "common/canonical_hamiltonian.py": "0cd9deba8324fb1be987fccfee0e48b643f9fea31cd661932d602cbb11d1e1d4",
+    "common/canonicalize_pseudospin_bond_orbits.py": "c88d901c4bd7e1e681b24b20623e7607fdfacdad99116ab2ea89eeab5abea723",
+    "common/classical_bond_label_resolution.py": "638e13d40193e7299126b93d9fa2a8eab545aecf3ad6c27e2eebb8ade64cc7f4",
+    "common/classical_contract_resolution.py": "5ef81e1838b6b348e8d858632a68f245fa314ce9b2becd7eb86dcb54cdfcb8d1",
+    "common/classical_output_compatibility.py": "a9f170cd9939a8bfbbfb86464afae91f12a640754525c10bd6697e3bdf996e3d",
+    "common/classical_reference_payloads.py": "1927ed64972d049ee9663b83f66b3b606c69565bfbf8b78eea74a45ba5b529a2",
+    "common/classical_solver_bond_label_routing.py": "d9aae640b8fda613bf43704899dc5a5bb90a34e4128a9808be90528e9ea47446",
+    "common/classical_state_result.py": "87e7552505ea6403cd76e41f3a4966a650c42775040e5c7ee7095b99e9d1488e",
+    "common/cpn_classical_state.py": "c59e93a7897f0069759964d2f7bd402f6a79093ad98dd8a8e11fd1cb75150d64",
+    "common/cpn_local_observables.py": "3ff21dedbfc4a51977e15a1e2440dd96c128bb07a82e0894579d9aecf7e0f856",
+    "common/cpn_magnetic_supercell.py": "36b0e1ec450382adf0562604b8c249acc4299c3aa76aa24f5cb11085574b6adf",
+    "common/cpn_pair_model.py": "310ad9fcfcfc99f9522ebe23a3b27675ec887c55f1ae6e09a33adc23f55fb8a0",
+    "common/document_reader_downstream_orchestration.py": "ee8e54d12d7284df94371d2ace49cd9efbc14a0a3fce24416c6525d2d31f8515",
+    "common/downstream_stage_execution.py": "048d3f29159ce3c69cb1ecfaedd7babb7c53a3c96f12edfdd9934d9a7e8d975a",
+    "common/downstream_stage_routing.py": "b2d504112022493b101115847bac576ba640cfd755ab39f41791f08c310a38b0",
+    "common/fei2_official_sunny_reproduction.py": "32fe7e394d79f46984cdc91ebb6fc61f6f83d8949dc4d1c000f99465d1714bd9",
+    "common/finite_size_scaling.py": "6d3759a426c5335ac0daec2ff6876b4ee7abaed63d823ca262eefb1006a92b3e",
+    "common/hamiltonian_symmetry_action.py": "3e1f2db92ecac3477aa75b8860ff373fb068b5d8a91ac6b82379473db2ae83f3",
+    "common/hamiltonian_symmetry_gate.py": "01986c91974bffd188867f83d7d74676cf922188ec7b515f237f70e9cc36059d",
+    "common/infer_many_body_hr_pair_identity_from_structure.py": "c975623c59ba407bb78f26604c458c901eabd4813e0537fbaa353da7ef2cddad",
+    "common/julia_environment.py": "7badb6c0fe815a09947adb87cdb129b9b9b87f8cf90b096f091f9c673caa2038",
+    "common/lattice_geometry.py": "3ba9a8ffadd74cbf07e108ee6c141b7f36de89f07c1ef5e0aba2e89f38bb3acd",
+    "common/lattice_structure_builder.py": "98173238cc6ec0142ca903c531540f1739e01b95115b14b9488e0ab4c89216d2",
+    "common/lattice_term_contract.py": "f4851f684164469dec26fef6313c2e055ff714cb54690b21b1d612e30de1fb22",
+    "common/lswt_failure_analysis.py": "641d05807d0fa1e0bcca39cf1f95ba2d402b453cb050a9bd295465b1db54931d",
+    "common/many_body_hr_orbital_to_atom_mapping.py": "dbfac235434132e2d3170baf8ce335ac6d569ba7354abfecb51b268067f821e0",
+    "common/many_body_hr_pair_identity_sidecar.py": "813689224f73b534f4388e4f1f9fa233f302c4886104cd877b736db8830b08ee",
+    "common/mc_statistics.py": "151728e1e436e6529343445ae0e7b42db5355a0389bc6c9d3ceb736412a37028",
+    "common/model_analysis.py": "1bfeb2bb342a0603253faec2792958cc2d16d6cacdaebf859bb8b608df6274e5",
+    "common/onsite_terms.py": "3ef3525b42cd960756ef2b9e1bbbb81663d601a7c639e0d3445a544e600a27ba",
+    "common/operator_family_symmetry.py": "c760637505f4baeb46de96d057b650e20977e0eae03cb998a73855b3e20190cb",
+    "common/orbital_representation.py": "30cd4f708410a308811a9fd72ffcfe7f607dc72e7b7d4df123b3f2a9d439739d",
+    "common/physical_observables.py": "be4a73df7c6f117d5118d460bc264bf1b0de5839ff1e4f1d2ecc55893438c047",
+    "common/pseudospin_orbital_conventions.py": "d8d037057ac0b9c1ad179c046d9dd9eb4309d855b507360ce7ac5b66d4127603",
+    "common/pseudospin_orbital_onsite_adapter.py": "e0ff4dc87c3e2f2c93f763233d8ab8215a7371206eb6730386a0f54c16a7acf2",
+    "common/quadratic_phase_dressing.py": "51708db425df57f9fbd195a6e62e4d15a8a088da4291e3f18f52ef7687016fac",
+    "common/quantum_method_routing.py": "388834f5bbd251dccfbcd2347feeb213d863ec40a84c27be222d504735ed8f65",
+    "common/realize_pseudospin_bond_blocks.py": "0f622ae846f3a25c7b29020073145b1fb0bbffbfc580bc554cb95357f93fbfe1",
+    "common/rotating_frame_consistency.py": "9f3b435cffe0f21e79a133cfcaf33f2ab5f7f5a9474d9aaef0a1ea060cc31a6b",
+    "common/rotating_frame_metadata.py": "f4b121ab2bce4d4e473eb37221c2ba400ae79b54f53f7e74b353756d7d2523f0",
+    "common/rotating_frame_realization.py": "e40108dbc3340faf3d884512faddf9b4f5e456179be3ccf526fa2a0677b616a9",
+    "common/solver_capability_registry.py": "81d5dfb01e418047213687455213c02b193c8ae675e4ee6eaf9beaeb309a878d",
+    "common/spin_only_onsite_adapter.py": "97961195d3ff4cbb152a01023db8601801e1ac8ba632393fc7d71e506f538096",
+    "common/sunny_bond_adapter.py": "9fbc0b44fd9f697eba38ee2b5ea99076efbe3465af3fdba96594af6b6bacf71d",
+    "common/symmetry_explanations.py": "f0b715d8d86aa6b0dd2297efe45bdda4f07cedb8fcd7dc6d51e4301e6a8922dd",
+    "common/term_attachment_builder.py": "c276767635a2b2e11c135416e164912c3dadb119fe8b9bff14ea91eba01390bc",
+    "quantum/__init__.py": "2b28d6d92570ea5a4880421caa7cf1400b778a441e86fd279fed956a133e9081",
+    "quantum/discrete_sectors.py": "456962b757c618d0996d21c13b74a9def1c231bc6ac41c218fe728baa0c8f17d",
+    "quantum/dmrg_driver.py": "8a75fad60f9d348b47ee5af9b3ed81123c49ad0e5c2d0c5e270538636aa6229e",
+    "quantum/dynamical_response.py": "b846fee24d508fddfaa43ed58fdb90199eab54a4b18c5bcceca0516154f55c1a",
+    "quantum/ed_observables.py": "7d5e4d653f17be941483dc31e86bf270b0c21082f9816b92892b2b0891c14b92",
+    "quantum/ed_sectors.py": "9d52c934b4ef511fb94654284cc2ee7724768b9e03a595562a43eaf272958517",
+    "quantum/ed_solver.py": "92bb7d24a9fd6d81fec45306c10093b7e39e3ae9141c1038aa517f77b3bf55b9",
+    "quantum/eigenstate_analysis.py": "232f0c9ef43f4623a5a67d834c6711300d5107c2aab58b8bb578c472fc4108c9",
+    "quantum/eigenstate_operators.py": "923ce15deb03ff522ba71d5eb4a7ee68a0b517ad29f9ff7fe026dd62af7057d8",
+    "quantum/finite_groups.py": "4beee36d36a2925ae66b1acc25815cd2b64ada41549deca97b030470eca2427a",
+    "quantum/ftlm.py": "407336c72dabb2db75d2f49f563649491b2c43de97c47bae51849227745e2a7a",
+    "quantum/mpo_compiler.py": "4e735237fa9a3783c93ee9f88ccdc8069b9794f9f5a04901445ebbf80d41840d",
+    "quantum/mps_dynamics.jl": "2cd79e90d0fcf036b7c698fe892fecc30fa990f7e0fcc297ae12735a76509f3b",
+    "quantum/netket_sampling.py": "48ee1f6bf310f29f6a606a787a4441ad81cde213185aa0ce7319eca980eb1773",
+    "quantum/product_sectors.py": "a8c82edae21704a54552cdc43ec549cc2f86e7bf691a5fe5c2539579f76c887b",
+    "quantum/retained_ed.py": "f8bf8268e691b705844ae7e4cb993f91119d51578b112bb9396f418a27e92658",
+    "quantum/retained_operators.py": "6da27d43df2f9ffe9978eefc746a37e68e974ab0cc781808056d192835bd0779",
+    "quantum/run_dmrg_itensor.jl": "900a05c5782ddb4fb5907f31909fa5df18382240ff56dd3b1195eea4ba871e54",
+    "quantum/run_vmc_netket.py": "76f21f5a6ee37dc1cbeda609c0b808081835ffa56b7de37997d8ac2bb75d7e3f",
+    "quantum/sse_driver.py": "bf8b826d0360addf9ff38ba2b7b42c38a1315571d9cec6218f6e279df2189355",
+    "quantum/sse_qmc.py": "a2461fce064d1e5e6cc532b69656f608d1c84dee1ffb1a0e51b6306318d1a743",
+    "quantum/vmc_driver.py": "6e08fd0835be4ed1d29f0182c59da500f4058dd4bb3b87c40f7fd7bcc2c3f481",
+    "three_dimensional/__init__.py": "565a84efd7eeb77974dff94ff50b5cbe0fbdb0df637e9a0fdeebd58da676409a",
+    "three_dimensional/ewald.py": "d536ee9e443db11ce1b928c2e81450cb69b2f6257bb8bea9f102b0af8dd419ac",
+    "three_dimensional/examples.py": "7c4b54664090d09b4b1a7b1352a7d49182fdf635b7b44705c64e39be2a5954d1",
+    "three_dimensional/ground_state.py": "7f9c2fef0a4dcf7f082416ed3b486da5ee100a73fcf9e767d6c42cd9739b2599",
+    "three_dimensional/monte_carlo.py": "9f38b96af6ca994cd3544e9799aa14d04d3dc07c4a8c875638b897d368f6c82f",
+    "three_dimensional/quantum_operators.py": "0fc06758e3fb0b3a4e9590a58c036849fdc39f0c6e2b1ce1b78c34aa13890eb7",
+    "three_dimensional/spin_payload.py": "6e07107ae260dca5be9b0e1fedd16347183ebb3341acbabc81251336dd34d759",
+    "three_dimensional/spin_system.py": "e909843afc6e976d7e11849e63854e7149cf1e2ba2156144b377c9d23d214b23",
+    "three_dimensional/spin_waves.py": "b3d0b20479cdd06a01b34b27f16290d0590ca2f6b83fef1642a7531dadb205c7",
+    "three_dimensional/workflow.py": "73d910fef48ea09e8a338957a455a35f478b5e083be8ce09364aaa03ddd14303",
+    "research/__init__.py": "0264df344cce5f10515ddba2645844377d5ec7fcab99e4285a38cfd6c7b03d0b",
+    "research/adapters.py": "bad919a223a9206cff640517544e4f3265bdb1c6c58275e4a84d0b307be4ba1d",
+    "research/contracts.py": "af86edeaf5f941dda2c4d7d6de11817dc90a376bd620ab7d46e36bcbbac02849",
+    "research/examples.py": "20b19721efc68ba9978abc7a23d8956afcbab28cdcd0ceae2f58136db903776e",
+    "research/experiments.py": "828a3d7e5be241a37d8cbdb3f95e348c8685614f23b03da30da60d378fa203c4",
+    "research/mechanism_analysis.py": "39a193eb30800a7039250890db6e0f486c72a6c21759f952c649bf6c86c2ea2f",
+    "research/mechanism_observables.py": "bc55289bbdb5762b85a82f3d1a7dfcf136cfaab5e444351d177f0010912269d1",
+    "research/mechanisms.py": "c7ed9b540a85cd2bed01572931a8109822b8f5a471243ef1277ecdb8d95d8888",
+    "research/models.py": "1c3bee0d231af7d89942778ba6e080617761ff6271face9afa9036541aa3ef2d",
+    "research/phase_report.py": "78c8cc2fd15d2795e93e67ce9c2892f3ebd0088fb5c7aa707a18c5462839be67",
+    "research/readable.py": "5eef632610420f709a31606d9e4f063aabe84c87d0922b8170b5e0b60378a1e1",
+    "research/reduction_validation.py": "e5d6c49f277676f4374004368350105c39d671be8d5b649b3aaf4ab2a5cfb2bf",
+    "research/reductions.py": "5f7e9691bfa377f2b2b67c45825cb7d1c979952326a73436a87467b71b611c31",
+    "research/registry.py": "7b095622c7158ae1d50963e41631bad5ac15d910573e48a205965e2e8125c4d6",
+    "research/report.py": "8bfec9685143c118fc7725a252b3e638cc1287538e19d15c6b1c847f02cf41eb",
+    "research/state.py": "b7eb6361814f6ea944d1b999879dd8d93dcf6c206a5cb474dffa618f3ae14658",
+    "research/worker.py": "17d34d37af5eebad5092b42a024047a64a631c00666277cc74c09bf73ac9cba9",
+    "research/workflow.py": "a066e61b6a395aad006772bbe223f98b85390f966e92a28f2ea609743c2d089d"
+  },
+  "reference": "https://quspin.github.io/QuSpin/",
+  "cases": [
+    {
+      "name": "cubic_2x2x2",
+      "request": {
+        "task": "quantum_ground_state_dmrg",
+        "spin": 0.5,
+        "supercell_shape": [
+          2,
+          2,
+          2
+        ],
+        "observables": false,
+        "seed": 17,
+        "max_memory_mb": 4096,
+        "dmrg_sweeps": 8,
+        "dmrg_maxdim": 64,
+        "dmrg_cutoff": 1e-14
+      },
+      "quspin_ground_energy": -9.640178748749577,
+      "variational_energy_error": 1.0658141036401503e-14,
+      "seconds": 74.33149979170412,
+      "result": {
+        "status": "ok",
+        "task": "quantum_ground_state_dmrg",
+        "solver_model_hash": "aace211f3943fff57a02d415089cfd9a34e6861b3dd64f49e6c17f8049915750",
+        "symmetry_validation": {
+          "status": "passed",
+          "target_group": {
+            "kind": "structural_space_group",
+            "international_symbol": "P1",
+            "number": 1,
+            "operation_count": 1,
+            "operation_refs": [
+              "symop:0"
+            ]
+          },
+          "operation_reports": [
+            {
+              "operation_ref": "symop:0",
+              "passed": true,
+              "max_absolute_residual": 0.0,
+              "max_relative_residual": 0.0,
+              "frobenius_residual": 0.0,
+              "allowed_residual": 1.01e-08,
+              "worst_term": {
+                "canonical_key": [
+                  "bilinear_exchange_tensor",
+                  [
+                    [
+                      0,
+                      [
+                        0,
+                        0,
+                        0
+                      ]
+                    ],
+                    [
+                      0,
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  ],
+                  "operator-basis:spin",
+                  "default"
+                ],
+                "source_term_refs": [
+                  "term:b2"
+                ],
+                "transformed_term_refs": [
+                  "term:b2"
+                ],
+                "absolute_residual": 0.0,
+                "relative_residual": 0.0,
+                "threshold": 1.01e-08
+              },
+              "missing_symmetry_partners": []
+            }
+          ],
+          "failed_operations": [],
+          "missing_symmetry_partners": [],
+          "forbidden_terms": [],
+          "max_absolute_residual": 0.0,
+          "max_relative_residual": 0.0,
+          "input_hamiltonian_subgroup": {
+            "status": "verified-subgroup",
+            "operation_refs": [
+              "symop:0"
+            ],
+            "operation_count": 1
+          }
+        },
+        "hamiltonian_provenance": {
+          "input_model": {
+            "content_hash": "aace211f3943fff57a02d415089cfd9a34e6861b3dd64f49e6c17f8049915750",
+            "canonical_model_ref": "canonical-model:aace211f3943fff57a02d415089cfd9a34e6861b3dd64f49e6c17f8049915750"
+          },
+          "symmetry_operation": {
+            "repair_requested": false,
+            "target_group": {
+              "kind": "structural_space_group",
+              "international_symbol": "P1",
+              "number": 1,
+              "operation_count": 1,
+              "operation_refs": [
+                "symop:0"
+              ]
+            },
+            "algorithm_version": "validate-only/v1",
+            "tolerance": {
+              "absolute": 1e-10,
+              "relative": 1e-08,
+              "cleanup": 1e-12
+            }
+          },
+          "solver_model": {
+            "content_hash": "aace211f3943fff57a02d415089cfd9a34e6861b3dd64f49e6c17f8049915750",
+            "canonical_model_ref": "canonical-model:aace211f3943fff57a02d415089cfd9a34e6861b3dd64f49e6c17f8049915750"
+          }
+        },
+        "warnings": [],
+        "calculation": {
+          "status": "ok",
+          "schema_version": "dmrg_ground_state/v1",
+          "method": "dmrg-itensor",
+          "backend": {
+            "name": "ITensor.jl",
+            "mode": "DMRG",
+            "environment": "/Users/zhanghuanli/.julia-env-dmrg"
+          },
+          "spin": 0.5,
+          "supercell_shape": [
+            2,
+            2,
+            2
+          ],
+          "site_count": 8,
+          "geometry": "finite_3d",
+          "conserve_sz": false,
+          "has_u1_symmetry": true,
+          "sz_total": null,
+          "mps_order": [
+            0,
+            1,
+            3,
+            2,
+            6,
+            7,
+            5,
+            4
+          ],
+          "estimated_workspace_bytes": 6703104,
+          "energy": -9.640178748749566,
+          "energy_per_site": -1.2050223435936958,
+          "converged": true,
+          "claim_level": "variational_upper_bound",
+          "convergence": {
+            "variance": 8.526512829121202e-14,
+            "variance_per_site": 1.0658141036401503e-14,
+            "delta_e_last_sweep": 7.105427357601002e-15,
+            "delta_e_per_site": 8.881784197001252e-16,
+            "truncation_discard": 0.0,
+            "criteria": {
+              "energy_tol_per_site": 1e-10,
+              "truncation_tol": 1e-10,
+              "variance_tol_per_site": 1e-06,
+              "truncation_definition": "maximum discarded weight on a bond in the last sweep"
+            },
+            "sweep_energies": [
+              -9.498176564475813,
+              -9.591087402974892,
+              -9.640178748632952,
+              -9.640178748749582,
+              -9.640178748749566,
+              -9.640178748749575,
+              -9.640178748749573,
+              -9.640178748749566
+            ],
+            "sweep_maxlinkdim": [
+              10,
+              14,
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ],
+            "sweep_max_truncation_error": [
+              0.014183215674631657,
+              0.003996258191453013,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "final_maxlinkdim": 16
+          },
+          "parameters": {
+            "nsweeps": 8,
+            "maxdim": 64,
+            "cutoff": 1e-14,
+            "noise": 0.0,
+            "energy_tol": 1e-10,
+            "variance_tol": 1e-06,
+            "truncation_tol": 1e-10,
+            "observables": false,
+            "seed": 17
+          },
+          "observables": null,
+          "physical_observables": null,
+          "limitations": [
+            "Finite periodic cluster; no thermodynamic-limit extrapolation is performed or implied.",
+            "Any finite geometry can be mapped to this MPS ordering; wider cuts may require much larger bond dimension.",
+            "Variational DMRG energy is an upper bound; convergence diagnostics do not certify the global minimum.",
+            "Extensive convergence diagnostics (variance, sweep energy change) are certified per site; totals are reported for provenance."
+          ],
+          "spin_coordinate_frame": "global Cartesian (crystallographic axes)",
+          "bridge_metadata": {
+            "bridge_kind": "validated_canonical_spin_only",
+            "symmetry_validation_required": true,
+            "global_frame_converted_terms": []
+          }
+        }
+      }
+    },
+    {
+      "name": "easy_axis_ferromagnet_full_space",
+      "request": {
+        "task": "quantum_ground_state_dmrg",
+        "spin": 0.5,
+        "supercell_shape": [
+          4,
+          1,
+          1
+        ],
+        "observables": false,
+        "seed": 17,
+        "max_memory_mb": 4096,
+        "dmrg_sweeps": 8,
+        "dmrg_maxdim": 32
+      },
+      "quspin_ground_energy": -1.0,
+      "variational_energy_error": 1.1102230246251565e-16,
+      "seconds": 72.8798836665228,
+      "result": {
+        "status": "ok",
+        "task": "quantum_ground_state_dmrg",
+        "solver_model_hash": "dc829ea72bf2c533cbff7d6440662f264ea17149361ac8867f3e11563122b2c3",
+        "symmetry_validation": {
+          "status": "passed",
+          "target_group": {
+            "kind": "structural_space_group",
+            "international_symbol": "P1",
+            "number": 1,
+            "operation_count": 1,
+            "operation_refs": [
+              "symop:0"
+            ]
+          },
+          "operation_reports": [
+            {
+              "operation_ref": "symop:0",
+              "passed": true,
+              "max_absolute_residual": 0.0,
+              "max_relative_residual": 0.0,
+              "frobenius_residual": 0.0,
+              "allowed_residual": 1.01e-08,
+              "worst_term": {
+                "canonical_key": [
+                  "bilinear_exchange_tensor",
+                  [
+                    [
+                      0,
+                      [
+                        0,
+                        0,
+                        0
+                      ]
+                    ],
+                    [
+                      0,
+                      [
+                        1,
+                        0,
+                        0
+                      ]
+                    ]
+                  ],
+                  "operator-basis:spin",
+                  "default"
+                ],
+                "source_term_refs": [
+                  "term:b0"
+                ],
+                "transformed_term_refs": [
+                  "term:b0"
+                ],
+                "absolute_residual": 0.0,
+                "relative_residual": 0.0,
+                "threshold": 1.01e-08
+              },
+              "missing_symmetry_partners": []
+            }
+          ],
+          "failed_operations": [],
+          "missing_symmetry_partners": [],
+          "forbidden_terms": [],
+          "max_absolute_residual": 0.0,
+          "max_relative_residual": 0.0,
+          "input_hamiltonian_subgroup": {
+            "status": "verified-subgroup",
+            "operation_refs": [
+              "symop:0"
+            ],
+            "operation_count": 1
+          }
+        },
+        "hamiltonian_provenance": {
+          "input_model": {
+            "content_hash": "dc829ea72bf2c533cbff7d6440662f264ea17149361ac8867f3e11563122b2c3",
+            "canonical_model_ref": "canonical-model:dc829ea72bf2c533cbff7d6440662f264ea17149361ac8867f3e11563122b2c3"
+          },
+          "symmetry_operation": {
+            "repair_requested": false,
+            "target_group": {
+              "kind": "structural_space_group",
+              "international_symbol": "P1",
+              "number": 1,
+              "operation_count": 1,
+              "operation_refs": [
+                "symop:0"
+              ]
+            },
+            "algorithm_version": "validate-only/v1",
+            "tolerance": {
+              "absolute": 1e-10,
+              "relative": 1e-08,
+              "cleanup": 1e-12
+            }
+          },
+          "solver_model": {
+            "content_hash": "dc829ea72bf2c533cbff7d6440662f264ea17149361ac8867f3e11563122b2c3",
+            "canonical_model_ref": "canonical-model:dc829ea72bf2c533cbff7d6440662f264ea17149361ac8867f3e11563122b2c3"
+          }
+        },
+        "warnings": [],
+        "calculation": {
+          "status": "ok",
+          "schema_version": "dmrg_ground_state/v1",
+          "method": "dmrg-itensor",
+          "backend": {
+            "name": "ITensor.jl",
+            "mode": "DMRG",
+            "environment": "/Users/zhanghuanli/.julia-env-dmrg"
+          },
+          "spin": 0.5,
+          "supercell_shape": [
+            4,
+            1,
+            1
+          ],
+          "site_count": 4,
+          "geometry": "chain",
+          "conserve_sz": false,
+          "has_u1_symmetry": true,
+          "sz_total": null,
+          "mps_order": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "estimated_workspace_bytes": 172032,
+          "energy": -0.9999999999999999,
+          "energy_per_site": -0.24999999999999997,
+          "converged": true,
+          "claim_level": "variational_upper_bound",
+          "convergence": {
+            "variance": 0.0,
+            "variance_per_site": 0.0,
+            "delta_e_last_sweep": 0.0,
+            "delta_e_per_site": 0.0,
+            "truncation_discard": 1.560380282019544e-62,
+            "criteria": {
+              "energy_tol_per_site": 1e-10,
+              "truncation_tol": 1e-10,
+              "variance_tol_per_site": 1e-06,
+              "truncation_definition": "maximum discarded weight on a bond in the last sweep"
+            },
+            "sweep_energies": [
+              -0.9999999999962844,
+              -0.9999999999999999,
+              -1.0,
+              -0.9999999999999999,
+              -1.0000000000000002,
+              -1.0,
+              -0.9999999999999999,
+              -0.9999999999999999
+            ],
+            "sweep_maxlinkdim": [
+              4,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "sweep_max_truncation_error": [
+              0.0,
+              2.100196827522916e-17,
+              2.633043789020531e-36,
+              2.440864321402158e-35,
+              1.0371554050645675e-62,
+              1.6623057899418488e-62,
+              2.6335763443896796e-62,
+              1.560380282019544e-62
+            ],
+            "final_maxlinkdim": 2
+          },
+          "parameters": {
+            "nsweeps": 8,
+            "maxdim": 32,
+            "cutoff": 1e-12,
+            "noise": 0.0,
+            "energy_tol": 1e-10,
+            "variance_tol": 1e-06,
+            "truncation_tol": 1e-10,
+            "observables": false,
+            "seed": 17
+          },
+          "observables": null,
+          "physical_observables": null,
+          "limitations": [
+            "Finite periodic cluster; no thermodynamic-limit extrapolation is performed or implied.",
+            "Any finite geometry can be mapped to this MPS ordering; wider cuts may require much larger bond dimension.",
+            "Variational DMRG energy is an upper bound; convergence diagnostics do not certify the global minimum.",
+            "Extensive convergence diagnostics (variance, sweep energy change) are certified per site; totals are reported for provenance."
+          ],
+          "spin_coordinate_frame": "global Cartesian (crystallographic axes)",
+          "bridge_metadata": {
+            "bridge_kind": "validated_canonical_spin_only",
+            "symmetry_validation_required": true,
+            "global_frame_converted_terms": []
+          }
+        }
+      }
+    },
+    {
+      "name": "netket_full_sum_ferromagnet",
+      "request": {
+        "task": "quantum_ground_state_vmc",
+        "spin": 0.5,
+        "supercell_shape": [
+          4,
+          1,
+          1
+        ],
+        "observables": false,
+        "seed": 17,
+        "max_memory_mb": 4096,
+        "vmc_sampler": "full_sum",
+        "vmc_n_iter": 350,
+        "vmc_crosscheck": false,
+        "vmc_variance_tol": 0.001
+      },
+      "quspin_ground_energy": -1.0,
+      "variational_energy_error": 7.890807897603658e-05,
+      "seconds": 4.457102667540312,
+      "result": {
+        "status": "ok",
+        "task": "quantum_ground_state_vmc",
+        "solver_model_hash": "dc829ea72bf2c533cbff7d6440662f264ea17149361ac8867f3e11563122b2c3",
+        "symmetry_validation": {
+          "status": "passed",
+          "target_group": {
+            "kind": "structural_space_group",
+            "international_symbol": "P1",
+            "number": 1,
+            "operation_count": 1,
+            "operation_refs": [
+              "symop:0"
+            ]
+          },
+          "operation_reports": [
+            {
+              "operation_ref": "symop:0",
+              "passed": true,
+              "max_absolute_residual": 0.0,
+              "max_relative_residual": 0.0,
+              "frobenius_residual": 0.0,
+              "allowed_residual": 1.01e-08,
+              "worst_term": {
+                "canonical_key": [
+                  "bilinear_exchange_tensor",
+                  [
+                    [
+                      0,
+                      [
+                        0,
+                        0,
+                        0
+                      ]
+                    ],
+                    [
+                      0,
+                      [
+                        1,
+                        0,
+                        0
+                      ]
+                    ]
+                  ],
+                  "operator-basis:spin",
+                  "default"
+                ],
+                "source_term_refs": [
+                  "term:b0"
+                ],
+                "transformed_term_refs": [
+                  "term:b0"
+                ],
+                "absolute_residual": 0.0,
+                "relative_residual": 0.0,
+                "threshold": 1.01e-08
+              },
+              "missing_symmetry_partners": []
+            }
+          ],
+          "failed_operations": [],
+          "missing_symmetry_partners": [],
+          "forbidden_terms": [],
+          "max_absolute_residual": 0.0,
+          "max_relative_residual": 0.0,
+          "input_hamiltonian_subgroup": {
+            "status": "verified-subgroup",
+            "operation_refs": [
+              "symop:0"
+            ],
+            "operation_count": 1
+          }
+        },
+        "hamiltonian_provenance": {
+          "input_model": {
+            "content_hash": "dc829ea72bf2c533cbff7d6440662f264ea17149361ac8867f3e11563122b2c3",
+            "canonical_model_ref": "canonical-model:dc829ea72bf2c533cbff7d6440662f264ea17149361ac8867f3e11563122b2c3"
+          },
+          "symmetry_operation": {
+            "repair_requested": false,
+            "target_group": {
+              "kind": "structural_space_group",
+              "international_symbol": "P1",
+              "number": 1,
+              "operation_count": 1,
+              "operation_refs": [
+                "symop:0"
+              ]
+            },
+            "algorithm_version": "validate-only/v1",
+            "tolerance": {
+              "absolute": 1e-10,
+              "relative": 1e-08,
+              "cleanup": 1e-12
+            }
+          },
+          "solver_model": {
+            "content_hash": "dc829ea72bf2c533cbff7d6440662f264ea17149361ac8867f3e11563122b2c3",
+            "canonical_model_ref": "canonical-model:dc829ea72bf2c533cbff7d6440662f264ea17149361ac8867f3e11563122b2c3"
+          }
+        },
+        "warnings": [],
+        "calculation": {
+          "status": "ok",
+          "schema_version": "vmc_ground_state/v1",
+          "method": "vmc-netket-rbm",
+          "backend": {
+            "name": "netket",
+            "mode": "VMC",
+            "environment": "/Users/zhanghuanli/.codex-validation/spinforge-mps-rArIFSl6/venv-netket",
+            "python": "/Users/zhanghuanli/.codex-validation/spinforge-mps-rArIFSl6/venv-netket/bin/python",
+            "versions": "3.23.0 / jax 0.10.2"
+          },
+          "spin": 0.5,
+          "input_payload_path": "/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/tmp6l5l9w0z.json",
+          "supercell_shape": [
+            4,
+            1,
+            1
+          ],
+          "site_count": 4,
+          "conserve_sz": false,
+          "has_u1_symmetry": true,
+          "sz_total": null,
+          "site_order": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "estimated_workspace_bytes": 330496,
+          "ansatz": "rbm",
+          "n_parameters": 44,
+          "energy": -0.999921091921024,
+          "energy_per_site": -0.249980272980256,
+          "energy_stderr": 0.0,
+          "energy_stderr_per_site": 0.0,
+          "sampling": {
+            "method": "full_sum",
+            "samples": 0,
+            "enumerated_states": 16,
+            "chains": 0,
+            "seed": 17,
+            "energy_stderr": 0.0,
+            "r_hat": null,
+            "tau_corr": null,
+            "convergence": {
+              "verified": true,
+              "effective_samples": null,
+              "criteria": {},
+              "scope": "Exact sum over the ansatz, without sampling."
+            },
+            "error_scope": "Sampling uncertainty only; excludes ansatz and optimization bias.",
+            "transition_rule": "explicit-state-enumeration"
+          },
+          "converged": true,
+          "blocker": null,
+          "claim_level": "variational_upper_bound",
+          "convergence": {
+            "variance": 6.330685735466229e-05,
+            "variance_tol": 0.004,
+            "optimization_converged": true,
+            "sampling_verified": true,
+            "physical_sampling_verified": true,
+            "energy_trajectory": [
+              -0.20001882029500606,
+              -0.31315621735701815,
+              -0.45829005912084964,
+              -0.615436927167965,
+              -0.757590215521013,
+              -0.8615902868129071,
+              -0.9258830883066906,
+              -0.9615727044355915,
+              -0.9802396422676504,
+              -0.9897239068715524,
+              -0.9944928035532025,
+              -0.996899719473114,
+              -0.9981379964679353,
+              -0.9987989252042485,
+              -0.999170544326486,
+              -0.9993923570333509,
+              -0.9995328503817702,
+              -0.9996267722114087,
+              -0.9996925659614095,
+              -0.9997405172244003,
+              -0.9997766470719833,
+              -0.9998046420068598,
+              -0.9998268521264013,
+              -0.9998448301797642,
+              -0.9998596349901061,
+              -0.9998720089297963,
+              -0.9998824854303165,
+              -0.999891456208621,
+              -0.9998992145254981,
+              -0.9999059837497365,
+              -0.9999119366648163,
+              -0.999917208796975,
+              -0.9999206778204501
+            ],
+            "criteria": {
+              "variance": "variance < variance_tol",
+              "sampling": {
+                "verified": true,
+                "effective_samples": null,
+                "criteria": {},
+                "scope": "Exact sum over the ansatz, without sampling."
+              }
+            }
+          },
+          "observables": null,
+          "physical_observables": null,
+          "cross_validation": null,
+          "parameters": {
+            "ansatz": "rbm",
+            "rbm_alpha": 2,
+            "sampler": "full_sum",
+            "exact_threshold": 20000,
+            "n_iter": 350,
+            "n_samples": 2048,
+            "final_samples": 8192,
+            "n_chains": 16,
+            "learning_rate": 0.02,
+            "sr_diag_shift": 0.01,
+            "variance_tol": 0.004,
+            "seed": 17,
+            "observables": false
+          },
+          "limitations": [
+            "Variational finite-cluster result; no thermodynamic-limit or global-minimum certificate.",
+            "The exact ansatz expectation is an upper bound; a sampled energy can fluctuate below it.",
+            "Sampling error excludes variational bias. Small variance alone can also describe an excited state."
+          ],
+          "warnings": [],
+          "spin_coordinate_frame": "global Cartesian (crystallographic axes)",
+          "bridge_metadata": {
+            "bridge_kind": "validated_canonical_spin_only",
+            "symmetry_validation_required": true,
+            "global_frame_converted_terms": []
+          }
+        }
+      }
+    }
+  ]
+}

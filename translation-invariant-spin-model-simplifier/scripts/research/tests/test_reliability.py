@@ -59,7 +59,8 @@ def test_completed_child_supplies_duration_when_supervisor_was_lost(tmp_path):
     assert steps[0]["execution"]["time_accounting"]["uncertain"] is False
 
 
-def test_slow_startup_record_read_is_not_counted_twice(tmp_path, monkeypatch):
+@pytest.mark.parametrize("timeout", [30., None])
+def test_slow_startup_record_read_is_not_counted_twice(tmp_path, monkeypatch, timeout):
     from research import worker
     directory = tmp_path / "timing"
     write_json(directory / "execution.json", {"started_at": 1000.})
@@ -84,7 +85,7 @@ def test_slow_startup_record_read_is_not_counted_twice(tmp_path, monkeypatch):
     monkeypatch.setattr(worker.time, "monotonic", lambda: clock["monotonic"])
     monkeypatch.setattr(worker.subprocess, "Popen", lambda *args, **kwargs: FinishedChild())
     worker.supervise(directory, {"result_id": "timing", "model_id": "model", "task": "classical_ground_state",
-        "timeout": 30., "code_identity": {}})
+        "timeout": timeout, "code_identity": {}})
     assert read_json(directory / "result.json")["compute_seconds"] == 4.
     assert read_json(directory / "timing.json")["elapsed_seconds"] == 4.
 
@@ -94,6 +95,29 @@ def request(model=None):
         "question": "Find and explicitly assess a finite-cell reference.",
         "requested_tasks": ["classical_ground_state"],
         "budget": {"max_solver_runs": 6, "max_wall_time_seconds": 60., "max_memory_mb": 2048}}
+
+
+def test_default_public_workflow_has_no_wall_clock_cutoff(tmp_path):
+    from research.contracts import budget_for
+    assert budget_for({})["max_wall_time_seconds"] is None
+    req=request()
+    del req["budget"]["max_wall_time_seconds"]
+    run=tmp_path/"unlimited"
+    prepare_research_task(req,run)
+    result=execute_research_action(run,ground(),wait=True)
+    assert result["execution_status"]=="succeeded"
+    assert read_json(run/"steps/ground/input.json")["timeout"] is None
+    assert read_json(run/"steps/ground/execution.json")["timeout_seconds"] is None
+
+
+def test_interrupted_unlimited_job_without_checkpoint_marks_unknown_duration(tmp_path):
+    step=interrupted_step(tmp_path,elapsed=None)
+    record=read_json(step/"execution.json")
+    record["timeout_seconds"]=None
+    write_json(step/"execution.json",record)
+    steps=collect_steps(tmp_path,{"steps":["interrupted"]})
+    assert steps[0]["execution"]["time_accounting"]["kind"]=="unmeasured_interruption"
+    assert steps[0]["execution"]["time_accounting"]["uncertain"] is True
 
 
 def ground(identifier="ground", **settings):

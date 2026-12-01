@@ -49,7 +49,7 @@ def test_opsum_compiler_chain_terms_and_u1():
     spec = compile_opsum(system, 0.5)
     assert spec["format"] == "spinforge-opsum/v1"
     assert spec["site_count"] == 4 and spec["local_dim"] == 2
-    assert spec["conserve_sz"] is True
+    assert spec["has_u1_symmetry"] is True and spec["conserve_sz"] is False
     assert spec["geometry"] == "chain"
     # 4-site periodic chain: 4 nearest-neighbour bonds (images merged per pair
     # for L=2 only; L=4 keeps 4 distinct pairs).
@@ -86,7 +86,7 @@ def test_opsum_compiler_snake_order_strip_and_non_u1():
     assert spec["conserve_sz"] is False
 
 
-def test_dmrg_rejects_3d_supercell():
+def test_dmrg_accepts_3d_supercell_ordering():
     from classical.build_spin_only_solver_payload import compile_canonical_hamiltonian
     from three_dimensional.workflow import (run_hamiltonian_symmetry_gate,
                                             SymmetryGateRequest, global_spin_payload)
@@ -96,8 +96,9 @@ def test_dmrg_rejects_3d_supercell():
         compile_canonical_hamiltonian(chain_model(1.0)),
         SymmetryGateRequest(repair=False))
     system = PeriodicSpinSystem(global_spin_payload(gate), [2, 2, 2])
-    with pytest.raises(ValueError, match="strips"):
-        compile_opsum(system, 0.5)
+    spec=compile_opsum(system,0.5)
+    assert spec["geometry"]=="finite_3d"
+    assert sorted(spec["mps_order"])==list(range(8))
 
 
 def test_explicit_route_reports_connection_status():
@@ -124,7 +125,27 @@ def test_dmrg_dimer_ground_state_energy():
     assert result["status"] == "ok", result.get("blocker") or calc.get("blocker")
     assert calc["converged"] is True
     assert calc["energy"] == pytest.approx(-1.5, abs=1e-10)
-    assert calc["claim_level"] == "finite_cell_ground_state"
+    assert calc["claim_level"] == "variational_upper_bound"
+
+
+@NEEDS_BACKEND
+def test_dmrg_explicit_polarization_has_correct_spin_casimir():
+    result=run_dmrg(chain_model(),supercell_shape=[2,1,1],sz_total=1.,
+                    dmrg_sweeps=4,dmrg_maxdim=16,observables=True)
+    assert result["status"]=="ok",result
+    calc=result["calculation"]
+    assert calc["energy"]==pytest.approx(.5,abs=1e-11)
+    corr=np.asarray(calc["observables"]["correlation_dot_flat"]).reshape(2,2)
+    np.testing.assert_allclose(np.diag(corr),[.75,.75],atol=1e-11)
+
+
+@NEEDS_BACKEND
+def test_dmrg_hamiltonian_mpo_keeps_weak_couplings():
+    from helpers import spin_bond_model
+    model=spin_bond_model(np.eye(3),[[0,0,0]],[(0,0,[1,0,0],np.diag([1.,1e-8,.5]))])
+    result=run_dmrg(model,supercell_shape=[2,1,1],dmrg_sweeps=5,dmrg_maxdim=16,observables=False)
+    assert result["status"]=="ok",result
+    assert result["calculation"]["energy"]==pytest.approx(-.750000005,abs=2e-12)
 
 
 @NEEDS_BACKEND

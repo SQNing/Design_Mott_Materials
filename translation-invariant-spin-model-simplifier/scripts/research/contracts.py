@@ -11,7 +11,7 @@ from importlib import metadata
 SCRIPTS = Path(__file__).resolve().parents[1]
 TASK_ALIASES = {"harmonic_spectrum": "spin_wave_spectrum",
                 "thermodynamics": "classical_monte_carlo"}
-DEFAULT_BUDGET = {"max_solver_runs": 16, "max_wall_time_seconds": 1800,
+DEFAULT_BUDGET = {"max_solver_runs": 16, "max_wall_time_seconds": None,
                   "max_memory_mb": 4096}
 OBSERVABLES_SCHEMA_VERSION = "observables/v1"
 # General harmonic weights are connected under observables.dynamic.
@@ -150,6 +150,8 @@ def budget_for(request):
     result = {**DEFAULT_BUDGET, **request.get("budget", {})}
     for key in DEFAULT_BUDGET:
         value = result[key]
+        if key == "max_wall_time_seconds" and value is None:
+            continue
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
             raise ValueError("budget must be positive and finite: " + key)
     if int(result["max_solver_runs"]) != result["max_solver_runs"]:
@@ -173,7 +175,7 @@ def runtime_identity():
     return {"python": sys.version.split()[0], "executable": executable,
             "packages": versions,
             "backend_environment": {k: os.environ[k] for k in ("SPINFORGE_JULIA_CMD",
-                "SPINFORGE_JULIA_BIN", "SPINFORGE_JULIA_DEPOT",
+                "SPINFORGE_JULIA_BIN", "SPINFORGE_JULIA_DEPOT", "SPINFORGE_DMRG_PROJECT", "SPINFORGE_NETKET_PYTHON",
                 "DESIGN_MOTT_JULIA_BIN", "DESIGN_MOTT_JULIA_DEPOT") if k in os.environ}}
 
 

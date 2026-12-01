@@ -83,15 +83,16 @@ def supervise(directory, inputs):
                                  stderr=subprocess.STDOUT, start_new_session=True)
         write_json(directory / "computation.json", {"worker": process_identity(child.pid),
                                                    "started_at": time.time()})
-        deadline = origin + max(0., inputs["timeout"] - startup)
+        deadline = (None if inputs["timeout"] is None else
+                    origin + max(0., inputs["timeout"] - startup))
         timed_out = False
         while child.poll() is None:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
+            remaining = None if deadline is None else deadline - time.monotonic()
+            if remaining is not None and remaining <= 0:
                 timed_out = True
                 break
             try:
-                child.wait(timeout=min(.25, remaining))
+                child.wait(timeout=.25 if remaining is None else min(.25, remaining))
             except subprocess.TimeoutExpired:
                 checkpoint()
         if timed_out:
