@@ -1,30 +1,8 @@
-"""Stage G5a-AFM: transverse spectral weights for the two-sublattice antiferromagnet.
+"""Standalone AFM-chain validation helper (not product model dispatch).
 
-The antiferromagnetic chain has one magnon branch with two degenerate
-polarisations, and the transverse channel is the only one that carries a
-single-magnon pole at this order: the ordered moment is saturated to leading
-order, so ``S^{zz}`` keeps only the elastic peak and the two-magnon continuum.
-
-Two things make this the right second acceptance case after the ferromagnet.
-
-First, the weight is not a free parameter either. Summed over the degenerate
-branch it has to reproduce the equal-time structure factor
-
-    S^{xx}(q) = S [1 + <n_A(q)> + <n_B(q)> + 2 Re<P(q)> cos(q/2)],
-
-which is computed here from the same Bogoliubov vacuum but through a different
-contraction, so the comparison tests the normalisation rather than restating it.
-
-Second, the answer is a clean law: the weight goes as ``S / omega_q``. That is
-the known infrared behaviour of the transverse channel in the ordered phase --
-the Goldstone mode's Bogoliubov coefficients grow as ``1/sqrt(omega)`` -- and it
-is why the *q-summed* rule cannot converge in one dimension even though the
-per-q rule holds exactly. The per-q rule is what this module certifies.
-
-The weights are reported per q as the total over the degenerate branch, because
-the split between the two polarisations is a gauge choice: any unitary rotation
-inside the degenerate eigenspace leaves the total invariant and changes the
-individual weights. ``normalization`` says so.
+q is the two-site magnetic-cell phase in radians; physical primitive momentum
+is q/2. Weights are per site for one transverse spin component. The uniform
+and staggered momenta share a dispersion but have different form factors.
 """
 import math
 
@@ -52,7 +30,7 @@ def _bdg_block(q, exchange, spin):
         [[amplitude, 0.0], [0.0, amplitude]], dtype=complex
     )
     pair = numpy.array(
-        [[0.0, amplitude * gamma], [amplitude * gamma, 0.0]], dtype=complex
+        [[0.0, amplitude * gamma], [amplitude * gamma.conjugate(), 0.0]], dtype=complex
     )
     hamiltonian = numpy.block(
         [[normal, pair], [pair.conjugate().T, normal.T]]
@@ -109,70 +87,35 @@ def dispersion(q, exchange, spin):
     return energies
 
 
-def transverse_weight(q, exchange, spin):
-    """Total ``S^{xx}`` weight over the degenerate branch at ``q``.
+def _vertex(q, spin):
+    return numpy.tile([1., numpy.exp(-.5j * float(q))], 2) * math.sqrt(float(spin) / 4.)
 
-    The operator is ``S^x_q = sqrt(S/2) [(a_-q + a^+_q) + e^{iq/2}(b_-q + b^+_q)]``
-    in the combined ``q (+) -q`` space, whose metric is ``sigma3 (+) sigma3``.
-    ``b_-q`` and ``b^+_q`` belong to the ``q`` sector, so they sit at components
-    1 and 3, not next to the ``a`` operators.
-    """
-    left = _bdg_block(q, exchange, spin)
-    right = _bdg_block(-q, exchange, spin)
-    zero = numpy.zeros_like(left)
-    combined = numpy.block([[left, zero], [zero, right]])
-    coefficients = numpy.zeros(8, dtype=complex)
-    coefficients[4] = 1.0
-    coefficients[6] = 1.0
-    coefficients[1] = numpy.exp(1j * float(q) / 2.0)
-    coefficients[3] = numpy.exp(1j * float(q) / 2.0)
-    coefficients *= math.sqrt(float(spin) / 2.0)
-    total = 0.0
-    for mode in _positive_modes(_SIGMA3_COMBINED @ combined, _SIGMA3_COMBINED):
-        total += abs(coefficients.conjugate() @ mode) ** 2
-    return float(total)
+
+def transverse_weight(q, exchange, spin):
+    """Sum normalized one-boson amplitudes at physical momentum q/2."""
+    from lswt.general_spectral_weights import bosonic_modes
+    _, modes, _ = bosonic_modes(_bdg_block(-q, exchange, spin))
+    negative = _SIGMA1 @ modes.conjugate()
+    return float(numpy.linalg.norm(_vertex(q, spin) @ negative) ** 2)
 
 
 def transverse_static(q, exchange, spin):
-    """Equal-time ``S^{xx}(q)`` from real-space contractions.
-
-    Assembled from ``<a^+ a>``, ``<b^+ b>`` and ``<a b>`` in the sector basis and
-    Fourier transformed, which is a different contraction from the spectral sum
-    and therefore a real check of the normalisation. The anomalous ``<a a>`` and
-    ``<b b>`` terms vanish because the pairing is between different sublattices.
-    """
-    occupation_a = occupation_b = 0.0
-    pairing = 0.0
-    for mode in _positive_modes(_dynamical_matrix(q, exchange, spin), _SIGMA3_SECTOR):
-        conjugate = _SIGMA1 @ mode.conjugate()
-        occupation_a += abs(mode[2]) ** 2
-        occupation_b += abs(mode[3]) ** 2
-        pairing += conjugate[0] * numpy.conjugate(conjugate[1])
-    return float(
-        float(spin)
-        * (
-            1.0
-            + occupation_a
-            + occupation_b
-            + 2.0 * pairing.real * math.cos(float(q) / 2.0)
-        )
-    )
+    """Independent matrix-function evaluation of the linear-channel vacuum."""
+    from lswt.general_spectral_weights import vacuum_creation_covariance
+    c = _vertex(q, spin)
+    return float((c @ vacuum_creation_covariance(_bdg_block(q, exchange, spin)) @ c.conjugate()).real)
 
 
 def antiferromagnetic_chain_spectral_weights(
     spin, exchange, q_grid, polarization="x", tolerance=1e-9
 ):
-    """Return an ``observables.dynamic.spectral_weights`` block for the AFM chain.
-
-    ``q_grid`` must avoid the Goldstone point: at ``q = 0`` the transverse weight
-    diverges as ``S / omega_q`` and no finite number is the right answer, so the
-    block reports ``unsupported`` and names the offending ``q`` instead of
-    truncating it.
-    """
+    """Finite normalized vacuum away from paired singular Goldstone points."""
     spin = float(spin)
     exchange = float(exchange)
-    if spin <= 0.0 or exchange == 0.0:
-        raise ValueError("the antiferromagnetic chain needs spin > 0 and exchange != 0")
+    if not math.isfinite(spin) or not math.isfinite(exchange) or spin <= 0.0 or exchange <= 0.0:
+        raise ValueError("the antiferromagnetic chain needs spin > 0 and exchange > 0")
+    if polarization not in {"x", "y"}:
+        raise ValueError("AFM helper supports transverse x/y components only")
     q_values = [float(q) for q in q_grid]
     energies = [dispersion(q, exchange, spin) for q in q_values]
     for q, values in zip(q_values, energies):
@@ -180,12 +123,12 @@ def antiferromagnetic_chain_spectral_weights(
             return {
                 "status": "unsupported",
                 "reason": (
-                    "the transverse weight diverges at the Goldstone point "
-                    "(q = %.6f, omega = 0); LSWT has no finite value there" % q
+                    "the paired harmonic vacuum is singular at the Goldstone point "
+                    "(q = %.6f, omega = 0); use a nonsingular q" % q
                 ),
                 "polarization": str(polarization),
                 "broadening": {"kind": "none"},
-                "normalization": "total_over_degenerate_branch",
+                "normalization": "per_site_total_over_degenerate_branch",
             }
     q_points = []
     static_values = []
@@ -203,12 +146,12 @@ def antiferromagnetic_chain_spectral_weights(
     return {
         "status": "ok",
         "definition": (
-            "S^{xx}(q, omega) = (S / omega_q) delta(omega - omega_q), "
+            "S^{xx}(q, omega) = (S/2)*(1-cos(q/2))/abs(sin(q/2))*delta(omega-omega_q), "
             "omega_q = 2 J S |sin(q/2)|, two-sublattice antiferromagnetic chain"
         ),
         "polarization": str(polarization),
         "broadening": {"kind": "none"},
-        "normalization": "total_over_degenerate_branch",
+        "normalization": "per_site_total_over_degenerate_branch",
         "q_points": q_points,
         "sum_rule": {
             "kind": "static_structure_factor",

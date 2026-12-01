@@ -14,11 +14,9 @@ TASK_ALIASES = {"harmonic_spectrum": "spin_wave_spectrum",
 DEFAULT_BUDGET = {"max_solver_runs": 16, "max_wall_time_seconds": 1800,
                   "max_memory_mb": 4096}
 OBSERVABLES_SCHEMA_VERSION = "observables/v1"
-# Stage G5 (deferred): folded-spectrum weights and eigenvector continuity are
-# reserved observables/v1 extensions. Backends must not invent ad-hoc fields;
-# when implemented they belong under observables.dynamic with explicit
-# status="deferred" until validated.
-DEFERRED_OBSERVABLE_FEATURES = ("spectral_weights", "eigenvector_continuous_tracking")
+# General harmonic weights are connected under observables.dynamic.
+# Cross-momentum eigenvector tracking remains a separate deferred feature.
+DEFERRED_OBSERVABLE_FEATURES = ("eigenvector_continuous_tracking",)
 
 
 def validate_observables_block(block, backend=None):
@@ -70,6 +68,8 @@ def validate_spectral_weights_block(block):
         raise ValueError("spectral_weights broadening must be none or lorentzian")
     if broadening.get("kind") == "lorentzian" and not isinstance(broadening.get("gamma"), (int, float)):
         raise ValueError("lorentzian broadening requires a numeric gamma")
+    if broadening.get("kind") == "lorentzian" and (not math.isfinite(broadening["gamma"]) or broadening["gamma"] <= 0):
+        raise ValueError("lorentzian broadening requires a finite positive gamma")
     points = block.get("q_points")
     if not isinstance(points, list) or not points:
         raise ValueError("spectral_weights requires q_points")
@@ -77,6 +77,8 @@ def validate_spectral_weights_block(block):
     for point in points:
         if not isinstance(point, dict) or not isinstance(point.get("q"), list):
             raise ValueError("spectral_weights q point requires a q vector")
+        if len(point["q"]) != 3 or not all(math.isfinite(float(q)) for q in point["q"]):
+            raise ValueError("spectral_weights requires finite 3D q vectors")
         bands = point.get("bands")
         if not isinstance(bands, list):
             raise ValueError("spectral_weights q point requires bands")
@@ -85,8 +87,10 @@ def validate_spectral_weights_block(block):
             if not isinstance(band, dict) or "omega" not in band or "weight" not in band:
                 raise ValueError("spectral_weights band requires omega and weight")
             weight = float(band["weight"])
-            if weight < 0.0:
-                raise ValueError("spectral_weights band weight must be non-negative")
+            if weight < 0.0 or not math.isfinite(weight):
+                raise ValueError("spectral_weights band weight must be finite and non-negative")
+            if not math.isfinite(float(band["omega"])) or float(band["omega"]) < 0:
+                raise ValueError("spectral_weights frequencies must be finite and non-negative")
             total += weight
         totals.append(total)
     sum_rule = block.get("sum_rule")
@@ -96,7 +100,7 @@ def validate_spectral_weights_block(block):
     if not isinstance(values, list) or len(values) != len(totals):
         raise ValueError("spectral_weights sum_rule must carry one value per q point")
     for value, total in zip(values, totals):
-        if abs(float(value) - total) > 1.0e-8 * max(1.0, abs(total)):
+        if not math.isfinite(float(value)) or abs(float(value) - total) > 1.0e-8 * max(1.0, abs(total)):
             raise ValueError("spectral_weights sum_rule disagrees with the band weights")
     return block
 

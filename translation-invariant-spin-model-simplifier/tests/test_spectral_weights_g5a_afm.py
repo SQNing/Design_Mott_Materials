@@ -54,13 +54,11 @@ def test_the_total_weight_reproduces_the_equal_time_structure_factor():
         )
 
 
-def test_the_weight_follows_the_inverse_dispersion():
-    """S^{xx}(q) = S / omega_q is the LSWT infrared law of the ordered phase."""
-    for q in (0.05, 0.1, 0.5, 1.0, math.pi):
-        omega = 2.0 * EXCHANGE * SPIN * abs(math.sin(q / 2.0))
-        assert transverse_weight(q, EXCHANGE, SPIN) * omega == pytest.approx(
-            SPIN, abs=1e-10
-        )
+def test_uniform_and_staggered_form_factors_and_exchange_scale_independence():
+    for q in (0.05, 0.1, 0.5, 1.0, math.pi, 2 * math.pi - .1):
+        expected = SPIN / 2 * (1-math.cos(q/2)) / abs(math.sin(q/2))
+        for exchange in (.3, 1., 2.7):
+            assert transverse_weight(q, exchange, SPIN) == pytest.approx(expected, abs=1e-10)
 
 
 def test_the_total_is_invariant_under_a_rotation_inside_the_degenerate_space():
@@ -94,7 +92,7 @@ def test_the_block_satisfies_the_contract_and_its_own_sum_rule():
 
     validate_spectral_weights_block(block)
     assert block["status"] == "ok"
-    assert block["normalization"] == "total_over_degenerate_branch"
+    assert block["normalization"] == "per_site_total_over_degenerate_branch"
     assert len(block["q_points"]) == len(Q_GRID)
     for point, static in zip(block["q_points"], block["sum_rule"]["values"]):
         total = sum(band["weight"] for band in point["bands"])
@@ -105,7 +103,7 @@ def test_the_block_satisfies_the_contract_and_its_own_sum_rule():
 
 
 def test_the_goldstone_point_is_reported_instead_of_truncated():
-    """At q = 0 the weight diverges; a finite number there would be a lie."""
+    """The paired zero mode has no normalized vacuum at the exact singularity."""
     block = antiferromagnetic_chain_spectral_weights(SPIN, EXCHANGE, [0.0, 1.0])
 
     validate_spectral_weights_block(block)

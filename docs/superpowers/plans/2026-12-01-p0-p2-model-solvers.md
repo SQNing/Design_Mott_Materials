@@ -58,9 +58,17 @@ vmc_driver,run_vmc_netket}.py, run_dmrg_itensor.jl, research/adapters.py.
   product states, primitive-reciprocal static structure factors, hr-to-ED
   magnetic normalization, and per-observable VMC sampling diagnostics. Dynamic
   response remains the separate phase below.
-- [ ] Connect general LSWT/GSWT scattering weights and magnetic-cell folding
+- [x] Connect general LSWT/GSWT scattering weights and magnetic-cell folding
   weights to the research workflow. Verify equal-time spectral sum rules,
   complex bases, degenerate modes and folded/unfolded total weight.
+  Verified: 63 focused and workflow regressions passed; independent review
+  accepted after two resource-accounting fixes. Physical operators use the
+  same local frames/phases, per-measured-site normalization and primitive q;
+  response mode_q=-q is explicit and independently checked for nonreciprocal
+  hopping. Covers complex squeezing/Fock oracle, magnetic folding, multibasis
+  interference, qutrits, arbitrary FM directions and finite-norm zero modes.
+  Paired singular Krein zero modes are unsupported; elastic/multiboson weight
+  and cross-q eigenvector tracking are outside this linear response scope.
 - [ ] Add ED Lanczos dynamical response with explicit observable operators,
   frequency grids/broadening, finite-cluster provenance and sum-rule checks.
   Follow with finite-chain MPS time evolution/response, checked against ED.

@@ -14,6 +14,10 @@ from three_dimensional.spin_system import minimize_fixed_length, supercell_shape
 
 def spin_wave_spectrum(system, request):
     operators = spin_operators(request["spin"])
+    from lswt.general_spectral_weights import harmonic_workspace, general_spectral_weights, attach_spectral_observables
+    harmonic_workspace(system.shape, system.basis_count, operators.shape[1], request,
+                       q_count=len(request["reduced_momenta"]), components=3,
+                       pair_count=len(system.payload["bonds"]))
     spin = float(request["spin"])
     reference = request.get("reference_spins")
     classical = None
@@ -35,6 +39,7 @@ def spin_wave_spectrum(system, request):
     payload = {
         "payload_kind": "python_glswt_local_rays", "local_dimension": operators.shape[1],
         "supercell_shape": list(system.shape), "initial_local_rays": rays,
+        "positions": [site["position"] for site in system.payload["lattice_structure"]["basis_sites"]],
         "q_path": (q_path * np.array(system.shape)).tolist(),
         "q_path_coordinates": "magnetic_supercell_reciprocal_basis",
         "pair_couplings": [
@@ -99,4 +104,12 @@ def spin_wave_spectrum(system, request):
     ]
     if classical is not None:
         result["classical_optimization"] = classical
+    if request.get("spectral_weights") is not None and request["spectral_weights"] is not False:
+        block = {"schema_version": "local-observables/v1", "operators": [
+            {"observable_id": "spin", "site": site, "components": ["x", "y", "z"],
+             "units": "hbar", "coordinate_frame": "global_cartesian", "matrices": operators.tolist()}
+            for site in range(system.basis_count)]}
+        weights = general_spectral_weights(payload, block, q_path, request)
+        energy = system.energy_gradient(spin * reference / norms[:, None])[0] / system.cell_count
+        attach_spectral_observables(result, weights, energy=energy, shape=system.shape)
     return result

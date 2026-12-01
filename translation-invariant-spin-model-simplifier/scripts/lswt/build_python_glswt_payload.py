@@ -68,8 +68,8 @@ def _resolve_pair_couplings(model):
                 "tensor_shape": list(bond.get("tensor_shape", [])),
             }
         )
-    if not couplings:
-        raise ValueError("at least one pair coupling is required for python GLSWT payload construction")
+    if not couplings and not model.get("onsite_terms"):
+        raise ValueError("at least one onsite or pair coupling is required for python GLSWT payload construction")
     return couplings
 
 

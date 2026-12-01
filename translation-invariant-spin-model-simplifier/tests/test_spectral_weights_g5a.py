@@ -34,9 +34,9 @@ def test_dispersion_matches_the_toy_branch():
 
 
 def test_every_band_carries_the_full_weight():
-    """S_q^x on the polarised ground state exhausts the weight: w = S per q."""
+    """A single transverse component has <Sx^2> = S/2 per site."""
     block = _block()
-    assert block["sum_rule"]["values"] == [SPIN for _ in Q_GRID]
+    assert block["sum_rule"]["values"] == [SPIN / 2 for _ in Q_GRID]
     for point, value in zip(block["q_points"], block["sum_rule"]["values"]):
         total = sum(band["weight"] for band in point["bands"])
         assert total == pytest.approx(value)

@@ -77,6 +77,16 @@ def capability_for(model, task, settings):
     from common.canonical_hamiltonian import pair_coefficient_representation
     settings = settings if isinstance(settings, dict) else {}
     backend = str(settings.get("backend", "python"))
+    if task == "spin_wave_spectrum" and settings.get("spectral_weights") is not None and settings["spectral_weights"] is not False:
+        if _model_spaces(model) == {"complex_projective_space"}:
+            from common.physical_observables import validate_physical_observables
+            from lswt.general_spectral_weights import spectral_selection
+            try:
+                d = next(iter(model["local_hilbert"]["classical_spaces"].values()))["dimension"]
+                spectral_selection(validate_physical_observables(model), settings["spectral_weights"],
+                                   d, len(model["lattice_structure"]["basis_sites"]))
+            except (ValueError, TypeError, KeyError, OverflowError) as exc:
+                return {"status": "unsupported", "blocker": str(exc)}
     if task == "classical_ground_state" and _model_spaces(model) == {"complex_projective_space"}:
         from common.physical_observables import PHYSICAL_NAMES, prepare_physical_measurement
         from quantum.retained_operators import integer
@@ -273,6 +283,9 @@ def _retained_run(model, task, settings, reference):
             raise ValueError("reduced_momenta must be a nonempty finite Nx3 array in primitive reciprocal units")
         if settings.get("supercell_shape", shape) != shape:
             raise ValueError("spectrum shape differs from reference magnetic supercell")
+        from lswt.general_spectral_weights import harmonic_workspace, general_spectral_weights, attach_spectral_observables
+        harmonic_workspace(shape, payload["magnetic_site_count"], payload["local_dimension"], settings,
+            q_count=len(q), pair_count=len(payload["pair_couplings"]), onsite_count=len(payload["onsite_terms"]))
         payload["q_path"] = (q * np.asarray(shape)).tolist()
         glswt = build_python_glswt_payload(payload, classical_state=classical)
         tolerance = float(settings.get("stability_tolerance", 1e-7))
@@ -297,6 +310,10 @@ def _retained_run(model, task, settings, reference):
         calculation["limitations"] = ["Harmonic expansion about saved periodic local rays.",
                                       "All N-1 retained local excitations included; only requested q points checked.",
                                       "No global-ground-state or thermodynamic-limit certification."]
+        if settings.get("spectral_weights") is not None and settings["spectral_weights"] is not False:
+            weights = general_spectral_weights(glswt, model.get("physical_observables"), q, settings)
+            attach_spectral_observables(calculation, weights,
+                energy=reference["calculation"].get("energy_per_cell", reference["calculation"].get("energy")), shape=shape)
     calculation["local_dimension"] = payload["local_dimension"]
     calculation["term_mapping"] = payload["term_mapping"]
     calculation["onsite_term_count"] = len(payload["onsite_terms"])

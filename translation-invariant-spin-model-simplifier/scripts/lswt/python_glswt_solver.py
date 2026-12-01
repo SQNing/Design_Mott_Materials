@@ -287,6 +287,7 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
     shape = tuple(int(value) for value in payload["supercell_shape"])
     site_count = int(rays.shape[3])
     excited_dimension = local_dimension - 1
+    identity = np.eye(excited_dimension, dtype=complex)
     cells = _cell_tuples(shape)
     mode_sites, lookup = _mode_site_lookup(shape, site_count)
     frames = {
@@ -344,7 +345,6 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
             )
 
             e00 = complex(rotated[0, 0, 0, 0])
-            identity = np.eye(excited_dimension, dtype=complex)
 
             linear_dag[source_index] += _phase_factor_from_rule(
                 channel_rules.get("linear_creation", "identity"),
@@ -430,8 +430,8 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
                 (target_index, source_index, _negate_translation(translation)),
                 _phase_factor_from_rule(
                     channel_rules.get("normal", "identity"),
-                    target_phase,
                     source_phase,
+                    target_phase,
                 )
                 * hole_forward,
             )
@@ -450,8 +450,8 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
                 (source_index, target_index, translation),
                 _phase_factor_from_rule(
                     channel_rules.get("normal", "identity"),
-                    source_phase,
                     target_phase,
+                    source_phase,
                 )
                 * hole_backward,
             )
@@ -485,8 +485,11 @@ def _quadratic_terms_from_rays(payload, rays, *, rotating_frame=None, phase_dres
             frame = frames[mode_site]
             rotated_onsite = frame.conjugate().T @ onsite_matrix @ frame
             e00 = complex(rotated_onsite[0, 0])
-            linear_dag[site_index] += rotated_onsite[1:, 0]
-            linear_ann[site_index] += rotated_onsite[0, 1:]
+            phase = (phase_by_site_cell or {}).get(mode_site, 0.)
+            linear_dag[site_index] += rotated_onsite[1:, 0] * _phase_factor_from_rule(
+                channel_rules.get("linear_creation", "identity"), phase, phase)
+            linear_ann[site_index] += rotated_onsite[0, 1:] * _phase_factor_from_rule(
+                channel_rules.get("linear_annihilation", "identity"), phase, phase)
             _block_add(
                 normal_terms,
                 (site_index, site_index, (0, 0, 0)),
@@ -775,12 +778,14 @@ def _quadratic_phase_dressing_consistency(gauge_terms, explicit_terms, *, reason
             "reason": str(reason or "explicit-block-dressing-unavailable"),
         }
     max_normal = _max_matrix_map_difference(gauge_terms.get("normal_terms", {}), explicit_terms.get("normal_terms", {}))
+    max_hole = _max_matrix_map_difference(gauge_terms.get("hole_terms", {}), explicit_terms.get("hole_terms", {}))
     max_pair = _max_matrix_map_difference(gauge_terms.get("pair_terms", {}), explicit_terms.get("pair_terms", {}))
     max_linear = _max_linear_difference(gauge_terms, explicit_terms)
     return {
-        "status": "consistent" if max(max_normal, max_pair, max_linear) <= float(tolerance) else "inconsistent",
+        "status": "consistent" if max(max_normal, max_hole, max_pair, max_linear) <= float(tolerance) else "inconsistent",
         "tolerance": float(tolerance),
         "max_normal_term_difference": float(max_normal),
+        "max_hole_term_difference": float(max_hole),
         "max_pair_term_difference": float(max_pair),
         "max_linear_term_difference": float(max_linear),
     }
