@@ -1,0 +1,54 @@
+# Lattice solver expansion
+
+Predecessor: dft2model atomic-spectrum phase merged to its local main as
+18c8194 (152 tests, QuSpin spectra, independent review). Continue the user's
+remaining requests here. Numerical work stays on studio2; each verified
+subphase merges to local main without pushing or cleaning branches.
+
+## B1: full ED and sector-aware resources (complete)
+
+Remove fixed routing/retained Hilbert caps. `max_dimension` remains an optional
+explicit user constraint on the selected solver space. Add `eigenvalues="all"`
+and `eigenvalues_only=True`, completeness metadata and honest dense allocation
+flags. Budget basis enumeration before allocation using the actual charge
+sector. Preserve ordinary ED and retained-multiplet behavior, including state
+analysis, observables, dynamics and research provenance. Replace overflowing
+base-D integer codes with Python integers where necessary. Test full spectra,
+energy-only restrictions, resource rejection and tiny sectors in huge product
+spaces. Compare to independent dense/QuSpin results and run affected regression.
+
+Verified on studio2: 153 affected tests passed, with the initially skipped live
+dft2model handoff passing separately after setting its checkout path. QuSpin
+full spectra (N=4,6), N=24 Sz=0/k=0 low energies and the Bethe benchmark passed.
+Independent review found no remaining blocker within B1 scope. Evidence lives
+in `docs/superpowers/validation/2026-12-01-lattice-full-spectrum/`.
+
+## B2: generic charge and finite-group irrep sectors
+
+Support explicitly supplied conserved local charges and compatible finite-group
+representations for retained models; keep physical operator identities explicit.
+Verify global Hamiltonian symmetries, full sector coverage, irreps and row
+decomposition. Reuse validated finite-group mathematics without an implicit
+sibling checkout dependency. Benchmark actual symmetry reduction and energies.
+
+## B3: MPS geometry and VMC limitations
+
+Expose general finite-cell site orderings; remove the fixed shape[2]==1 rule.
+Bond dimension, truncation, convergence and estimated memory remain explicit
+user controls. Document VMC ansatz, optimization and sampling bias separately.
+Verify actual optional backends in isolated studio2 environments where feasible.
+
+## C: general finite temperature and automatic method selection
+
+Route the complete canonical Hamiltonian through verified sign-free QMC or
+generic complex-Hermitian exact/Krylov thermal methods. Support arbitrary finite
+local multiplets and a matrix/operator-level API. Report stochastic uncertainty,
+Krylov convergence, finite-size limits and method provenance. Never discard a
+term or promise a universal efficient solution to the sign problem.
+
+## D: benchmark evidence and integration
+
+Use analytic limits, literature and independent software (QuSpin/TeNPy available
+in an isolated studio2 venv) for energies, sector dimensions and thermodynamics.
+Save source hashes, versions, inputs, convergence/errors and logs. Tests/audit
+oracles stay outside product routing. Review before each authorized local merge.

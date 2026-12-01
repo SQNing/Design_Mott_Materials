@@ -1,0 +1,9 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-9.0.3, pluggy-1.6.0 -- /opt/homebrew/anaconda3/bin/python
+rootdir: /Users/zhanghuanli/.codex-validation/spinforge-spectrum-2U0Ok082/n24-snapshot
+plugins: anyio-4.12.1
+collecting ... collected 1 item
+
+scripts/quantum/tests/test_ed_benchmarks.py::test_heisenberg_chain_n24_matches_bethe_ansatz PASSED [100%]
+
+============================== 1 passed in 37.03s ==============================

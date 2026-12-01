@@ -142,7 +142,7 @@ def test_qutrit_entanglement_and_inequivalent_site_onsites(tmp_path):
 
 
 @pytest.mark.parametrize("settings,reason", [
-    ({"supercell_shape": [20, 1, 1]}, "dimension-exceeded"),
+    ({"supercell_shape": [20, 1, 1]}, "max_memory_mb"),
     ({"supercell_shape": [1, 1, 1]}, "collapse"),
     ({"supercell_shape": [2, 1, 1], "sz_total": 0}, "sector"),
     ({"supercell_shape": [2, 1, 1], "observables": ["correlations"]}, "operator"),

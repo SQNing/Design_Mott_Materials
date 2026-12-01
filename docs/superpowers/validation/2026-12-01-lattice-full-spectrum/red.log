@@ -1,0 +1,78 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+__________________ test_routing_has_no_implicit_dimension_cap __________________
+scripts/quantum/tests/test_ed_full_spectrum.py:21: in test_routing_has_no_implicit_dimension_cap
+    assert decision["status"] == "ok"
+E   AssertionError: assert 'unsupported' == 'ok'
+E     
+E     - ok
+E     + unsupported
+________________ test_hilbert_estimate_does_not_overflow_float _________________
+scripts/quantum/tests/test_ed_full_spectrum.py:27: in test_hilbert_estimate_does_not_overflow_float
+    assert estimate_hilbert_dimension({"local_dim":3,"cluster_size":800}) == 3**800
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/common/quantum_method_routing.py:119: in estimate_hilbert_dimension
+    return float(local) ** sites
+           ^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: (34, 'Result too large')
+_________ test_full_spectrum_dense_fallback_above_old_arpack_boundary __________
+scripts/quantum/tests/test_ed_full_spectrum.py:32: in test_full_spectrum_dense_fallback_above_old_arpack_boundary
+    values,vectors,method,_ = _lowest_eigenpairs(matrix,1025,1e-12,100,7)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/quantum/ed_solver.py:203: in _lowest_eigenpairs
+    raise ValueError("ARPACK requires 1 <= eigenvalues < sector dimension - 2")
+E   ValueError: ARPACK requires 1 <= eigenvalues < sector dimension - 2
+___________ test_public_spin_full_spectrum_matches_independent_dense ___________
+scripts/quantum/tests/test_ed_full_spectrum.py:41: in test_public_spin_full_spectrum_matches_independent_dense
+    assert result["status"] == "ok",result
+E   AssertionError: {'blocker': "invalid literal for int() with base 10: 'all'", 'status': 'invalid_request', 'task': 'quantum_low_energy'}
+E   assert 'invalid_request' == 'ok'
+E     
+E     - ok
+E     + invalid_request
+_______________ test_public_spin_huge_product_space_small_sector _______________
+scripts/quantum/tests/test_ed_full_spectrum.py:53: in test_public_spin_huge_product_space_small_sector
+    assert result["status"] == "ok",result
+E   AssertionError: {'blocker': "invalid literal for int() with base 10: 'all'", 'status': 'invalid_request', 'task': 'quantum_low_energy'}
+E   assert 'invalid_request' == 'ok'
+E     
+E     - ok
+E     + invalid_request
+____________________ test_long_codes_do_not_wrap_at_64_bits ____________________
+scripts/quantum/tests/test_ed_full_spectrum.py:63: in test_long_codes_do_not_wrap_at_64_bits
+    assert int(codes[0]) == 2**70-1
+E   assert -1 == ((2 ** 70) - 1)
+E    +  where -1 = int(np.int64(-1))
+__________ test_retained_full_spectrum_values_only_in_public_research __________
+scripts/quantum/tests/test_ed_full_spectrum.py:73: in test_retained_full_spectrum_values_only_in_public_research
+    assert result["scientific_status"] == "usable_within_scope",result
+E   AssertionError: {'blocker': 'unsupported retained-local ED settings: eigenvalues_only', 'diagnostics': [], 'execution_status': 'not_started', 'finished_at': 1796135492.0724192, ...}
+E   assert 'unsupported' == 'usable_within_scope'
+E     
+E     - usable_within_scope
+E     + unsupported
+_________________ test_basis_memory_checked_before_enumeration _________________
+scripts/quantum/tests/test_ed_full_spectrum.py:91: in test_basis_memory_checked_before_enumeration
+    solver._assemble_sector(system,.5,None,None,64)
+scripts/quantum/ed_solver.py:168: in _assemble_sector
+    states, codes = enumerate_states(system.site_count, spin, sz_total)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/quantum/tests/test_ed_full_spectrum.py:88: in forbidden
+    raise AssertionError("enumerated an enormous basis before resource preflight")
+E   AssertionError: enumerated an enormous basis before resource preflight
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_ed_full_spectrum.py::test_retained_full_spectrum_values_only_in_public_research
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_ed_full_spectrum.py::test_routing_has_no_implicit_dimension_cap
+FAILED scripts/quantum/tests/test_ed_full_spectrum.py::test_hilbert_estimate_does_not_overflow_float
+FAILED scripts/quantum/tests/test_ed_full_spectrum.py::test_full_spectrum_dense_fallback_above_old_arpack_boundary
+FAILED scripts/quantum/tests/test_ed_full_spectrum.py::test_public_spin_full_spectrum_matches_independent_dense
+FAILED scripts/quantum/tests/test_ed_full_spectrum.py::test_public_spin_huge_product_space_small_sector
+FAILED scripts/quantum/tests/test_ed_full_spectrum.py::test_long_codes_do_not_wrap_at_64_bits
+FAILED scripts/quantum/tests/test_ed_full_spectrum.py::test_retained_full_spectrum_values_only_in_public_research
+FAILED scripts/quantum/tests/test_ed_full_spectrum.py::test_basis_memory_checked_before_enumeration
+8 failed, 1 warning in 0.51s

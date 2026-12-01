@@ -1,0 +1,12 @@
+........................................................................ [ 46%]
+............................s........................................... [ 93%]
+..........                                                               [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_ed_full_spectrum.py: 2 warnings
+scripts/quantum/tests/test_retained_ed.py: 27 warnings
+scripts/quantum/tests/test_eigenstate_analysis.py: 21 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+153 passed, 1 skipped, 50 warnings in 6.68s

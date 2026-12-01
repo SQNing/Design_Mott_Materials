@@ -10,12 +10,11 @@ with ``backend-not-connected``.
 from __future__ import annotations
 
 from collections.abc import Mapping
+import math
 
-# Default ARPACK dimension cap, mirroring quantum/ed_solver.py.
-DEFAULT_ED_MAX_DIMENSION = 262144
-# Absolute routing cap: even an explicit user override cannot route an ED job
-# above this size; matrix-free storage does not remove exponential scaling.
-HARD_ED_MAX_DIMENSION = 4194304
+# Compatibility names: dimensions are resource estimates, not fixed code caps.
+DEFAULT_ED_MAX_DIMENSION = None
+HARD_ED_MAX_DIMENSION = None
 
 METHOD_ALIASES = {
     "ed": "ed",
@@ -114,9 +113,10 @@ def estimate_hilbert_dimension(model, supercell_shape=None, settings=None):
     sites = cluster_site_count(model, supercell_shape)
     if local is None or sites is None or sites <= 0:
         return None
-    if sites > 1024:  # avoid absurd integers; far beyond any ED/DMRG route
-        return float("inf")
-    return float(local) ** sites
+    memory_mb = float((settings or {}).get("max_memory_mb",512))
+    if sites > memory_mb*1024**2*8/math.log2(local):
+        raise ValueError("integer Hilbert-dimension representation exceeds max_memory_mb; use base/exponent")
+    return int(local) ** sites
 
 
 def quantum_method_stage_decision(model, settings=None, method=None,
@@ -146,22 +146,42 @@ def quantum_method_stage_decision(model, settings=None, method=None,
                 "declared_backend": NOT_CONNECTED_BACKENDS[canonical],
                 "alternatives": ["ed with a smaller cluster", "classical/LSWT routes already connected"]}
     shape = settings.get("supercell_shape")
-    dimension = estimate_hilbert_dimension(model, shape, settings)
-    if dimension is None:
+    sites = cluster_site_count(model,shape)
+    local = local_quantum_dimension(model,settings)
+    if sites is None or local is None or sites <= 0:
         return {"status": "needs_input",
                 "question": {"id": "quantum_cluster",
                              "prompt": ("Cannot infer the finite cluster (supercell shape and basis) or the "
                                         "uniform local Hilbert dimension. Supply supercell_shape and spin/local_dim.")}}
-    limit = int(settings.get("max_dimension", ed_max_dimension))
-    limit = min(limit, HARD_ED_MAX_DIMENSION)
-    if dimension > limit:
-        return {"status": "unsupported",
-                "blocker": "quantum-ed-dimension-exceeded",
-                "hilbert_dimension": dimension, "ed_max_dimension": limit,
-                "alternatives": [
-                    "reduce supercell_shape so local_dim**sites <= %d" % limit,
-                    "dmrg (declared-not-connected: quantum-dmrg-itensor)",
-                    "vmc (declared-not-connected: quantum-vmc-netket)"]}
+    limit = settings.get("max_dimension", ed_max_dimension)
+    if limit is not None:
+        if isinstance(limit,bool) or int(limit) != limit or limit < 1:
+            raise ValueError("max_dimension must be a positive integer or None")
+        limit = int(limit)
+    from quantum.ed_sectors import basis_workspace_bytes
+    memory_mb = float(settings.get("max_memory_mb",512))
+    if not math.isfinite(memory_mb) or memory_mb <= 0:
+        raise ValueError("max_memory_mb must be positive and finite")
+    try:
+        selected_basis,basis_bytes = basis_workspace_bytes(sites,(local-1)/2,settings.get("sz_total"),
+            momentum=settings.get("momentum") is not None,shape=shape,
+            chunk_size=int(settings.get("assembly_chunk_size",100000)),max_memory_bytes=memory_mb*1024**2)
+    except ValueError as exc:
+        if "max_memory_mb" not in str(exc):
+            raise
+        return {"status":"unsupported","blocker":str(exc),"hilbert_dimension":None,
+                "hilbert_dimension_expression":f"{local}**{sites}","ed_max_dimension":limit}
+    dimension = estimate_hilbert_dimension(model,shape,settings)
+    if basis_bytes > memory_mb*1024**2:
+        return {"status":"unsupported","blocker":"ED selected-sector basis workspace exceeds max_memory_mb before enumeration",
+                "hilbert_dimension":dimension,"basis_dimension":selected_basis,
+                "estimated_basis_workspace_bytes":basis_bytes,"ed_max_dimension":limit,
+                "alternatives":["select a conserved charge sector","raise max_memory_mb","use DMRG or VMC"]}
+    # The reduced dimension is known only after the requested charge/irrep
+    # basis is constructed. The solver preflights its enumeration and workspace
+    # first, then applies any explicit user dimension constraint to that space.
     return {"status": "ok", "method": "ed", "hilbert_dimension": dimension,
             "ed_max_dimension": limit,
+            "basis_dimension":selected_basis,"estimated_basis_workspace_bytes":basis_bytes,
+            "resource_check": "selected-sector basis and eigensolver preflight",
             "limitations": ["Exact finite-cluster diagonalization only; no thermodynamic-limit claim."]}

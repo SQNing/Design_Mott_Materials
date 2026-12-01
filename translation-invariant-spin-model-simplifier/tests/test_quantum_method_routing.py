@@ -96,20 +96,20 @@ class QuantumMethodDecisionTests(unittest.TestCase):
         self.assertEqual(decision["status"], "needs_input")
         self.assertEqual(decision["question"]["id"], "quantum_method")
 
-    def test_oversized_ed_fails_closed_with_alternatives(self):
+    def test_large_product_space_defers_to_sector_resource_checks(self):
         decision = quantum_method_stage_decision(
-            spin_model(), {"supercell_shape": [4, 4, 3], "spin": 0.5})
-        self.assertEqual(decision["status"], "unsupported")
-        self.assertEqual(decision["blocker"], "quantum-ed-dimension-exceeded")
-        self.assertGreater(decision["hilbert_dimension"], DEFAULT_ED_MAX_DIMENSION)
-        self.assertTrue(any("dmrg" in alt for alt in decision["alternatives"]))
+            spin_model(), {"supercell_shape": [4, 4, 3], "spin": 0.5,"sz_total":48})
+        self.assertEqual(decision["status"], "ok")
+        self.assertIsNone(decision["ed_max_dimension"])
+        self.assertIn("selected-sector",decision["resource_check"])
 
-    def test_hard_cap_overrides_user_limit(self):
+    def test_user_dimension_constraint_is_not_clamped_by_a_hard_cap(self):
         decision = quantum_method_stage_decision(
             spin_model(), {"supercell_shape": [3, 3, 3], "spin": 3.5,
-                           "max_dimension": HARD_ED_MAX_DIMENSION * 4})
-        self.assertEqual(decision["status"], "unsupported")
-        self.assertEqual(decision["ed_max_dimension"], HARD_ED_MAX_DIMENSION)
+                           "sz_total":189,"max_dimension": 123456789})
+        self.assertEqual(decision["status"], "ok")
+        self.assertEqual(decision["ed_max_dimension"], 123456789)
+        self.assertIsNone(HARD_ED_MAX_DIMENSION)
 
     def test_missing_cluster_needs_input(self):
         decision = quantum_method_stage_decision(spin_model(), {"spin": 0.5})

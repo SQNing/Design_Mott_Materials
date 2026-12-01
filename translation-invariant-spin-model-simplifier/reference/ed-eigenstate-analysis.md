@@ -5,6 +5,18 @@
 `calculation.eigenstate_analysis`，schema 为 `eigenstate-analysis/v1`，报告也读取
 这份已保存的结果，不重新计算。
 
+`eigenvalues: "all"` 求完整的所选空间谱；未选 sector 时为整个有限体系，设置
+`sz_total`/`momentum` 时为该 sector。`spectrum_complete` 和 `spectrum_scope`
+明确这一区别。全谱根据内存预算使用 dense LAPACK，1024 维只是低能求解时的
+算法切换阈值，不是全谱上限。`eigenvalues_only: true` 可只计算能量；它不能
+同时要求本征态分析、态观测量或动力学，残差/本征矢正交性字段为 null。
+
+没有固定站点数或 Hilbert 维数硬上限；`max_memory_mb` 在 sector 基底枚举和
+对角化前检查资源。显式 `max_dimension` 是用户自己的所选 sector 上限，不会
+被隐藏常数再次截断。超过 int64 的 product-state 编码使用 Python 整数，超过
+256 维的局域自旋使用更宽的数字类型。全谱仍然需要各块二次存储、三次运算；
+分块能减小计算，但不是任意模型都能获得同样倍数的缩减。
+
 ```json
 {
   "task": "quantum_low_energy",

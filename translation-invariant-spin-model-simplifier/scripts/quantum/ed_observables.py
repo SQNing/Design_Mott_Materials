@@ -43,7 +43,7 @@ def _correlation_matrix(psi, states, codes, spin):
     powers = state_powers(states.shape[1], d)
     count = states.shape[1]
     S = float(spin)
-    digits = states.astype(np.int16)  # signed arithmetic for ladder moves
+    digits = states.astype(np.int64)  # signed arithmetic without a local-spin cutoff
     m_states = m[states]  # (M, N)
     matrix = np.zeros((count, count))
     sz_expect = m_states * np.abs(psi)[:, None] ** 2  # (M, N) contributions

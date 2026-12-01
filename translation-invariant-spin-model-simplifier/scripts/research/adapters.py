@@ -603,7 +603,8 @@ def run_calculation(inputs):
                             "details": {key: sector.get(key) for key in
                                         ("basis_kind", "sz_total", "momentum",
                                          "sector_dimension", "hilbert_dimension")}})
-        scopes.append("Exact finite-cluster eigenpairs in the reported symmetry sector; "
+        spectrum_kind = "eigenvalues" if calculation.get("eigenvectors_computed") is False else "eigenpairs"
+        scopes.append(f"Exact finite-cluster {spectrum_kind} in the reported symmetry sector; "
                       "no thermodynamic-limit or infinite-lattice claim.")
         if calculation.get("observables"):
             backend = "ed-retained-local" if solver == "retained-local-ed-python" else "ed-sparse-sector"

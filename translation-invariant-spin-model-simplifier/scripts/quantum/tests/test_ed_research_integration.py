@@ -60,7 +60,7 @@ def test_research_quantum_dimension_guard_blocks_oversized_cluster(tmp_path):
         "too-big", "quantum_low_energy", supercell_shape=[24, 1, 1], spin=0.5,
         eigenvalues=2), wait=True)
     assert result["execution_status"] == "failed" or result["scientific_status"] == "unsupported"
-    assert "dimension-exceeded" in str(result.get("blocker"))
+    assert "max_memory_mb" in str(result.get("blocker"))
 
 
 def test_spin_correlation_observable_validation():

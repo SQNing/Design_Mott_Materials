@@ -23,16 +23,26 @@ Two sector types are supported and compose:
 from __future__ import annotations
 
 from functools import lru_cache
+import itertools
+import math
 
 import numpy as np
 
 
+def spin_dimension(spin):
+    """Validate spin without allocating local-dimension tables."""
+    S = float(spin)
+    if S <= 0 or not np.isfinite(S):
+        raise ValueError("spin must be a positive integer or half-integer")
+    d = int(round(2 * S + 1))
+    if abs(d - (2 * S + 1)) > 1e-12:
+        raise ValueError("spin must be a positive integer or half-integer")
+    return d
+
+
 def spin_digit_data(spin):
     """(local_dim, m_of_digit, ladder_up, ladder_down) for the given spin."""
-    S = float(spin)
-    d = int(round(2 * S + 1))
-    if S <= 0 or not np.isfinite(S) or abs(d - (2 * S + 1)) > 1e-12:
-        raise ValueError("spin must be a positive integer or half-integer")
+    d,S = spin_dimension(spin),float(spin)
     m = np.arange(d, dtype=float) - S
     up = np.sqrt(np.maximum(0.0, (S - m) * (S + m + 1)))
     down = np.sqrt(np.maximum(0.0, (S + m) * (S - m + 1)))
@@ -41,7 +51,58 @@ def spin_digit_data(spin):
 
 def state_powers(site_count, local_dim):
     """Base-D place values with site 0 most significant."""
-    return local_dim ** np.arange(site_count - 1, -1, -1, dtype=np.int64)
+    values = [int(local_dim)**p for p in range(site_count-1,-1,-1)]
+    dtype = np.int64 if not values or values[0]*local_dim-1 <= np.iinfo(np.int64).max else object
+    return np.asarray(values,dtype=dtype)
+
+
+def _target_digit_sum(site_count,spin,sz_total):
+    d = spin_dimension(spin)
+    if site_count < 1:
+        raise ValueError("site_count must be positive")
+    if sz_total is None:
+        return d,None
+    target = float(sz_total)+site_count*float(spin)
+    if not np.isfinite(target) or abs(target-round(target)) > 1e-9 or not 0 <= target <= site_count*(d-1):
+        raise ValueError("sz_total is incompatible with the attainable cluster magnetizations")
+    return d,int(round(target))
+
+
+def basis_dimension(site_count,spin,sz_total=None):
+    """Exact size before enumerating a product or fixed-Sz basis."""
+    d,target = _target_digit_sum(site_count,spin,sz_total)
+    if target is None:
+        return d**site_count
+    target = min(target,site_count*(d-1)-target)
+    if d == 2:
+        return math.comb(site_count,target)
+    return sum((-1)**k*math.comb(site_count,k)*math.comb(target-d*k+site_count-1,site_count-1)
+               for k in range(target//d+1))
+
+
+def basis_workspace_bytes(site_count,spin,sz_total=None,*,momentum=False,shape=None,chunk_size=100000,
+                          max_memory_bytes=None):
+    """Basis/table/translation peak estimate, including boxed long integers."""
+    d = spin_dimension(spin)
+    if max_memory_bytes is not None and (site_count > max_memory_bytes/8 or 96*d > max_memory_bytes):
+        raise ValueError("ED basis/local spin-table workspace exceeds max_memory_mb before counting")
+    bits = int(math.ceil(site_count*math.log2(d)))
+    wide = bits > 63
+    code_bytes = 40+4*((bits+29)//30) if wide else 8
+    if max_memory_bytes is not None:
+        if site_count*code_bytes+96*d > max_memory_bytes:
+            raise ValueError("ED state-code powers workspace exceeds max_memory_mb before counting")
+        per_state = (50 if wide else 10)*site_count+128+3*code_bytes
+        if sz_total is None and site_count > math.log2(max_memory_bytes/per_state)/math.log2(d):
+            raise ValueError("ED product-basis workspace exceeds max_memory_mb before counting")
+    size = basis_dimension(site_count,spin,sz_total)
+    estimate = 96*d + size*((50 if wide else 10)*site_count+128+3*code_bytes)
+    estimate += site_count*code_bytes
+    if momentum:
+        order = math.prod(shape) if shape is not None else site_count
+        estimate += 2*code_bytes*min(size,chunk_size)*order
+        estimate += 16*min(size,chunk_size)*site_count + 16*order*site_count
+    return size,int(estimate)
 
 
 def _enumerate_blocks(n, d, total, cache):
@@ -77,24 +138,36 @@ def enumerate_states(site_count, spin, sz_total=None):
     Returns (states, codes): ``states`` is an ``(M, site_count)`` uint8 array
     of digits and ``codes`` the ascending int64 base-D codes.
     """
-    d, _m, _up, _down = spin_digit_data(spin)
-    if sz_total is None:
-        total = None
-    else:
-        doubled = 2.0 * (float(sz_total) + site_count * float(spin))
-        if abs(doubled - round(doubled)) > 1e-9:
-            raise ValueError(
-                "sz_total is incompatible with the cluster: "
-                "2*(sz_total + site_count*spin) must be an integer")
-        total = int(round(doubled)) // 2
-        if abs(2 * total - doubled) > 1e-9 or total < 0 or total > site_count * (d - 1):
-            raise ValueError("sz_total lies outside the attainable range for this cluster")
+    d,total = _target_digit_sum(site_count,spin,sz_total)
+    dimension = basis_dimension(site_count,spin,sz_total)
+    dtype = np.min_scalar_type(d-1)
+    states = np.empty((dimension,site_count),dtype=dtype)
     if total is None:
-        states = np.indices((d,) * site_count, dtype=np.uint8).reshape(site_count, -1).T
-        # np.indices gives site 0 slowest-varying -> already code-sorted.
-        states = np.ascontiguousarray(states)
+        codes = np.arange(dimension,dtype=np.int64)
+        for site,power in enumerate(state_powers(site_count,d)):
+            states[:,site] = (codes//power) % d
+        return states,codes
+    elif d == 2:
+        holes = total > site_count//2
+        states.fill(1 if holes else 0)
+        for row,indices in enumerate(itertools.combinations(range(site_count),site_count-total if holes else total)):
+            states[row if holes else dimension-1-row,list(indices)] = 0 if holes else 1
     else:
-        states = _enumerate_blocks(site_count, d, total, {})
+        # Iterative, lexicographic traversal avoids a recursion-depth/site cap.
+        stack = [((),total)]
+        row = 0
+        while stack:
+            prefix,left = stack.pop()
+            remaining = site_count-len(prefix)
+            if left == 0 or left == remaining*(d-1):
+                states[row,:len(prefix)] = prefix
+                states[row,len(prefix):] = 0 if left == 0 else d-1
+                row += 1
+                continue
+            low = max(0,left-(d-1)*(remaining-1))
+            high = min(d-1,left)
+            for value in range(high,low-1,-1):
+                stack.append((prefix+(value,),left-value))
     codes = (states.astype(np.int64) @ state_powers(site_count, d)
              if len(states) else np.zeros(0, dtype=np.int64))
     return states, codes
@@ -140,7 +213,7 @@ def momentum_phases(coords, shape, momentum):
     return np.exp(2j * np.pi * (coords @ (np.round(n) / shape)))
 
 
-def momentum_sector(states, codes, perms, phases, chunk_size=200000):
+def momentum_sector(states, codes, perms, phases, chunk_size=200000,local_dim=None):
     """Symmetrized momentum-sector basis over the given product states.
 
     Returns a dict with:
@@ -154,10 +227,12 @@ def momentum_sector(states, codes, perms, phases, chunk_size=200000):
     """
     M, N = states.shape
     group_order = len(perms)
-    d = int(states.max()) + 1 if M else 2
+    d = local_dim if local_dim is not None else int(states.max()) + 1 if M else 2
     powers = state_powers(N, d)
+    if not np.array_equal(states.astype(np.int64) @ powers,codes):
+        raise ValueError("momentum basis requires the actual local_dim matching the state codes")
     permed_powers = powers[perms]  # (G, N)
-    rep_code = np.empty(M, dtype=np.int64)
+    rep_code = np.empty(M, dtype=codes.dtype)
     gstar = np.empty(M, dtype=np.int64)
     for start in range(0, M, chunk_size):
         X = states[start:start + chunk_size].astype(np.int64)

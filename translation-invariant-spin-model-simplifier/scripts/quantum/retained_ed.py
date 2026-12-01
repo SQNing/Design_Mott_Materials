@@ -11,8 +11,7 @@ import math
 import numpy as np
 from scipy.sparse.linalg import ArpackError, LinearOperator
 
-from common.quantum_method_routing import DEFAULT_ED_MAX_DIMENSION, HARD_ED_MAX_DIMENSION
-from quantum.ed_solver import _DENSE_SECTOR_LIMIT, _lowest_eigenpairs
+from quantum.ed_solver import _DENSE_SECTOR_LIMIT, _lowest_eigenpairs,requested_levels,dense_requested
 from research.contracts import json_safe
 from quantum.retained_operators import (compile_retained_operators, retained_layout,
                                         integer as _integer, positive as _positive)
@@ -26,7 +25,7 @@ _OBSERVABLES = {"gaps", "entanglement", "local_density_matrices"} | PHYSICAL_NAM
 _SETTINGS = {
     "supercell_shape", "max_dimension", "quantum_method", "method", "backend",
     "spin", "spin_length", "sz_total", "momentum", "compare_sectors", "boundary",
-    "eigenvalues", "tolerance", "maxiter", "seed", "max_memory_mb", "observables",
+    "eigenvalues", "eigenvalues_only", "tolerance", "maxiter", "seed", "max_memory_mb", "observables",
     "entanglement_cut", "observable_momenta",
     "dynamics", "eigenstate_analysis",
 }
@@ -69,23 +68,24 @@ def prepare_retained_ed(model, request):
     if request.get("backend", "python") not in {"python", "auto"}:
         raise ValueError("retained-local ED requires the Python backend")
     d, shape, basis_count, site_count = retained_layout(model, request.get("supercell_shape"))
-    limit = min(_integer(request.get("max_dimension", DEFAULT_ED_MAX_DIMENSION),
-                         "max_dimension", 1), HARD_ED_MAX_DIMENSION)
-    # Bound exponentiation itself for malformed/astronomical cluster requests.
-    if site_count > limit.bit_length() or d ** site_count > limit:
-        raise ValueError("quantum-ed-dimension-exceeded: reduce the retained-local cluster "
-                         "(limit %d), or request quantum_ground_state_dmrg for chains/strips" % limit)
+    memory = _positive(request.get("max_memory_mb",512),"max_memory_mb")*1024**2
+    if site_count > math.log(memory/8)/math.log(d):
+        raise ValueError("retained-local ED minimum vector workspace exceeds max_memory_mb before dimension allocation")
     dimension = d ** site_count
+    limit = request.get("max_dimension")
+    if limit is not None and dimension > _integer(limit,"max_dimension",1):
+        raise ValueError("retained-local Hilbert space exceeds the user's max_dimension")
     method = str(request.get("quantum_method", request.get("method", "ed"))).lower().strip()
     if method not in {"ed", "exact_diagonalization", "lanczos", "arnoldi"}:
         raise ValueError("retained-local ED method unsupported: " + method)
     if any(request.get(key) is not None for key in ("spin", "spin_length", "sz_total", "momentum")) or request.get("compare_sectors"):
         raise ValueError("retained-local ED sector unsupported: no spin or conserved-charge "
                          "representation is inferred from the local dimension")
-    count = min(_integer(request.get("eigenvalues", 2), "eigenvalues", 1), dimension)
+    count = requested_levels(request.get("eigenvalues",2),dimension)
+    values_only = request.get("eigenvalues_only",False)
+    if not isinstance(values_only,bool):
+        raise ValueError("eigenvalues_only must be boolean")
     analysis = analysis_options(request, retained=True)
-    if dimension > _DENSE_SECTOR_LIMIT and count >= dimension - 2:
-        raise ValueError("ARPACK requires eigenvalues < Hilbert dimension - 2")
     _positive(request.get("tolerance", 1e-10), "tolerance")
     _integer(request.get("maxiter", 1000), "maxiter", 1)
     _integer(request.get("seed", 0), "seed")
@@ -98,6 +98,8 @@ def prepare_retained_ed(model, request):
     unknown = set(requested) - _OBSERVABLES
     if unknown:
         raise ValueError("retained-local observable operator required or unsupported: " + ",".join(sorted(unknown)))
+    if values_only and (analysis is not None or set(requested)-{"gaps"} or request.get("dynamics")):
+        raise ValueError("eigenvalues_only cannot request eigenstate analysis, state observables or dynamics")
     cut = []
     if "entanglement" in requested:
         raw_cut = request.get("entanglement_cut", list(range(site_count // 2)))
@@ -107,15 +109,15 @@ def prepare_retained_ed(model, request):
         if not cut or len(cut) >= site_count or len(set(cut)) != len(cut) or max(cut) >= site_count:
             raise ValueError("entanglement_cut must be a nonempty proper subset of sites")
     ncv = min(dimension, max(2 * count + 1, 20))
-    estimated = 16 * dimension * (3 * ncv + 2 * count + 12)
+    dense = dense_requested(dimension,count)
+    estimated = (8*16*dimension**2+16*dimension*(12+(0 if values_only else 2*count))
+                 if dense else 16*dimension*(3*ncv+(0 if values_only else 2*count)+12))
     if analysis is not None:
         estimated += analysis_workspace(dimension, count)
         operator_count = len(analysis["charges"]) + len(analysis["permutations"]) + sum(v > 1 for v in shape)
         estimated += analysis_output_workspace(count, operator_count, site_count, d, requested)
         estimated += len(analysis["charges"]) * (128 * basis_count * d * d + 512 * site_count + 8192)
         estimated += operator_count * (512 * site_count + 8192)
-    if dimension <= _DENSE_SECTOR_LIMIT:
-        estimated += 6 * 16 * dimension ** 2
     if estimated > memory:
         raise ValueError("retained-local ED workspace exceeds max_memory_mb before allocation")
 
@@ -224,7 +226,8 @@ def _observables(cluster, values, vectors, converged, residuals):
 def solve_retained_low_energy(model, request):
     cluster = prepare_retained_ed(model, request)
     operator = LocalHamiltonian(cluster)
-    count = min(int(request.get("eigenvalues", 2)), cluster.dimension)
+    count = requested_levels(request.get("eigenvalues",2),cluster.dimension)
+    values_only = request.get("eigenvalues_only",False)
     tolerance = float(request.get("tolerance", 1e-10))
     numerical_issue = None
     # A scalar identity has no Krylov expansion and makes ARPACK break down.
@@ -235,19 +238,20 @@ def solve_retained_low_energy(model, request):
     if scalar_identity:
         offset = sum(matrix[0, 0].real for _, matrix in cluster.terms)
         values = np.full(count, offset)
-        vectors = np.eye(cluster.dimension, count, dtype=complex)
+        vectors = np.zeros((cluster.dimension,0),complex) if values_only else np.eye(cluster.dimension,count,dtype=complex)
         method, products = "scalar-identity", 0
     else:
         try:
             values, vectors, method, products = _lowest_eigenpairs(
-                operator, count, tolerance, int(request.get("maxiter", 1000)), int(request.get("seed", 0)))
+                operator, count, tolerance, int(request.get("maxiter", 1000)), int(request.get("seed", 0)),
+                eigenvalues_only=values_only)
             if method == "arpack-lanczos":
                 # This route uses complex operators: scipy.eigsh delegates to Arnoldi.
                 method = "arpack-arnoldi"
         except ArpackError as exc:
             values, vectors = np.zeros(0), np.zeros((cluster.dimension, 0), dtype=complex)
             method, products, numerical_issue = "arpack-breakdown", None, str(exc)
-        if method != "dense-lapack" and len(values):
+        if not values_only and method != "dense-lapack" and len(values):
             # Complex eigsh uses Arnoldi; degenerate eigenvectors need not be
             # orthogonal. Orthonormalize their span, then solve its Hermitian
             # Rayleigh-Ritz problem. A deficient span remains inconclusive.
@@ -263,13 +267,13 @@ def solve_retained_low_energy(model, request):
         vectors, analysis = analyze_eigenstates(operator, values, vectors, cluster.analysis_operators,
             cluster.analysis_options, scope="full_cluster",
             complete_ordered_spectrum=(method == "dense-lapack" or len(values) == cluster.dimension))
-    residuals = [float(np.linalg.norm(operator @ vectors[:, k] - value * vectors[:, k]))
-                 for k, value in enumerate(values)]
-    if products is not None:
+    residuals = [] if values_only else [float(np.linalg.norm(operator @ vectors[:, k] - value * vectors[:, k]))
+                                       for k, value in enumerate(values)]
+    if products is not None and not values_only:
         products += len(values)
     scale = max(1., float(np.max(np.abs(values)))) if len(values) else 1.
     residual_limit = max(1e-8, 10 * tolerance * scale)
-    orthogonality = float(np.linalg.norm(vectors.conj().T @ vectors - np.eye(len(values))))
+    orthogonality = 0. if values_only else float(np.linalg.norm(vectors.conj().T @ vectors - np.eye(len(values))))
     converged = bool(len(values) == count and all(r <= residual_limit for r in residuals)
                      and orthogonality <= 1e-7)
     if analysis is not None:
@@ -303,9 +307,11 @@ def solve_retained_low_energy(model, request):
         "site_count": cluster.site_count, "hilbert_dimension": cluster.dimension,
         "sector": {"basis_kind": "full", "sz_total": None, "momentum": None,
                    "sector_dimension": cluster.dimension, "hilbert_dimension": cluster.dimension},
-        "eigenvalues": [float(v) for v in values], "residual_norms": residuals,
+        "eigenvalues": [float(v) for v in values], "residual_norms": None if values_only else residuals,
+        "spectrum_complete": bool(converged and len(values)==cluster.dimension),
+        "spectrum_scope": "full_hilbert_space", "eigenvectors_computed": not values_only,
         "energy_per_site": float(values[0]) / cluster.site_count if len(values) else None,
-        "converged": converged, "eigenvector_orthogonality_error": orthogonality,
+        "converged": converged, "eigenvector_orthogonality_error": None if values_only else orthogonality,
         "numerical_issue": numerical_issue,
         "matrix_vector_products": products, "dense_hamiltonian_allocated": dense,
         "sector_dense_diagonalized": dense, "estimated_workspace_bytes": cluster.estimated_workspace_bytes,
