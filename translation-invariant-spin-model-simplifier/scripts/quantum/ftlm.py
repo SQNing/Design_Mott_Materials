@@ -49,15 +49,16 @@ def _lanczos(hamiltonian, v0, steps, keep_basis=False):
         hamiltonian = hamiltonian.real  # real symmetric storage, real arithmetic
     alphas = np.zeros(steps)
     betas = np.zeros(steps)  # betas[k] connects k -> k+1; betas[-1] unused
-    q = np.array(v0, dtype=float)
+    dtype=complex if np.iscomplexobj(hamiltonian.data) else float
+    q = np.array(v0, dtype=dtype)
     q /= np.linalg.norm(q)
-    q_prev = np.zeros(dim)
-    basis = np.zeros((dim, steps)) if keep_basis else None
+    q_prev = np.zeros(dim,dtype=dtype)
+    basis = np.zeros((dim, steps),dtype=dtype) if keep_basis else None
     for k in range(steps):
         if keep_basis:
             basis[:, k] = q
         w = hamiltonian @ q
-        alphas[k] = float(q @ w)
+        alphas[k] = float(np.vdot(q,w).real)
         w -= alphas[k] * q
         if k:
             w -= betas[k - 1] * q_prev
@@ -105,7 +106,7 @@ def _ftlm_realization(hamiltonian, steps, rng, observable_diag=None):
     obs = None
     if keep:
         ritz_vectors = basis @ coefficients
-        obs = (ritz_vectors ** 2).T @ observable_diag
+        obs = (abs(ritz_vectors) ** 2).T @ observable_diag
     return values, weights, obs
 
 
@@ -149,10 +150,10 @@ def _tpq_realization(hamiltonian, shift, beta_max, rng, observable_diag=None,
 
     def measure(vec, k):
         hv = hamiltonian @ vec
-        energies[k] = float(vec @ hv)
-        energies2[k] = float(hv @ hv)
+        energies[k] = float(np.vdot(vec,hv).real)
+        energies2[k] = float(np.vdot(hv,hv).real)
         if obs is not None:
-            obs[k] = float(np.sum(observable_diag * vec ** 2))
+            obs[k] = float(np.sum(observable_diag * abs(vec) ** 2))
 
     measure(v, 0)
     log_norms = np.zeros(n_slices + 1)

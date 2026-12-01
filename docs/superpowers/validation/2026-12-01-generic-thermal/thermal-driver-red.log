@@ -1,0 +1,55 @@
+.........FF                                                              [100%]
+=================================== FAILURES ===================================
+____________ test_public_research_route_retained_thermal_and_report ____________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-59/test_public_research_route_ret0')
+
+    def test_public_research_route_retained_thermal_and_report(tmp_path):
+        from research.examples import request_for
+        from research.workflow import prepare_research_task,execute_research_action
+        from research.report import render_research_report
+        model=pair_model(3,[(0,complex_matrix())],[])
+        run=tmp_path/"research"
+        prepare_research_task(request_for(model,"Compute the supplied multiplet Gibbs ensemble.",["quantum_thermodynamics"]),run)
+        result=execute_research_action(run,{"action_id":"thermal","type":"calculate","task":"quantum_thermodynamics",
+            "reason":"Use complete complex local operators.","settings":{"supercell_shape":[1,1,1],
+            "temperatures":[1.],"quantum_method":"exact","basis_samples":10}},wait=True)
+>       assert result["execution_status"]=="succeeded",result
+E       AssertionError: {'blocker': 'quantum thermodynamics for retained local multiplets is not connected; quantum_low_energy and classical C...solvers remain available', 'diagnostics': [], 'execution_status': 'not_started', 'finished_at': 1796142200.509554, ...}
+E       assert 'not_started' == 'succeeded'
+E         
+E         - succeeded
+E         + not_started
+
+scripts/quantum/tests/test_thermal_driver.py:76: AssertionError
+________ test_three_dimensional_entrypoint_uses_general_thermal_method _________
+
+    def test_three_dimensional_entrypoint_uses_general_thermal_method():
+        from three_dimensional.workflow import run_three_dimensional_workflow
+        result=run_three_dimensional_workflow(chain_model(),{"task":"quantum_thermodynamics",
+            "supercell_shape":[4,1,1],"spin":.5,"temperatures":[1.],"quantum_method":"exact"})
+        assert result["status"]=="ok",result
+>       assert result["calculation"]["method"]=="exact"
+E       AssertionError: assert 'ftlm' == 'exact'
+E         
+E         - exact
+E         + ftlm
+
+scripts/quantum/tests/test_thermal_driver.py:88: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_thermal_driver.py::test_arbitrary_complex_qutrit_model_full_trace
+scripts/quantum/tests/test_thermal_driver.py::test_unimplemented_settings_fail_closed[sz_total-0]
+scripts/quantum/tests/test_thermal_driver.py::test_unimplemented_settings_fail_closed[charge_sectors-value1]
+scripts/quantum/tests/test_thermal_driver.py::test_unimplemented_settings_fail_closed[boundary-open]
+scripts/quantum/tests/test_thermal_driver.py::test_unimplemented_settings_fail_closed[unsupported_option-True]
+scripts/quantum/tests/test_thermal_driver.py::test_unimplemented_settings_fail_closed[sse_settings-value4]
+scripts/quantum/tests/test_thermal_driver.py::test_thermal_physical_operators_keep_units_and_noncommuting_products
+scripts/quantum/tests/test_thermal_driver.py::test_public_research_route_retained_thermal_and_report
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_thermal_driver.py::test_public_research_route_retained_thermal_and_report
+FAILED scripts/quantum/tests/test_thermal_driver.py::test_three_dimensional_entrypoint_uses_general_thermal_method
+2 failed, 9 passed, 8 warnings in 0.90s

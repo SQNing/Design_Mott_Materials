@@ -7,7 +7,7 @@ from test_workflow import cubic_model
 from test_workflow import triclinic_dm_model
 
 
-def test_matrix_free_cubic_spectrum_against_independent_dense_pauli_operators():
+def test_cubic_spectrum_against_independent_dense_pauli_operators():
     # Independent tensor-product construction catches spin factors, site ordering
     # and double bonds that arise on a length-two periodic direction.
     from three_dimensional.workflow import run_three_dimensional_workflow
@@ -32,7 +32,9 @@ def test_matrix_free_cubic_spectrum_against_independent_dense_pauli_operators():
     expected = np.linalg.eigvalsh(dense)[:4]
     np.testing.assert_allclose(result["calculation"]["eigenvalues"], expected, atol=1e-9)
     assert max(result["calculation"]["residual_norms"]) < 1e-8
-    assert result["calculation"]["dense_hamiltonian_allocated"] is False
+    # A 256-dimensional block legitimately uses LAPACK; the larger case below
+    # checks that a full dense matrix is not built for the iterative solve.
+    assert result["calculation"]["dense_hamiltonian_allocated"] is True
 
 
 def test_complex_dm_quantum_spectrum_against_dense_three_site_construction():

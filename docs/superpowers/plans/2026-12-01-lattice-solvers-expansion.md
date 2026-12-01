@@ -58,7 +58,7 @@ QuSpin independently checked 3D DMRG, full-space ferromagnetic DMRG and VMC.
 Independent final review: ready. Evidence is under
 `docs/superpowers/validation/2026-12-01-mps-vmc/`.
 
-## C: general finite temperature and automatic method selection (active)
+## C: general finite temperature and automatic method selection (complete)
 
 Route the complete canonical Hamiltonian through verified sign-free QMC or
 generic complex-Hermitian exact/Krylov thermal methods. Support arbitrary finite
@@ -66,7 +66,17 @@ local multiplets and a matrix/operator-level API. Report stochastic uncertainty,
 Krylov convergence, finite-size limits and method provenance. Never discard a
 term or promise a universal efficient solution to the sign problem.
 
-## D: benchmark evidence and integration
+Implemented complex-safe full traces and random-phase thermal vectors, actual
+Gibbs-basis measurements, mixed-dimension/higher-body finite operator APIs,
+strict complete-model routing to exact/TPQ or verified SSE, and physical
+observables. Scalar offsets, stochastic errors, Krylov convergence and opaque
+matvec precision are handled separately. Public model and JSON interfaces are
+documented in reference/quantum-thermal.md. Final affected acceptance is 173
+passed, two optional skips and one independently reproduced pre-existing GSWT
+CLI exclusion. Independent QuSpin and SciPy expm benchmarks pass. Source hashes
+match. Evidence: docs/superpowers/validation/2026-12-01-generic-thermal/.
+
+## D: benchmark evidence and integration (active)
 
 Use analytic limits, literature and independent software (QuSpin/TeNPy available
 in an isolated studio2 venv) for energies, sector dimensions and thermodynamics.

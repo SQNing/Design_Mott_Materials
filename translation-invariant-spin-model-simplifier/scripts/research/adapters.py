@@ -131,6 +131,17 @@ def capability_for(model, task, settings):
             return {"status":"unsupported","blocker":str(exc)}
         cap = next(c for c in registered_research_solver_capabilities() if c["solver_id"]=="quantum-sse-python")
         return {"status":"supported",**cap}
+    if task == "quantum_thermodynamics":
+        from quantum.thermal_driver import uses_generic_thermal,prepare_thermal
+        if uses_generic_thermal(settings,retained=_model_spaces(model)=={"complex_projective_space"}):
+            if backend not in {"python","auto","thermal","quantum-thermal-python"}:
+                return {"status":"unsupported","blocker":"generic thermal task/backend mismatch"}
+            try:
+                plan=prepare_thermal(model,settings)
+            except (ValueError,TypeError,KeyError,OverflowError) as exc:
+                return {"status":"unsupported","blocker":str(exc)}
+            cap=next(c for c in registered_research_solver_capabilities() if c["solver_id"]=="quantum-thermal-python")
+            return {"status":"supported",**cap,"method_selection":plan["selection"]}
     if backend in _DMRG_BACKENDS or task == "quantum_ground_state_dmrg":
         if task != "quantum_ground_state_dmrg" or backend not in _DMRG_BACKENDS | {"python", "auto"}:
             return {"status": "unsupported", "blocker":
@@ -198,7 +209,10 @@ def capability_for(model, task, settings):
             return {"status": "unsupported",
                     "blocker": ("quantum thermodynamics for retained local multiplets is not connected; "
                                 "quantum_low_energy and classical CP^(N-1) solvers remain available")}
-        decision = quantum_method_stage_decision(model, settings)
+        # Legacy thermal 'method=ftlm/tpq/both' is not an ED method alias.
+        # Its finite-space preflight still uses the shared dimension estimator.
+        decision_settings={**settings,"method":"ed"} if task=="quantum_thermodynamics" else settings
+        decision = quantum_method_stage_decision(model, decision_settings)
         if decision["status"] != "ok":
             blocker = decision.get("blocker") or decision.get("question", {}).get("id")
             return {"status": "unsupported", "blocker": blocker, "quantum_decision": decision}
@@ -495,6 +509,10 @@ def run_calculation(inputs):
         from quantum.sse_driver import solve_sse,solve_sse_finite_size
         calculation = (solve_sse_finite_size if task=="quantum_finite_size" else solve_sse)(model,settings)
         raw = {"status":calculation["status"],"calculation":calculation}
+    elif solver == "quantum-thermal-python":
+        from quantum.thermal_driver import solve_generic_thermodynamics
+        calculation=solve_generic_thermodynamics(model,settings)
+        raw={"status":calculation["status"],"calculation":calculation}
     elif solver == "quantum-dmrg-itensor" and _model_spaces(model) == {"complex_projective_space"}:
         from quantum.dmrg_driver import solve_quantum_dmrg
         calculation = solve_quantum_dmrg(model, settings)
@@ -591,7 +609,13 @@ def run_calculation(inputs):
         scientific="usable_within_scope" if scaling["status"]=="ok" else "inconclusive"
         diagnostics.append({"kind":"finite_size_scaling","satisfied":scaling["status"]=="ok",
             "details":scaling["failure_reasons"],"claim_scope":scaling["claim_scope"]})
-    if task == "quantum_thermodynamics" and calculation and solver != "quantum-sse-python":
+    if task == "quantum_thermodynamics" and calculation and solver == "quantum-thermal-python":
+        diagnostics.append({"kind":"generic_thermal_convergence","satisfied":status=="ok",
+            "details":calculation.get("convergence",calculation.get("sampling")),
+            "method_selection":calculation["method_selection"]})
+        scopes.append("Complete finite-model Gibbs trace: exact spectrum, stochastic thermal vectors, or verified SSE as recorded. "
+                      "Stochastic and truncation errors are separate; no thermodynamic-limit certification.")
+    if task == "quantum_thermodynamics" and calculation and solver not in {"quantum-sse-python","quantum-thermal-python"}:
         grid = calculation.get("grid", [])
         consistency = calculation.get("consistency")
         diagnostics.append({"kind": "ftlm_tpq_consistency",

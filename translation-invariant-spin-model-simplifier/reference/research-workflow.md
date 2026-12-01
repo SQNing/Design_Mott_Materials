@@ -171,7 +171,7 @@ answered_within_scope 必须有覆盖 requested_tasks 的当前模型结果、�
 | 不支持项 | 完整模型含当前求解器不支持的项时停止，保存原项；不截断为双线性模型 |
 | Sunny（CPN） | settings.backend=sunny 时接通 `sunny-cpn-minimize`（task=classical_ground_state）与 Sunny 有限温采样（task=classical_monte_carlo，temperatures/pt_temperatures/wl_bounds）。仅限保留 N 能级 CPN 模型；Julia 环境探测失败时返回 `backend-not-connected: julia-unavailable`，不回退到 Python 后端 |
 | 量子 ED | task=quantum_low_energy：支持 eigenvalues="all" 全谱与 eigenvalues_only；局域能级可指定整数 charge_sectors 与有限单项式群的不可约表示/行分块，不从维数推断 spin。没有默认 N 或 Hilbert 维数硬上限；1024 是自动稠密/迭代选择阈值，全谱仍走稠密分块，并按实际块和输出预检内存。max_dimension 仅作为用户显式约束 |
-| 其它量子后端 | 普通自旋已有 FTLM/TPQ，以及 ITensor DMRG、NetKet VMC 接口。DMRG/VMC 也接受一般 retained-local onsite/pair 算符，支持有限周期链、二维与三维几何及自定义排序。SSE 已接通经验证的二能级模型；一般保留能级有限温仍待接通 |
+| 其它量子后端 | ITensor DMRG、NetKet VMC 接受一般 retained-local onsite/pair 算符，支持有限周期链、二维与三维几何及自定义排序。quantum_thermodynamics 接通任意局域维数的完整复 Hermitian 模型，可用精确热迹、随机热态或通过检查的二能级 SSE；详见 [通用有限温接口](quantum-thermal.md) |
 | 显式指定其它后端 | 除上述已接通路由外，未连接到此入口的请求返回 backend-not-connected，适配层不自动替换后端 |
 
 矩阵单位基的对称作用用 dimension² × dimension² 的显式 symmetry_actions 表示；它对局域算符矩阵按 row-major 的 (bra,ket) 索引作用。pair_matrix 存储为 (left_bra,right_bra;left_ket,right_ket)，换端是交换两个 Hilbert 因子，不是 Hermitian 转置。

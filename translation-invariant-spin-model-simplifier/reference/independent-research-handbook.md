@@ -27,7 +27,7 @@ Minimum request:
   "model": {"schema_version": "canonical-hamiltonian/v1", "...": "..."},
   "question": "Ground state and low-energy scale of this effective model.",
   "requested_tasks": ["classical_ground_state", "quantum_low_energy"],
-  "budget": {"max_solver_runs": 8, "max_wall_time_seconds": 1800, "max_memory_mb": 4096},
+  "budget": {"max_solver_runs": 8, "max_wall_time_seconds": null, "max_memory_mb": 4096},
   "phase_parameters": {"J2_J1": 0.0}
 }
 ```
@@ -58,8 +58,10 @@ Useful tasks:
   periodic Hilbert space without inferring a spin or conserved charge.
   Enable `eigenstate_analysis` for per-state quantum-number checks, degeneracy
   handling and requested properties; see [ED eigenstate analysis](ed-eigenstate-analysis.md).
-- `quantum_thermodynamics`: FTLM/TPQ where connected.
-- `quantum_ground_state_dmrg`: 1D chains and 2D strip geometry only.
+- `quantum_thermodynamics`: complete complex-Hermitian exact/TPQ thermal traces,
+  plus verified sign-free SSE; see [thermal interfaces](quantum-thermal.md).
+- `quantum_ground_state_dmrg`: finite periodic 1D/2D/3D cells and custom site orders;
+  cost depends strongly on entanglement across the MPS cuts.
 - `quantum_ground_state_vmc`: variational upper bound; expect an energy above
   or near ED/DMRG, not below it.
 - `classical_monte_carlo`: MC thermodynamics only when equilibration is
@@ -76,9 +78,10 @@ Every result separates three statuses:
 
 Rules of thumb:
 
-- `finite_cell_ground_state` is the ceiling for ED/DMRG/VMC finite clusters.
-- DMRG convergence is certified per site (`variance/N`, `|ΔE|/N`) plus truncation
-  discard; total variance is reported for provenance.
+- ED eigenpair claims refer to the reported finite space; DMRG/VMC energies
+  remain variational upper bounds, without a global-minimum certificate.
+- DMRG convergence diagnostics use `variance/N`, `|ΔE|/N` and truncation
+  discard; total variance is also reported.
 - VMC energy is an upper bound. If it disagrees with ED/DMRG beyond tolerance,
   the workflow reports `cross_method_inconsistent` rather than choosing one.
 - MC enters comparisons only after equilibration is certified.

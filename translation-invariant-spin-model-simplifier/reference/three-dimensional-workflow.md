@@ -188,8 +188,10 @@ and [finite-size tutorials](https://alps.comp-phys.org/zh-cn/tutorials/mcs/mc07/
 ### Quantum finite clusters
 
 Required: `spin` and `supercell_shape`; optional `eigenvalues` (default 2),
-`tolerance`, `maxiter`, `seed`, `max_dimension` (default 262144) and
-`max_memory_mb` (Krylov workspace budget, default 512). The estimate is not a hard
+`tolerance`, `maxiter`, `seed`, optional user-imposed `max_dimension` and
+`max_memory_mb` (workspace budget, default 512). No default dimension cap is
+imposed. `eigenvalues="all"` requests the complete spectrum in the selected
+space; `eigenvalues_only=true` avoids eigenvector output. The estimate is not a hard
 process-RSS limit; local pair operators and Python/BLAS overhead also consume
 memory. The local pair operators are dense even though the many-body Hamiltonian
 is matrix-free. Large-S calculations can therefore be expensive too.

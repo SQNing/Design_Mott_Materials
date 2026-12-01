@@ -215,13 +215,13 @@ rather than the same Sunny-backed workflow.
 
 ### Optional: ITensor DMRG backend
 
-Required when the user asks for `quantum_ground_state_dmrg` (1D chains or 2D
-strip geometry beyond ED reach).
+Required when the user asks for `quantum_ground_state_dmrg` (finite periodic
+geometries mapped to a 1D MPS, including 3D cells).
 
 Required tools:
 
 - `julia` (same resolution order as the Sunny backends above)
-- local Julia project at `.julia-env-dmrg` with `Manifest.toml`
+- Julia project at `.julia-env-dmrg` or `SPINFORGE_DMRG_PROJECT`, with `Manifest.toml`
 - Julia packages in that project: `ITensors`, `ITensorMPS`, `JSON3`
 
 Verification:
@@ -249,7 +249,7 @@ Required when the user asks for `quantum_ground_state_vmc`.
 
 Required tools:
 
-- repository-local virtualenv at `.venv-netket`
+- repository-local virtualenv at `.venv-netket`, or interpreter `SPINFORGE_NETKET_PYTHON`
 - Python packages in that venv: `netket`, `jax`, `numpy`
 
 Verification:

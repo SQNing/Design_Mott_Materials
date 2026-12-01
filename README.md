@@ -71,22 +71,30 @@ python scripts/cli/research_workflow.py report --run-dir RUN --output-dir REPORT
 
 Choose the cluster for the supplied model: the example shape is suitable for
 the square-lattice example; any pair whose periodic images collapse onto one
-site is rejected. The default Hilbert-dimension cap is 262144, the hard cap is
-4194304, and workspace must also fit the configured memory budget. Dimensions
-up to 1024 use dense diagonalization; larger nonscalar models use matrix-free
-ARPACK with residual and orthogonality checks. Degenerate-state observables
-refer to one returned pure state. Charge/momentum sectors, dynamics and
-finite-temperature solvers are not yet connected to this ED route. General
-retained-local finite-temperature QMC is still pending.
+site is rejected. There is no default Hilbert-dimension cap; memory is checked
+before allocation and `max_dimension` is an optional user constraint. Request
+`eigenvalues: "all"` for a complete spectrum, or low eigenpairs using ARPACK.
+Small-block dense diagonalization is an algorithm choice, not a size limit.
+Explicit integer charges and finite monomial symmetry groups support irrep/row
+blocks. Eigenstate analysis and supplied physical operators retain explicit
+conservation and sharpness diagnostics. Retained-local ED/DMRG also support the
+documented dynamical-response route.
+
+For finite temperature use `quantum_thermodynamics` with `quantum_method: "auto"`,
+`"exact"` or `"tpq"`. General complex multiplet matrices use exact or stochastic
+thermal traces; eligible sign-free binary models can use SSE. `basis_samples`
+requests computational-basis measurements of the Gibbs ensemble, with estimated
+distributions explicitly marked for TPQ. See the
+[thermal API, examples and limitations](translation-invariant-spin-model-simplifier/reference/quantum-thermal.md).
 
 The same source also supports `task: "quantum_ground_state_dmrg"` through
 ITensor. Use `dmrg_sweeps` and `dmrg_maxdim` to control the MPS optimization;
 `observables` can contain `entanglement` and `local_density_matrices`. The
 Hamiltonian's onsite and pair matrices are compiled without a spin rewrite or
-coefficient threshold. The geometry is a finite periodic chain or 2D strip
-(`supercell_shape[2] == 1`), with explicit snake ordering for strips. Multiple
-basis sites in a single cell are supported. DMRG has its own MPS/MPO workspace
-precheck and does not inherit the exponential ED dimension limit. Its energy
+coefficient threshold. Finite periodic 1D, 2D and 3D cells use snake ordering;
+`mps_order` can provide a custom site permutation. Multiple basis sites are
+supported. DMRG has its own MPS/MPO workspace precheck and no imposed length or
+width cap. Wide cuts may need prohibitively large bond dimensions. Its energy
 is a variational upper bound; convergence diagnostics do not certify a global
 minimum. Supply the DMRG task name explicitly; incompatible task/backend
 combinations are rejected before a worker starts.

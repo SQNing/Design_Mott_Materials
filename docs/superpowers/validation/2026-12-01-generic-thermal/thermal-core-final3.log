@@ -1,0 +1,12 @@
+....................................                                     [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_thermal_driver.py: 11 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+scripts/quantum/tests/test_thermal_driver.py::test_actual_wannier_export_reaches_gibbs_ensemble
+  /Users/zhanghuanli/.codex-validation/atomic-spectrum-2YgFN8fR/src/dft2mott_model/analysis.py:97: RuntimeWarning: invalid value encountered in divide
+    x /= np.linalg.norm(x)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+36 passed, 12 warnings in 4.70s

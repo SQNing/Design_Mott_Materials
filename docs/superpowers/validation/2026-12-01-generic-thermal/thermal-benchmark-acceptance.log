@@ -1,0 +1,273 @@
+Hermiticity check passed!
+Hermiticity check passed!
+Hermiticity check passed!
+[
+  {
+    "name": "rotated_complex_qutrit_N4_exact",
+    "checks": [
+      {
+        "temperature": 0.2,
+        "quantity": "energy_per_site",
+        "difference": 2.4424906541753444e-15,
+        "stderr": 0.0,
+        "sigma": null,
+        "accepted": true
+      },
+      {
+        "temperature": 0.2,
+        "quantity": "heat_capacity_per_site",
+        "difference": -3.7192471324942744e-15,
+        "stderr": 0.0,
+        "sigma": null,
+        "accepted": true
+      },
+      {
+        "temperature": 0.2,
+        "quantity": "entropy_per_site",
+        "difference": 5.9396931817445875e-15,
+        "stderr": 0.0,
+        "sigma": null,
+        "accepted": true
+      },
+      {
+        "temperature": 0.7,
+        "quantity": "energy_per_site",
+        "difference": 4.440892098500626e-16,
+        "stderr": 0.0,
+        "sigma": null,
+        "accepted": true
+      },
+      {
+        "temperature": 0.7,
+        "quantity": "heat_capacity_per_site",
+        "difference": -2.55351295663786e-15,
+        "stderr": 0.0,
+        "sigma": null,
+        "accepted": true
+      },
+      {
+        "temperature": 0.7,
+        "quantity": "entropy_per_site",
+        "difference": 8.326672684688674e-16,
+        "stderr": 0.0,
+        "sigma": null,
+        "accepted": true
+      },
+      {
+        "temperature": 2.0,
+        "quantity": "energy_per_site",
+        "difference": -3.3306690738754696e-16,
+        "stderr": 0.0,
+        "sigma": null,
+        "accepted": true
+      },
+      {
+        "temperature": 2.0,
+        "quantity": "heat_capacity_per_site",
+        "difference": 1.1102230246251565e-16,
+        "stderr": 0.0,
+        "sigma": null,
+        "accepted": true
+      },
+      {
+        "temperature": 2.0,
+        "quantity": "entropy_per_site",
+        "difference": -2.220446049250313e-16,
+        "stderr": 0.0,
+        "sigma": null,
+        "accepted": true
+      },
+      {
+        "temperature": 10.0,
+        "quantity": "energy_per_site",
+        "difference": 2.220446049250313e-16,
+        "stderr": 0.0,
+        "sigma": null,
+        "accepted": true
+      },
+      {
+        "temperature": 10.0,
+        "quantity": "heat_capacity_per_site",
+        "difference": 5.204170427930421e-18,
+        "stderr": 0.0,
+        "sigma": null,
+        "accepted": true
+      },
+      {
+        "temperature": 10.0,
+        "quantity": "entropy_per_site",
+        "difference": 2.220446049250313e-16,
+        "stderr": 0.0,
+        "sigma": null,
+        "accepted": true
+      }
+    ]
+  },
+  {
+    "name": "rotated_complex_qutrit_N6_tpq",
+    "checks": [
+      {
+        "temperature": 0.2,
+        "quantity": "energy_per_site",
+        "difference": 0.0001197652655116066,
+        "stderr": 0.0007723051236705206,
+        "sigma": 0.15507506274514973,
+        "accepted": true
+      },
+      {
+        "temperature": 0.2,
+        "quantity": "heat_capacity_per_site",
+        "difference": -0.0032992671534953916,
+        "stderr": 0.003473851290151884,
+        "sigma": 0.9497433476351087,
+        "accepted": true
+      },
+      {
+        "temperature": 0.2,
+        "quantity": "entropy_per_site",
+        "difference": -0.004842620891211569,
+        "stderr": 0.011082549520285971,
+        "sigma": 0.43695910244726893,
+        "accepted": true
+      },
+      {
+        "temperature": 0.7,
+        "quantity": "energy_per_site",
+        "difference": 0.0029812598734286766,
+        "stderr": 0.006611265519149443,
+        "sigma": 0.45093633961508534,
+        "accepted": true
+      },
+      {
+        "temperature": 0.7,
+        "quantity": "heat_capacity_per_site",
+        "difference": 0.0107004773762428,
+        "stderr": 0.010723790373931357,
+        "sigma": 0.9978260487313116,
+        "accepted": true
+      },
+      {
+        "temperature": 0.7,
+        "quantity": "entropy_per_site",
+        "difference": -0.0004077782340964897,
+        "stderr": 0.004219686350316202,
+        "sigma": 0.09663709580356201,
+        "accepted": true
+      },
+      {
+        "temperature": 2.0,
+        "quantity": "energy_per_site",
+        "difference": 0.0030193986862279143,
+        "stderr": 0.003905404503100786,
+        "sigma": 0.7731334062401457,
+        "accepted": true
+      },
+      {
+        "temperature": 2.0,
+        "quantity": "heat_capacity_per_site",
+        "difference": -0.001764344841601151,
+        "stderr": 0.0027791318962378003,
+        "sigma": 0.6348546623460373,
+        "accepted": true
+      },
+      {
+        "temperature": 2.0,
+        "quantity": "entropy_per_site",
+        "difference": 0.0006945322751197303,
+        "stderr": 0.0010964888998752833,
+        "sigma": 0.6334147798475002,
+        "accepted": true
+      },
+      {
+        "temperature": 10.0,
+        "quantity": "energy_per_site",
+        "difference": 0.0009773560027799832,
+        "stderr": 0.0016556385686993444,
+        "sigma": 0.5903196635167698,
+        "accepted": true
+      },
+      {
+        "temperature": 10.0,
+        "quantity": "heat_capacity_per_site",
+        "difference": -2.126784858954775e-05,
+        "stderr": 6.766541259727402e-05,
+        "sigma": 0.31430900622934427,
+        "accepted": true
+      },
+      {
+        "temperature": 10.0,
+        "quantity": "entropy_per_site",
+        "difference": 8.795854098408995e-06,
+        "stderr": 3.267305420179757e-05,
+        "sigma": 0.2692081996400898,
+        "accepted": true
+      }
+    ]
+  },
+  {
+    "name": "mixed_2_3_2_three_body_vs_scipy_expm",
+    "checks": [
+      {
+        "temperature": 0.4,
+        "absolute_errors": {
+          "energy": 4.440892098500626e-16,
+          "heat_capacity": 6.661338147750939e-16,
+          "basis_probability": 1.249000902703301e-16
+        }
+      },
+      {
+        "temperature": 1.2,
+        "absolute_errors": {
+          "energy": 4.440892098500626e-16,
+          "heat_capacity": 5.551115123125783e-16,
+          "basis_probability": 8.326672684688674e-17
+        }
+      },
+      {
+        "temperature": 7.0,
+        "absolute_errors": {
+          "energy": 1.3877787807814457e-16,
+          "heat_capacity": 1.3877787807814457e-17,
+          "basis_probability": 5.551115123125783e-17
+        }
+      }
+    ]
+  },
+  {
+    "name": "sign_free_SSE_N4",
+    "checks": [
+      {
+        "temperature": 0.5,
+        "quantity": "energy_per_site",
+        "difference": 0.002632955988356167,
+        "stderr": 0.0028328776058291747,
+        "sigma": 0.9294280779862739,
+        "accepted": true
+      },
+      {
+        "temperature": 0.5,
+        "quantity": "heat_capacity_per_site",
+        "difference": 0.005193031379343349,
+        "stderr": 0.018817868247651574,
+        "sigma": 0.27596278765483584,
+        "accepted": true
+      },
+      {
+        "temperature": 1.5,
+        "quantity": "energy_per_site",
+        "difference": 0.0014341817030346093,
+        "stderr": 0.003567842449736383,
+        "sigma": 0.40197450510758304,
+        "accepted": true
+      },
+      {
+        "temperature": 1.5,
+        "quantity": "heat_capacity_per_site",
+        "difference": -0.006254919786387841,
+        "stderr": 0.004115253222899442,
+        "sigma": 1.5199355781029864,
+        "accepted": true
+      }
+    ]
+  }
+]

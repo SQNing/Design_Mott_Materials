@@ -25,6 +25,14 @@ from quantum.dmrg_driver import solve_quantum_dmrg
 from three_dimensional.spin_payload import global_spin_payload
 
 
+def _gated_result(gate,task,calculation):
+    return {"status":calculation["status"],"task":task,"calculation":calculation,
+        "solver_model_hash":gate["symmetry_validation_stamp"]["hamiltonian_hash"],
+        "symmetry_validation":gate["symmetry_validation"],"hamiltonian_provenance":gate["hamiltonian_provenance"],
+        "warnings":list(gate.get("warnings") or []),
+        **({"symmetry_repair_report":gate["symmetry_repair_report"]} if "symmetry_repair_report" in gate else {})}
+
+
 def _run_workflow(model, request):
     """Validate the full Hamiltonian before selecting a compatible calculation."""
     if request.get("task") == "dipolar_ewald":
@@ -45,6 +53,19 @@ def _run_workflow(model, request):
             raise ValueError("solver-capability-mismatch: onsite self bond %s requires an onsite solver"
                              % term.get("term_ref"))
     task = request.get("task")
+    if task == "quantum_thermodynamics":
+        if request.get("quantum_method") in {"sse","qmc","directed_loop"} or request.get("backend") in {"sse","qmc","quantum-sse-python"}:
+            if request.get("backend","python") not in {"python","auto","sse","qmc","quantum-sse-python"}:
+                raise ValueError("SSE task/backend mismatch")
+            from quantum.sse_driver import solve_sse
+            settings={k:v for k,v in request.items() if k not in {"task","symmetry_repair"}}
+            return _gated_result(gate,task,solve_sse(gate["solver_model"],settings))
+        from quantum.thermal_driver import uses_generic_thermal,solve_generic_thermodynamics
+        retained=any(s.get("kind")=="complex_projective_space" for s in
+                     gate["solver_model"].get("local_hilbert",{}).get("classical_spaces",{}).values())
+        if uses_generic_thermal(request,retained=retained):
+            calculation=solve_generic_thermodynamics(gate["solver_model"],request)
+            return _gated_result(gate,task,calculation)
     if task == "fourier_exchange_spectrum":
         calculation = run_model_analysis(gate, request)
         calculation["eigenvector_coordinate_frame"] = "input spin-component basis at each site"
@@ -68,15 +89,7 @@ def _run_workflow(model, request):
     else:
         calculation = {"status": "unsupported", "task": task,
                        "blocker": "unsupported-three-dimensional-task"}
-    return {
-        "status": calculation["status"], "task": task,
-        "solver_model_hash": gate["symmetry_validation_stamp"]["hamiltonian_hash"],
-        "symmetry_validation": gate["symmetry_validation"],
-        "hamiltonian_provenance": gate["hamiltonian_provenance"],
-        "warnings": list(gate.get("warnings") or []),
-        **({"symmetry_repair_report": gate["symmetry_repair_report"]} if "symmetry_repair_report" in gate else {}),
-        "calculation": calculation,
-    }
+    return _gated_result(gate,task,calculation)
 
 
 def run_three_dimensional_workflow(model, request):
