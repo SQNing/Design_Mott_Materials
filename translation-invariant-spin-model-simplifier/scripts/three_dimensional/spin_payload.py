@@ -20,4 +20,5 @@ def global_spin_payload(gate):
             bond["matrix"] = (left @ np.array(bond["matrix"]) @ right.T).tolist()
             converted.append(term["term_ref"])
     payload["bridge_metadata"]["global_frame_converted_terms"] = converted
+    payload["units"] = model.get("units",{"energy":"input coefficient units; absolute unit unspecified"})
     return payload

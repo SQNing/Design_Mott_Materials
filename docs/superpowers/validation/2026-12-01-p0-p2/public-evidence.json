@@ -1,0 +1,32 @@
+{
+  "classical": {
+    "result": "/Users/zhanghuanli/.codex-validation/spinforge-p2-i4uggn2q/classical-finite-size-result.json",
+    "source": "/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-57/test_actual_public_multi_size_0/classical/steps/sizes/result.json",
+    "status": "inconclusive",
+    "sizes": 4,
+    "temperatures": 5,
+    "sampling_passed": true,
+    "failure_reasons": [
+      "scaling fit fails goodness-of-fit threshold",
+      "critical-temperature interval extends outside the fitted temperature window",
+      "missing or ambiguous crossing in fit window",
+      "size/window stability is not established"
+    ],
+    "fit_p_value": 8.781529370279247e-18
+  },
+  "quantum": {
+    "result": "/Users/zhanghuanli/.codex-validation/spinforge-p2-i4uggn2q/quantum-finite-size-result.json",
+    "source": "/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-57/test_actual_public_multi_size_1/quantum/steps/sizes/result.json",
+    "status": "inconclusive",
+    "sizes": 4,
+    "temperatures": 5,
+    "sampling_passed": true,
+    "failure_reasons": [
+      "scaling fit fails goodness-of-fit threshold",
+      "critical-temperature interval extends outside the fitted temperature window",
+      "missing or ambiguous crossing in fit window",
+      "size/window stability is not established"
+    ],
+    "fit_p_value": 5.447481898194474e-09
+  }
+}

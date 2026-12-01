@@ -1,0 +1,15 @@
+{
+  "host": "studio2",
+  "remote_root": "/Users/zhanghuanli/.codex-validation/spinforge-p2-i4uggn2q",
+  "all_changed_sources_match": true,
+  "sha256": {
+    "translation-invariant-spin-model-simplifier/scripts/common/finite_size_scaling.py": "6d3759a426c5335ac0daec2ff6876b4ee7abaed63d823ca262eefb1006a92b3e",
+    "translation-invariant-spin-model-simplifier/scripts/common/solver_capability_registry.py": "81d5dfb01e418047213687455213c02b193c8ae675e4ee6eaf9beaeb309a878d",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/sse_driver.py": "bf8b826d0360addf9ff38ba2b7b42c38a1315571d9cec6218f6e279df2189355",
+    "translation-invariant-spin-model-simplifier/scripts/research/adapters.py": "3d1874bed8f83d0dc8a17b19e63f9cc75d49e409b7ef5b1a2f3fde1364047d99",
+    "translation-invariant-spin-model-simplifier/scripts/research/contracts.py": "b324dabd4d3fcbd6db5cc7f762cf20604975435e6296b396ed803444993d946c",
+    "translation-invariant-spin-model-simplifier/scripts/three_dimensional/monte_carlo.py": "9f38b96af6ca994cd3544e9799aa14d04d3dc07c4a8c875638b897d368f6c82f",
+    "translation-invariant-spin-model-simplifier/scripts/three_dimensional/spin_payload.py": "6e07107ae260dca5be9b0e1fedd16347183ebb3341acbabc81251336dd34d759",
+    "translation-invariant-spin-model-simplifier/scripts/three_dimensional/tests/test_finite_size_scaling.py": "c409ccc009e7e3f2fc8bf9722c77059e00d6de3e009cca46df38e3cfe981d540"
+  }
+}

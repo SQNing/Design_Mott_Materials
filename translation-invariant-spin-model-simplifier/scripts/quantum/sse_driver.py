@@ -208,7 +208,8 @@ def compile_sse(model, request):
         "correlation_pairs":pairs,"physical_definition":definition,"measured_site_count":len(selected),
         "sampling":sampling,"temperatures":temperature,"rhat_limit":rhat,"min_effective":effective,
         "model_hash":hashlib.sha256(json.dumps(json_safe(model),sort_keys=True).encode()).hexdigest(),
-        "units":model.get("units",{}),"term_mapping":operators.term_mapping}
+        "units":model.get("units") or {"energy":"input coefficient units; absolute unit unspecified"},
+        "term_mapping":operators.term_mapping}
 
 
 def _constant_columns(plan):
@@ -276,6 +277,9 @@ def solve_sse(model,request):
         "grid":grid,"site_count":plan["site_count"],"supercell_shape":plan["supercell_shape"],
         "physical_definition":plan["physical_definition"],"order_momentum":plan["order_momentum"],
         "model_hash":plan["model_hash"],"units":plan["units"],"sampling":{**sampling,"equilibration_verified":passed},
+        "comparison_provenance":{"model_hash":plan["model_hash"],"ensemble":"quantum_sse",
+            "boundary":"periodic","energy_units":plan["units"],"observable":plan["physical_definition"],
+            "order_momentum":plan["order_momentum"],"binder_definition":"1-m4/(3*m2^2)","independent_points":True},
         "compilation":{k:plan[k] for k in ("algorithm","gauge","constant_offset","term_mapping",
             "string_length","expansion_tail_bound","expansion_poisson_mean_bound","estimated_workspace_bytes")},
         "thermodynamics_v1":{"schema_version":"thermodynamics/v1","source":"quantum_sse",
@@ -288,3 +292,51 @@ def solve_sse(model,request):
             "Only verified real binary XXZ or transverse-Ising vertices and diagonal supplied moments.",
             "SSE samples actual operator strings; no ED substitution. Errors are block jackknife estimates.",
             "Expansion bound controls omitted partition weight; sampling diagnostics cannot prove equilibration."]}
+
+
+def prepare_sse_finite_size(model,request):
+    """Validate every requested finite graph before launching a worker."""
+    shapes=request.get("supercell_shapes")
+    if not isinstance(shapes,list) or len(shapes)<2:
+        raise ValueError("quantum_finite_size requires at least two supercell_shapes")
+    if any(not isinstance(s,(list,tuple)) or len(s)!=3 for s in shapes):
+        raise ValueError("supercell_shapes must contain three positive integers per size")
+    shapes=[tuple(integer(v,"supercell shape",1) for v in shape) for shape in shapes]
+    if len(set(shapes))!=len(shapes): raise ValueError("duplicate supercell_shapes")
+    if "supercell_shape" in request: raise ValueError("use supercell_shapes for quantum_finite_size")
+    if request.get("scaling") is not None:
+        from common.finite_size_scaling import sampling_scaling_preflight
+        sampling_scaling_preflight(shapes,request.get("temperatures",[]),request["scaling"],
+            outer_memory_mb=request.get("max_memory_mb",512),chains=integer(request.get("chains",4),"chains",2),
+            samples_per_chain=math.ceil(integer(request.get("sweeps",4000),"sweeps",4)/integer(request.get("measurement_interval",1),"measurement_interval",1)),
+            order_momentum=request.get("order_momentum",[0,0,0]))
+    base={k:v for k,v in request.items() if k not in {"supercell_shapes","scaling"}}
+    seed=integer(base.get("seed",0),"seed")
+    requests=[];estimate=0
+    for index,shape in enumerate(shapes):
+        size_seed=int(np.random.SeedSequence([seed,index,88169]).generate_state(1)[0])
+        sub={**base,"supercell_shape":list(shape),"seed":size_seed}
+        plan=compile_sse(model,sub)
+        if not plan["physical_definition"]: raise ValueError("quantum finite-size analysis requires a supplied order observable")
+        estimate+=plan["estimated_workspace_bytes"]
+        if estimate>positive(request.get("max_memory_mb",512),"max_memory_mb")*1024**2:
+            raise ValueError("quantum finite-size combined result/workspace memory exceeds max_memory_mb")
+        requests.append(sub)
+    return requests
+
+
+def solve_sse_finite_size(model,request):
+    requests=prepare_sse_finite_size(model,request)
+    sizes=[solve_sse(model,sub) for sub in requests]
+    result={"status":"ok" if all(s["status"]=="ok" for s in sizes) else "inconclusive",
+        "method":"quantum-sse-finite-size-comparison","sizes":sizes,
+        "sampling":{"equilibration_verified":all(s["sampling"]["equilibration_verified"] for s in sizes)},
+        "critical_temperature_certified":False,
+        "limitations":["Finite-size samples alone do not determine a transition; specify a scaling form and exponents."]}
+    if request.get("scaling") is not None:
+        from common.finite_size_scaling import analyze_finite_size
+        memory=min(positive(request.get("max_memory_mb",512),"max_memory_mb"),
+                   positive(request["scaling"].get("max_memory_mb",request.get("max_memory_mb",512)),"scaling.max_memory_mb"))
+        scaling=analyze_finite_size(sizes,{**request["scaling"],"max_memory_mb":memory})
+        result.update(status=scaling["status"],scaling=scaling,limitations=scaling["limitations"])
+    return result

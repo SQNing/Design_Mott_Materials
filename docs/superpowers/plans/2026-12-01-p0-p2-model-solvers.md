@@ -17,6 +17,9 @@ of this instruction. A partial milestone does not complete the parent priority.
 - Report numerical scope, convergence and uncertainty. Finite results and a
   converged variational state do not prove the thermodynamic ground state.
 - Slurm work, if needed, has no assistant-imposed wall-time limit.
+- The user subsequently requested numerical calculations over `ssh studio2`;
+  all calculations and calculation-driven tests after that instruction ran
+  there, in a separate validation directory.
 
 ## P0: general quantum-model handoff
 
@@ -105,16 +108,31 @@ dft2model projection/export code. Inspect exact producer APIs before edits.
 
 ## P2: thermodynamic-limit and transition analysis
 
-- [ ] Carry comparable sizes, temperatures, observables, uncertainty and
+- [x] Carry comparable sizes, temperatures, observables, uncertainty and
   sampling provenance through classical and quantum finite-size workflows.
-- [ ] Fit crossing drift/critical temperature and finite-size scaling using
+- [x] Fit crossing drift/critical temperature and finite-size scaling using
   explicitly chosen scaling forms, fit windows and required exponents;
   propagate Monte Carlo errors (resampling with independent-run/block data).
-- [ ] Expose goodness of fit, stability to size/window changes, uncertainty
+- [x] Expose goodness of fit, stability to size/window changes, uncertainty
   and identifiability; insufficient sizes or unconverged sampling remain
   inconclusive. Verify recovery on controlled synthetic scaling data and
   actual solver-generated small-system data without claiming an unsupported
   thermodynamic result.
+
+Verified: studio2 completed 140 regression checks plus four final preflight
+checks; independent review accepted. Classical MC now pools the same complete
+blocks from both independent chains used in its final observables; quantum
+SSE exports compatible blocks. The public classical_finite_size and new
+quantum_finite_size tasks accept explicit scaling settings. Binder fits and
+adjacent-size crossing-drift GLS retain shared-size covariance through joint
+moment-block bootstrap, report parameter intervals/covariance/rank/fit quality,
+and test paired size/window stability. Known-Tc synthetic data are recovered;
+wrong forms, zero/unphysical moments, insufficient data, invalid provenance,
+frozen or unequilibrated sampling remain rejected or inconclusive. Actual
+classical and quantum four-size/five-temperature workflows pass sampling and
+reach fitting but correctly remain inconclusive about a positive-temperature
+transition. No thermodynamic transition is automatically certified. Evidence:
+[P0–P2 validation record](../validation/2026-12-01-p0-p2/README.md).
 
 ## Completion audit
 

@@ -110,12 +110,12 @@ def capability_for(model, task, settings):
             return {"status": "unsupported", "blocker": str(exc)}
     # Stage D: the DMRG route is connected (environment-gated) for explicit
     # requests.
-    if backend in {"sse","qmc","quantum-sse-python"} or settings.get("quantum_method") in {"sse","qmc","directed_loop"}:
-        if task != "quantum_thermodynamics" or backend not in {"python","auto","sse","qmc","quantum-sse-python"}:
-            return {"status":"unsupported","blocker":"SSE requires quantum_thermodynamics with a compatible backend"}
-        from quantum.sse_driver import compile_sse
+    if task == "quantum_finite_size" or backend in {"sse","qmc","quantum-sse-python"} or settings.get("quantum_method") in {"sse","qmc","directed_loop"}:
+        if task not in {"quantum_thermodynamics","quantum_finite_size"} or backend not in {"python","auto","sse","qmc","quantum-sse-python"}:
+            return {"status":"unsupported","blocker":"SSE requires quantum_thermodynamics or quantum_finite_size with a compatible backend"}
+        from quantum.sse_driver import compile_sse,prepare_sse_finite_size
         try:
-            compile_sse(model,settings)
+            (prepare_sse_finite_size if task=="quantum_finite_size" else compile_sse)(model,settings)
         except (ValueError,TypeError,KeyError,OverflowError) as exc:
             return {"status":"unsupported","blocker":str(exc)}
         cap = next(c for c in registered_research_solver_capabilities() if c["solver_id"]=="quantum-sse-python")
@@ -469,8 +469,8 @@ def run_calculation(inputs):
         calculation = solve_retained_low_energy(model, settings)
         raw = {"status": calculation["status"], "calculation": calculation}
     elif solver == "quantum-sse-python":
-        from quantum.sse_driver import solve_sse
-        calculation = solve_sse(model,settings)
+        from quantum.sse_driver import solve_sse,solve_sse_finite_size
+        calculation = (solve_sse_finite_size if task=="quantum_finite_size" else solve_sse)(model,settings)
         raw = {"status":calculation["status"],"calculation":calculation}
     elif solver == "quantum-dmrg-itensor" and _model_spaces(model) == {"complex_projective_space"}:
         from quantum.dmrg_driver import solve_quantum_dmrg
@@ -563,6 +563,11 @@ def run_calculation(inputs):
             "satisfied":calculation["sampling"]["equilibration_verified"],
             "details":[row["diagnostics"] for row in calculation["grid"]]})
         scopes.append("Finite-temperature SSE on the complete verified sign-free finite model.")
+    if task in {"quantum_finite_size","classical_finite_size"} and calculation.get("scaling"):
+        scaling=calculation["scaling"]
+        scientific="usable_within_scope" if scaling["status"]=="ok" else "inconclusive"
+        diagnostics.append({"kind":"finite_size_scaling","satisfied":scaling["status"]=="ok",
+            "details":scaling["failure_reasons"],"claim_scope":scaling["claim_scope"]})
     if task == "quantum_thermodynamics" and calculation and solver != "quantum-sse-python":
         grid = calculation.get("grid", [])
         consistency = calculation.get("consistency")

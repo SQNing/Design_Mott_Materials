@@ -1,0 +1,20 @@
+........................................................................ [ 51%]
+....................................................................     [100%]
+=============================== warnings summary ===============================
+scripts/three_dimensional/tests/test_finite_size_scaling.py: 2 warnings
+scripts/quantum/tests/test_sse_qmc.py: 19 warnings
+tests/test_hamiltonian_symmetry_action.py: 1 warning
+tests/test_cpn_pair_model_lattice_contract.py: 12 warnings
+tests/test_cpn_pair_model_orbital_symmetry.py: 6 warnings
+scripts/quantum/tests/test_retained_ed.py: 28 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+scripts/quantum/tests/test_retained_ed.py::test_real_dft2model_export_file_reaches_quantum_ed
+  /Users/zhanghuanli/.codex-validation/spinforge-p2-i4uggn2q/dft2model/src/dft2mott_model/analysis.py:97: RuntimeWarning: invalid value encountered in divide
+    x /= np.linalg.norm(x)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+140 passed, 69 warnings in 62.57s (0:01:02)
+
+exit_code=0

@@ -214,6 +214,11 @@ task=quantum_thermodynamics 配合 quantum_method=sse 可进行真实 SSE 有限
 物理磁矩必须提供 observable_id、component 及对应的对角矩阵。能量、热容、Kubo 磁化率、关联和 Binder 累积量带独立链诊断与分块误差；短采样或冻结链给出 inconclusive。
 接口、限制与可重采样的数据格式见 [quantum-sse.md](quantum-sse.md)。
 
+task=classical_finite_size 和 task=quantum_finite_size 可接收 supercell_shapes 与显式 scaling 设置。
+经典 MC 与量子 SSE 输出可比较的独立链分块数据；指定临界指数、尺寸与温度窗口后，可拟合 Binder 累积量及交点漂移，传播共享尺寸的误差相关性，并检验拟合质量和窗口稳定性。
+数据不足或诊断失败时返回 inconclusive；通过也仅支持所选标度假设下的估计。
+详见 [finite-size-scaling.md](finite-size-scaling.md)。
+
 VMC 的 full_sum 输出 variational_upper_bound，采样输出 variational_energy_estimate。采样还需通过能量链的一致性（R_hat 不超过 1.1）和有效样本数（至少 128）检查；方差低但采样检查失败仍返回 inconclusive。exact 枚举抽样使用一个 dummy chain，vmc_n_chains 对它不适用。统计诊断不证明所有可观测量的遍历性。
 
 MC 接口保留温度、误差、相关时间和有效样本数。已有采样器没有证实平衡性，因此单次 MC 输出为 inconclusive，不能据此宣布临界温度或临界指数。有限簇量子谱要求有限 Hilbert 空间、内存上限与本征残差；周期映像落到同一个自旋的量子配置会明确拒绝。

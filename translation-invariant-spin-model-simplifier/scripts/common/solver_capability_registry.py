@@ -121,7 +121,7 @@ def registered_research_solver_capabilities():
          "connection": "connected",
          "tasks": ["dipolar_ewald"], "input_kind": "dipolar_geometry"},
         {"solver_id":"quantum-sse-python","backend":"python","connection":"explicit-request",
-         "tasks":["quantum_thermodynamics"],"classical_spaces":["complex_projective_space","unit_vector_sphere"],
+         "tasks":["quantum_thermodynamics","quantum_finite_size"],"classical_spaces":["complex_projective_space","unit_vector_sphere"],
          "term_families":["pair_matrix","local_operator_matrix","bilinear_exchange_tensor","bilinear_exchange_matrix"],
          "max_body_order":2},
         {"solver_id": "sunny-sun-classical", "backend": "julia-sunny",
