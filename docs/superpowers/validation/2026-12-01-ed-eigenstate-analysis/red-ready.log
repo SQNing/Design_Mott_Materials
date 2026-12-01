@@ -1,0 +1,37 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_singlet_triplet_labels_and_per_state_entanglement ____________
+scripts/quantum/tests/test_eigenstate_analysis.py:38: in test_singlet_triplet_labels_and_per_state_entanglement
+    analysis = calc["eigenstate_analysis"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'eigenstate_analysis'
+______________ test_retained_explicit_charge_and_no_inferred_spin ______________
+scripts/quantum/tests/test_eigenstate_analysis.py:50: in test_retained_explicit_charge_and_no_inferred_spin
+    calc = solve_retained_low_energy(canonical(charge_model(np.zeros((2, 2)))), {
+scripts/quantum/retained_ed.py:201: in solve_retained_low_energy
+    cluster = prepare_retained_ed(model, request)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/quantum/retained_ed.py:61: in prepare_retained_ed
+    raise ValueError("unsupported retained-local ED settings: " + ",".join(sorted(unknown)))
+E   ValueError: unsupported retained-local ED settings: eigenstate_analysis
+______________ test_nonconserved_zero_mean_is_not_quantum_number _______________
+scripts/quantum/tests/test_eigenstate_analysis.py:60: in test_nonconserved_zero_mean_is_not_quantum_number
+    calc = solve_retained_low_energy(canonical(charge_model(np.array([[0., 1.], [1., 0.]]))), {
+scripts/quantum/retained_ed.py:201: in solve_retained_low_energy
+    cluster = prepare_retained_ed(model, request)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/quantum/retained_ed.py:61: in prepare_retained_ed
+    raise ValueError("unsupported retained-local ED settings: " + ",".join(sorted(unknown)))
+E   ValueError: unsupported retained-local ED settings: eigenstate_analysis
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_eigenstate_analysis.py::test_retained_explicit_charge_and_no_inferred_spin
+scripts/quantum/tests/test_eigenstate_analysis.py::test_nonconserved_zero_mean_is_not_quantum_number
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_eigenstate_analysis.py::test_singlet_triplet_labels_and_per_state_entanglement
+FAILED scripts/quantum/tests/test_eigenstate_analysis.py::test_retained_explicit_charge_and_no_inferred_spin
+FAILED scripts/quantum/tests/test_eigenstate_analysis.py::test_nonconserved_zero_mean_is_not_quantum_number
+3 failed, 2 warnings in 0.51s

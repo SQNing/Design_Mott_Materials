@@ -1,0 +1,19 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_charge_identity_offset_does_not_hide_nonconservation_or_variance _____
+scripts/quantum/tests/test_eigenstate_analysis.py:190: in test_charge_identity_offset_does_not_hide_nonconservation_or_variance
+    assert result["operators"]["Mz"]["conservation"]["status"] == "not_conserved"
+E   AssertionError: assert 'conserved' == 'not_conserved'
+E
+E     - not_conserved
+E     ? ----
+E     + conserved
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_eigenstate_analysis.py::test_charge_identity_offset_does_not_hide_nonconservation_or_variance
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_eigenstate_analysis.py::test_charge_identity_offset_does_not_hide_nonconservation_or_variance
+1 failed, 1 warning in 0.45s

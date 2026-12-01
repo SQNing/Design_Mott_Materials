@@ -1,0 +1,17 @@
+{
+  "base": "3e20a632ee96d61719f4190c8b341f94afa7d9fb",
+  "remote_root": "/Users/zhanghuanli/.codex-validation/spinforge-eigenstates-JRtaUm0l",
+  "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:30:20) [Clang 20.1.8 ]",
+  "files": {
+    "scripts/quantum/eigenstate_analysis.py": "f84a2a26413b2849766b2c7b6cf9751def40d488590d9ec5a79beec1adfa7f49",
+    "scripts/quantum/eigenstate_operators.py": "ad580ca50966f999154661e65a7f2680ba2fb84c6ebd8e230514e941d63fe520",
+    "scripts/quantum/ed_solver.py": "7580981ed7f0dae9ed0630a591aa78906b4683e70a2910ca18fd05e221215419",
+    "scripts/quantum/retained_ed.py": "0fbfcf8322cda23a80b0203defb59897cfd780cc5b93d3f707ddf983b9089252",
+    "scripts/quantum/tests/test_eigenstate_analysis.py": "24ceb31451235727ca43f519b53e56b5475378b99dbecda18f41abf92aeefe88",
+    "scripts/research/adapters.py": "05b2f4d263b6fa014c7a56310fe425e44e6016e9bab3bbda60689e6824aa41fc",
+    "scripts/research/report.py": "d7a99f3ed94ceefef1c7582fd8362d5b1f5cb69d4bd4baa09d38dda620d8b85e",
+    "reference/ed-eigenstate-analysis.md": "40dce22b7eae08de50e7bb8598e170fdc0826c932fe698807f3498e27a4a0194",
+    "reference/independent-research-handbook.md": "197e990db92f103573585b340fa8d51c48779c92e40c94c152242ef29099c089",
+    "reference/three-dimensional-workflow.md": "cacc15cec5cf2cb0a0691cd9d0e361d2f7233039bccc09969b767a2d7ce865f9"
+  }
+}

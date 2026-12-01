@@ -1,0 +1,19 @@
+Command: ['/opt/homebrew/anaconda3/bin/python', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '--basetemp=/Users/zhanghuanli/.codex-validation/spinforge-eigenstates-JRtaUm0l/pytest-final', 'scripts/quantum/tests/test_eigenstate_analysis.py', 'scripts/quantum/tests/test_ed_solver.py', 'scripts/quantum/tests/test_ed_sectors.py', 'scripts/quantum/tests/test_ed_observables.py', 'scripts/quantum/tests/test_retained_ed.py', 'scripts/quantum/tests/test_physical_observables.py', 'scripts/quantum/tests/test_ed_research_integration.py', 'scripts/quantum/tests/test_dynamical_response.py', 'scripts/quantum/tests/test_ftlm.py', '-k', 'not test_real_metropolis_physical_moment_reports_estimator_uncertainty and not test_real_backend_physical_measurements_match_independent_dense_state and not test_real_complex_qutrit_mps_time_response_matches_ed and not test_real_nonlocal_product_seed_evolves_or_reports_truncation', '--tb=short']
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+..............ss                                                         [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_eigenstate_analysis.py: 21 warnings
+scripts/quantum/tests/test_retained_ed.py: 28 warnings
+scripts/quantum/tests/test_physical_observables.py: 19 warnings
+scripts/quantum/tests/test_dynamical_response.py: 11 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+scripts/quantum/tests/test_retained_ed.py::test_real_dft2model_export_file_reaches_quantum_ed
+scripts/quantum/tests/test_physical_observables.py::test_actual_hr_export_physical_moment_reaches_ed
+  /Users/zhanghuanli/.codex-validation/spinforge-p2-i4uggn2q/dft2model/src/dft2mott_model/analysis.py:97: RuntimeWarning: invalid value encountered in divide
+    x /= np.linalg.norm(x)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+158 passed, 2 skipped, 7 deselected, 81 warnings in 9.94s

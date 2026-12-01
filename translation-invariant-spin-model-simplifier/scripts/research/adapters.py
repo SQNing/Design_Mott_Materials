@@ -77,6 +77,14 @@ def capability_for(model, task, settings):
     from common.canonical_hamiltonian import pair_coefficient_representation
     settings = settings if isinstance(settings, dict) else {}
     backend = str(settings.get("backend", "python"))
+    if settings.get("eigenstate_analysis") is not None and settings["eigenstate_analysis"] is not False:
+        if task != "quantum_low_energy":
+            return {"status": "unsupported", "blocker": "eigenstate_analysis requires quantum_low_energy ED"}
+        from quantum.eigenstate_analysis import analysis_options
+        try:
+            analysis_options(settings, retained=_model_spaces(model) == {"complex_projective_space"})
+        except ValueError as exc:
+            return {"status": "unsupported", "blocker": str(exc)}
     if settings.get("dynamics") is not None and settings["dynamics"] is not False:
         if task not in {"quantum_low_energy", "quantum_ground_state_dmrg"} or _model_spaces(model) != {"complex_projective_space"}:
             return {"status": "unsupported", "blocker":
@@ -601,6 +609,13 @@ def run_calculation(inputs):
             backend = "ed-retained-local" if solver == "retained-local-ed-python" else "ed-sparse-sector"
             validate_observables_block(calculation["observables"], backend=backend)
             scopes.append("Observables follow observables/v1 on the primary-sector ground state.")
+        if calculation.get("eigenstate_analysis"):
+            analysis = calculation["eigenstate_analysis"]
+            diagnostics.append({"kind": "ed_eigenstate_analysis", "satisfied": status == "ok",
+                                "state_count": analysis["state_count"], "scope": analysis["scope"],
+                                "degeneracy_groups": analysis["degeneracy_groups"]})
+            scopes.append("Per-eigenstate labels require reported conservation and sharpness; "
+                          "unresolved/incomplete multiplets and expectation-only quantities remain explicit.")
         suggestions.append({"type": "calculate", "task": task,
                             "reason": ("Compare larger commensurate retained-local clusters before extending claims."
                                        if solver == "retained-local-ed-python" else

@@ -56,6 +56,8 @@ Useful tasks:
 - `quantum_low_energy`: ED for finite Hilbert spaces. Ordinary spin models have
   sector controls; general retained-local onsite/pair matrices use the full
   periodic Hilbert space without inferring a spin or conserved charge.
+  Enable `eigenstate_analysis` for per-state quantum-number checks, degeneracy
+  handling and requested properties; see [ED eigenstate analysis](ed-eigenstate-analysis.md).
 - `quantum_thermodynamics`: FTLM/TPQ where connected.
 - `quantum_ground_state_dmrg`: 1D chains and 2D strip geometry only.
 - `quantum_ground_state_vmc`: variational upper bound; expect an energy above

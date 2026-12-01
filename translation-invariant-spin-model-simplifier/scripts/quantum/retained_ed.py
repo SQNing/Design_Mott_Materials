@@ -5,7 +5,7 @@ No spin representation, conserved charge, or physical moment is inferred from
 its dimension. Larger clusters use tensor contractions, never a dense global
 Hamiltonian. The research entrypoint supplies a symmetry-validated model.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 
 import numpy as np
@@ -17,6 +17,9 @@ from research.contracts import json_safe
 from quantum.retained_operators import (compile_retained_operators, retained_layout,
                                         integer as _integer, positive as _positive)
 from common.physical_observables import PHYSICAL_NAMES, prepare_physical_measurement, measure_state_vector
+from quantum.eigenstate_analysis import (analysis_options, analysis_workspace, analyze_eigenstates,
+                                         analysis_output_workspace, physical_output_workspace)
+from quantum.eigenstate_operators import retained_state_operators
 
 
 _OBSERVABLES = {"gaps", "entanglement", "local_density_matrices"} | PHYSICAL_NAMES
@@ -25,7 +28,7 @@ _SETTINGS = {
     "spin", "spin_length", "sz_total", "momentum", "compare_sectors", "boundary",
     "eigenvalues", "tolerance", "maxiter", "seed", "max_memory_mb", "observables",
     "entanglement_cut", "observable_momenta",
-    "dynamics",
+    "dynamics", "eigenstate_analysis",
 }
 
 
@@ -45,6 +48,8 @@ class RetainedCluster:
     entanglement_cut: list
     physical_plan: dict | None
     dynamics_plan: dict | None
+    analysis_options: dict | None = None
+    analysis_operators: list | None = None
 
 
 def prepare_retained_ed(model, request):
@@ -78,6 +83,7 @@ def prepare_retained_ed(model, request):
         raise ValueError("retained-local ED sector unsupported: no spin or conserved-charge "
                          "representation is inferred from the local dimension")
     count = min(_integer(request.get("eigenvalues", 2), "eigenvalues", 1), dimension)
+    analysis = analysis_options(request, retained=True)
     if dimension > _DENSE_SECTOR_LIMIT and count >= dimension - 2:
         raise ValueError("ARPACK requires eigenvalues < Hilbert dimension - 2")
     _positive(request.get("tolerance", 1e-10), "tolerance")
@@ -102,6 +108,12 @@ def prepare_retained_ed(model, request):
             raise ValueError("entanglement_cut must be a nonempty proper subset of sites")
     ncv = min(dimension, max(2 * count + 1, 20))
     estimated = 16 * dimension * (3 * ncv + 2 * count + 12)
+    if analysis is not None:
+        estimated += analysis_workspace(dimension, count)
+        operator_count = len(analysis["charges"]) + len(analysis["permutations"]) + sum(v > 1 for v in shape)
+        estimated += analysis_output_workspace(count, operator_count, site_count, d, requested)
+        estimated += len(analysis["charges"]) * (128 * basis_count * d * d + 512 * site_count + 8192)
+        estimated += operator_count * (512 * site_count + 8192)
     if dimension <= _DENSE_SECTOR_LIMIT:
         estimated += 6 * 16 * dimension ** 2
     if estimated > memory:
@@ -109,19 +121,31 @@ def prepare_retained_ed(model, request):
 
     operators = compile_retained_operators(model, shape, max_memory_mb=memory / 1024 ** 2)
     estimated += operators.estimated_operator_bytes
+    if analysis is not None:
+        # Diagnostic support decomposition/permutation/commutator temporaries.
+        expanded_matrix_bytes = sum(matrix.nbytes for _, matrix in operators.terms)
+        estimated += 8 * (operators.estimated_operator_bytes + expanded_matrix_bytes) + 256 * site_count * d * d
     if estimated > memory:
         raise ValueError("retained-local ED operator workspace exceeds max_memory_mb before allocation")
     physical = prepare_physical_measurement(model, {**request, "max_memory_mb": (memory - estimated) / 1024 ** 2})
     if physical:
         estimated += physical["estimated_workspace_bytes"]
+        if analysis is not None:
+            estimated += (count + 1) * physical_output_workspace(physical)
+        if estimated > memory:
+            raise ValueError("retained-local ED per-eigenstate physical output workspace exceeds max_memory_mb")
     from quantum.dynamical_response import prepare_dynamics
     dynamics = prepare_dynamics(model, request, backend="ed", dimension=dimension,
                                remaining_memory_mb=(memory - estimated) / 1024**2)
     if dynamics:
         estimated += dynamics["estimated_workspace_bytes"]
-    return RetainedCluster(d, shape, basis_count, site_count, dimension, operators.terms,
+    cluster = RetainedCluster(d, shape, basis_count, site_count, dimension, operators.terms,
                            operators.term_mapping, operators.onsite_term_count,
-                           operators.pair_term_count, estimated, list(requested), cut, physical, dynamics)
+                           operators.pair_term_count, estimated, list(requested), cut, physical, dynamics,
+                           analysis)
+    if analysis is not None:
+        cluster.analysis_operators = retained_state_operators(model, cluster, analysis)
+    return cluster
 
 
 class LocalHamiltonian(LinearOperator):
@@ -234,6 +258,11 @@ def solve_retained_low_energy(model, request):
             values, rotation = np.linalg.eigh((projected + projected.conj().T) / 2)
             vectors = basis @ rotation
             products += rank
+    analysis = None
+    if cluster.analysis_options is not None:
+        vectors, analysis = analyze_eigenstates(operator, values, vectors, cluster.analysis_operators,
+            cluster.analysis_options, scope="full_cluster",
+            complete_ordered_spectrum=(method == "dense-lapack" or len(values) == cluster.dimension))
     residuals = [float(np.linalg.norm(operator @ vectors[:, k] - value * vectors[:, k]))
                  for k, value in enumerate(values)]
     if products is not None:
@@ -243,6 +272,20 @@ def solve_retained_low_energy(model, request):
     orthogonality = float(np.linalg.norm(vectors.conj().T @ vectors - np.eye(len(values))))
     converged = bool(len(values) == count and all(r <= residual_limit for r in residuals)
                      and orthogonality <= 1e-7)
+    if analysis is not None:
+        state_cluster = replace(cluster, observables=[name for name in cluster.observables if name != "gaps"])
+        for index, record in enumerate(analysis["states"]):
+            state_properties = _observables(state_cluster, values[index:index + 1], vectors[:, index:index + 1],
+                                            converged, residuals[index:index + 1])["static"]
+            for key in ("local_density_matrices", "entanglement"):
+                if key in state_properties:
+                    state_properties[key]["definition"] = state_properties[key]["definition"].replace(
+                        "returned lowest eigenvector", "eigenvector at state index " + str(index))
+            record["properties"] = state_properties
+            if cluster.physical_plan:
+                physical = measure_state_vector(cluster.physical_plan, vectors[:, index])
+                physical["state"] = "eigenvector at state index " + str(index)
+                record["physical_observables"] = physical
     dense = method == "dense-lapack"
     observables = _observables(cluster, values, vectors, converged, residuals) if cluster.observables or cluster.dynamics_plan else None
     dynamics = None
@@ -270,6 +313,7 @@ def solve_retained_low_energy(model, request):
         "term_mapping": cluster.term_mapping, "boundary": "periodic",
         "site_order": "cell-major (x,y,z), then basis-site; first site is the most significant tensor factor",
         "observables": observables,
+        "eigenstate_analysis": analysis,
         "physical_observables": measure_state_vector(cluster.physical_plan, vectors[:, 0]) if vectors.shape[1] else None,
         "limitations": [
             "Full finite periodic retained Hilbert space; no thermodynamic-limit claim.",

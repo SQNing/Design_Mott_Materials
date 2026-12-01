@@ -194,14 +194,20 @@ process-RSS limit; local pair operators and Python/BLAS overhead also consume
 memory. The local pair operators are dense even though the many-body Hamiltonian
 is matrix-free. Large-S calculations can therefore be expensive too.
 
-ARPACK is used through SciPy's [matrix-free eigenproblem interface](https://docs.scipy.org/doc/scipy-1.13.1/reference/generated/scipy.sparse.linalg.eigsh.html).
-Independent starts with positive-projector deflation recover successive states,
-including members of degenerate multiplets that one Krylov start can miss.
-Original-Hamiltonian residuals and eigenvector orthogonality are returned. Real
-Hamiltonians use Lanczos; complex DM Hamiltonians use SciPy's complex Arnoldi
-path. There is no assumed Sz conservation or symmetry-sector compression. A
-supercell that identifies both ends of a quantum bond with one site is rejected;
-enlarge it. This is neither QMC nor a thermodynamic-limit quantum solver.
+Ordinary spin ED assembles a sparse Hamiltonian in the requested, verified
+`sz_total` and/or translation `momentum` sector, or the full product basis.
+Small sectors use LAPACK; larger ones use SciPy ARPACK. Complex Hermitian
+operators use SciPy's complex Arnoldi path. A Rayleigh-Ritz step repairs
+nonorthogonal returned vectors in degenerate spaces; original-Hamiltonian
+residuals and orthogonality are reported. A partial iterative spectrum does not
+certify that all degenerate partners were found. A supercell that identifies
+both ends of a quantum bond with one site is rejected; enlarge it.
+
+`eigenstate_analysis: true` adds verified total-spin, Sz and momentum labels,
+degeneracy diagnostics and per-state properties. General retained-local models
+use supplied operator matrices instead of inferred spin labels; see
+[ED eigenstate analysis](ed-eigenstate-analysis.md). This remains a finite-cluster
+eigenproblem, not a QMC or thermodynamic-limit calculation.
 
 ### Ewald is a separate, explicit dipolar task
 

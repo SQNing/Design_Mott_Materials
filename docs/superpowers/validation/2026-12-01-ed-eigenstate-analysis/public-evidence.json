@@ -1,0 +1,540 @@
+[
+  {
+    "path": "/Users/zhanghuanli/.codex-validation/spinforge-eigenstates-JRtaUm0l/pytest-final/test_analysis_is_persisted_in_0/run/steps/ed/result.json",
+    "execution_status": "succeeded",
+    "scientific_status": "usable_within_scope",
+    "analysis": {
+      "degeneracy_groups": [
+        {
+          "complete": true,
+          "completeness_scope": "full_cluster",
+          "id": 0,
+          "reason": "ordered dense spectrum or complete solved space",
+          "returned_multiplicity": 1,
+          "state_indices": [
+            0
+          ],
+          "touches_upper_spectrum_boundary": false
+        },
+        {
+          "complete": true,
+          "completeness_scope": "full_cluster",
+          "id": 1,
+          "reason": "ordered dense spectrum or complete solved space",
+          "returned_multiplicity": 2,
+          "state_indices": [
+            1,
+            2
+          ],
+          "touches_upper_spectrum_boundary": false
+        },
+        {
+          "complete": true,
+          "completeness_scope": "full_cluster",
+          "id": 2,
+          "reason": "ordered dense spectrum or complete solved space",
+          "returned_multiplicity": 1,
+          "state_indices": [
+            3
+          ],
+          "touches_upper_spectrum_boundary": false
+        }
+      ],
+      "degeneracy_tolerance": 1e-09,
+      "limitations": [
+        "Conservation is numerical and applies only to its explicitly reported space.",
+        "A sharp expectation without verified conservation is not labeled a good quantum number.",
+        "Incomplete degenerate spaces and noncommuting labels can remain unresolved.",
+        "Properties refer to individual returned pure states; no degenerate ensemble is implied.",
+        "No non-Abelian irrep or antiunitary time-reversal eigenvalue is inferred."
+      ],
+      "operators": {
+        "Mz": {
+          "component": "z",
+          "conservation": {
+            "method": "canonical-support-full-charge-commutator",
+            "relative_hilbert_schmidt_commutator": 0.0,
+            "scope": "full_cluster",
+            "status": "conserved",
+            "tolerance": 1e-08
+          },
+          "coordinate_frame": "global_cartesian",
+          "definition": "sum over all cluster sites of the supplied local component",
+          "identity_offset": 0.0,
+          "kind": "hermitian",
+          "observable_id": "spin",
+          "units": "hbar"
+        },
+        "translation_x": {
+          "axis": 0,
+          "conservation": {
+            "method": "canonical-support-full-operator-permutation",
+            "relative_hilbert_schmidt_difference": 0.0,
+            "scope": "full_cluster",
+            "status": "conserved",
+            "tolerance": 1e-08
+          },
+          "definition": "tensor factor i moves to sites[i]; no internal rotation or phase",
+          "identity_offset": 0.0,
+          "kind": "unitary",
+          "period": 2,
+          "sites": [
+            1,
+            0
+          ]
+        }
+      },
+      "orthogonality_error": 5.311371344176569e-16,
+      "resolution_attempts": [
+        {
+          "operator": "Mz",
+          "relative_subspace_leakage": 0.0,
+          "state_indices": [
+            1,
+            2
+          ],
+          "status": "resolved"
+        },
+        {
+          "operator": "translation_x",
+          "relative_subspace_leakage": 0.0,
+          "state_indices": [
+            1,
+            2
+          ],
+          "status": "resolved"
+        }
+      ],
+      "schema_version": "eigenstate-analysis/v1",
+      "scope": "full_cluster",
+      "state_count": 4,
+      "states": [
+        {
+          "degeneracy_group": 0,
+          "energy": 0.0,
+          "energy_residual_norm": 0.0,
+          "index": 0,
+          "physical_observables": {
+            "limitations": [
+              "Only supplied operators and explicitly covered sites are measured.",
+              "Projected operators retain their recorded projection approximation."
+            ],
+            "momentum_coordinates": "primitive reciprocal lattice units",
+            "operators": [
+              {
+                "components": [
+                  "x",
+                  "z"
+                ],
+                "coordinate_frame": "global_cartesian",
+                "expectations": [
+                  [
+                    0.0,
+                    -0.5
+                  ],
+                  [
+                    0.0,
+                    -0.5
+                  ]
+                ],
+                "observable_id": "spin",
+                "positions": [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "projection": [
+                  {
+                    "kind": "supplied_in_model_basis"
+                  }
+                ],
+                "sites": [
+                  0,
+                  1
+                ],
+                "units": "hbar"
+              }
+            ],
+            "schema_version": "physical-observables/v1",
+            "state": "eigenvector at state index 0",
+            "supercell_shape": [
+              2,
+              1,
+              1
+            ]
+          },
+          "properties": {
+            "energy": {
+              "per_site": 0.0,
+              "total": 0.0
+            },
+            "entanglement": {
+              "complement_sites": [
+                1
+              ],
+              "cut_sites": [
+                0
+              ],
+              "definition": "bipartite von Neumann entropy of the eigenvector at state index 0",
+              "entropy_base": 2,
+              "schmidt_values_above_1e-8": 1,
+              "von_neumann_entropy": -0.0
+            }
+          },
+          "quantum_numbers": {
+            "Mz": {
+              "eigenstate_residual_norm": 0.0,
+              "expectation": -1.0,
+              "good_quantum_number": true,
+              "sharp": true,
+              "value": -1.0,
+              "variance": 0.0
+            },
+            "translation_x": {
+              "eigenstate_residual_norm": 0.0,
+              "expectation": {
+                "imag": 0.0,
+                "real": 1.0
+              },
+              "good_quantum_number": true,
+              "momentum_index": 0,
+              "momentum_rlu": 0.0,
+              "phase_radians": 0.0,
+              "sharp": true,
+              "value": {
+                "imag": 0.0,
+                "real": 1.0
+              }
+            }
+          }
+        },
+        {
+          "degeneracy_group": 1,
+          "energy": 1.0,
+          "energy_residual_norm": 0.0,
+          "index": 1,
+          "physical_observables": {
+            "limitations": [
+              "Only supplied operators and explicitly covered sites are measured.",
+              "Projected operators retain their recorded projection approximation."
+            ],
+            "momentum_coordinates": "primitive reciprocal lattice units",
+            "operators": [
+              {
+                "components": [
+                  "x",
+                  "z"
+                ],
+                "coordinate_frame": "global_cartesian",
+                "expectations": [
+                  [
+                    0.0,
+                    1.4996344966352326e-16
+                  ],
+                  [
+                    0.0,
+                    -1.4582367428299878e-16
+                  ]
+                ],
+                "observable_id": "spin",
+                "positions": [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "projection": [
+                  {
+                    "kind": "supplied_in_model_basis"
+                  }
+                ],
+                "sites": [
+                  0,
+                  1
+                ],
+                "units": "hbar"
+              }
+            ],
+            "schema_version": "physical-observables/v1",
+            "state": "eigenvector at state index 1",
+            "supercell_shape": [
+              2,
+              1,
+              1
+            ]
+          },
+          "properties": {
+            "energy": {
+              "per_site": 0.5,
+              "total": 1.0
+            },
+            "entanglement": {
+              "complement_sites": [
+                1
+              ],
+              "cut_sites": [
+                0
+              ],
+              "definition": "bipartite von Neumann entropy of the eigenvector at state index 1",
+              "entropy_base": 2,
+              "schmidt_values_above_1e-8": 2,
+              "von_neumann_entropy": 1.0000000000000002
+            }
+          },
+          "quantum_numbers": {
+            "Mz": {
+              "eigenstate_residual_norm": 0.0,
+              "expectation": 0.0,
+              "good_quantum_number": true,
+              "sharp": true,
+              "value": 0.0,
+              "variance": 0.0
+            },
+            "translation_x": {
+              "eigenstate_residual_norm": 5.661048867003676e-16,
+              "expectation": {
+                "imag": 0.0,
+                "real": 0.9999999999999996
+              },
+              "good_quantum_number": true,
+              "momentum_index": 0,
+              "momentum_rlu": 0.0,
+              "phase_radians": 0.0,
+              "sharp": true,
+              "value": {
+                "imag": 0.0,
+                "real": 0.9999999999999996
+              }
+            }
+          }
+        },
+        {
+          "degeneracy_group": 1,
+          "energy": 1.0,
+          "energy_residual_norm": 0.0,
+          "index": 2,
+          "physical_observables": {
+            "limitations": [
+              "Only supplied operators and explicitly covered sites are measured.",
+              "Projected operators retain their recorded projection approximation."
+            ],
+            "momentum_coordinates": "primitive reciprocal lattice units",
+            "operators": [
+              {
+                "components": [
+                  "x",
+                  "z"
+                ],
+                "coordinate_frame": "global_cartesian",
+                "expectations": [
+                  [
+                    0.0,
+                    1.1185571585378691e-17
+                  ],
+                  [
+                    0.0,
+                    1.1185571585378691e-17
+                  ]
+                ],
+                "observable_id": "spin",
+                "positions": [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "projection": [
+                  {
+                    "kind": "supplied_in_model_basis"
+                  }
+                ],
+                "sites": [
+                  0,
+                  1
+                ],
+                "units": "hbar"
+              }
+            ],
+            "schema_version": "physical-observables/v1",
+            "state": "eigenvector at state index 2",
+            "supercell_shape": [
+              2,
+              1,
+              1
+            ]
+          },
+          "properties": {
+            "energy": {
+              "per_site": 0.5,
+              "total": 1.0
+            },
+            "entanglement": {
+              "complement_sites": [
+                1
+              ],
+              "cut_sites": [
+                0
+              ],
+              "definition": "bipartite von Neumann entropy of the eigenvector at state index 2",
+              "entropy_base": 2,
+              "schmidt_values_above_1e-8": 2,
+              "von_neumann_entropy": 1.0
+            }
+          },
+          "quantum_numbers": {
+            "Mz": {
+              "eigenstate_residual_norm": 0.0,
+              "expectation": 0.0,
+              "good_quantum_number": true,
+              "sharp": true,
+              "value": 0.0,
+              "variance": 0.0
+            },
+            "translation_x": {
+              "eigenstate_residual_norm": 1.5700924586837752e-16,
+              "expectation": {
+                "imag": 0.0,
+                "real": -0.9999999999999998
+              },
+              "good_quantum_number": true,
+              "momentum_index": 1,
+              "momentum_rlu": 0.5,
+              "phase_radians": 3.141592653589793,
+              "sharp": true,
+              "value": {
+                "imag": 0.0,
+                "real": -0.9999999999999998
+              }
+            }
+          }
+        },
+        {
+          "degeneracy_group": 2,
+          "energy": 2.0,
+          "energy_residual_norm": 0.0,
+          "index": 3,
+          "physical_observables": {
+            "limitations": [
+              "Only supplied operators and explicitly covered sites are measured.",
+              "Projected operators retain their recorded projection approximation."
+            ],
+            "momentum_coordinates": "primitive reciprocal lattice units",
+            "operators": [
+              {
+                "components": [
+                  "x",
+                  "z"
+                ],
+                "coordinate_frame": "global_cartesian",
+                "expectations": [
+                  [
+                    0.0,
+                    0.5
+                  ],
+                  [
+                    0.0,
+                    0.5
+                  ]
+                ],
+                "observable_id": "spin",
+                "positions": [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "projection": [
+                  {
+                    "kind": "supplied_in_model_basis"
+                  }
+                ],
+                "sites": [
+                  0,
+                  1
+                ],
+                "units": "hbar"
+              }
+            ],
+            "schema_version": "physical-observables/v1",
+            "state": "eigenvector at state index 3",
+            "supercell_shape": [
+              2,
+              1,
+              1
+            ]
+          },
+          "properties": {
+            "energy": {
+              "per_site": 1.0,
+              "total": 2.0
+            },
+            "entanglement": {
+              "complement_sites": [
+                1
+              ],
+              "cut_sites": [
+                0
+              ],
+              "definition": "bipartite von Neumann entropy of the eigenvector at state index 3",
+              "entropy_base": 2,
+              "schmidt_values_above_1e-8": 1,
+              "von_neumann_entropy": -0.0
+            }
+          },
+          "quantum_numbers": {
+            "Mz": {
+              "eigenstate_residual_norm": 0.0,
+              "expectation": 1.0,
+              "good_quantum_number": true,
+              "sharp": true,
+              "value": 1.0,
+              "variance": 0.0
+            },
+            "translation_x": {
+              "eigenstate_residual_norm": 0.0,
+              "expectation": {
+                "imag": 0.0,
+                "real": 1.0
+              },
+              "good_quantum_number": true,
+              "momentum_index": 0,
+              "momentum_rlu": 0.0,
+              "phase_radians": 0.0,
+              "sharp": true,
+              "value": {
+                "imag": 0.0,
+                "real": 1.0
+              }
+            }
+          }
+        }
+      ],
+      "tolerance": 1e-08
+    }
+  }
+]

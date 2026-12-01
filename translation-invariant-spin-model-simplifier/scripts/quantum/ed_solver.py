@@ -53,7 +53,7 @@ def _ladder_decomposition(matrix):
     for a, la in enumerate(labels):
         for b, lb in enumerate(labels):
             coefficient = K[a, b]
-            if abs(coefficient) > 1e-14:
+            if coefficient != 0:
                 terms[la + lb] = coefficient
     return terms
 
@@ -64,7 +64,8 @@ def _check_u1_conservation(grouped):
         K = _LADDER_TRANSFORM.T @ np.asarray(matrix, dtype=complex) @ _LADDER_TRANSFORM
         off = [K[a, b] for a in range(3) for b in range(3)
                if (a, b) not in {(0, 1), (1, 0), (2, 2)}]
-        if max((abs(v) for v in off), default=0.0) > 1e-10:
+        scale = max(float(np.linalg.norm(K)), np.finfo(float).tiny)
+        if float(np.linalg.norm(off)) / scale > 1e-10:
             raise ValueError(
                 "sz_total sector requested but bond %s does not conserve total Sz "
                 "(requires Jxx==Jyy, Jxy==-Jyx and zero xz/yz components); "
@@ -226,6 +227,10 @@ def _lowest_eigenpairs(hamiltonian, count, tolerance, maxiter, seed):
 
 
 def _sector_result(system, spin, sz_total, momentum, count, request):
+    from quantum.eigenstate_analysis import (analysis_options, analysis_workspace, analyze_eigenstates,
+                                            analysis_output_workspace, EXACT_CHECK_LIMIT)
+    from quantum.eigenstate_operators import spin_state_operators
+    options = analysis_options(request, retained=False)
     tolerance = float(request.get("tolerance", 1e-10))
     maxiter = int(request.get("maxiter", 1000))
     seed = int(request.get("seed", 0))
@@ -234,21 +239,59 @@ def _sector_result(system, spin, sz_total, momentum, count, request):
         system, spin, sz_total, momentum, max_memory_mb,
         chunk_size=int(request.get("assembly_chunk_size", 100000)))
     dimension = sector["dimension"]
+    if dimension <= _DENSE_SECTOR_LIMIT:
+        estimated += 6 * 16 * dimension ** 2
+    else:
+        estimated += 16 * dimension * 4 * min(count, dimension)
+    if options is not None:
+        # Operators work in the enumerated Sz basis; never expand to d**N.
+        estimated += analysis_workspace(dimension, min(count, dimension))
+        columns = dimension if dimension <= EXACT_CHECK_LIMIT else min(count, dimension)
+        estimated += 16 * len(states) * (4 * columns + 2 * system.site_count + 20)
+        kinds = request.get("observables") or []
+        q_count = len(request.get("q_points") or system.cells)
+        estimated += analysis_output_workspace(min(count, dimension), 5, system.site_count,
+                                               int(round(2 * spin + 1)), kinds, q_count)
+        if "entanglement" in kinds:
+            # The existing Schmidt routine allocates a dense tensor even when
+            # the eigenvectors themselves live in a tiny symmetry sector.
+            d = int(round(2 * spin + 1))
+            if system.site_count * np.log(d) > np.log(max_memory_mb * 1024 ** 2 / 96):
+                raise ValueError("ED eigenstate entanglement workspace exceeds max_memory_mb")
+            estimated += 96 * d ** system.site_count
+    if estimated > max_memory_mb * 1024 ** 2:
+        raise ValueError("ED eigenstate analysis/eigenvector workspace exceeds max_memory_mb")
     values, vectors, method, products = _lowest_eigenpairs(
         hamiltonian, min(count, dimension), tolerance, maxiter, seed)
+    analysis = None
+    # Complex Arnoldi can return nonorthogonal vectors at degeneracy.
+    if method != "dense-lapack" and len(values):
+        basis, singular, _ = np.linalg.svd(vectors, full_matrices=False)
+        basis = basis[:, :np.count_nonzero(singular > singular[0] * 1e-12)]
+        projected = basis.conj().T @ (hamiltonian @ basis)
+        values, rotation = np.linalg.eigh((projected + projected.conj().T) / 2)
+        vectors = basis @ rotation
+        products += basis.shape[1]
+    if options is not None:
+        operators = spin_state_operators({"states": states, "codes": codes, "sector": sector},
+                                         system, spin, options)
+        vectors, analysis = analyze_eigenstates(hamiltonian, values, vectors, operators, options,
+            scope="full_cluster" if sz_total is None and momentum is None else "selected_invariant_sector",
+            complete_ordered_spectrum=(method == "dense-lapack" or len(values) == dimension))
     residuals = [float(np.linalg.norm(hamiltonian @ vectors[:, k] - values[k] * vectors[:, k]))
                  for k in range(vectors.shape[1])]
     residual_limit = max(1e-8, 10 * tolerance * max(1.0, float(np.max(np.abs(values)))
                                                     if len(values) else 1.0))
-    converged = (len(values) == min(count, dimension) and
-                 all(value <= residual_limit for value in residuals))
     orthogonality = float(np.linalg.norm(
         vectors.conj().T @ vectors - np.eye(vectors.shape[1]))) if vectors.shape[1] else 0.0
+    converged = (len(values) == min(count, dimension) and
+                 all(value <= residual_limit for value in residuals) and orthogonality <= 1e-7)
     return {"hamiltonian": hamiltonian, "states": states, "codes": codes, "sector": sector,
             "eigenvalues": values, "eigenvectors": vectors, "residuals": residuals,
             "converged": converged, "method": method,
             "matrix_vector_products": products, "orthogonality": orthogonality,
             "group_order": group_order, "estimated_bytes": estimated,
+            "eigenstate_analysis": analysis,
             "sz_basis_dimension": len(states)}
 
 
@@ -269,36 +312,88 @@ def _public_sector_block(result, sz_total, momentum, site_count, local_dim):
             "incompatible_orbits_dropped": sector["orbits_total"] - sector["dimension"]}
 
 
+def _attach_eigenstate_properties(outcome, system, spin, request):
+    from quantum.ed_observables import compute_observables
+    analysis = outcome["eigenstate_analysis"]
+    if analysis is None:
+        return
+    kinds = [kind for kind in (request.get("observables") or []) if kind not in {"gaps", "level_statistics"}]
+    for index, record in enumerate(analysis["states"]):
+        state_result = {**outcome, "eigenvalues": outcome["eigenvalues"][index:index + 1],
+                        "eigenvectors": outcome["eigenvectors"][:, index:index + 1],
+                        "residuals": outcome["residuals"][index:index + 1]}
+        props = compute_observables(state_result, system, spin, {**request, "observables": kinds})["static"]
+        if "entanglement" in props:
+            props["entanglement"]["definition"] = "bipartite von Neumann entropy of eigenvector at state index " + str(index)
+        record["properties"] = props
+
+
 def solve_quantum_low_energy(system, request):
     """Finite-cluster ED with optional Sz/momentum sectors and observables."""
     from quantum.ed_observables import compute_observables
     spin = float(request["spin"])
     d, _m, _up, _down = spin_digit_data(spin)
     count = int(request.get("eigenvalues", 2))
+    from quantum.eigenstate_analysis import analysis_options, analysis_output_workspace
+    options = analysis_options(request, retained=False)
+    comparison_specs = request.get("compare_sectors", []) or []
+    comparison_reserve = 0
+    total_memory = float(request.get("max_memory_mb", 512)) * 1024 ** 2
+    primary_request = request
+    if options is not None and comparison_specs:
+        comparison_reserve = len(comparison_specs) * analysis_output_workspace(
+            max(1, count), 5, system.site_count, d, request.get("observables") or [],
+            len(request.get("q_points") or system.cells))
+        if comparison_reserve >= total_memory:
+            raise ValueError("ED comparison eigenstate output workspace exceeds max_memory_mb")
+        primary_request = {**request, "max_memory_mb": (total_memory - comparison_reserve) / 1024 ** 2}
     sz_total = request.get("sz_total")
     momentum = request.get("momentum")
     if momentum is not None:
         momentum = [int(round(float(v))) for v in momentum]
         if len(momentum) != 3:
             raise ValueError("momentum must be three integers n_i with k = 2*pi*n_i/L_i")
-    primary = _sector_result(system, spin, sz_total, momentum, count, request)
+    primary = _sector_result(system, spin, sz_total, momentum, count, primary_request)
+    _attach_eigenstate_properties(primary, system, spin, request)
     values = primary["eigenvalues"]
     converged = primary["converged"]
     sector_block = _public_sector_block(primary, sz_total, momentum,
                                         system.site_count, d)
     compare = []
-    for extra in request.get("compare_sectors", []) or []:
+    comparison_request = request
+    persistent = 0
+    estimated_peak = primary["estimated_bytes"] + comparison_reserve
+    if options is not None and comparison_specs:
+        h = primary["hamiltonian"]
+        arrays = [primary[key] for key in ("states", "codes", "eigenvalues", "eigenvectors")]
+        arrays += [value for value in primary["sector"].values() if isinstance(value, np.ndarray)]
+        arrays += [h.data, h.indices, h.indptr]
+        # Count aliases conservatively. The primary basis and vectors stay alive
+        # throughout comparisons, as do all previously produced report objects.
+        persistent = 8192 + sum(array.nbytes for array in arrays)
+        persistent += analysis_output_workspace(len(primary["eigenvalues"]), 5, system.site_count,
+            d, request.get("observables") or [], len(request.get("q_points") or system.cells))
+        remaining = total_memory - comparison_reserve - persistent
+        if remaining <= 0:
+            raise ValueError("ED comparison eigenstate workspace exceeds max_memory_mb")
+        comparison_request = {**request, "max_memory_mb": remaining / 1024 ** 2}
+    for extra in comparison_specs:
         extra_sz = extra.get("sz_total")
         extra_k = extra.get("momentum")
         if extra_k is not None:
             extra_k = [int(round(float(v))) for v in extra_k]
-        outcome = _sector_result(system, spin, extra_sz, extra_k, count, request)
+        outcome = _sector_result(system, spin, extra_sz, extra_k, count, comparison_request)
+        estimated_peak = max(estimated_peak, outcome["estimated_bytes"] + persistent + comparison_reserve)
+        _attach_eigenstate_properties(outcome, system, spin,
+                                     {**request, "sz_total": extra_sz, "momentum": extra_k})
         converged = converged and outcome["converged"]
         compare.append({"sector": _public_sector_block(outcome, extra_sz, extra_k,
                                                        system.site_count, d),
                         "eigenvalues": [float(v) for v in outcome["eigenvalues"]],
                         "residual_norms": outcome["residuals"],
+                        "eigenstate_analysis": outcome["eigenstate_analysis"],
                         "converged": bool(outcome["converged"])})
+        del outcome  # Do not keep a previous comparison's Hilbert arrays alive.
     observables = None
     requested = request.get("observables") or []
     compare_results = None
@@ -307,6 +402,7 @@ def solve_quantum_low_energy(system, request):
             primary, system, spin, request,
             compare_sectors=request.get("compare_sectors") or [],
             compare_results=compare)
+    analysis = primary["eigenstate_analysis"]
     return {
         "status": "ok" if converged else "inconclusive",
         "method": "sparse-sector-" + primary["method"],
@@ -322,11 +418,12 @@ def solve_quantum_low_energy(system, request):
         "eigenvector_orthogonality_error": primary["orthogonality"],
         "compare_sectors": compare,
         "observables": observables,
+        "eigenstate_analysis": analysis,
         # Legacy flag: no dense matrix over the full Hilbert space is ever
         # allocated; small sector matrices are flagged by the method string.
         "dense_hamiltonian_allocated": False,
         "sector_dense_diagonalized": bool(primary["method"] == "dense-lapack"),
-        "estimated_workspace_bytes": primary["estimated_bytes"],
+        "estimated_workspace_bytes": int(estimated_peak),
         "boundary": "periodic", "seed": int(request.get("seed", 0)),
         "limitations": [
             "Exact eigenpairs of the finite periodic cluster in the reported symmetry "

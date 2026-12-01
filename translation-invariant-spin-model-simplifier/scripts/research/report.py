@@ -12,12 +12,12 @@ def _summary(calculation):
               "stationarity_max_norm", "stationarity", "finite_cell_bound_gap",
               "infinite_lattice_certified", "ground_state_evidence", "convergence", "stability",
               "eigenvalues", "residual_norms", "hilbert_dimension", "sampling", "cutoff_comparison",
-              "sector")
+              "sector", "eigenstate_analysis")
     result = {key: calculation[key] for key in fields if key in calculation}
     if "compare_sectors" in calculation:
         result["compare_sectors"] = [
             {"sector": entry["sector"], "eigenvalues": entry["eigenvalues"],
-             "converged": entry["converged"]}
+             "converged": entry["converged"], "eigenstate_analysis": entry.get("eigenstate_analysis")}
             for entry in calculation["compare_sectors"]]
     observables = calculation.get("observables")
     if observables:
