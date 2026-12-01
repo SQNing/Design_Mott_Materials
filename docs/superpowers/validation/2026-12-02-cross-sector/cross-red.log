@@ -1,0 +1,176 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+________ test_triplet_variance_retains_action_outside_charge_and_irrep _________
+
+    def test_triplet_variance_retains_action_outside_charge_and_irrep():
+        from quantum.product_sectors import solve_product_ed
+>       result=solve_product_ed(canonical(spin_pair_model()),triplet_request())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/quantum/tests/test_cross_sector_properties.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/product_sectors.py:298: in solve_product_ed
+    prepared=prepare_product_ed(model,request,operators=operators)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = {'lattice_structure': {'basis_sites': [{'position': [0.0, 0.0, 0.0], 'site_ref': 'site:0'}], 'bond_orbits': [{'directe..., [[...], [...]]], ...}], 'schema_version': 'local-observables/v1'}, 'schema_version': 'canonical-hamiltonian/v1', ...}
+request = {'charge_sectors': [{'local_values': [0, 1], 'name': 'N', 'total': 1}], 'eigenstate_analysis': {'charges': [{'componen...'all', 'observables': ['entanglement', 'physical_observables', 'physical_correlations', 'local_density_matrices'], ...}
+
+    def prepare_product_ed(model,request,*,operators=None):
+        from quantum.retained_ed import _SETTINGS
+        unknown=set(request)-_SETTINGS-{"charge_sectors","symmetry_sector"}
+        if unknown:
+            raise ValueError("unsupported product-sector ED settings: "+",".join(sorted(unknown)))
+        if any(request.get(key) is not None for key in ("spin","spin_length","sz_total","momentum")) or request.get("compare_sectors"):
+            raise ValueError("retained product sectors require explicit charges/generators; spin is not inferred")
+        if request.get("backend","python") not in {"python","auto"} or request.get("quantum_method",request.get("method","ed")) not in {"ed","exact_diagonalization","lanczos","arnoldi"}:
+            raise ValueError("product-sector ED requires a Python ED method")
+        if request.get("boundary","periodic")!="periodic":
+            raise ValueError("product-sector ED currently compiles periodic finite cells")
+        if request.get("dynamics"):
+            raise ValueError("dynamics between charge sectors requires explicit target-sector operators")
+        kinds=request.get("observables") or []
+        if not isinstance(kinds,list) or set(kinds)-{"gaps","local_density_matrices"}:
+>           raise ValueError("product-sector observables currently include gaps and local_density_matrices")
+E           ValueError: product-sector observables currently include gaps and local_density_matrices
+
+scripts/quantum/product_sectors.py:219: ValueError
+____ test_large_empty_charge_basis_keeps_full_variance_without_full_hilbert ____
+
+    def test_large_empty_charge_basis_keeps_full_variance_without_full_hilbert():
+        from quantum.product_sectors import solve_product_ed
+>       result=solve_product_ed(canonical(charge_model(np.eye(2))),{
+            'supercell_shape':[80,1,1],'eigenvalues':1,'max_memory_mb':32,
+            'charge_sectors':[{'name':'N','local_values':[0,1],'total':0}],
+            'eigenstate_analysis':{'charges':[{'name':'Mx','observable_id':'spin','component':'x'}]}})
+
+scripts/quantum/tests/test_cross_sector_properties.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/product_sectors.py:298: in solve_product_ed
+    prepared=prepare_product_ed(model,request,operators=operators)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = {'lattice_structure': {'basis_sites': [{'position': [0.0, 0.0, 0.0], 'site_ref': 'site:0'}], 'bond_orbits': [], 'highe..., [[...], [...]]], ...}], 'schema_version': 'local-observables/v1'}, 'schema_version': 'canonical-hamiltonian/v1', ...}
+request = {'charge_sectors': [{'local_values': [0, 1], 'name': 'N', 'total': 0}], 'eigenstate_analysis': {'charges': [{'component': 'x', 'name': 'Mx', 'observable_id': 'spin'}]}, 'eigenvalues': 1, 'max_memory_mb': 32, ...}
+
+    def prepare_product_ed(model,request,*,operators=None):
+        from quantum.retained_ed import _SETTINGS
+        unknown=set(request)-_SETTINGS-{"charge_sectors","symmetry_sector"}
+        if unknown:
+            raise ValueError("unsupported product-sector ED settings: "+",".join(sorted(unknown)))
+        if any(request.get(key) is not None for key in ("spin","spin_length","sz_total","momentum")) or request.get("compare_sectors"):
+            raise ValueError("retained product sectors require explicit charges/generators; spin is not inferred")
+        if request.get("backend","python") not in {"python","auto"} or request.get("quantum_method",request.get("method","ed")) not in {"ed","exact_diagonalization","lanczos","arnoldi"}:
+            raise ValueError("product-sector ED requires a Python ED method")
+        if request.get("boundary","periodic")!="periodic":
+            raise ValueError("product-sector ED currently compiles periodic finite cells")
+        if request.get("dynamics"):
+            raise ValueError("dynamics between charge sectors requires explicit target-sector operators")
+        kinds=request.get("observables") or []
+        if not isinstance(kinds,list) or set(kinds)-{"gaps","local_density_matrices"}:
+            raise ValueError("product-sector observables currently include gaps and local_density_matrices")
+        options=analysis_options(request,retained=True)
+        if options and (options["charges"] or options["permutations"]):
+>           raise ValueError("product-sector analysis reports its certified sector charges/irreps; additional operator analysis requires the full-space ED route")
+E           ValueError: product-sector analysis reports its certified sector charges/irreps; additional operator analysis requires the full-space ED route
+
+scripts/quantum/product_sectors.py:222: ValueError
+_________ test_cross_charge_transition_matches_exact_triplet_sum_rule __________
+
+    def test_cross_charge_transition_matches_exact_triplet_sum_rule():
+        from quantum.product_sectors import solve_product_ed
+>       result=solve_product_ed(canonical(spin_pair_model()),{**triplet_request(),'eigenstate_transitions':transitions()})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/quantum/tests/test_cross_sector_properties.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/product_sectors.py:298: in solve_product_ed
+    prepared=prepare_product_ed(model,request,operators=operators)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = {'lattice_structure': {'basis_sites': [{'position': [0.0, 0.0, 0.0], 'site_ref': 'site:0'}], 'bond_orbits': [{'directe..., [[...], [...]]], ...}], 'schema_version': 'local-observables/v1'}, 'schema_version': 'canonical-hamiltonian/v1', ...}
+request = {'charge_sectors': [{'local_values': [0, 1], 'name': 'N', 'total': 1}], 'eigenstate_analysis': {'charges': [{'componen...'local_values': [...], 'name': 'N', 'total': 2}], 'eigenvalues': 'all', 'name': 'target'}]}, 'eigenvalues': 'all', ...}
+
+    def prepare_product_ed(model,request,*,operators=None):
+        from quantum.retained_ed import _SETTINGS
+        unknown=set(request)-_SETTINGS-{"charge_sectors","symmetry_sector"}
+        if unknown:
+>           raise ValueError("unsupported product-sector ED settings: "+",".join(sorted(unknown)))
+E           ValueError: unsupported product-sector ED settings: eigenstate_transitions
+
+scripts/quantum/product_sectors.py:208: ValueError
+______________ test_wrong_target_retains_missing_spectral_weight _______________
+
+    def test_wrong_target_retains_missing_spectral_weight():
+        from quantum.product_sectors import solve_product_ed
+>       result=solve_product_ed(canonical(spin_pair_model()),{**triplet_request(),'eigenstate_transitions':transitions(0)})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/quantum/tests/test_cross_sector_properties.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/product_sectors.py:298: in solve_product_ed
+    prepared=prepare_product_ed(model,request,operators=operators)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = {'lattice_structure': {'basis_sites': [{'position': [0.0, 0.0, 0.0], 'site_ref': 'site:0'}], 'bond_orbits': [{'directe..., [[...], [...]]], ...}], 'schema_version': 'local-observables/v1'}, 'schema_version': 'canonical-hamiltonian/v1', ...}
+request = {'charge_sectors': [{'local_values': [0, 1], 'name': 'N', 'total': 1}], 'eigenstate_analysis': {'charges': [{'componen...'local_values': [...], 'name': 'N', 'total': 0}], 'eigenvalues': 'all', 'name': 'target'}]}, 'eigenvalues': 'all', ...}
+
+    def prepare_product_ed(model,request,*,operators=None):
+        from quantum.retained_ed import _SETTINGS
+        unknown=set(request)-_SETTINGS-{"charge_sectors","symmetry_sector"}
+        if unknown:
+>           raise ValueError("unsupported product-sector ED settings: "+",".join(sorted(unknown)))
+E           ValueError: unsupported product-sector ED settings: eigenstate_transitions
+
+scripts/quantum/product_sectors.py:208: ValueError
+___ test_reachable_sparse_action_keeps_complex_interference_and_large_codes ____
+
+    def test_reachable_sparse_action_keeps_complex_interference_and_large_codes():
+>       from quantum.sector_properties import reachable_action
+E       ModuleNotFoundError: No module named 'quantum.sector_properties'
+
+scripts/quantum/tests/test_cross_sector_properties.py:81: ModuleNotFoundError
+__________ test_public_cross_sector_properties_and_transition_report ___________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-69/test_public_cross_sector_prope0')
+
+    def test_public_cross_sector_properties_and_transition_report(tmp_path):
+        result,_=run_ed(tmp_path,spin_pair_model(),**triplet_request(),eigenstate_transitions=transitions())
+>       assert result['scientific_status']=='usable_within_scope',result
+E       AssertionError: {'blocker': 'unsupported product-sector ED settings: eigenstate_transitions', 'diagnostics': [], 'execution_status': 'not_started', 'finished_at': 1796151315.396075, ...}
+E       assert 'unsupported' == 'usable_within_scope'
+E         
+E         - usable_within_scope
+E         + unsupported
+
+scripts/quantum/tests/test_cross_sector_properties.py:92: AssertionError
+__________________ test_transition_and_schmidt_memory_guards ___________________
+
+    def test_transition_and_schmidt_memory_guards():
+>       from quantum.sector_properties import reachable_action,selected_entanglement
+E       ModuleNotFoundError: No module named 'quantum.sector_properties'
+
+scripts/quantum/tests/test_cross_sector_properties.py:97: ModuleNotFoundError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_cross_sector_properties.py::test_triplet_variance_retains_action_outside_charge_and_irrep
+scripts/quantum/tests/test_cross_sector_properties.py::test_large_empty_charge_basis_keeps_full_variance_without_full_hilbert
+scripts/quantum/tests/test_cross_sector_properties.py::test_cross_charge_transition_matches_exact_triplet_sum_rule
+scripts/quantum/tests/test_cross_sector_properties.py::test_wrong_target_retains_missing_spectral_weight
+scripts/quantum/tests/test_cross_sector_properties.py::test_public_cross_sector_properties_and_transition_report
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_cross_sector_properties.py::test_triplet_variance_retains_action_outside_charge_and_irrep
+FAILED scripts/quantum/tests/test_cross_sector_properties.py::test_large_empty_charge_basis_keeps_full_variance_without_full_hilbert
+FAILED scripts/quantum/tests/test_cross_sector_properties.py::test_cross_charge_transition_matches_exact_triplet_sum_rule
+FAILED scripts/quantum/tests/test_cross_sector_properties.py::test_wrong_target_retains_missing_spectral_weight
+FAILED scripts/quantum/tests/test_cross_sector_properties.py::test_reachable_sparse_action_keeps_complex_interference_and_large_codes
+FAILED scripts/quantum/tests/test_cross_sector_properties.py::test_public_cross_sector_properties_and_transition_report
+FAILED scripts/quantum/tests/test_cross_sector_properties.py::test_transition_and_schmidt_memory_guards
+7 failed, 5 warnings in 0.56s

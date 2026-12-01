@@ -17,7 +17,8 @@ def _local_action(d, n, terms, vector):
     return result.reshape(vector.shape)
 
 
-def retained_state_operators(model, cluster, options):
+def retained_state_operators(model, cluster, options, *, local_action_factory=None,
+                             permutation_action_factory=None):
     from common.physical_observables import validate_physical_observables
     d, n, shape, basis_count = (cluster.local_dimension, cluster.site_count,
                                cluster.shape, cluster.basis_count)
@@ -52,12 +53,13 @@ def retained_state_operators(model, cluster, options):
         conservation = {"status": "conserved" if error <= options["tolerance"] else "not_conserved",
                         "scope": "full_cluster", "method": "canonical-support-full-charge-commutator",
                         "relative_hilbert_schmidt_commutator": error, "tolerance": options["tolerance"]}
-        result.append(StateOperator(charge["name"], "hermitian",
-            lambda vector, terms=terms: _local_action(d, n, terms, vector), bound, conservation,
+        apply,outside=(local_action_factory(terms) if local_action_factory else
+            (lambda vector,terms=terms:_local_action(d,n,terms,vector),None))
+        result.append(StateOperator(charge["name"], "hermitian", apply, bound, conservation,
             {"definition": "sum over all cluster sites of the supplied local component",
              "observable_id": charge["observable_id"], "component": charge["component"],
              "units": records[0]["units"], "coordinate_frame": records[0]["coordinate_frame"]},
-            sum(offsets[site % basis_count] for site in range(n))))
+            sum(offsets[site % basis_count] for site in range(n)),outside_norm=outside))
     permutations = []
     for axis, length in enumerate(shape):
         if length > 1:
@@ -76,10 +78,13 @@ def retained_state_operators(model, cluster, options):
             extra = () if vector.ndim == 1 else (vector.shape[1],)
             tensor = vector.reshape((d,) * n + extra)
             return tensor.transpose(inverse + tuple(range(n, tensor.ndim))).reshape(vector.shape)
+        outside=None
+        if permutation_action_factory:
+            apply,outside=permutation_action_factory(sites)
         result.append(StateOperator(entry["name"], "unitary", apply, 1.,
             permutation_conservation(diagnostic_terms, sites, d, options["tolerance"], canonical=True),
             {"definition": "tensor factor i moves to sites[i]; no internal rotation or phase",
-             "sites": sites, **{key: entry[key] for key in ("period", "axis") if key in entry}}))
+             "sites": sites, **{key: entry[key] for key in ("period", "axis") if key in entry}},outside_norm=outside))
     return result
 
 

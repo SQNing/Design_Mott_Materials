@@ -14,7 +14,7 @@ def _summary(calculation):
               "eigenvalues", "residual_norms", "hilbert_dimension", "sampling", "cutoff_comparison",
               "sector", "eigenstate_analysis", "spectrum_complete", "spectrum_scope",
               "eigenvectors_computed", "dense_hamiltonian_allocated",
-              "blocks", "symmetry_group", "state_labels", "ground_state_properties")
+              "blocks", "symmetry_group", "state_labels", "ground_state_properties", "eigenstate_transitions")
     result = {key: calculation[key] for key in fields if key in calculation}
     if "compare_sectors" in calculation:
         result["compare_sectors"] = [

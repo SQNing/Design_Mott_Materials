@@ -155,7 +155,7 @@ def analyze_eigenstates(hamiltonian, values, vectors, operators, options, *,
     dimension, count = vectors.shape
     vectors = np.asarray(vectors, dtype=complex).copy()
     for operator in operators:
-        if operator.conservation["status"] != "conserved" and dimension <= EXACT_CHECK_LIMIT:
+        if operator.conservation["status"] == "not_verified" and dimension <= EXACT_CHECK_LIMIT:
             operator.conservation = exact_conservation(hamiltonian, operator, tolerance, scope)
     energies = _groups(values, options["degeneracy_tolerance"])
     subgroups = [list(group) for group in energies]

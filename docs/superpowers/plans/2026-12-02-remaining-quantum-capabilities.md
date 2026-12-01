@@ -21,7 +21,7 @@ QuSpin to 1.07e-14 / 4.80e-14. Independent review ready after amplitude-level
 leakage, weak group phases and unresolved group-table fixes. Evidence:
 docs/superpowers/validation/2026-12-02-mixed-symmetry/.
 
-## E2: cross-sector eigenstate properties (active)
+## E2: cross-sector eigenstate properties (complete)
 
 Apply physical operators into their full reachable product-state support,
 including states outside the initial charge/irrep. Report expectations,
@@ -32,7 +32,12 @@ must cover reachable support and output, not expand blindly to d**N.
 Benchmark AKLT/Heisenberg selection rules, spin sum rules, correlations and
 spectral weights against independent full-space ED/QuSpin.
 
-## E3: finite-temperature MPS (pending)
+Accepted on studio2: 130 related tests plus 3 live DMRG/VMC regressions;
+Heisenberg/AKLT N=4/6 transition bins agree with QuSpin to 2.03e-14 in
+energy and 6.33e-15 in weight. Independent review ready after six boundary
+corrections. Evidence: docs/superpowers/validation/2026-12-02-cross-sector/.
+
+## E3: finite-temperature MPS (active)
 
 Implement a generic purification backend with ITensorMPS/ITensors, preserving
 complete onsite/pair matrices, local basis and physical observables. Imaginary

@@ -1,0 +1,10 @@
+...                                                                      [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_physical_observables.py::test_real_metropolis_physical_moment_reports_estimator_uncertainty
+scripts/quantum/tests/test_physical_observables.py::test_real_backend_physical_measurements_match_independent_dense_state[dmrg]
+scripts/quantum/tests/test_physical_observables.py::test_real_backend_physical_measurements_match_independent_dense_state[vmc]
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3 passed, 16 deselected, 3 warnings in 90.78s (0:01:30)

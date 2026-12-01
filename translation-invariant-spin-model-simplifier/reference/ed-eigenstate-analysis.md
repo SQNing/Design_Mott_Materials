@@ -122,10 +122,41 @@ retained-local 模型可在基底枚举前固定一个或多个显式整数守�
 求解块。计数、基底、群投影和对角化均受 `max_memory_mb` 预检约束。非阿贝尔行
 分解当前有密集工作区，其成本也会报告并检查。
 
-此分块路径的逐态分析报告已验证的 sector 荷/irrep 和局域密度矩阵。任意附加物理
-算符、跨扇区动力学及该路径的纠缠尚需显式的跨扇区算符作用；接口会明确拒绝，
-不会把投影后的算符当成原算符。未请求分块的原有完整 retained-local ED 路径仍支持
-前述物理观测量与动力学。
+此分块路径支持已验证的 sector 荷/irrep、附加物理 charge、局域密度矩阵、物理
+关联和纠缠。算符作用保留源 charge/irrep 外的振幅，因此零期望不等于零方差。
+例如两自旋的磁化为零三重态，总 Sx 的期望为零而方差为 1。
+只在同一个 irrep 行的能量简并空间内解析附加标签；不能为非对易算符强行指定
+同时确定的量子数。普通自旋的通用分块路线也分析总自旋平方与总 Sz。
+
+`eigenstate_transitions` 可以计算显式算符连接到其他 charge/irrep 的矩阵元：
+
+```json
+{
+  "eigenstate_transitions": {
+    "source_states": [0],
+    "operators": [{"name": "raise_site_0", "terms": [
+      {"sites": [0], "matrix": [[0, 0], [1, 0]]}
+    ]}],
+    "targets": [{"name": "Nplus1",
+      "charge_sectors": [{"name": "N", "local_values": [0, 1], "total": 2}],
+      "eigenvalues": "all"
+    }]
+  }
+}
+```
+
+这里的两能级矩阵只是输入基中的一个例子，程序不会由维数推断它是物理自旋。
+每个算符可包含多个任意有序局域矩阵项，允许非 Hermitian 和复数矩阵。目标项可
+另含 `symmetry_sector`，不继承源 sector。输出矩阵的轴为“目标本征态、源本征态”，
+包含复矩阵元、绝对平方、能量差、总强度、已解析强度和未解析强度。未解析强度
+来自实际投影残差，包含其他 sector 与未求出的目标本征态，不会被默认置零。
+`relative_unresolved_norm` 按完整算符作用范数归一化，完整性判断不依赖算符单位。
+各目标单独报告；重叠目标不能直接相加强度。矩阵元依赖态的相位和简并空间换基，
+完整简并能级内求和的强度才不依赖这类选择。
+
+这个接口给出离散 Lehmann 跃迁，不自动对跨 sector 谱线作展宽或时间演化。
+原有完整空间的 `dynamics` 接口仍保留。资源预检覆盖可达支持、目标本征向量和
+输出大小；不会为了性质分析盲目展开整个 d**N 空间。
 
 普通自旋模型可在 `sz_total`、`momentum` 之上继续指定一维生成元特征标，例如六位点链：
 
@@ -164,6 +195,9 @@ spin 的完整局域自旋矩阵，并求所有非阿贝尔 irrep 行；可同�
 - `operators[name].conservation` 保存对易/完整局域项变换检查及其作用空间。
   `conserved` 表示在报告容差内验证通过；`not_conserved` 来自完整矩阵或完整局域支持检查失败；
   `not_verified` 表示现有充分条件不足，不能当成已证明不守恒。
+- product-sector 路线的顶层 `operators` 保留完整簇证书；每个
+  `blocks[i].operator_diagnostics` 另存该块检查，各态以 `block` 关联。
+  某一块内守恒不等于完整空间守恒，不同块的结论不会相互覆盖。
 - 只有守恒、取值确定且状态残差/正交性合格时，`good_quantum_number` 才为 true，
   `value` 才会给出标签。否则保留期望和涨落，标签为 null。
 - 平移采用主动正向原胞平移，本征值为 `exp(+2*pi*i*n/L)`；`momentum_index=n`，

@@ -384,7 +384,7 @@ def solve_quantum_low_energy(system, request):
     """Finite-cluster ED with optional Sz/momentum sectors and observables."""
     extra=request.get("symmetry_sector")
     from quantum.mixed_symmetry import requires_general_action
-    if request.get("charge_sectors") is not None or requires_general_action(extra) or (isinstance(extra,dict) and extra.get("characters") is None):
+    if request.get("charge_sectors") is not None or request.get('eigenstate_transitions') is not None or requires_general_action(extra) or (isinstance(extra,dict) and extra.get("characters") is None):
         from quantum.product_sectors import solve_spin_irrep_ed
         return solve_spin_irrep_ed(system,request)
     from quantum.ed_observables import compute_observables

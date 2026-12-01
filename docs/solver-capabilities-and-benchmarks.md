@@ -103,6 +103,7 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 | 六站点 Hubbard，固定 N 的 924 个态 | QuSpin 全谱 | 42 个 Sz/irrep 行块，最大块 66；全谱最大误差 1.09e-13 eV |
 | 24 自旋，Sz/k/反射/翻转块，维数 28,968 | QuSpin 同 sector 低能谱 | 最大能量误差 5.33e-15 |
 | 六个三能级站点，荷 N=6，141 个态 | QuSpin 完整荷 sector 谱 | 全部非阿贝尔行块合并谱最大误差 3.74e-14 |
+| Heisenberg / AKLT N=4/6，跨磁化 sector 跃迁 | QuSpin 全空间 Lehmann 权重 | 跃迁能量差最大误差 2.03e-14；简并能级求和强度误差 6.33e-15；纠缠熵误差 8.89e-16 bit |
 | 周期 2x2x2 AF Heisenberg，DMRG | QuSpin ED | 总能量差 1.07e-14 |
 | 四站点易轴铁磁，DMRG 完整空间 | QuSpin ED | 总能量差 1.11e-16 |
 | 同一铁磁模型，NetKet RBM `full_sum` | QuSpin ED | 总能量残差 7.89e-5；保留变分误差，不称精确 |
@@ -146,6 +147,10 @@ pytest 验收使用 Python 3.14.6；NetKet 测试使用其独立 Python 3.11 环
 `--with-sse --output ...`。令 `PYTHONPATH` 指向 skill 的 `scripts`，使用含 QuSpin
 的 benchmark 环境；DMRG/NetKet 的独立解释器按环境文档设置。先前的远端源码和
 环境绝对路径见各验收记录，不需要在本机执行数值计算。
+
+跨 sector 性质接口与完整证据见
+[本征态分析使用说明](../translation-invariant-spin-model-simplifier/reference/ed-eigenstate-analysis.md)及
+[2026-12-02 验证记录](superpowers/validation/2026-12-02-cross-sector/README.md)。
 
 ## 已知的独立旧问题
 

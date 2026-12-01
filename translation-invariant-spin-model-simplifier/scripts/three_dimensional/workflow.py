@@ -35,6 +35,8 @@ def _gated_result(gate,task,calculation):
 
 def _run_workflow(model, request):
     """Validate the full Hamiltonian before selecting a compatible calculation."""
+    if request.get('eigenstate_transitions') is not None and request.get('task')!='quantum_low_energy':
+        raise ValueError('eigenstate_transitions requires quantum_low_energy ED')
     if request.get("task") == "dipolar_ewald":
         if "terms" in model or "schema_version" in model:
             raise ValueError("dipolar_ewald takes explicit geometry and moments, not a truncated canonical Hamiltonian")

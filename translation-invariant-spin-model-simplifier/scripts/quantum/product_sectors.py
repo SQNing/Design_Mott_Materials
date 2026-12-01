@@ -14,7 +14,7 @@ from quantum.retained_operators import compile_retained_operators,integer,positi
 from quantum.finite_groups import check_memory,monomial_blocks
 from quantum.discrete_sectors import parse_generators,certify_generators,product_action
 from quantum.eigenstate_analysis import (canonical_local_supports,normalized_support_norm,
-                                        analysis_options)
+                                        analysis_options,analyze_eigenstates,physical_output_workspace)
 from quantum.ed_sectors import state_powers
 from quantum.ed_solver import _lowest_eigenpairs,requested_levels,dense_requested
 from research.contracts import json_safe,restore_complex
@@ -201,9 +201,9 @@ def one_site_density(states,vector,d,site):
     return sum((np.outer(v,v.conj()) for v in environments.values()),np.zeros((d,d),complex))
 
 
-def prepare_product_ed(model,request,*,operators=None):
+def prepare_product_ed(model,request,*,operators=None,spin_context=None,_return_state_data=False):
     from quantum.retained_ed import _SETTINGS
-    unknown=set(request)-_SETTINGS-{"charge_sectors","symmetry_sector"}
+    unknown=set(request)-_SETTINGS-{"charge_sectors","symmetry_sector"}-({'q_points'} if spin_context else set())
     if unknown:
         raise ValueError("unsupported product-sector ED settings: "+",".join(sorted(unknown)))
     if any(request.get(key) is not None for key in ("spin","spin_length","sz_total","momentum")) or request.get("compare_sectors"):
@@ -215,13 +215,13 @@ def prepare_product_ed(model,request,*,operators=None):
     if request.get("dynamics"):
         raise ValueError("dynamics between charge sectors requires explicit target-sector operators")
     kinds=request.get("observables") or []
-    if not isinstance(kinds,list) or set(kinds)-{"gaps","local_density_matrices"}:
-        raise ValueError("product-sector observables currently include gaps and local_density_matrices")
+    from common.physical_observables import PHYSICAL_NAMES,prepare_physical_measurement
+    if kinds is True:kinds=["gaps","local_density_matrices"]
+    if not isinstance(kinds,list) or set(kinds)-{"gaps","local_density_matrices","entanglement"}-PHYSICAL_NAMES-({'correlations','structure_factor'} if spin_context else set()):
+        raise ValueError("unsupported product-sector observable names")
     options=analysis_options(request,retained=True)
-    if options and (options["charges"] or options["permutations"]):
-        raise ValueError("product-sector analysis reports its certified sector charges/irreps; additional operator analysis requires the full-space ED route")
     only=request.get("eigenvalues_only",False)
-    if not isinstance(only,bool) or only and (options is not None or set(kinds)-{"gaps"}):
+    if not isinstance(only,bool) or only and (options is not None or set(kinds)-{"gaps"} or request.get("eigenstate_transitions") is not None):
         raise ValueError("eigenvalues_only must be boolean and cannot request state properties")
     positive(request.get("tolerance",1e-10),"tolerance")
     integer(request.get("maxiter",1000),"maxiter",1)
@@ -269,6 +269,26 @@ def prepare_product_ed(model,request,*,operators=None):
     else:
         blocks=[({},sparse.eye(len(states),format="csr",dtype=complex))]
     persistent+=sum(24*q.nnz+8*q.shape[0] for _,q in blocks)
+    from quantum.sector_properties import prepare_sector_operators,transition_options
+    analysis_operators=[];extra=0;action_rows=len(states)
+    if options:
+        fixed={r['name'] for r in records}
+        extra_names={r['name'] for r in options['charges']+options['permutations']}
+        automatic={'translation_'+axis for axis,length in zip('xyz',operators.shape) if length>1}
+        if spin_context:automatic|={'total_sz','total_spin_squared'}
+        if fixed&(extra_names|automatic) or extra_names&automatic:
+            raise ValueError('eigenstate operator, built-in and fixed charge names must be distinct')
+        analysis_operators,extra,action_rows=prepare_sector_operators(model or {},operators,states,codes,options,
+            memory-persistent/1024**2,spin_context=spin_context)
+    physical=prepare_physical_measurement(model,{**request,'observables':kinds,
+        'max_memory_mb':memory-(persistent+extra)/1024**2}) if model is not None else None
+    if model is None and set(kinds)&PHYSICAL_NAMES:
+        raise ValueError('physical operator matrices must be supplied for this route')
+    if physical:extra+=physical['estimated_workspace_bytes']
+    transitions=transition_options(request.get('eigenstate_transitions'),operators,memory-(persistent+extra)/1024**2)
+    if transitions:extra+=transitions['estimated_bytes']
+    persistent+=extra
+    retain_vectors=not only and bool(options or set(kinds)-{'gaps'} or transitions or _return_state_data)
     total_selected=sum(q.shape[1] for _,q in blocks)
     limit=request.get("max_dimension")
     if limit is not None:
@@ -282,24 +302,36 @@ def prepare_product_ed(model,request,*,operators=None):
         dim=q.shape[1]
         count=requested_levels(request.get("eigenvalues",2),dim)
         output+=count*(8192+1024*n*d*d if options or "local_density_matrices" in kinds else 256)
+        output+=count*physical_output_workspace(physical)
+        output+=count*(4096*len(analysis_operators)+4096*n+512*n*n)
+        if retain_vectors:output+=64*len(states)*count
         work=(128*dim**2 if dense_requested(dim,count) else 64*dim*max(2*count+1,20))
         work+=96*len(states)*count+128*q.nnz+64*h.nnz
+        if options:
+            from quantum.eigenstate_analysis import EXACT_CHECK_LIMIT
+            columns=max(count,dim if dim<=EXACT_CHECK_LIMIT else 1)
+            work+=128*(len(states)+action_rows)*columns
         if "local_density_matrices" in kinds:
             work+=len(states)*(256+64*n+32*d)+2048*n*d*d
         peak=max(peak,persistent+output+work)
+    if transitions:
+        peak+=64*len(states)*min(total_selected,requested_levels(request.get('eigenvalues',2),total_selected))
     check_memory(peak,memory,"product-sector eigensolver and output")
     return {"operators":operators,"states":states,"codes":codes,"hamiltonian":h,
             "blocks":blocks,"group":group,"certificates":certificates,
             "estimated_workspace_bytes":int(peak),"options":options,"observables":kinds,
-            "total_selected":total_selected}
+            "total_selected":total_selected,"analysis_operators":analysis_operators,
+            "physical_plan":physical,"transitions":transitions,"resident_bytes":persistent,'spin_context':spin_context,
+            'retain_vectors':retain_vectors}
 
 
-def solve_product_ed(model,request,*,operators=None):
-    prepared=prepare_product_ed(model,request,operators=operators)
+def solve_product_ed(model,request,*,operators=None,_return_state_data=False,spin_context=None):
+    prepared=prepare_product_ed(model,request,operators=operators,spin_context=spin_context,_return_state_data=_return_state_data)
     operators=prepared["operators"]
     h,states=prepared["hamiltonian"],prepared["states"]
     d,n=operators.local_dimension,operators.site_count
     offset=float(h.diagonal().real.mean())
+    prepared['energy_offset']=offset
     h=h-offset*sparse.eye(len(states),format="csr")
     norm=sparse.linalg.norm(h)
     records=[]
@@ -309,6 +341,9 @@ def solve_product_ed(model,request,*,operators=None):
     dense=False
     orthogonality_max=0.
     only=request.get("eigenvalues_only",False)
+    operator_diagnostics={op.name:{'kind':op.kind,'conservation':op.conservation,
+        'identity_offset':op.identity_offset,**op.metadata} for op in prepared['analysis_operators']}
+    resolution_attempts=[]
     for label,q in prepared["blocks"]:
         reduced=(q.conj().T@h@q).tocsr()
         closure=sparse.linalg.norm(h@q-q@reduced)/max(norm,np.finfo(float).tiny)
@@ -339,6 +374,13 @@ def solve_product_ed(model,request,*,operators=None):
             u=u[:,s>s[0]*1e-12]
             values,rotation=np.linalg.eigh(u.conj().T@(reduced@u))
             vectors=u@rotation
+        block_analysis=None
+        if prepared['options']:
+            from quantum.sector_properties import project_state_operators
+            vectors,block_analysis=analyze_eigenstates(reduced,values,vectors,
+                project_state_operators(prepared['analysis_operators'],q),prepared['options'],
+                scope='selected_charge_irrep_block',complete_ordered_spectrum=(method=='dense-lapack' or len(values)==q.shape[1]))
+            resolution_attempts.extend({'block':len(block_results),**event} for event in block_analysis['resolution_attempts'])
         residuals=[float(np.linalg.norm(reduced@vectors[:,j]-v*vectors[:,j])) for j,v in enumerate(values)] if not only else []
         orthogonality=float(np.linalg.norm(vectors.conj().T@vectors-np.eye(vectors.shape[1]))) if not only else 0.
         orthogonality_max=max(orthogonality_max,orthogonality)
@@ -351,13 +393,16 @@ def solve_product_ed(model,request,*,operators=None):
             "centered_eigenvalues":values.tolist(),"energy_offset":offset,
             "eigenvector_orthogonality_error":None if only else orthogonality,
             "numerical_issue":numerical_issue,
+            "operator_diagnostics":None if block_analysis is None else block_analysis['operators'],
             "residual_norms":None if only else residuals,"method":method,"matrix_vector_products":products})
         for j,v in enumerate(values):
             entry={"centered_energy":float(v),"energy":float(v+offset),"block":len(block_results)-1,
                    "irrep":json_safe(label),"quantum_numbers":{r["name"]:r["total"] for r in request.get("charge_sectors",[])},
                    "residual_norm":None if only else residuals[j]}
-            if not only and (prepared["options"] or prepared["observables"]):
+            if prepared['retain_vectors']:
                 vector=q@vectors[:,j]
+                entry['_vector']=vector
+                if block_analysis:entry['_operator_numbers']=block_analysis['states'][j]['quantum_numbers']
                 entry["norm"]=float(np.vdot(vector,vector).real)
                 if "local_density_matrices" in prepared["observables"]:
                     entry["properties"]={"local_density_matrices":{"sites":[
@@ -370,6 +415,25 @@ def solve_product_ed(model,request,*,operators=None):
     values=[r["energy"] for r in records]
     for i,record in enumerate(records):
         record["index"]=i
+    remaining=float(request.get('max_memory_mb',512))-prepared['estimated_workspace_bytes']/1024**2
+    from quantum.sector_properties import selected_entanglement,measure_selected_physical,evaluate_transitions
+    for i,record in enumerate(records):
+        if not prepared['options'] and i>0:continue
+        if 'entanglement' in prepared['observables']:
+            record.setdefault('properties',{})['entanglement']=selected_entanglement(states,record['_vector'],
+                request.get('entanglement_cut',list(range(n//2))),d,remaining)
+        if prepared['physical_plan']:
+            record['physical_observables']=measure_selected_physical(prepared['physical_plan'],states,prepared['codes'],record['_vector'],d,remaining)
+        if spin_context and set(prepared['observables'])&{'correlations','structure_factor'}:
+            from quantum.ed_observables import _correlation_matrix,_structure_factor,_site_positions,_default_q_points
+            system,spin=spin_context
+            check_memory((512*n*n+64*n*len(states)),remaining,'spin correlation properties')
+            correlation,single=_correlation_matrix(record['_vector'],states,prepared['codes'],spin)
+            properties=record.setdefault('properties',{})
+            properties['correlations']={'definition':'<S_i.S_j>','site_order':'cell-major, basis-minor','matrix':correlation.tolist(),
+                'local_moment':{'definition':'<Sz_i>','values':single.tolist()}}
+            if 'structure_factor' in prepared['observables']:
+                properties['structure_factor']=_structure_factor(correlation,_site_positions(system),request.get('q_points') or _default_q_points(system))
     scope="full_hilbert_space" if prepared["total_selected"]==d**n else "selected_sector"
     analysis=None
     if prepared["options"]:
@@ -393,14 +457,15 @@ def solve_product_ed(model,request,*,operators=None):
                 records[index]["degeneracy_group"]=gi
         analyzed=[]
         for record in records:
-            analyzed.append({**record,"energy_residual_norm":record["residual_norm"],
-                "quantum_numbers":{name:{"expectation":value,"variance":0.,"sharp":True,
+            analyzed.append({**{k:v for k,v in record.items() if not k.startswith('_')},"energy_residual_norm":record["residual_norm"],
+                "quantum_numbers":{**{name:{"expectation":value,"variance":0.,"sharp":True,
                     "good_quantum_number":bool(converged),"value":value if converged else None,
-                    "eigenstate_residual_norm":0.} for name,value in record["quantum_numbers"].items()}})
+                    "eigenstate_residual_norm":0.} for name,value in record["quantum_numbers"].items()},**record.get('_operator_numbers',{})}})
         analysis={"schema_version":"eigenstate-analysis/v1","scope":scope,"state_count":len(records),
                   "states":analyzed,"degeneracy_groups":group_records,
                   "basis":"charge product states and certified finite-group irrep rows",
-                  "certificates":prepared["certificates"]}
+                  "certificates":prepared["certificates"],"operators":operator_diagnostics,
+                  "resolution_attempts":resolution_attempts}
     observables=None
     if prepared["observables"]:
         static={"energy":{"total":values[0] if values else None,"per_site":values[0]/n if values else None}}
@@ -414,7 +479,9 @@ def solve_product_ed(model,request,*,operators=None):
             "sector":{"basis_kind":"charge+irrep"},"convergence":{"converged":bool(converged)},
             "state":"lowest returned eigenvector in the selected charge/irrep space"},
             "static":static,"dynamic":{"status":"deferred","reason":"explicit inter-sector actions required"}}
-    return {"status":"ok" if converged else "inconclusive","method":"product-charge-irrep-ed",
+    transition_result=evaluate_transitions(model,request,operators,prepared,records,remaining,
+        source_converged=converged) if prepared['transitions'] else None
+    result={"status":"ok" if converged and (transition_result is None or transition_result['status']=='ok') else "inconclusive","method":"product-charge-irrep-ed",
         "local_dimension":d,"site_count":n,"supercell_shape":list(operators.shape),"boundary":"periodic",
         "hilbert_dimension":d**n,"sector":{"basis_kind":"charge+irrep" if prepared["group"] else "charge",
             "sector_dimension":prepared["total_selected"],"charge_basis_dimension":len(states),"hilbert_dimension":d**n,
@@ -426,13 +493,21 @@ def solve_product_ed(model,request,*,operators=None):
         "eigenvectors_computed":not only,"dense_hamiltonian_allocated":bool(dense),"sector_dense_diagonalized":bool(dense),
         "blocks":block_results,"symmetry_group":json_safe(prepared["group"]),"eigenstate_analysis":analysis,
         "observables":observables,
+        "physical_observables":records[0].get('physical_observables') if records else None,
+        "eigenstate_transitions":transition_result,
         "state_labels":[{"energy":r["energy"],"quantum_numbers":r["quantum_numbers"],"irrep":r["irrep"]} for r in records],
         "ground_state_properties":records[0].get("properties") if records else None,
         "estimated_workspace_bytes":prepared["estimated_workspace_bytes"],"term_mapping":operators.term_mapping,
         "onsite_term_count":operators.onsite_term_count,"pair_term_count":operators.pair_term_count,
         "limitations":["Finite cluster only; charge and irrep labels are supplied and certified, not inferred.",
             "Returned levels are globally sorted across the selected irrep blocks; partial spectra do not complete multiplets.",
-            "General additional operators/dynamics require explicit inter-sector actions; this path reports certified sector labels and local density matrices."]}
+            "Operator variances retain action outside charge/irrep sectors; transitions cover explicitly requested target states."]}
+    if _return_state_data:
+        result['_state_data']={'states':states,'codes':prepared['codes'],
+            'vectors':np.column_stack([r['_vector'] for r in records]) if records else np.zeros((len(states),0),complex),
+            'centered_energies':[r['centered_energy'] for r in records],'energy_offset':offset,
+            'estimated_retained_bytes':64*len(states)*len(records)+512*len(states)*n+16384*len(records)+sum(4096*len(b['eigenvalues']) for b in block_results)}
+    return result
 
 
 def solve_spin_irrep_ed(system,request):
@@ -458,7 +533,7 @@ def solve_spin_irrep_ed(system,request):
             raise ValueError("sz_total must be an integer or half integer")
         charges.append({"name":"two_total_sz","local_values":[int(2*i-2*spin) for i in range(d)],"total":int(target)})
     converted["charge_sectors"]=charges
-    result=solve_product_ed(None,converted,operators=operators)
+    result=solve_product_ed(None,converted,operators=operators,spin_context=(system,spin))
     result["spin"]=spin
     result["method"]="spin-"+result["method"]
     if result["observables"]:

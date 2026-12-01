@@ -1,0 +1,12 @@
+.......                                                                  [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_cross_sector_properties.py::test_triplet_variance_retains_action_outside_charge_and_irrep
+scripts/quantum/tests/test_cross_sector_properties.py::test_large_empty_charge_basis_keeps_full_variance_without_full_hilbert
+scripts/quantum/tests/test_cross_sector_properties.py::test_cross_charge_transition_matches_exact_triplet_sum_rule
+scripts/quantum/tests/test_cross_sector_properties.py::test_wrong_target_retains_missing_spectral_weight
+scripts/quantum/tests/test_cross_sector_properties.py::test_public_cross_sector_properties_and_transition_report
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+7 passed, 5 warnings in 0.94s

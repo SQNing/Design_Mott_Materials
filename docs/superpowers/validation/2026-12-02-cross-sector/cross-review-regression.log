@@ -1,0 +1,135 @@
+........................................................................ [ 57%]
+.........................................F......FF...                    [100%]
+=================================== FAILURES ===================================
+______ test_real_metropolis_physical_moment_reports_estimator_uncertainty ______
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-72/test_real_metropolis_physical_0')
+
+    def test_real_metropolis_physical_moment_reports_estimator_uncertainty(tmp_path):
+        from test_retained_vmc import run_vmc
+        raw = pair_model(3, [(0, -np.ones((3, 3)) / 3)], [])
+        raw["physical_observables"] = {"schema_version": "local-observables/v1", "operators": [
+            {"observable_id": "magnetic_moment", "site": 0, "basis_ref": "basis:retained_local",
+             "components": ["z"], "units": "mu_B", "coordinate_frame": "global_cartesian",
+             "matrices": [encoded(np.diag([-1., 0., 1.]))]}]}
+        result = run_vmc(tmp_path, raw, {"supercell_shape": [4, 1, 1], "vmc_sampler": "metropolis",
+            "vmc_n_iter": 80, "vmc_n_samples": 512, "vmc_final_samples": 4096, "vmc_n_chains": 8,
+            "rbm_alpha": 1, "seed": 21, "vmc_variance_tol": 1e-3,
+            "observables": ["physical_observables", "physical_correlations"]})
+>       assert result["scientific_status"] == "usable_within_scope", result
+E       AssertionError: {'blocker': 'backend-not-connected: netket-unavailable (netket venv missing: /Users/zhanghuanli/.codex-validation/spin...m pip install netket`))', 'diagnostics': [], 'execution_status': 'not_started', 'finished_at': 1796152287.3621812, ...}
+E       assert 'unsupported' == 'usable_within_scope'
+E         
+E         - usable_within_scope
+E         + unsupported
+
+scripts/quantum/tests/test_physical_observables.py:168: AssertionError
+_ test_real_backend_physical_measurements_match_independent_dense_state[dmrg] __
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-72/test_real_backend_physical_mea0')
+backend = 'dmrg'
+
+    @pytest.mark.parametrize("backend", ["dmrg", "vmc"])
+    def test_real_backend_physical_measurements_match_independent_dense_state(tmp_path, backend):
+        raw, onsite, bonds, shape = complex_model(multisite=backend == "vmc")
+        raw, matrices = attach(raw)
+        basis_count = len(raw["structure"]["positions"])
+        n = int(np.prod(shape)) * basis_count
+        _, states = np.linalg.eigh(dense_reference(3, shape, basis_count, onsite, bonds))
+        psi = states[:, 0]
+        full_ops = []
+        for site in range(n):
+            for matrix in matrices:
+                op = np.ones((1, 1))
+                for i in range(n):
+                    op = np.kron(op, matrix if i == site else np.eye(3))
+                full_ops.append(op)
+        expected = np.array([np.vdot(psi, op @ psi).real for op in full_ops]).reshape(n, 3)
+        vectors = np.array([op @ psi for op in full_ops]).T
+        expected_corr = vectors.conj().T @ vectors
+        task = "quantum_ground_state_" + backend
+        settings = {"supercell_shape": shape, "seed": 9,
+                    "observables": ["physical_observables", "physical_correlations"],
+                    "observable_momenta": [[.27, .16, 0.]]}
+        settings.update({"dmrg_sweeps": 8, "dmrg_maxdim": 32} if backend == "dmrg" else
+                        {"vmc_sampler": "full_sum", "vmc_n_iter": 400, "vmc_learning_rate": .05, "vmc_variance_tol": 1e-6})
+        request = request_for(raw, "Measure supplied physical operators.", [task])
+        request["budget"]["max_wall_time_seconds"] = 1200
+        run = tmp_path / backend
+        assert prepare_research_task(request, run)["status"] == "ready"
+        result = execute_research_action(run, {"action_id": "physical", "type": "calculate", "task": task,
+            "reason": "Compare backend expectations and input-basis correlations with a dense oracle.",
+            "settings": settings}, wait=True)
+>       assert result["scientific_status"] == "usable_within_scope", result
+E       AssertionError: {'blocker': 'backend-not-connected: julia-unavailable (wrapper interpreter missing at /data/work/zhli/soft/julia-1.12....ia and no julia on PATH)', 'diagnostics': [], 'execution_status': 'not_started', 'finished_at': 1796152287.888739, ...}
+E       assert 'unsupported' == 'usable_within_scope'
+E         
+E         - usable_within_scope
+E         + unsupported
+
+scripts/quantum/tests/test_physical_observables.py:253: AssertionError
+__ test_real_backend_physical_measurements_match_independent_dense_state[vmc] __
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-72/test_real_backend_physical_mea1')
+backend = 'vmc'
+
+    @pytest.mark.parametrize("backend", ["dmrg", "vmc"])
+    def test_real_backend_physical_measurements_match_independent_dense_state(tmp_path, backend):
+        raw, onsite, bonds, shape = complex_model(multisite=backend == "vmc")
+        raw, matrices = attach(raw)
+        basis_count = len(raw["structure"]["positions"])
+        n = int(np.prod(shape)) * basis_count
+        _, states = np.linalg.eigh(dense_reference(3, shape, basis_count, onsite, bonds))
+        psi = states[:, 0]
+        full_ops = []
+        for site in range(n):
+            for matrix in matrices:
+                op = np.ones((1, 1))
+                for i in range(n):
+                    op = np.kron(op, matrix if i == site else np.eye(3))
+                full_ops.append(op)
+        expected = np.array([np.vdot(psi, op @ psi).real for op in full_ops]).reshape(n, 3)
+        vectors = np.array([op @ psi for op in full_ops]).T
+        expected_corr = vectors.conj().T @ vectors
+        task = "quantum_ground_state_" + backend
+        settings = {"supercell_shape": shape, "seed": 9,
+                    "observables": ["physical_observables", "physical_correlations"],
+                    "observable_momenta": [[.27, .16, 0.]]}
+        settings.update({"dmrg_sweeps": 8, "dmrg_maxdim": 32} if backend == "dmrg" else
+                        {"vmc_sampler": "full_sum", "vmc_n_iter": 400, "vmc_learning_rate": .05, "vmc_variance_tol": 1e-6})
+        request = request_for(raw, "Measure supplied physical operators.", [task])
+        request["budget"]["max_wall_time_seconds"] = 1200
+        run = tmp_path / backend
+        assert prepare_research_task(request, run)["status"] == "ready"
+        result = execute_research_action(run, {"action_id": "physical", "type": "calculate", "task": task,
+            "reason": "Compare backend expectations and input-basis correlations with a dense oracle.",
+            "settings": settings}, wait=True)
+>       assert result["scientific_status"] == "usable_within_scope", result
+E       AssertionError: {'blocker': 'backend-not-connected: netket-unavailable (netket venv missing: /Users/zhanghuanli/.codex-validation/spin...m pip install netket`))', 'diagnostics': [], 'execution_status': 'not_started', 'finished_at': 1796152287.9100301, ...}
+E       assert 'unsupported' == 'usable_within_scope'
+E         
+E         - usable_within_scope
+E         + unsupported
+
+scripts/quantum/tests/test_physical_observables.py:253: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_cross_sector_properties.py: 8 warnings
+scripts/quantum/tests/test_eigenstate_analysis.py: 21 warnings
+scripts/quantum/tests/test_mixed_symmetry.py: 8 warnings
+scripts/quantum/tests/test_product_sectors.py: 12 warnings
+scripts/quantum/tests/test_retained_ed.py: 28 warnings
+scripts/quantum/tests/test_physical_observables.py: 22 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+scripts/quantum/tests/test_retained_ed.py::test_real_dft2model_export_file_reaches_quantum_ed
+scripts/quantum/tests/test_physical_observables.py::test_actual_hr_export_physical_moment_reaches_ed
+  /Users/zhanghuanli/.codex-validation/atomic-spectrum-2YgFN8fR/src/dft2mott_model/analysis.py:97: RuntimeWarning: invalid value encountered in divide
+    x /= np.linalg.norm(x)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_physical_observables.py::test_real_metropolis_physical_moment_reports_estimator_uncertainty
+FAILED scripts/quantum/tests/test_physical_observables.py::test_real_backend_physical_measurements_match_independent_dense_state[dmrg]
+FAILED scripts/quantum/tests/test_physical_observables.py::test_real_backend_physical_measurements_match_independent_dense_state[vmc]
+3 failed, 122 passed, 101 warnings in 6.50s

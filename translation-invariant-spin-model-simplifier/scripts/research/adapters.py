@@ -80,6 +80,8 @@ def capability_for(model, task, settings):
     from common.canonical_hamiltonian import pair_coefficient_representation
     settings = settings if isinstance(settings, dict) else {}
     backend = str(settings.get("backend", "python"))
+    if settings.get('eigenstate_transitions') is not None and task!='quantum_low_energy':
+        return {'status':'unsupported','blocker':'eigenstate_transitions requires quantum_low_energy ED'}
     if settings.get("eigenstate_analysis") is not None and settings["eigenstate_analysis"] is not False:
         if task != "quantum_low_energy":
             return {"status": "unsupported", "blocker": "eigenstate_analysis requires quantum_low_energy ED"}

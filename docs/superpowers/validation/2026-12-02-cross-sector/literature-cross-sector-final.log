@@ -1,0 +1,58 @@
+[
+  {
+    "model": "antiferromagnetic Heisenberg",
+    "N": 4,
+    "errors": {
+      "ground_energy": 6.661338147750939e-16,
+      "spectral_gap_bins": 2.6645352591003757e-15,
+      "degenerate_spectral_weights": 3.885780586188048e-16,
+      "entropy_bits": 0.0,
+      "zz_correlations": 1.942890293094024e-16,
+      "local_raising_sum_rule": 0.0,
+      "unresolved_weight": 1.2804738534912898e-32
+    },
+    "seconds": 0.16790612507611513
+  },
+  {
+    "model": "antiferromagnetic Heisenberg",
+    "N": 6,
+    "errors": {
+      "ground_energy": 1.3322676295501878e-15,
+      "spectral_gap_bins": 4.440892098500626e-15,
+      "degenerate_spectral_weights": 5.689893001203927e-16,
+      "entropy_bits": 8.881784197001252e-16,
+      "zz_correlations": 1.1102230246251565e-16,
+      "local_raising_sum_rule": 0.0,
+      "unresolved_weight": 5.375482885993465e-31
+    },
+    "seconds": 0.032778083346784115
+  },
+  {
+    "model": "AKLT",
+    "N": 4,
+    "errors": {
+      "ground_energy": 4.0470840233835494e-15,
+      "spectral_gap_bins": 3.774758283725532e-15,
+      "degenerate_spectral_weights": 6.328271240363392e-15,
+      "entropy_bits": 8.881784197001252e-16,
+      "zz_correlations": 1.3322676295501878e-15,
+      "local_raising_sum_rule": 1.1102230246251565e-15,
+      "unresolved_weight": 2.094329219134396e-31
+    },
+    "seconds": 0.022906875237822533
+  },
+  {
+    "model": "AKLT",
+    "N": 6,
+    "errors": {
+      "ground_energy": 7.359504954603578e-15,
+      "spectral_gap_bins": 2.020605904817785e-14,
+      "degenerate_spectral_weights": 6.328271240363392e-15,
+      "entropy_bits": 6.661338147750939e-16,
+      "zz_correlations": 7.771561172376096e-16,
+      "local_raising_sum_rule": 2.220446049250313e-16,
+      "unresolved_weight": 7.514800415637042e-30
+    },
+    "seconds": 0.2958457078784704
+  }
+]
