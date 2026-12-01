@@ -576,24 +576,73 @@ def _dynamical_matrix_from_blocks(normal, pair, hole=None):
     return _sigma3_metric(normal.shape[0]) @ bdg_hamiltonian
 
 
-def _positive_branches(eigenvalues, mode_count, *, tolerance=1e-8):
+def _positive_branch_indices(eigenvalues, mode_count, *, tolerance=1e-8):
+    """Indices of the selected branches, in the order ``bands`` reports them."""
     stable_positive = [
-        value
-        for value in eigenvalues
+        index
+        for index, value in enumerate(eigenvalues)
         if float(np.real(value)) > tolerance and abs(float(np.imag(value))) <= tolerance
     ]
     stable_zero = [
-        value
-        for value in eigenvalues
+        index
+        for index, value in enumerate(eigenvalues)
         if abs(float(np.real(value))) <= tolerance and abs(float(np.imag(value))) <= tolerance
     ]
-    stable_positive = sorted(
-        stable_positive,
-        key=lambda value: (float(np.real(value)), abs(float(np.imag(value)))),
+    stable_positive.sort(
+        key=lambda index: (
+            float(np.real(eigenvalues[index])),
+            abs(float(np.imag(eigenvalues[index]))),
+        )
     )
-    stable_zero = sorted(stable_zero, key=lambda value: abs(float(np.imag(value))))
-    selected = stable_positive + stable_zero
-    return selected[:mode_count]
+    stable_zero.sort(key=lambda index: abs(float(np.imag(eigenvalues[index]))))
+    return (stable_positive + stable_zero)[:mode_count]
+
+
+def _positive_branches(eigenvalues, mode_count, *, tolerance=1e-8):
+    return [
+        eigenvalues[index]
+        for index in _positive_branch_indices(eigenvalues, mode_count, tolerance=tolerance)
+    ]
+
+
+def _bdg_modes_from_eigen(values, vectors, mode_count, *, tolerance=1e-8):
+    """Return ``(bands, modes)`` for the selected branches, in band order.
+
+    ``bands`` reproduces ``_positive_branches`` exactly. ``modes`` carries the
+    matching eigenvectors, sigma3-orthonormalised inside each degenerate group:
+    ``numpy.linalg.eig`` returns an arbitrary unnormalised basis there, and a
+    weight computed from such a basis is not even reproducible, let alone
+    gauge invariant. A zero-norm branch (a Goldstone mode) is returned as eig
+    produced it, because there is no canonical normalisation to impose.
+    """
+    indices = _positive_branch_indices(values, mode_count, tolerance=tolerance)
+    metric = _sigma3_metric(mode_count)
+    modes = [None] * len(indices)
+    groups = []
+    for position, index in enumerate(indices):
+        for group in groups:
+            if abs(values[index] - values[group[0][1]]) <= tolerance:
+                group.append((position, index))
+                break
+        else:
+            groups.append([(position, index)])
+    for group in groups:
+        basis = vectors[:, [index for _position, index in group]]
+        gram = basis.conjugate().T @ metric @ basis
+        norms, rotation = np.linalg.eigh(gram)
+        basis = basis @ rotation
+        for offset, (position, _index) in enumerate(group):
+            norm = float(norms[offset])
+            if norm > tolerance:
+                modes[position] = basis[:, offset] / np.sqrt(norm)
+            else:
+                modes[position] = basis[:, offset]
+    return [float(np.real(values[index])) for index in indices], modes
+
+
+def _bdg_modes(dynamical_matrix, mode_count, *, tolerance=1e-8):
+    values, vectors = np.linalg.eig(dynamical_matrix)
+    return _bdg_modes_from_eigen(values, vectors, mode_count, tolerance=tolerance)
 
 
 def _stationarity_diagnostics(terms, *, tolerance=1e-8):
@@ -813,13 +862,14 @@ def _solve_local_rays_python_glswt(payload, *, stationarity_tolerance=1e-8, eige
         )
 
         dynamical_matrix = _dynamical_matrix_from_blocks(normal, pair, hole=hole)
-        eigenvalues = np.linalg.eigvals(dynamical_matrix)
+        eigenvalues, eigenvectors = np.linalg.eig(dynamical_matrix)
         max_complex_eigenvalue_count = max(
             max_complex_eigenvalue_count,
             int(sum(abs(float(np.imag(value))) > eigenvalue_tolerance for value in eigenvalues)),
         )
-        positive = _positive_branches(eigenvalues, mode_count, tolerance=eigenvalue_tolerance)
-        bands = [float(np.real(value)) for value in positive]
+        bands, _modes = _bdg_modes_from_eigen(
+            eigenvalues, eigenvectors, mode_count, tolerance=eigenvalue_tolerance
+        )
         dispersion.append(
             {
                 "q": raw_q_vector,
