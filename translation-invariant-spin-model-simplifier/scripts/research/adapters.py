@@ -94,6 +94,12 @@ def capability_for(model, task, settings):
         if task != "quantum_ground_state_vmc" or backend not in _VMC_BACKENDS | {"python", "auto"}:
             return {"status": "unsupported", "blocker":
                     "task/backend mismatch: request quantum_ground_state_vmc with a VMC backend"}
+        if _model_spaces(model) == {"complex_projective_space"}:
+            from quantum.vmc_driver import compile_retained_vmc
+            try:
+                compile_retained_vmc(model, settings)
+            except (ValueError, TypeError, KeyError, OverflowError) as exc:
+                return {"status": "unsupported", "blocker": str(exc)}
         return _vmc_capability()
     # Explicit requests for declared-but-not-connected backends fail closed.
     requested = _NOT_CONNECTED.get(backend)
@@ -414,6 +420,10 @@ def run_calculation(inputs):
     elif solver == "quantum-dmrg-itensor" and _model_spaces(model) == {"complex_projective_space"}:
         from quantum.dmrg_driver import solve_quantum_dmrg
         calculation = solve_quantum_dmrg(model, settings)
+        raw = {"status": calculation["status"], "calculation": calculation}
+    elif solver == "quantum-vmc-netket" and _model_spaces(model) == {"complex_projective_space"}:
+        from quantum.vmc_driver import solve_quantum_vmc
+        calculation = solve_quantum_vmc(model, settings)
         raw = {"status": calculation["status"], "calculation": calculation}
     else:
         from three_dimensional.workflow import run_three_dimensional_workflow

@@ -32,11 +32,15 @@ of this instruction. A partial milestone does not complete the parent priority.
   retained dimer/strip, a deliberately starved Bell-projector MPS, ordinary
   spin dimer/N8). Independent review passed. Final-MPS expectation energies
   and actual sweep discarded weights prevent false convergence after truncation.
-- [ ] VMC: use the same full operators in NetKet's discrete local Hilbert
+- [x] VMC: use the same full operators in NetKet's discrete local Hilbert
   space with a complex expressive ansatz; preserve site/basis ordering; run
   actual optimization, energy/variance/error diagnostics and ED crosschecks.
   Verify complex three-level and multisublattice cases, under-optimization and
   large-Hilbert routing without an ED dimension cap.
+  Verified: 19 checks passed (including actual NetKet retained/spin optimization
+  and sampling), 1 opt-in benchmark skipped; 136 related regressions passed.
+  Independent review passed. Full sums and sampled estimates have distinct
+  claim levels; energy-chain mixing/effective samples gate sampled convergence.
 
 Primary files: scripts/quantum/{retained_ed,mpo_compiler,dmrg_driver,
 vmc_driver,run_vmc_netket}.py, run_dmrg_itensor.jl, research/adapters.py.

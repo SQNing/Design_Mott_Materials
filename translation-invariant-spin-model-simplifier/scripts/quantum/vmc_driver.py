@@ -17,13 +17,14 @@ Task entry: ``solve_quantum_vmc(system, request)`` (workflow dispatch).
 """
 
 import json
-import os
+import math
 import subprocess
 import tempfile
 from pathlib import Path
 
 from quantum.ed_solver import solve_quantum_low_energy
-from quantum.mpo_compiler import compile_opsum
+from quantum.mpo_compiler import compile_opsum, retained_operator_spec
+from quantum.retained_operators import compile_retained_operators, integer, positive
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
 _VMC_SCRIPT = _SCRIPT_DIR / "run_vmc_netket.py"
@@ -37,6 +38,82 @@ _CONTRACT = "vmc_ground_state/v1"
 _CROSSCHECK_MAX_SITES = 20
 
 _NETKET_VERSION_CACHE = None
+
+_RETAINED_SETTINGS = {
+    "supercell_shape", "boundary", "backend", "seed", "max_memory_mb", "observables",
+    "spin", "spin_length", "sz_total", "momentum", "compare_sectors", "ansatz",
+    "rbm_alpha", "vmc_sampler", "vmc_exact_threshold", "vmc_n_iter", "vmc_n_samples",
+    "vmc_final_samples", "vmc_n_chains", "vmc_learning_rate", "vmc_sr_diag_shift",
+    "vmc_variance_tol", "vmc_timeout_seconds", "crosscheck", "crosscheck_tolerance",
+}
+
+
+def compile_retained_vmc(model, request):
+    """Finite-graph full local operators; no spin mapping or ED size restriction."""
+    unknown = set(request) - _RETAINED_SETTINGS
+    if unknown:
+        raise ValueError("unsupported retained-local VMC settings: " + ",".join(sorted(unknown)))
+    if any(request.get(k) is not None for k in ("spin", "spin_length", "sz_total", "momentum")) or request.get("compare_sectors"):
+        raise ValueError("retained-local VMC needs an explicit charge/spin representation; none is inferred")
+    requested = request.get("observables", True)
+    if not isinstance(requested, bool) and (not isinstance(requested, (list, tuple)) or
+            any(k != "local_density_matrices" for k in requested)):
+        raise ValueError("retained-local observable operator required or unsupported")
+    if request.get("ansatz", "rbm") not in {"rbm", "rbm_multival"}:
+        raise ValueError("retained-local ansatz must be rbm or rbm_multival (complex multivalue RBM)")
+    choice = request.get("vmc_sampler", "auto")
+    if choice not in {"auto", "full_sum", "metropolis", "exact"}:
+        raise ValueError("vmc_sampler must be auto, full_sum, metropolis, or exact")
+    if not isinstance(request.get("crosscheck", False), bool):
+        raise ValueError("crosscheck must be boolean")
+    for key, default in (("rbm_alpha", 2), ("vmc_exact_threshold", 20000),
+                         ("vmc_n_iter", 300), ("vmc_n_samples", 2048),
+                         ("vmc_final_samples", 8192), ("vmc_n_chains", 16)):
+        integer(request.get(key, default), key, 1)
+    integer(request.get("seed", 0), "seed")
+    for key, default in (("vmc_learning_rate", .02), ("vmc_sr_diag_shift", .01),
+                         ("vmc_variance_tol", 1e-3), ("vmc_timeout_seconds", 3600),
+                         ("crosscheck_tolerance", 1e-6)):
+        positive(request.get(key, default), key)
+    memory = positive(request.get("max_memory_mb", 512), "max_memory_mb") * 1024 ** 2
+    operators = compile_retained_operators(model, request.get("supercell_shape"),
+        boundary=request.get("boundary", "periodic"), max_memory_mb=memory / 1024 ** 2)
+    n, d = operators.site_count, operators.local_dimension
+    threshold = int(request.get("vmc_exact_threshold", 20000))
+    # Do not exponentiate an unbounded user-supplied size or call n_states on
+    # Hilbert spaces too large to enumerate. Sampling needs neither operation.
+    enumerable = n <= threshold.bit_length() and d ** n <= threshold
+    if choice == "auto":
+        choice = "full_sum" if enumerable else "metropolis"
+    if choice in {"full_sum", "exact"} and not enumerable:
+        raise ValueError("enumeration workspace exceeds vmc_exact_threshold; use metropolis or increase the explicit budget")
+    n_inputs = n * d
+    hidden = int(request.get("rbm_alpha", 2)) * n_inputs
+    parameters = (n_inputs + 1) * hidden + n_inputs
+    states = d ** n if choice in {"full_sum", "exact"} else 0
+    chains = 1 if choice == "exact" else int(request.get("vmc_n_chains", 16))
+    batch = max(int(request.get("vmc_n_samples", 2048)),
+                int(request.get("vmc_final_samples", 8192)))
+    batch = math.ceil(batch / chains) * chains
+    if choice == "full_sum":
+        batch = states
+    # Matrix-free QGT is selected explicitly in the worker. Include neural
+    # activations, connected configurations, and (for full sums) sparse H.
+    connectivity = sum(d ** len(sites) for sites, _ in operators.terms) + 1
+    estimated = (operators.estimated_operator_bytes + 256 * parameters +
+                 64 * batch * (n_inputs + hidden + connectivity * n) +
+                 64 * min(batch, 128) * connectivity * (n_inputs + hidden) +
+                 64 * states * (n + connectivity))
+    if choice == "exact":
+        # ExactSampler resets its PDF through an unchunked nk.nn.to_array;
+        # MCState.chunk_size does not bound this separate enumeration.
+        estimated += 64 * states * (n_inputs + hidden)
+    if estimated > memory:
+        raise ValueError("retained-local VMC workspace exceeds max_memory_mb before allocation")
+    spec = retained_operator_spec(operators, list(range(n)), "finite_periodic_graph")
+    spec.update(estimated_workspace_bytes=estimated, units=model.get("units", {}),
+                vmc_sampler=choice, variational_parameter_count=parameters)
+    return spec
 
 
 def _not_connected(detail):
@@ -78,7 +155,7 @@ def _crosscheck(system, spin, energy_per_site, energy_stderr, n_sites):
     if n_sites > _CROSSCHECK_MAX_SITES:
         return None
     reference = solve_quantum_low_energy(system, {
-        "spin": spin, "eigenvalue_count": 1, "observables": False,
+        "spin": spin, "eigenvalues": 1, "observables": False,
     })
     if reference.get("status") != "ok":
         return {"consistent": None,
@@ -86,7 +163,7 @@ def _crosscheck(system, spin, energy_per_site, energy_stderr, n_sites):
                            + str(reference.get("blocker"))}
     ref_e = float(reference["energy_per_site"])
     delta = energy_per_site - ref_e
-    sigma = max(float(energy_stderr or 0.0), 1e-12)
+    sigma = max(float(energy_stderr or 0.0) / n_sites, 1e-12)
     z_score = abs(delta) / sigma
     # Jastrow/RBM are variational: E_vmc >= E_exact must hold; a significant
     # undershoot signals a bug rather than noise.
@@ -100,24 +177,47 @@ def _crosscheck(system, spin, energy_per_site, energy_stderr, n_sites):
     }
 
 
+def _retained_crosscheck(model, request, energy_per_site, energy_stderr, n_sites):
+    from quantum.retained_ed import prepare_retained_ed, solve_retained_low_energy
+    settings = {"supercell_shape": request["supercell_shape"], "eigenvalues": 1,
+                "observables": False, "max_memory_mb": request.get("max_memory_mb", 512)}
+    try:
+        prepare_retained_ed(model, settings)
+        reference = solve_retained_low_energy(model, settings)
+    except (ValueError, TypeError) as exc:
+        return {"consistent": None, "blocker": "reference ED unavailable: " + str(exc)}
+    if reference.get("status") != "ok":
+        return {"consistent": None, "blocker": "reference ED unavailable: " + str(reference.get("blocker"))}
+    ref_e = float(reference["energy_per_site"])
+    delta = energy_per_site - ref_e
+    sigma = energy_stderr / n_sites
+    tolerance = max(float(request.get("crosscheck_tolerance", 1e-6)), 3 * sigma)
+    return {"reference_method": "exact-diagonalization", "reference_energy_per_site": ref_e,
+            "delta_per_site": delta, "energy_stderr_per_site": sigma,
+            "absolute_tolerance_per_site": tolerance,
+            "z_score": abs(delta) / sigma if sigma > 0 else None,
+            "consistent": bool(abs(delta) <= tolerance)}
+
+
 def solve_quantum_vmc(system, request):
-    """Variational ground state (Jastrow default, RBM optional)."""
-    spin = float(request["spin"])
+    """Complex variational state of the supplied complete finite Hamiltonian."""
+    retained = isinstance(system, dict) and system.get("schema_version") == "canonical-hamiltonian/v1"
+    spin = None if retained else float(request["spin"])
     python_path, netket_ok, detail = _probe_netket()
     if not netket_ok:
         return _not_connected(detail)
 
     try:
-        spec = compile_opsum(system, spin, request)
+        spec = compile_retained_vmc(system, request) if retained else compile_opsum(system, spin, request)
     except ValueError as exc:
         return {"status": "invalid_request", "task": "quantum_vmc_ground_state",
                 "blocker": str(exc)}
     n = spec["site_count"]
-    ansatz = str(request.get("ansatz", "rbm"))
+    ansatz = "rbm_multival" if retained else str(request.get("ansatz", "rbm"))
     spec["parameters"] = {
         "ansatz": ansatz,
         "rbm_alpha": int(request.get("rbm_alpha", 2)),
-        "sampler": str(request.get("vmc_sampler", "auto")),
+        "sampler": spec.get("vmc_sampler", str(request.get("vmc_sampler", "auto"))),
         "exact_threshold": int(request.get("vmc_exact_threshold", 20000)),
         "n_iter": int(request.get("vmc_n_iter", 300)),
         "n_samples": int(request.get("vmc_n_samples", 2048)),
@@ -146,8 +246,6 @@ def solve_quantum_vmc(system, request):
         return {"status": "inconclusive",
                 "backend": {"name": "netket", "mode": "VMC"},
                 "blocker": "vmc subprocess exceeded timeout_seconds=%g" % timeout}
-    finally:
-        payload_path.unlink(missing_ok=True)
     if completed.returncode != 0:
         return {"status": "error",
                 "backend": {"name": "netket", "mode": "VMC"},
@@ -163,17 +261,17 @@ def solve_quantum_vmc(system, request):
     crosscheck = None
     blocker = None
     if request.get("crosscheck", False):
-        crosscheck = _crosscheck(system, spin, energy_per_site,
-                                 energy_stderr, n)
+        crosscheck = (_retained_crosscheck(system, request, energy_per_site, energy_stderr, n)
+                      if retained else _crosscheck(system, spin, energy_per_site, energy_stderr, n))
         if crosscheck and crosscheck.get("consistent") is False:
             blocker = ("cross_method_inconsistent: VMC E/N=%.10f vs ED "
-                       "%.10f (z=%.1f)" % (energy_per_site,
-                                            crosscheck["reference_energy_per_site"],
-                                            crosscheck["z_score"]))
-    if not converged:
+                       "%.10f" % (energy_per_site, crosscheck["reference_energy_per_site"]))
+    if not result["optimization_converged"]:
         blocker = ("under-optimized: final energy variance %.3e exceeds "
                    "variance_tol %.3e; increase vmc_n_iter or check the ansatz"
                    % (variance, spec["parameters"]["variance_tol"]))
+    elif not converged:
+        blocker = "sampling_not_converged: inspect chain agreement and effective sample count; increase sampling"
 
     observables = result.get("observables")
     return {
@@ -182,8 +280,11 @@ def solve_quantum_vmc(system, request):
         "method": "vmc-netket-" + ansatz,
         "backend": {"name": "netket", "mode": "VMC",
                     "environment": str(_VENV), "versions": detail},
-        "spin": spin,
-        "supercell_shape": list(system.shape),
+        **({"local_dimension": spec["local_dim"], "term_mapping": spec["term_mapping"],
+            "onsite_term_count": spec["onsite_term_count"], "pair_term_count": spec["pair_term_count"],
+            "estimated_workspace_bytes": spec["estimated_workspace_bytes"]} if retained else {"spin": spin}),
+        "input_payload_path": str(payload_path),
+        "supercell_shape": spec["supercell_shape"],
         "site_count": n,
         "conserve_sz": spec["conserve_sz"],
         "ansatz": ansatz,
@@ -191,16 +292,27 @@ def solve_quantum_vmc(system, request):
         "energy": float(result["energy"]),
         "energy_per_site": energy_per_site,
         "energy_stderr": energy_stderr,
+        "energy_stderr_per_site": energy_stderr / n,
+        "sampling": result.get("sampling"),
         "converged": converged,
         "blocker": blocker,
-        "claim_level": "variational_upper_bound",
+        "claim_level": ("variational_upper_bound" if result["sampling"]["method"] == "full_sum"
+                        else "variational_energy_estimate"),
         "convergence": {
             "variance": variance,
             "variance_tol": spec["parameters"]["variance_tol"],
+            "optimization_converged": result["optimization_converged"],
+            "sampling_verified": result["sampling"]["convergence"]["verified"],
             "energy_trajectory": result.get("energy_trajectory") or [],
-            "criteria": {"variance": "variance < variance_tol"},
+            "criteria": {"variance": "variance < variance_tol", "sampling": result["sampling"]["convergence"]},
         },
         "observables": observables,
         "cross_validation": crosscheck,
+        "parameters": spec["parameters"],
+        "limitations": [
+            "Variational finite-cluster result; no thermodynamic-limit or global-minimum certificate.",
+            "The exact ansatz expectation is an upper bound; a sampled energy can fluctuate below it.",
+            "Sampling error excludes variational bias. Small variance alone can also describe an excited state.",
+        ],
         "warnings": ([] if blocker is None else [blocker]),
     }

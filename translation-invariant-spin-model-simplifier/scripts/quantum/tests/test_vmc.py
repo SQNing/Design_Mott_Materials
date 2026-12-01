@@ -50,7 +50,7 @@ def test_contract_schema_and_crosscheck(chain_vmc):
     for key in ("energy", "energy_per_site", "energy_stderr", "convergence",
                 "cross_validation", "claim_level", "ansatz", "n_parameters"):
         assert key in result, key
-    assert result["claim_level"] == "variational_upper_bound"
+    assert result["claim_level"] == "variational_energy_estimate"
     cross = result["cross_validation"]
     assert cross["consistent"] is True
     # Jastrow on N=8 chain: within a few percent of ED, and never below it.

@@ -171,7 +171,7 @@ answered_within_scope 必须有覆盖 requested_tasks 的当前模型结果、�
 | 不支持项 | 完整模型含当前求解器不支持的项时停止，保存原项；不截断为双线性模型 |
 | Sunny（CPN） | settings.backend=sunny 时接通 `sunny-cpn-minimize`（task=classical_ground_state）与 Sunny 有限温采样（task=classical_monte_carlo，temperatures/pt_temperatures/wl_bounds）。仅限保留 N 能级 CPN 模型；Julia 环境探测失败时返回 `backend-not-connected: julia-unavailable`，不回退到 Python 后端 |
 | 量子 ED | task=quantum_low_energy：普通自旋可指定已支持的守恒扇区；保留能级走 retained-local-ed-python，不从局域维数推断 spin。保留能级 Hilbert 维数不超过 1024 时稠密对角化，更大时用 matrix-free ARPACK；默认维数上限 262144，硬上限 4194304，还需通过内存预检 |
-| 其它量子后端 | 普通自旋已有 FTLM/TPQ，以及依赖环境的 ITensor DMRG、NetKet VMC 接口。ITensor DMRG 也接受一般 retained-local onsite/pair 算符，限有限周期链/二维条带；一般保留能级 VMC、有限温与 QMC 仍待接通 |
+| 其它量子后端 | 普通自旋已有 FTLM/TPQ，以及依赖环境的 ITensor DMRG、NetKet VMC 接口。DMRG 与 VMC 也接受一般 retained-local onsite/pair 算符；DMRG 限有限周期链/二维条带，VMC 支持一般有限周期图。一般保留能级有限温与 QMC 仍待接通 |
 | 显式指定其它后端 | 除上述已接通路由外，未连接到此入口的请求返回 backend-not-connected，适配层不自动替换后端 |
 
 矩阵单位基的对称作用用 dimension² × dimension² 的显式 symmetry_actions 表示；它对局域算符矩阵按 row-major 的 (bra,ket) 索引作用。pair_matrix 存储为 (left_bra,right_bra;left_ket,right_ket)，换端是交换两个 Hilbert 因子，不是 Hermitian 转置。
@@ -200,6 +200,10 @@ supercell_shape 按实际键连接选择；上例适合方格模型，不能让�
 自动推导结构对称性时同时验证 onsite 与键矩阵；输入已经显式声明的非平凡对称操作仍必须通过完整 Hamiltonian 的严格检查。预检和 worker 使用同一个有效内存上限，即 action.settings.max_memory_mb 与任务 budget.max_memory_mb 中较小者；未指定动作上限时继承任务预算。
 
 同一保留能级输入可使用 task=quantum_ground_state_dmrg，设置 dmrg_sweeps、dmrg_maxdim、dmrg_cutoff、seed 和 supercell_shape；observables 支持 entanglement、local_density_matrices。它直接编译完整矩阵，不赋予局域态自旋解释。2D 条带按蛇形 MPS 排序，输出 mps_order 与原站点的对应关系。内存预检根据 MPO/MPS 工作区估计，不采用 ED 的指数维数限制。能量声明为 variational_upper_bound；最终态的能量、方差、sweep 能量变化和截断误差共同描述收敛，不能据此证明全局基态。任务和 backend 必须一致；不能把 DMRG 结果当作 quantum_low_energy 的精确本征对。
+
+task=quantum_ground_state_vmc 使用 NetKet 的通用离散局域空间和复数多值 RBM，保持完整 onsite/pair 矩阵及输入基顺序。vmc_sampler=full_sum 对当前变分态精确求和，不对角化求基态；metropolis 进行实际采样，auto 在维数不超过 vmc_exact_threshold（默认 20000）时选 full_sum，否则选 metropolis。另有 exact 模式，从枚举得到的概率分布独立抽样，仍有采样误差。优化由 vmc_n_iter、rbm_alpha、vmc_learning_rate 控制；采样设置包括 vmc_n_samples、vmc_final_samples、vmc_n_chains 和 seed。observables 支持 local_density_matrices；crosscheck=true 在 ED 资源范围内比较能量。方差阈值 vmc_variance_tol 按站点计，未满足时为 inconclusive。输出误差对应总能量，并单独给出每站点误差；不包含 ansatz 偏差。低方差也可能来自激发态，不能据此证明全局基态。
+
+VMC 的 full_sum 输出 variational_upper_bound，采样输出 variational_energy_estimate。采样还需通过能量链的一致性（R_hat 不超过 1.1）和有效样本数（至少 128）检查；方差低但采样检查失败仍返回 inconclusive。exact 枚举抽样使用一个 dummy chain，vmc_n_chains 对它不适用。统计诊断不证明所有可观测量的遍历性。
 
 MC 接口保留温度、误差、相关时间和有效样本数。已有采样器没有证实平衡性，因此单次 MC 输出为 inconclusive，不能据此宣布临界温度或临界指数。有限簇量子谱要求有限 Hilbert 空间、内存上限与本征残差；周期映像落到同一个自旋的量子配置会明确拒绝。
 

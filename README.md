@@ -77,7 +77,7 @@ up to 1024 use dense diagonalization; larger nonscalar models use matrix-free
 ARPACK with residual and orthogonality checks. Degenerate-state observables
 refer to one returned pure state. Physical spin correlations, charge/momentum
 sectors, dynamics and finite-temperature solvers are not yet connected to this
-ED route. General retained-local VMC and QMC are still pending.
+ED route. General retained-local finite-temperature QMC is still pending.
 
 The same source also supports `task: "quantum_ground_state_dmrg"` through
 ITensor. Use `dmrg_sweeps` and `dmrg_maxdim` to control the MPS optimization;
@@ -90,6 +90,24 @@ precheck and does not inherit the exponential ED dimension limit. Its energy
 is a variational upper bound; convergence diagnostics do not certify a global
 minimum. Supply the DMRG task name explicitly; incompatible task/backend
 combinations are rejected before a worker starts.
+
+For variational optimization on a general finite periodic graph, use
+`task: "quantum_ground_state_vmc"`. NetKet receives the same complete complex
+operators and optimizes a complex multivalue RBM in the input retained basis.
+`vmc_sampler: "full_sum"` computes exact ansatz expectations on small clusters;
+`"metropolis"` performs actual Monte Carlo sampling without an ED dimension
+cap. The default `"auto"` chooses full sums below `vmc_exact_threshold` (20000)
+and sampling above it. Both routes obey a separate workspace precheck. Control
+optimization with `vmc_n_iter`, `rbm_alpha` and `vmc_learning_rate`; use
+`vmc_n_samples`, `vmc_final_samples`, `vmc_n_chains` and `seed` for sampling.
+Results include energy variance, sampling error, convergence history and optional
+local density matrices. `crosscheck: true` compares against finite ED when its
+resource limits permit it. Sampling errors exclude variational bias, and small
+variance alone does not certify a ground state. Sampled results use the claim
+`variational_energy_estimate`; only exact ansatz sums use `variational_upper_bound`.
+Metropolis results must also pass energy-chain agreement and effective-sample
+checks. The optional `"exact"` sampler draws independent samples from an
+enumerated probability table; its single dummy chain does not use `vmc_n_chains`.
 
 See [the research workflow](translation-invariant-spin-model-simplifier/reference/research-workflow.md)
 for the complete request, recovery and reporting protocol. The original
