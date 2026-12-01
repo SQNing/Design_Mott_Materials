@@ -130,6 +130,8 @@ function ITensorMPS.measure!(observer::SweepTruncationObserver; spec, kwargs...)
     return nothing
 end
 
+include(joinpath(@__DIR__, "mps_dynamics.jl"))
+
 # ---------------------------------------------------------------------------
 
 function bond_entropy!(psi, b, nsite)
@@ -269,6 +271,8 @@ function main()
             push!(physical_values, Dict("real" => real(value), "imag" => imag(value)))
         end
     end
+    dynamics_plan = get(payload, :dynamics, nothing)
+    response = isnothing(dynamics_plan) ? nothing : run_mps_dynamics(dynamics_plan, payload, psi, H, sites, energy, dim)
     result = Dict(
         "status" => "ok",
         "energy" => _json_safe(energy),
@@ -291,6 +295,7 @@ function main()
         "entanglement" => Dict("bond_entropies" => entropies),
         "local_density_matrices" => densities,
         "physical_values" => physical_values,
+        "dynamical_response" => response,
         "correlations" => Dict("sz_sz" => sz_sz, "dot" => dot,
                                "layout" => "row-major site x site in MPS order"),
     )

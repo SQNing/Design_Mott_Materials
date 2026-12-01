@@ -69,9 +69,19 @@ vmc_driver,run_vmc_netket}.py, run_dmrg_itensor.jl, research/adapters.py.
   interference, qutrits, arbitrary FM directions and finite-norm zero modes.
   Paired singular Krein zero modes are unsupported; elastic/multiboson weight
   and cross-q eigenvector tracking are outside this linear response scope.
-- [ ] Add ED Lanczos dynamical response with explicit observable operators,
+- [x] Add ED Lanczos dynamical response with explicit observable operators,
   frequency grids/broadening, finite-cluster provenance and sum-rule checks.
   Follow with finite-chain MPS time evolution/response, checked against ED.
+  Verified: 58 Python regression checks and four actual ITensor public runs
+  passed; independent review accepted. Complex qutrit N=2/N=4 responses match
+  dense ED; nonlocal product-seed propagation matches its analytic oracle
+  (2.9e-14 final correlation error), while maxdim=1 reports truncation failure.
+  MPS uses symmetric full local evolution gates with nonadjacent site moves;
+  a detected TDVP tangent-space blind spot was removed from the final route.
+  Full-H bandwidth constrains time sampling; step halving, discarded norm,
+  norm/energy drift, frequency quadrature and a finite-time tail bound gate
+  convergence. ED uses full reorthogonalization and independent connected
+  equal-time weight. Both expose finite-cluster, pure-state and window limits.
 - [ ] Connect SSE/directed-loop finite-temperature QMC for verified sign-free
   Heisenberg/XXZ/transverse-field-Ising subclasses. Verify applicability from
   the supplied matrices/graph, expose unsupported sign problems, include

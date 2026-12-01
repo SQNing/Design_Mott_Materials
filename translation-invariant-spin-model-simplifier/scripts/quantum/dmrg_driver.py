@@ -138,9 +138,17 @@ def solve_quantum_dmrg(system, request):
     physical_result = summarize_physical_measurements(physical,
         [complex(z["real"], z["imag"]) for z in result.get("physical_values", [])],
         state="expectation on the final variational MPS") if physical else None
+    dynamics = None
+    if spec.get("dynamics"):
+        from quantum.dynamical_response import summarize_mps_dynamics
+        dynamics = summarize_mps_dynamics(spec["dynamics"], result.get("dynamical_response", []),
+                                          _num(result["energy"]), converged)
+        if observables is None:
+            observables = {}
+        observables["dynamic"] = {"response": dynamics}
 
     return {
-        "status": "ok" if converged else "inconclusive",
+        "status": "ok" if converged and (dynamics is None or dynamics["status"] == "ok") else "inconclusive",
         "schema_version": _CONTRACT,
         "method": "dmrg-itensor",
         "backend": {"name": "ITensor.jl", "mode": "DMRG",

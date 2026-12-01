@@ -77,6 +77,10 @@ def capability_for(model, task, settings):
     from common.canonical_hamiltonian import pair_coefficient_representation
     settings = settings if isinstance(settings, dict) else {}
     backend = str(settings.get("backend", "python"))
+    if settings.get("dynamics") is not None and settings["dynamics"] is not False:
+        if task not in {"quantum_low_energy", "quantum_ground_state_dmrg"} or _model_spaces(model) != {"complex_projective_space"}:
+            return {"status": "unsupported", "blocker":
+                "dynamical response requires a retained-local model with explicit physical operators and ED or DMRG"}
     if task == "spin_wave_spectrum" and settings.get("spectral_weights") is not None and settings["spectral_weights"] is not False:
         if _model_spaces(model) == {"complex_projective_space"}:
             from common.physical_observables import validate_physical_observables

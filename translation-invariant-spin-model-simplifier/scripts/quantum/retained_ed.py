@@ -25,6 +25,7 @@ _SETTINGS = {
     "spin", "spin_length", "sz_total", "momentum", "compare_sectors", "boundary",
     "eigenvalues", "tolerance", "maxiter", "seed", "max_memory_mb", "observables",
     "entanglement_cut", "observable_momenta",
+    "dynamics",
 }
 
 
@@ -43,6 +44,7 @@ class RetainedCluster:
     observables: list
     entanglement_cut: list
     physical_plan: dict | None
+    dynamics_plan: dict | None
 
 
 def prepare_retained_ed(model, request):
@@ -112,9 +114,14 @@ def prepare_retained_ed(model, request):
     physical = prepare_physical_measurement(model, {**request, "max_memory_mb": (memory - estimated) / 1024 ** 2})
     if physical:
         estimated += physical["estimated_workspace_bytes"]
+    from quantum.dynamical_response import prepare_dynamics
+    dynamics = prepare_dynamics(model, request, backend="ed", dimension=dimension,
+                               remaining_memory_mb=(memory - estimated) / 1024**2)
+    if dynamics:
+        estimated += dynamics["estimated_workspace_bytes"]
     return RetainedCluster(d, shape, basis_count, site_count, dimension, operators.terms,
                            operators.term_mapping, operators.onsite_term_count,
-                           operators.pair_term_count, estimated, list(requested), cut, physical)
+                           operators.pair_term_count, estimated, list(requested), cut, physical, dynamics)
 
 
 class LocalHamiltonian(LinearOperator):
@@ -237,8 +244,17 @@ def solve_retained_low_energy(model, request):
     converged = bool(len(values) == count and all(r <= residual_limit for r in residuals)
                      and orthogonality <= 1e-7)
     dense = method == "dense-lapack"
+    observables = _observables(cluster, values, vectors, converged, residuals) if cluster.observables or cluster.dynamics_plan else None
+    dynamics = None
+    if cluster.dynamics_plan and vectors.shape[1]:
+        from quantum.dynamical_response import ed_dynamical_response
+        dynamics = ed_dynamical_response(cluster.dynamics_plan, operator, vectors[:, 0], float(values[0]), converged)
+        observables["dynamic"] = {"response": dynamics}
+    elif cluster.dynamics_plan:
+        dynamics = {"status": "inconclusive", "reason": "no converged ground eigenvector available"}
+        observables["dynamic"] = {"response": dynamics}
     return {
-        "status": "ok" if converged else "inconclusive",
+        "status": "ok" if converged and (dynamics is None or dynamics["status"] == "ok") else "inconclusive",
         "method": "retained-local-" + method,
         "local_dimension": cluster.local_dimension, "supercell_shape": list(cluster.shape),
         "site_count": cluster.site_count, "hilbert_dimension": cluster.dimension,
@@ -253,7 +269,7 @@ def solve_retained_low_energy(model, request):
         "onsite_term_count": cluster.onsite_term_count, "pair_term_count": cluster.pair_term_count,
         "term_mapping": cluster.term_mapping, "boundary": "periodic",
         "site_order": "cell-major (x,y,z), then basis-site; first site is the most significant tensor factor",
-        "observables": _observables(cluster, values, vectors, converged, residuals) if cluster.observables else None,
+        "observables": observables,
         "physical_observables": measure_state_vector(cluster.physical_plan, vectors[:, 0]) if vectors.shape[1] else None,
         "limitations": [
             "Full finite periodic retained Hilbert space; no thermodynamic-limit claim.",

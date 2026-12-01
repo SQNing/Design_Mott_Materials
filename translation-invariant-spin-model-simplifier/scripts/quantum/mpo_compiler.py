@@ -116,6 +116,7 @@ _RETAINED_DMRG_SETTINGS = {
     "dmrg_variance_tol", "dmrg_truncation_tol", "dmrg_timeout_seconds",
     "spin", "spin_length", "sz_total", "momentum", "compare_sectors",
     "observable_momenta",
+    "dynamics",
 }
 
 
@@ -200,6 +201,23 @@ def compile_retained_opsum(model, request):
         for query in physical["queries"]:
             query["sites"] = [int(mps_of[i]) for i in query["sites"]]
     spec["physical_measurement"] = physical
+    from quantum.dynamical_response import prepare_dynamics
+    dynamics = prepare_dynamics(model, request, backend="mps", remaining_memory_mb=(memory-estimated)/1024**2)
+    if dynamics:
+        chi = max(maxdim, dynamics["parameters"]["maxdim"])
+        if n//2 <= chi.bit_length():
+            chi = min(chi, d**(n//2))
+        # Keep initial and evolving response MPSs, exact local-sum application
+        # (up to 3*chi before compression), and local-gate application workspaces.
+        estimated += dynamics["estimated_workspace_bytes"] + 512*n*d*(3*chi)**2
+        estimated += 256*chi**2*d**2*width + 256*n*d*d*4
+        estimated += 64*len(spec["terms"])*d**4
+        if estimated > memory:
+            raise ValueError("MPS dynamics workspace exceeds max_memory_mb")
+        mps_of = np.argsort(order)
+        for local in dynamics["local_operators"]:
+            local["site"] = int(mps_of[local["site"]])
+    spec["dynamics"] = dynamics
     spec["estimated_workspace_bytes"] = estimated
     spec["units"] = model.get("units", {})
     return spec
