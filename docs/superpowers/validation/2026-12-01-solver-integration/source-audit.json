@@ -1,0 +1,79 @@
+{
+  "scope": "Static source/evidence audit only; no numerical computation was rerun locally.",
+  "numerical_host": "studio2",
+  "final_numerical_revisions": {
+    "dft2model": "18c8194",
+    "spinforge": "53dae93"
+  },
+  "phase_records": [
+    {
+      "phase": "atomic",
+      "repository": "dft2model",
+      "revision": "18c8194",
+      "report": "docs/superpowers/validation/2026-12-01-atomic-spectrum/benchmark.json",
+      "report_sha256": "df1fc71e2fb0eb17d2f32c521e44f389a871d5b629a92f5e6598f413e60f7312",
+      "sources_checked": 15,
+      "differences_from_benchmark_snapshot": [],
+      "interpretation": "All recorded source hashes match this phase commit."
+    },
+    {
+      "phase": "ed-full",
+      "repository": "spinforge",
+      "revision": "0ca7dfe",
+      "report": "docs/superpowers/validation/2026-12-01-lattice-full-spectrum/quspin-benchmark.json",
+      "report_sha256": "ff1d02137c44602551465ac5bf842319cb4cf614d00fdcdaeeb6fd53b8934f79",
+      "sources_checked": 75,
+      "differences_from_benchmark_snapshot": [],
+      "interpretation": "All recorded source hashes match this phase commit."
+    },
+    {
+      "phase": "ed-irrep",
+      "repository": "spinforge",
+      "revision": "9fb2c35",
+      "report": "docs/superpowers/validation/2026-12-01-lattice-irrep-sectors/quspin-benchmark.json",
+      "report_sha256": "a3ab132234ff9ae67bef72b9c423b05db3b8fc720ab9856d356cf22f211bd777",
+      "sources_checked": 78,
+      "differences_from_benchmark_snapshot": [],
+      "interpretation": "All recorded source hashes match this phase commit."
+    },
+    {
+      "phase": "mps",
+      "repository": "spinforge",
+      "revision": "ec73b6c",
+      "report": "docs/superpowers/validation/2026-12-01-mps-vmc/mps-benchmark.json",
+      "report_sha256": "97bc9d892fba57039056297778985175173179f50b5e4ab66412f2d235a0fa2a",
+      "sources_checked": 99,
+      "differences_from_benchmark_snapshot": [
+        "quantum/mpo_compiler.py",
+        "quantum/vmc_driver.py",
+        "research/adapters.py"
+      ],
+      "interpretation": "Post-benchmark resource preflight and backend environment discovery refinements; final manifest and focused regression retained."
+    },
+    {
+      "phase": "thermal",
+      "repository": "spinforge",
+      "revision": "53dae93",
+      "report": "docs/superpowers/validation/2026-12-01-generic-thermal/thermal-benchmark-acceptance.json",
+      "report_sha256": "ebc5fd327ebbe8ebb425bebf3a24013c3d0aef9257d837e39802651a62753894",
+      "sources_checked": 101,
+      "differences_from_benchmark_snapshot": [],
+      "interpretation": "All recorded source hashes match this phase commit."
+    }
+  ],
+  "mps_final_manifest": {
+    "path": "docs/superpowers/validation/2026-12-01-mps-vmc/final-source-sha256.txt",
+    "revision": "ec73b6c",
+    "entries_checked": 21,
+    "all_match": true
+  },
+  "benchmark_script_sha256": {
+    "translation-invariant-spin-model-simplifier/scripts/validation/ed_full_spectrum_benchmark.py": "33da6e362843e7542e9b63224848fb5535b0ca960aaa918dad31592bc30e7f68",
+    "translation-invariant-spin-model-simplifier/scripts/validation/ed_irrep_benchmark.py": "2cd0123fe1c466802c77dd2eb57eb6f0070c0b332eb5541fdb64a18ad4a453aa",
+    "translation-invariant-spin-model-simplifier/scripts/validation/mps_geometry_benchmark.py": "3576796d1dbf4dec80ffe2dbd3bf13bad9eb47637b743c98d5ba50fc33a0ea78",
+    "translation-invariant-spin-model-simplifier/scripts/validation/thermal_benchmark.py": "8c2cb8c5631d6fc0c0de2c1c96f844aaf1c1ef67af528872d9c1ec61c29a107e",
+    "../dft2model/examples/atomic_spectrum/benchmark.py": "dbf04c140bb11fac4989dda73b68c63cd2358bce921c5b9cf53f3584078a35b4"
+  },
+  "test_count_policy": "Phase suites overlap. Do not sum them or claim whole-repository acceptance.",
+  "known_baseline_exclusion": "The unchanged ec73b6c cubic-AF GSWT CLI precision failure is recorded separately and is not counted as passing."
+}

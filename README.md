@@ -2,6 +2,10 @@
 
 This repository includes the Codex skill [`translation-invariant-spin-model-simplifier`](translation-invariant-spin-model-simplifier), which normalizes periodic spin and retained-local Hamiltonians and connects them to classical, spin-wave and finite-cluster quantum solvers.
 
+See the [solver capabilities and independent benchmarks](docs/solver-capabilities-and-benchmarks.md)
+for the current atomic/lattice ED, DMRG, VMC, QMC and general finite-temperature
+coverage, measured errors and remaining limitations.
+
 Current classical-stage highlights:
 
 - geometry-aware shell mapping from lattice parameters plus fractional magnetic-atom coordinates

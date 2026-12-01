@@ -1,0 +1,155 @@
+# dft2model / spinforge：求解能力与验证结果
+
+本轮先完成相互作用原子 Hamiltonian 的全谱和态分析，再完成晶格 ED 分块、
+DMRG/VMC 几何与扇区修正、通用有限温与抽样接口。每个计算阶段均已独立复核，
+并合并到各仓库的本地 `main`；数值验证全部在 `studio2` 运行，没有推送远端。
+
+## 原子 ED 与晶格 ED
+
+`dft2model` 的 `analyze_atom` 求解包含局域单体项及相互作用的 `H_atom`。
+`wannier90_hr.dat` 提供单粒子矩阵，仍需显式的轨道/站点映射及相互作用参数；
+不是把 hopping 矩阵对角化后就当成原子多体谱。已有数据的读入不运行 Wannier 局域化。
+
+| 需求 | 已实现的行为 | 需要明确的边界 |
+| --- | --- | --- |
+| 原子全谱 | 指定一个、多个或所有电子数 N；所有所选块和 irrep 行的能级 | 有效模型抽取原有的低能窗口与全谱分析是不同入口 |
+| 原子分块 | N、已提供并验证的对称生成元、有限非阿贝尔群及行分解；包括一般轨道混合矩阵 | 一般混合矩阵的 dense 路径有更高工作区需求；不猜测 A1g 等材料标签 |
+| 原子本征态性质 | 期望、方差、守恒性、好量子数、简并消解、占据数、一体密度矩阵、块/完整本征矢及 Kramers 检查 | S/L/J 需实际基底中的物理矩阵；SOC/晶场破坏的量不能强行贴标签 |
+| 晶格全谱 | `eigenvalues: "all"`；可用 `eigenvalues_only: true` 只保存能量 | “完整”针对所选空间；单个 sector 的全谱不是所有 sector 的全谱 |
+| 晶格分块 | 显式整数守恒荷；站点置换、局域置换/相位生成的有限群；非阿贝尔 irrep 行 | 当前通用 product-sector 路径不支持一般局域混合幺正矩阵 |
+| 晶格态分析 | 普通自旋的总自旋、磁化、平移及逐态性质；完整 retained-local 路径的显式物理算符、关联和密度矩阵 | 新 product-sector 路径目前输出 sector 标签和局域密度矩阵；额外物理算符、纠缠及跨 sector 动力学尚未接通 |
+
+没有固定 N 或 Hilbert 维数硬上限。内存预检在枚举、群投影、对角化及输出前执行；
+显式 `max_dimension` 是用户选择的限制。全谱的 dense 存储随块维数平方增长，
+对角化成本随块维数立方增长。整数编码也不再人为限制为最多 62/63 个模式。
+
+对称性缩减已实际验证，而不只是预留接口：24 个自旋的完整空间为 16,777,216 维，
+固定 Sz=0 后为 2,704,156 维，再取 k=0 为 112,720 维，加入反射偶和自旋翻转偶
+特征标后为 28,968 维。该块的低能谱与 QuSpin 一致。缩减倍数由实际守恒量和
+对称群决定；没有声称所有千万维模型都能化到千维，也没有声称已求这个大体系的全谱。
+
+入口：[原子全谱示例](../../dft2model/examples/atomic_spectrum/README.md)、
+[晶格 ED 和本征态分析](../translation-invariant-spin-model-simplifier/reference/ed-eigenstate-analysis.md)。
+前者链接假设两个仓库按本地布局并列放置。
+
+## DMRG 与 VMC
+
+DMRG 接通 ITensorMPS/ITensors，支持有限周期 1D、2D、3D 胞及自定义站点排序，
+包括多基底站点。没有链长或条带宽度硬上限；两站点算法至少需要两个站点。
+限制来自实际 MPO/MPS 工作区、键维数和纠缠。宽二维或三维截面可能需要很大的
+键维数，能接受几何输入不保证它能经济地收敛。扫描收敛也不是全局基态证明。
+
+普通自旋 DMRG/VMC 默认使用完整空间；只有用户明确指定 `sz_total`，并通过守恒
+检查后，才约束磁化。不能预设零磁化就是基态。任意 charge/irrep 限制及开边界尚未
+接通这两个规范模型入口。默认无执行时间截止；用户自己设置的预算仍生效。
+
+VMC 接通 NetKet，当前试探态是复多值 RBM。它有三个独立的误差来源：
+
+1. 表达误差：选定 RBM 可能表达不了真实基态；增大模型容量会改变这个误差。
+2. 优化误差：有限迭代可能停在局部极小值；需要不同初态及优化参数对照。
+3. 采样误差：有限样本和自相关影响期望值估计；报告误差条、链间一致性和有效样本。
+
+增加样本主要改善第三项。`full_sum` 精确求的是当前试探态的期望，不会把 VMC
+变成精确基态求解器。小体系可做 ED 交叉检查。高自旋固定磁化的采样更新允许局域
+能级占据改变，避免单纯交换构型造成的不可遍历子空间。未证明所有复杂模型都已平衡。
+
+使用设置与后端环境见
+[研究流程](../translation-invariant-spin-model-simplifier/reference/research-workflow.md)和
+[环境说明](../translation-invariant-spin-model-simplifier/reference/environment.md)。
+
+## 任意有限 Hamiltonian 的热迹与抽样
+
+统一接口接收实/复 Hermitian dense、sparse 或 matrix-free 算符；局域矩阵入口还
+接受各站点不同维数和任意体数，保留张量因子顺序。有限温规范模型入口接收同一局域
+维数的完整 onsite/pair 矩阵，不从局域维数猜测自旋。
+
+`quantum_thermodynamics` 的 `quantum_method: "auto"` 在小空间用全谱热迹，
+符合完整矩阵、顶点和符号检查的较大二能级模型可用 SSE，其余使用复振幅随机热态
+TPQ。后端为仓库内的 SSE 与 NumPy/SciPy 热迹实现；TeNPy、QuSpin 不是产品求解依赖，
+QuSpin 在本轮用作独立 benchmark。
+
+一般多重态已可计算能量、热容、熵、自由能、对数配分函数及显式物理算符。
+`basis_samples` 输出 Gibbs 密度矩阵在输入计算基中的构型抽样：exact 使用精确
+分布；TPQ 使用明确标记的估计分布，样本共享该分布的估计误差。
+SSE 当前不输出完整基底概率、熵或自由能；要求这些量应选择 exact/TPQ。
+
+这实现了“完整有限 Hamiltonian 可以交给统一入口”，但不是普适高效地消除符号
+问题：TPQ 不要求正 Monte Carlo 权重，却仍保存随 Hilbert 维数增长的向量/Krylov
+基底。无限维局域空间需先作物理截断。矩阵接口的费米子符号必须已经包含在矩阵或
+matvec 中；局域张量接口不自动补 Jordan–Wigner 串。显式选择不兼容的 SSE 会报错，
+只有 `auto` 允许其他方法接手。
+
+TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限制。诊断未通过会返回
+`inconclusive`，不会把结果标成精确。规范模型的有限温 charge/irrep 路由尚未实现；
+可以将预先限制的矩阵交给低层 API，但结果仅是该空间的系综。有限温 MPS 不在本轮
+实现中。温度沿用模型能量单位，k_B=1，不会自动把 meV 当作 Kelvin。
+
+完整的 Python/JSON 例子见
+[通用有限温与 Hamiltonian 采样](../translation-invariant-spin-model-simplifier/reference/quantum-thermal.md)。
+
+## 独立 benchmark
+
+下表中的误差为实际计算结果；能量使用相应 benchmark 输入单位。QuSpin 使用独立
+算符组装，三体例子另外用独立索引嵌入和 SciPy Padé 矩阵指数对照。参考答案只存在于
+验证脚本，不进入产品方法选择。耗时不是受控性能测量，下面只报告精度。
+
+| 实际案例 | 对照 | 结果 |
+| --- | --- | --- |
+| 三轨道 N=2 Kanamori 原子，15 个能级 | 解析谱和 QuSpin 全谱 | QuSpin 最大能量误差 6.67e-16 eV |
+| 六站点 Hubbard，固定 N 的 924 个态 | QuSpin 全谱 | 42 个 Sz/irrep 行块，最大块 66；全谱最大误差 1.09e-13 eV |
+| 24 自旋，Sz/k/反射/翻转块，维数 28,968 | QuSpin 同 sector 低能谱 | 最大能量误差 5.33e-15 |
+| 六个三能级站点，荷 N=6，141 个态 | QuSpin 完整荷 sector 谱 | 全部非阿贝尔行块合并谱最大误差 3.74e-14 |
+| 周期 2x2x2 AF Heisenberg，DMRG | QuSpin ED | 总能量差 1.07e-14 |
+| 四站点易轴铁磁，DMRG 完整空间 | QuSpin ED | 总能量差 1.11e-16 |
+| 同一铁磁模型，NetKet RBM `full_sum` | QuSpin ED | 总能量残差 7.89e-5；保留变分误差，不称精确 |
+| 四个复旋转三能级站点，exact 热迹 | QuSpin 全谱热迹 | 每站点 E/C/S 最大误差 5.94e-15 |
+| 六个复旋转三能级站点，TPQ 热迹 | QuSpin 全谱热迹 | 4 个温度共 12 项 E/C/S 偏差均小于 1 个标准误差，最大 0.998 |
+| 局域维数 2x3x2，带有序三体矩阵 | SciPy `expm` | E/C/基底概率最大误差 6.67e-16 |
+| 四站点 SSE，两个温度 | QuSpin 全谱热迹 | E/C 最大偏差 1.52 个标准误差 |
+
+TPQ 案例使用 96 个随机相位向量、最多 100 个 Lanczos 向量；SSE 每个温度使用
+4 条链、2000 次预热及 12000 次生产扫描。这些误差条仅描述相应统计估计；单个种子
+的对照不证明所有输入的误差覆盖率。有限尺寸结果也不是热力学极限或临界指数认证。
+
+实际的 `wannier90_hr.dat -> dft2model -> effective_model -> spinforge` 交接测试
+覆盖 ED 与通用有限温，并检查磁矩单位和同站点 Casimir。原子 CLI 也使用仓库中的
+SrMnO3 输入验证 N=2/3/4 的 45/120/210 个态。
+
+证据和复现脚本：
+
+| 阶段 / 数值源码提交 | 验收记录 | 独立比较脚本 |
+| --- | --- | --- |
+| 原子 / dft2model `18c8194` | [152 tests 与完整谱](../../dft2model/docs/superpowers/validation/2026-12-01-atomic-spectrum/README.md) | [atomic benchmark](../../dft2model/examples/atomic_spectrum/benchmark.py) |
+| ED 全谱 / `0ca7dfe` | [153 + 1 live handoff](superpowers/validation/2026-12-01-lattice-full-spectrum/README.md) | [full spectrum](../translation-invariant-spin-model-simplifier/scripts/validation/ed_full_spectrum_benchmark.py) |
+| ED irrep / `9fb2c35` | [177 affected tests](superpowers/validation/2026-12-01-lattice-irrep-sectors/README.md) | [irrep benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/ed_irrep_benchmark.py) |
+| DMRG/VMC / `ec73b6c` | [45、58、25 项相关验收](superpowers/validation/2026-12-01-mps-vmc/README.md) | [geometry benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/mps_geometry_benchmark.py) |
+| 通用有限温 / `53dae93` | [173 passed、2 skipped、1 deselected](superpowers/validation/2026-12-01-generic-thermal/README.md) | [thermal benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/thermal_benchmark.py) |
+
+这些测试集合有重叠，不能相加当成全仓库唯一测试数。DMRG 与 VMC 各跳过一个可选大
+benchmark；有限温跳过两个可选大 FTLM benchmark。默认数值接口没有因此设置尺寸
+上限。上表给出每阶段实际验证范围，不声明 spinforge 全仓库测试全部通过。
+
+数值环境包括 QuSpin 1.0.1、NumPy 2.4.6、SciPy 1.17.1，NetKet 3.23.0 / JAX 0.10.2，
+Julia 1.12.5 / ITensorMPS / ITensors。独立 benchmark 使用 Python 3.11.16，主要
+pytest 验收使用 Python 3.14.6；NetKet 测试使用其独立 Python 3.11 环境。
+源码哈希、输入、原始结果和日志保存在各证据目录；
+[集成源码审计](superpowers/validation/2026-12-01-solver-integration/source-audit.json)
+按提交核对这些记录。MPS benchmark 后的三个文件差异为已记录并另外测试的资源估算
+及环境发现修正，其最终清单独立保留；没有把早期快照冒称为所有最终文件的同一次计算。
+
+复现时在 `ssh studio2` 后，进入对应 checkout，按脚本参数运行：ED 两个比较脚本
+接受 `--large --output ...`，MPS 接受 `--output ...`，热迹接受
+`--with-sse --output ...`。令 `PYTHONPATH` 指向 skill 的 `scripts`，使用含 QuSpin
+的 benchmark 环境；DMRG/NetKet 的独立解释器按环境文档设置。先前的远端源码和
+环境绝对路径见各验收记录，不需要在本机执行数值计算。
+
+## 已知的独立旧问题
+
+原有 cubic-AF GSWT CLI 测试在未修改基线 `ec73b6c` 也返回 `inconclusive`：
+Goldstone 模的数值虚频约 1.3055e-7，略高于默认容差 1e-7。这不是本轮热迹造成的
+回归，本轮未降低容差来使它通过；最终验收明确排除此一项。基线日志和完整输出在
+[有限温验收记录](superpowers/validation/2026-12-01-generic-thermal/README.md)中保留。
+
+动力学的有限簇、截断、时间步和谱展宽误差，以及临界标度的尺寸区间、指数和修正
+形式仍需针对研究问题检查。此次接口和 benchmark 不等价于自动确认任意模型的
+普适类、材料模型精度或热力学极限。

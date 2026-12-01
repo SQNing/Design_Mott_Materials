@@ -76,9 +76,23 @@ passed, two optional skips and one independently reproduced pre-existing GSWT
 CLI exclusion. Independent QuSpin and SciPy expm benchmarks pass. Source hashes
 match. Evidence: docs/superpowers/validation/2026-12-01-generic-thermal/.
 
-## D: benchmark evidence and integration (active)
+## D: benchmark evidence and integration (complete)
 
-Use analytic limits, literature and independent software (QuSpin/TeNPy available
-in an isolated studio2 venv) for energies, sector dimensions and thermodynamics.
+Use analytic limits, literature and independent software for energies, sector
+dimensions and thermodynamics.
 Save source hashes, versions, inputs, convergence/errors and logs. Tests/audit
 oracles stay outside product routing. Review before each authorized local merge.
+
+Completed the Chinese capability/benchmark report at
+docs/solver-capabilities-and-benchmarks.md, linked from README. Independent
+QuSpin full/sector spectra and SciPy matrix-exponential references cover the
+atomic, ED, DMRG/VMC and finite-temperature phases. Static integration checks
+matched all recorded sources at their phase commits, with the documented B3
+post-benchmark preflight/environment refinements checked against its final
+21-file manifest. The source/evidence audit is retained under
+docs/superpowers/validation/2026-12-01-solver-integration/.
+Independent final review: ready; benchmark values, test scope, baseline GSWT
+exclusion and source provenance checked. Twenty-two local documentation links
+resolve. This final documentation phase changes no numerical code, so previous
+studio2 numerical acceptance remains applicable. No whole-repository green or
+universal efficient sign-problem solution is claimed.
