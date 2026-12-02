@@ -12,7 +12,7 @@ def main():
     parser.add_argument('--baseline-root',type=Path,required=True,help='frozen skill root before runtime changes')
     parser.add_argument('--candidate-root',type=Path,default=Path(__file__).resolve().parents[3])
     parser.add_argument('--directory',type=Path,required=True)
-    parser.add_argument('--sites',type=int,default=4,help='default is an untruncated control; larger values audit scaling separately')
+    parser.add_argument('--sites',type=int,default=4,help='default allows the full Schmidt rank; larger values audit scaling separately')
     parser.add_argument('--maxdim',type=int,default=81)
     parser.add_argument('--beta-step',type=float,default=.0125)
     args=parser.parse_args();args.directory.mkdir(parents=True,exist_ok=True)

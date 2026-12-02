@@ -1,0 +1,41 @@
+{
+  "feature_commit": "8af0cd7",
+  "integration_commit": "2f82f04",
+  "frozen_benchmark_numerical_sources_match_feature_commit": true,
+  "source_count": 87,
+  "review_hash_difference": {
+    "scripts/quantum/thermal_mps.py": {
+      "review": "aa66243000ee727b2c0c597fc9374db241db102289702a92971817266a321043",
+      "feature_commit": "9cb88a5f4e13f16c8e606ea3c58f0f259e702fb9d163db13c79198204ae2d2a2"
+    }
+  },
+  "review_difference_scope": "Only two added summary metadata fields: state_element_types and hamiltonian_element_types; backend numerical arrays/gates and checkpoint validator unchanged. Exact diff independently inspected against closed review snapshot. Current Python summary is exercised in affected suite and all N16/N4 benchmarks.",
+  "combined_source_changes": {
+    "quantum/mpo_compiler.py": {
+      "frozen": "f722ef94407112182134f931f05b6d8c31a02f3239d744a8bc7d98cdcc10dc7d",
+      "integrated": "a47e028eb250e8d875f3a84e152d5ea530e4b8745d2c0429171e17d55808dd1e"
+    },
+    "quantum/dynamical_response.py": {
+      "frozen": "76e0a29ab8eac17c7ee379f8de4be6966d3fa9992f6bea5114265d65e5a1ae25",
+      "integrated": "5547910c76b8275e51ed4863e9ce7811612602f208c7feaab8db040a8993e411"
+    },
+    "common/accurate_sums.py": {
+      "frozen": "ea03ba5aae21eb3376edba752887e7a718fd6bb2b3c13bff599547ea6da22a23",
+      "integrated": "d6c78610e5b0300f8125c2d255e8f504291a7037d85600698c14efa11550c43d"
+    },
+    "quantum/mps_dynamics.jl": {
+      "frozen": "2cd79e90d0fcf036b7c698fe892fecc30fa990f7e0fcc297ae12735a76509f3b",
+      "integrated": "1fc8da96ca8e2425e10632b1300fdc3a54108a3159e92d70e478118ac5a86720"
+    }
+  },
+  "combined_scope": "Integration adds the already reviewed/benchmarked F5 response and phase helpers. combined-integration.log exercises runtime and dressed MPS together.",
+  "combined_validation": {
+    "source_commit": "2f82f04",
+    "passed": 8,
+    "deselected": 2,
+    "seconds": 548.54,
+    "log": "combined-integration.log",
+    "log_sha256": "b3d35b9f17c880744aab15f16e2c828d96e809d6bfacbf4b75a96ab61313410a",
+    "excluded_scope": "The two real process-interruption tests passed separately before integration."
+  }
+}

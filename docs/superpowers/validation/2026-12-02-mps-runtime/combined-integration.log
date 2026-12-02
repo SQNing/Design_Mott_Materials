@@ -1,0 +1,9 @@
+........                                                                 [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_mps_runtime.py::test_runtime_controls_cannot_disappear_on_other_routes
+scripts/quantum/tests/test_dressed_response.py::test_dressed_mps_time_correlations_match_full_ed_live
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 2 deselected, 2 warnings in 548.54s (0:09:08)

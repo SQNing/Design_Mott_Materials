@@ -117,6 +117,11 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 虚时间/键维数分别细化，以及基底 Born 抽样。
 它保留有限纠缠与时间步误差，检查未通过会标为 inconclusive。温度沿用模型能量单位，k_B=1，不会自动把 meV 当作 Kelvin。
 
+有限温MPS支持独占检查点目录、按完整虚时间步保存和中断恢复，三个细化各自保存。
+恢复绑定模型、设置、数值源码和环境，返回实际新算/已恢复步数。严格实数Hamiltonian
+使用实数状态和门，复数观测量仍保留。实/复运算在近简并Schmidt截断边界可能选择不同
+保留子空间；只有原有细化与截断诊断通过才称为可用结果，运行时间缩短本身不证明收敛。
+
 完整的 Python/JSON 例子见
 [通用有限温与 Hamiltonian 采样](../translation-invariant-spin-model-simplifier/reference/quantum-thermal.md)。
 
@@ -149,6 +154,8 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 | 自旋1周期链N64，SSE与守恒荷MPS | MPS bond128/256、步长0.025/0.0125 | T=2的MPS通过精化检查，E/C差1.10/1.68个SSE标准误差；T=1未收敛，整次MPS保持inconclusive |
 | 自旋1 SSE，16x16周期方格，T/J=2 | 完整顶点/trace、独立链分块诊断 | E/N=-1.397960±0.001445；最终补偿测量复跑约552秒、135MB RSS |
 | 同一256站点 SSE，串行/4 worker/完成态恢复 | 完整 scientific grid 逐项比较 | 科学结果完全相同；545.479/134.873/0.854秒，单次并行加速4.044倍 |
+| S=1 MPS N4，旧/新/检查点/恢复，允许完整Schmidt秩 | 独立81维完整谱Gibbs热迹，严格旧新对照 | 四轮均ok；E/C/S每站点误差≤8.60e-6/4.40e-6/5.38e-6；旧新差≤9.24e-14，恢复grid完全相同 |
+| S=1 MPS N16，同参数运行开销 | 实/复路径及独立近简并截断对照 | 319.012→196.407秒，Julia峰值3.57→2.63GiB；两轮均inconclusive，C/N差3.42e-6；共享主机下的实测，不称受控加速 |
 | 自旋1 SSE，32x32周期方格，T/J=2 | 完整顶点/trace、独立链分块诊断 | E/N=-1.398903±0.000762；4 worker 539.494秒，无完整谱参考 |
 | 三色置换 SSE，N256，T=1 | 多值世界线与独立链诊断 | E/N=-0.817832±0.000862；约291秒、137MB RSS |
 | 方格 / 简单立方 S=1/2 AF Heisenberg，GSWT | 解析谐波色散、独立 BZ 积分及横向谱权重 | 色散最大误差 6.22e-15 / 1.03e-14；同网格零点能误差 ≤1.67e-16；谱权重误差 ≤3.89e-16 |
@@ -181,6 +188,7 @@ SrMnO3 输入验证 N=2/3/4 的 45/120/210 个态。
 | 守恒荷 MPS / F2 | [47 项冻结验收 + noise专项16项（有重叠）](superpowers/validation/2026-12-02-charge-mps/README.md) | [规模 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/charge_mps_scaling.py) |
 | 多能级 SSE / F3 | [最终24项多能级、38项入口及30项实际后端回归（有重叠）](superpowers/validation/2026-12-02-multilevel-sse/README.md) | [SSE/MPS/QuSpin benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py) |
 | SSE 运行能力 / F4a | [77项相关回归、最终24项专项及独立复审（有重叠）](superpowers/validation/2026-12-02-sse-runtime/README.md) | [串并行和续算 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/sse_runtime_scaling.py) |
+| MPS 运行能力 / F4b | [49项相关回归、重启专项、严格控制与独立复审](superpowers/validation/2026-12-02-mps-runtime/README.md) | [旧新、保存及恢复 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/mps_runtime_scaling.py) |
 | 修正算符动力学 / F5 | [104项相关测试、最终相位专项及独立复审](superpowers/validation/2026-12-02-dressed-response/README.md) | [TFIM修正响应 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/dressed_response_benchmark.py) |
 | GSWT 零模 / 本次 phase | [回归、装配误差与文献模型](superpowers/validation/2026-12-02-gswt/README.md) | [GSWT benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/gswt_goldstone_benchmark.py) |
 

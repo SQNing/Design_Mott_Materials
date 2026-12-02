@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/work-mps/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py", line 135, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/work-mps/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py", line 49, in main
+    raise ValueError('MPS runtime flags require --method mps')
+ValueError: MPS runtime flags require --method mps

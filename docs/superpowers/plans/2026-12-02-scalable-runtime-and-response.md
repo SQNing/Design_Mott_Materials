@@ -43,7 +43,7 @@ Sequential serial/four-worker/resumed 16x16 benchmarks finished in
 The measured serial/parallel ratio is 4.0444; the 1024-site run has no full
 spectrum oracle. Full records are in the SSE runtime validation directory.
 
-## F4b: restartable and measured MPS purification (active)
+## F4b: restartable and measured MPS purification (runtime complete; N64 benchmark active)
 
 Files: quantum/thermal_mps.py, run_thermal_mps.jl and a backend checkpoint helper.
 Persist each refinement run after complete imaginary-time steps, including MPS,
@@ -91,7 +91,14 @@ old/new/checkpoint/resume; resume performs zero new steps and preserves the grid
 The strict old/new1e-8 comparison failed at a truncated near-degenerate Schmidt
 boundary, which was independently isolated using identical gates and removed by
 retaining the boundary. Same-dtype updated gates reproduce the old path. Keep
-all N16 runs inconclusive; the strict N4 full-rank control is being completed.
+all N16 runs inconclusive. The strict N4 full-rank bond control passes at the
+original1e-8 comparison threshold: energy/heat/entropy differences≤9.24e-14,
+logZ≤4.16e-13, completed resume has identical grid and zero new steps. Independent
+full-spectrum Gibbs trace errors per site are≤8.60e-6/4.40e-6/5.38e-6 for E/C/S;
+all four controls reportok. Combined F4b+F5 integration on frozen `2f82f04`
+passed 8 tests in 548.54 seconds, including real/full and complex/fixed restart
+and actual corrected-operator MPS dynamics. The two interruption tests excluded
+from this combined run had passed separately before integration.
 N64 chi512/1024 remains active on the frozen snapshot with unchanged tolerances.
 
 ## F5: corrected physical-operator dynamics (complete)

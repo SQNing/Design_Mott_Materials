@@ -29,7 +29,7 @@ F4b 从 spinforge `d25ec14` 开始，分支 `codex/thermal-mps-runtime`。
 包含真实 Julia worker 中断的扩展测试8项通过；随后受影响套件在旧的 auto 路由
 假设上停下（9 passed, 1 failed）。该失败在未改动的 `9d46118` 也复现：F3 已让
 三能级对角模型走 SSE，旧测试却仍假定它必走 MPS。测试现在明确请求 SSE 不支持的
-`basis_samples` 以验证 MPS fallback，产品算法选择未改变；受影响回归继续运行。
+`basis_samples` 以验证 MPS fallback，产品算法选择未改变；最终回归结果见下文。
 
 独立审查的12组门操作对照覆盖实/复、混合维数、dense/full-QN/fixed-QN、非相邻和
 反向因子及 chi4/32，完整态及三类截断诊断差全部为0。实际张量类型分别为
@@ -43,8 +43,8 @@ logZ/归一化与熵恒等式，以及实际物理指标的 QN 标签和算术�
 中断恢复 **1 passed in 293.88s**。最终独立审查结论为 **Ready**，不包含尚未完成的
 规模性能结论。证据目录 `review-mps-runtime-A4qOyp` 及其 `closed-ub6T1m` 均在 studio2。
 
-性能脚本 `scripts/quantum/benchmarks/mps_runtime_scaling.py` 将顺序比较冻结旧实现、
-新实现、开启检查点和完成态恢复，物理模型与细化控制保持相同。实际数据完成后填入。
+性能脚本 `scripts/quantum/benchmarks/mps_runtime_scaling.py` 顺序比较冻结旧实现、
+新实现、开启检查点和完成态恢复，物理模型与细化控制保持相同。实际数据见下文。
 N64 自旋1、T/J=1 的原案例仍为 inconclusive；不得仅凭运行优化称其已收敛。
 新规模计算从冻结的 `candidate-mps-r1` 运行，maxdim512/1024、步长0.025/0.0125，
 仍要求 refinement1e-4、单步截断1e-8，BLAS4线程，显式内存预算224GiB，预检187.53GiB。
@@ -76,6 +76,39 @@ Schmidt值约2.804e-5且间隔约7.4e-13；chi128保留该边界后态差降到6
 截断对子空间选择的敏感性，不是门更新改错。独立复审再次Ready，范围不包含
 尚未完成的N64物理收敛结论。
 
-原失败阈值没有放宽。另以N4、允许完整Schmidt秩、步长.0125/.00625执行严格对照，
-并与独立完整谱Gibbs热迹比较；结果完成后填入。benchmark脚本现在先保存comparison
-再断言，默认采用这个控制案例。显式更大尺寸仍执行同一严格断言，失败不会消失。
+原失败阈值没有放宽。另以N4、允许完整Schmidt秩（maxdim81/162，原cutoff1e-12/1e-13
+保留）、步长.0125/.00625执行严格对照。四轮均为ok，新旧E/N、C/N、S/N差≤9.24e-14，
+总logZ差≤4.16e-13，checkpoint/resumed科学grid完全相同。对独立Cartesian自旋分量
+Kronecker组装的完整81维Gibbs热迹，E/N、C/N、S/N最大绝对误差分别8.60e-6、
+4.40e-6、5.38e-6，保留了时间步误差。原始记录在`n4/`，不是热力学极限精确值。
+四轮耗时103.143/100.438/100.689/62.778秒；该小案例Julia启动开销占主导，不能
+外推N16时长比。benchmark脚本现在先保存comparison再断言，默认采用此控制案例；
+显式更大尺寸仍执行同一严格断言，失败不会消失。
+
+F4b工程能力已通过以上控制、回归与审查。N64更高精度的物理收敛验证单独
+继续，尚不据它宣称T/J=1已经收敛。其冻结源码和检查点继续保留；合并F5后源码身份
+会变更，若需恢复此长计算，必须使用原candidate-mps-r1快照，而不是换成新main。
+
+`source-audit.json`记录各证据的源码区别：F4b数值源码与N16/N4冻结快照一致；早期
+审查hash中的Python摘要比最终版少两个实际张量类型字段，Julia数值核和校验器相同。
+后续dtype审查、相关回归和benchmark均覆盖最终摘要。
+
+合并F5后的冻结 `2f82f04` 已完成实际MPS响应及检查点集成验证：**8 passed,
+2 deselected in 548.54s**（`combined-integration.log`）。包含实数full-Gibbs、复数
+fixed-QN的完成态恢复、Julia缓存状态语义检查，以及修正物理算符的实际MPS时间关联。
+本轮排除的两项进程中断测试已在合并前单独通过；不把重叠测试累加成新测试数。
+执行目录为远端 `combined-2f82f04/translation-invariant-spin-model-simplifier`，命令：
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 JULIA_NUM_THREADS=1 \
+SPINFORGE_JULIA_CMD=/Users/zhanghuanli/soft/julia-1.12.5/bin/julia \
+SPINFORGE_DMRG_PROJECT=/Users/zhanghuanli/.julia-env-dmrg \
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts \
+/opt/homebrew/anaconda3/bin/python -m pytest -xq \
+scripts/quantum/tests/test_mps_runtime.py \
+scripts/quantum/tests/test_dressed_response.py::test_dressed_mps_time_correlations_match_full_ed_live \
+-k 'not interruption'
+```
+
+`mps-cli-scope-final.log`另确认SSE分支明确拒绝MPS专属预算参数。集成证据绑定以上
+冻结提交，不把合并后的全部文件冒称为最初快照的同一次运行。

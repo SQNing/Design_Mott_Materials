@@ -1,0 +1,9 @@
+START baseline
+DONE baseline ok 103.143166041933
+START candidate
+DONE candidate ok 100.43755524978042
+START checkpoint
+DONE checkpoint ok 100.6893888330087
+START resumed
+DONE resumed ok 62.77788187470287
+{"physical_differences_vs_baseline": {"candidate": {"energy_per_site": 6.039613253960852e-14, "heat_capacity_per_site": 8.881784197001252e-14, "entropy_per_site": 4.3520742565306136e-14, "log_partition_function": 4.156675004196586e-13}, "checkpoint": {"energy_per_site": 6.039613253960852e-14, "heat_capacity_per_site": 9.237055564881302e-14, "entropy_per_site": 4.3520742565306136e-14, "log_partition_function": 4.156675004196586e-13}, "resumed": {"energy_per_site": 6.039613253960852e-14, "heat_capacity_per_site": 9.237055564881302e-14, "entropy_per_site": 4.3520742565306136e-14, "log_partition_function": 4.156675004196586e-13}}, "checks": {"roundoff_agreement": true, "checkpoint_grid_exact": true, "resume_new_steps_zero": true}, "scientific_status": {"baseline": "ok", "candidate": "ok", "checkpoint": "ok", "resumed": "ok"}, "baseline_over_candidate_wall_time": 1.0269382382458827, "cases": {"baseline": {"wall_seconds": 103.143166041933, "self_peak_rss_bytes_macos": 66502656, "child_peak_rss_bytes_macos": 1703919616, "total_cpu_seconds": null}, "candidate": {"wall_seconds": 100.43755524978042, "self_peak_rss_bytes_macos": 75448320, "child_peak_rss_bytes_macos": 1660502016, "total_cpu_seconds": 100.361485}, "checkpoint": {"wall_seconds": 100.6893888330087, "self_peak_rss_bytes_macos": 74661888, "child_peak_rss_bytes_macos": 1468465152, "total_cpu_seconds": 100.585141}, "resumed": {"wall_seconds": 62.77788187470287, "self_peak_rss_bytes_macos": 72925184, "child_peak_rss_bytes_macos": 1239236608, "total_cpu_seconds": 62.751898}}, "scope": "sequential runs on one host, same model and refinement settings; empirical timing, not a universal speed claim"}
