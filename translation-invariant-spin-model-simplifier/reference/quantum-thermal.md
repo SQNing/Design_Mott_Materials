@@ -158,6 +158,36 @@ MPS 后端使用 ITensorMPS/ITensors。每个站点把维数为 d 的物理态�
 或大局域维数可能需要很大资源。默认没有执行超时，只有显式 `mps_timeout_seconds`
 会施加用户要求的超时。
 
+长计算可显式设置 `mps_checkpoint_dir`（独占的任务目录），
+`mps_checkpoint_interval`（默认每10个完整虚时间步）和 `mps_resume`（默认 false）。
+三组细化各自保存 MPS、物理指标、归一化、温度与步数、已测量结果和随机数状态。
+每个温度完成后也保存。恢复跳过完成步骤；`execution.new_steps` 与
+`resumed_steps` 区分本次和已有工作，`execution.runs` 提供门构造、站点移动、
+局域收缩、分解、测量和保存的累计计时。计时区域不包含 Julia 启动，也不等于进程总耗时。
+目录中的 `progress.json` 记录最后一个持久化步骤及 worker PID。
+
+同一任务目录绑定完整编译模型、温度、步长、三组键维数/截断设置、观测算符、随机种子、
+源码及 Julia/ITensor 环境。改变物理或数值设置须另选目录；内存预算与保存间隔可调整。
+已有目录需要 `mps_resume: true`，不能无意覆盖旧任务。协调进程与 Julia worker 分别
+持锁，因此协调进程退出但 Julia 还在运行时，第二个 worker 也不能覆盖它的进度。
+没有显式目录则不写检查点。自动路由选择其它后端时会拒绝这些 MPS 运行设置。
+
+检查点是同一受信任本地计算的 Julia Serialization 重启文件，不是外部数据导入格式。
+加载前检查长度预算、源码/环境身份和 SHA256 摘要，再检查 MPS 指标、范数、系综荷、
+进度与已完成测量。该格式不接收来源不明的文件；Julia 的反序列化本身不验证任意二进制
+数据，详见 [Serialization 文档](https://docs.julialang.org/en/v1/stdlib/Serialization/)。
+中断发生在保存之后时，最多重算尚未保存的完整步及当前未完成步；保存使用原子重命名。
+
+所有 Hamiltonian 条目严格为实数时，后端使用实数 MPS、门和 Hamiltonian MPO；
+任何非零虚部都会保留复数路径。复杂观测算符不因此丢弃虚部。
+局域门计算复用截断前已构造的演化张量，并以 ITensorMPS 的
+[`replacebond!`](https://docs.itensor.org/ITensorMPS/stable/MPSandMPO.html) 分解相邻双站点张量；
+原有的范数损失、时间步及键维数诊断仍然执行。
+有限键维数若截断一个近简并 Schmidt 多重态，实数和复数运算的舍入可能选择不同
+保留子空间，产生不同的近似轨迹。因此旧复数路径与新实数路径不保证逐位一致；
+必须看原有细化与截断诊断，不能仅凭时长缩短称物理结果收敛。同一源码、环境和
+算术路径的检查点恢复另行验证结果一致性。
+
 非周期、不同局域维数的有限 onsite/pair 图可使用低层接口：
 
 ```python

@@ -1,0 +1,36 @@
+purification: beta step /1, maxdim=1, cutoff=0.0
+purification: beta step /2, maxdim=1, cutoff=0.0
+purification: beta step /2, maxdim=2, cutoff=0.0
+ERROR: LoadError: completed checkpoint diagnostics disagree with final state
+Stacktrace:
+  [1] error(s::String)
+    @ Base ./error.jl:44
+  [2] validate_checkpoint(state::Dict{String, Any}, payload::JSON3.Object{Base.CodeUnits{UInt8, String}, Vector{UInt64}}, run::Int64, chi::Int64, factor::Int64, sites::Nothing)
+    @ Main ~/.codex-validation/review-mps-runtime-A4qOyp/closed-ub6T1m/scripts/quantum/thermal_checkpoint.jl:157
+  [3] validate_checkpoint(state::Dict{String, Any}, payload::JSON3.Object{Base.CodeUnits{UInt8, String}, Vector{UInt64}}, run::Int64, chi::Int64, factor::Int64)
+    @ Main ~/.codex-validation/review-mps-runtime-A4qOyp/closed-ub6T1m/scripts/quantum/thermal_checkpoint.jl:84
+  [4] calculate_locked(payload::JSON3.Object{Base.CodeUnits{UInt8, String}, Vector{UInt64}})
+    @ Main ~/.codex-validation/review-mps-runtime-A4qOyp/closed-ub6T1m/scripts/quantum/run_thermal_mps.jl:258
+  [5] #calculate##0
+    @ ~/.codex-validation/review-mps-runtime-A4qOyp/closed-ub6T1m/scripts/quantum/run_thermal_mps.jl:276 [inlined]
+  [6] (::var"#with_worker_lock##0#with_worker_lock##1"{var"#calculate##0#calculate##1"{JSON3.Object{Base.CodeUnits{UInt8, String}, Vector{UInt64}}}})(io::IOStream)
+    @ Main ~/.codex-validation/review-mps-runtime-A4qOyp/closed-ub6T1m/scripts/quantum/thermal_checkpoint.jl:26
+  [7] open(::var"#with_worker_lock##0#with_worker_lock##1"{var"#calculate##0#calculate##1"{JSON3.Object{Base.CodeUnits{UInt8, String}, Vector{UInt64}}}}, ::String, ::Vararg{String}; kwargs::@Kwargs{})
+    @ Base ./io.jl:410
+  [8] open
+    @ ./io.jl:407 [inlined]
+  [9] with_worker_lock(f::var"#calculate##0#calculate##1"{JSON3.Object{Base.CodeUnits{UInt8, String}, Vector{UInt64}}}, payload::JSON3.Object{Base.CodeUnits{UInt8, String}, Vector{UInt64}})
+    @ Main ~/.codex-validation/review-mps-runtime-A4qOyp/closed-ub6T1m/scripts/quantum/thermal_checkpoint.jl:24
+ [10] calculate(payload::JSON3.Object{Base.CodeUnits{UInt8, String}, Vector{UInt64}})
+    @ Main ~/.codex-validation/review-mps-runtime-A4qOyp/closed-ub6T1m/scripts/quantum/run_thermal_mps.jl:276
+ [11] main()
+    @ Main ~/.codex-validation/review-mps-runtime-A4qOyp/closed-ub6T1m/probe_checkpoint_convergence.jl:16
+ [12] top-level scope
+    @ ~/.codex-validation/review-mps-runtime-A4qOyp/closed-ub6T1m/probe_checkpoint_convergence.jl:21
+ [13] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [14] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [15] _start()
+    @ Base ./client.jl:550
+in expression starting at /Users/zhanghuanli/.codex-validation/review-mps-runtime-A4qOyp/closed-ub6T1m/probe_checkpoint_convergence.jl:21

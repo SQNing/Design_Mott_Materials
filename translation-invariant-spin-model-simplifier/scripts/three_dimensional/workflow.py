@@ -35,6 +35,9 @@ def _gated_result(gate,task,calculation):
 
 def _run_workflow(model, request):
     """Validate the full Hamiltonian before selecting a compatible calculation."""
+    from quantum.mps_runtime import MPS_RUNTIME_SETTINGS
+    if set(request)&MPS_RUNTIME_SETTINGS and request.get('task')!='quantum_thermodynamics':
+        raise ValueError('purification runtime controls require a thermal MPS task')
     from quantum.sse_runtime import RUNTIME_SETTINGS
     if set(request)&({'sse_charges'}|RUNTIME_SETTINGS) and not (request.get('task') in {'quantum_thermodynamics','quantum_finite_size'} and
             (request.get('task')=='quantum_finite_size' or request.get('backend') in {'sse','qmc','quantum-sse-python'} or

@@ -15,7 +15,7 @@ _SETTINGS=_GENERIC|MPS_SETTINGS|{"supercell_shape","boundary","backend","quantum
 
 def uses_generic_thermal(request,*,retained=False):
     """New default; preserve explicit legacy FTLM/TPQ integration requests."""
-    if retained or any(k in request for k in ("quantum_method","thermal_method","basis_samples",
+    if retained or set(request)&MPS_SETTINGS or any(k in request for k in ("quantum_method","thermal_method","basis_samples",
             "return_probabilities","random_samples","krylov_steps","thermal_exact_threshold",
             "charge_sectors","conserved_charges","sse_settings")):
         return True
@@ -144,6 +144,9 @@ def prepare_thermal(model,request):
     if not isinstance(sse_controls,dict) or set(sse_controls)-allowed_sse_controls:
         raise ValueError("sse_settings may only contain SSE sampling controls and vertex charge definitions")
     explicit_sse_runtime=bool(set(sse_controls)&RUNTIME_SETTINGS)
+    from quantum.mps_runtime import MPS_RUNTIME_SETTINGS,runtime_options
+    explicit_mps_runtime=bool(set(request)&MPS_RUNTIME_SETTINGS)
+    if explicit_mps_runtime:runtime_options(request)
     if method=='mps' or charge_requested:
         if explicit_sse_runtime:raise ValueError('SSE runtime controls require selecting the SSE backend')
         return _prepare_model_mps(model,request,spaces,d,shape,n,selection)
@@ -163,11 +166,13 @@ def prepare_thermal(model,request):
     explicit_measurement=bool(model.get("physical_observables")) and bool(physical_requested)
     sse_can_measure=not (options["basis_samples"] or options["probabilities"] or explicit_measurement or request.get("observable_momenta"))
     if method=="auto" and generic_method!="exact" and selection["sse_eligible"] and sse_can_measure:
+        if explicit_mps_runtime:raise ValueError('MPS runtime controls require selecting the MPS backend')
         selection.update(selected="sse",reason="complete Hamiltonian passed supported-vertex and sign checks")
         return {"method":"sse","sse_request":sse_request,"selection":selection}
     if explicit_sse_runtime:raise ValueError('SSE runtime controls require selecting the SSE backend; '+str(selection.get('sse_rejection','auto selected a different trace method')))
     if method=='auto' and generic_method is None:
         return _prepare_model_mps(model,request,spaces,d,shape,n,selection)
+    if explicit_mps_runtime:raise ValueError('MPS runtime controls require selecting the MPS backend')
     # Full-model generic vector route: complete arbitrary local matrices, no sign restriction.
     thermal_workspace(descriptor,options)
     if spaces=={"complex_projective_space"}:

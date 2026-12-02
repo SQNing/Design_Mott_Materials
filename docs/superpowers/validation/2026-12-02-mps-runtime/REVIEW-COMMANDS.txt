@@ -1,0 +1,28 @@
+Read-only F4b review; all calculations ran on studio2 in this owned directory.
+Original numerical snapshot is scripts/. Original failed setup logs are retained.
+
+Gate comparison:
+  PYTHONPATH=scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/anaconda3/bin/python prepare_gate_probe_fixed.py
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /Users/zhanghuanli/soft/julia-1.12.5/bin/julia --project=/Users/zhanghuanli/.julia-env-dmrg probe_gates.jl
+Recorded successful output: gate_probe_guarded.log
+12 comparisons: real/complex x dense/full-QN/fixed-QN x chi4/32; mixed dimensions and reversed/nonadjacent gates; full-state and diagnostics compare old apply with new replacebond!.
+
+Checkpoint original reproductions:
+  PYTHONPATH=scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/anaconda3/bin/python prepare_checkpoint_probe.py
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /Users/zhanghuanli/soft/julia-1.12.5/bin/julia --project=/Users/zhanghuanli/.julia-env-dmrg probe_checkpoint_rows.jl
+  PYTHONPATH=scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/anaconda3/bin/python prepare_convergence_probe.py
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /Users/zhanghuanli/soft/julia-1.12.5/bin/julia --project=/Users/zhanghuanli/.julia-env-dmrg probe_checkpoint_convergence.jl
+  PYTHONPATH=scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/anaconda3/bin/python summarize_checkpoint_probes.py
+Recorded original results: checkpoint_rows.log, checkpoint_convergence.log, checkpoint_science_results.log, convergence_before.json, convergence_after.json, bad_rows_raw.json.
+Use a new owned directory for replay, because existing checkpoints are intentionally preserved.
+
+Fix replay:
+closed-ub6T1m contains the same two probe scripts and latest thermal_checkpoint.jl.
+Replayed original probes create fresh real checkpoints and then exercise the identical defects.
+Expected rejection logs: closed-ub6T1m/checkpoint_rows_closed.log, closed-ub6T1m/checkpoint_convergence_closed.log.
+
+Legitimate interruption replay (third refinement, complex/fixed charge):
+  cd closed-ub6T1m
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts SPINFORGE_JULIA_CMD=/Users/zhanghuanli/soft/julia-1.12.5/bin/julia SPINFORGE_DMRG_PROJECT=/Users/zhanghuanli/.julia-env-dmrg /opt/homebrew/anaconda3/bin/python -m pytest -q "scripts/quantum/tests/test_mps_runtime.py::test_actual_julia_interruption_recovers_next_complete_step_live[True-True-3]" --basetemp=owned-pytest
+Only the worker created by this test is interrupted, after its own saved-step event.
+Output: legal_interruption_closed.log

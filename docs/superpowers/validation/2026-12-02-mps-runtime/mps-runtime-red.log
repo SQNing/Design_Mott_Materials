@@ -1,0 +1,132 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_____________ test_restart_controls_are_validated_before_execution _____________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-130/test_restart_controls_are_vali0')
+
+    def test_restart_controls_are_validated_before_execution(tmp_path):
+        from quantum.thermal_mps import prepare_local_purification
+        dims,terms,request,obs=_case()
+>       spec=prepare_local_purification(dims,terms,{**request,'mps_checkpoint_dir':str(tmp_path/'run'),
+            'mps_checkpoint_interval':2},observables=obs)
+
+scripts/quantum/tests/test_mps_runtime.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+local_dimensions = [2, 2, 2]
+terms = [((0, 1), array([[0. +0.j, 0. +0.j, 0. +0.j, 0. +0.j],
+       [0. +0.j, 0. +0.j, 0.6+0.j, 0. +0.j],
+       [0. +0.j, 0...j, 0. +0.j]])), ((0,), array([[ 0.2,  0. ],
+       [ 0. , -0.2]])), ((1,), array([[ 0.3,  0. ],
+       [ 0. , -0.3]]))]
+request = {'basis_samples': 24, 'betas': [0.0, 0.2, 0.4], 'conserved_charges': [{'local_values': [0, 1], 'name': 'Q'}], 'max_memory_mb': 256, ...}
+
+    def prepare_local_purification(local_dimensions,terms,request,*,observables=None,energy_offset=0.,basis_count=None):
+        """Prepare a finite tensor model; terms use explicit major-factor site order.
+    
+        This low-level entry also accepts mixed local dimensions and open edges.
+        Fermionic signs/strings must already be represented by the supplied operators.
+        """
+        unknown=set(request)-_LOCAL_SETTINGS
+>       if unknown:raise ValueError('unsupported purification settings: '+','.join(sorted(unknown)))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: unsupported purification settings: mps_checkpoint_dir,mps_checkpoint_interval
+
+scripts/quantum/thermal_mps.py:37: ValueError
+____________ test_real_arithmetic_requires_exactly_real_hamiltonian ____________
+
+    def test_real_arithmetic_requires_exactly_real_hamiltonian():
+        from quantum.thermal_mps import prepare_local_purification
+        h=np.diag([0.,1.]);o=np.array([[0.,1j],[1.,0.]])
+        spec=prepare_local_purification([2],[((0,),h)],{'betas':[.2]},observables={'complex':[((0,),o)]})
+>       assert spec['arithmetic']=='real'
+               ^^^^^^^^^^^^^^^^^^
+E       KeyError: 'arithmetic'
+
+scripts/quantum/tests/test_mps_runtime.py:38: KeyError
+_ test_completed_purification_resume_preserves_samples_and_observables_live[False-False] _
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-130/test_completed_purification_re0')
+complex_h = False, fixed = False
+
+    @pytest.mark.parametrize('complex_h,fixed',[(False,False),(True,True)])
+    def test_completed_purification_resume_preserves_samples_and_observables_live(tmp_path,complex_h,fixed):
+        from quantum.thermal_mps import solve_local_purification
+        dims,terms,request,observables=_case(complex_h,fixed)
+        request.update(mps_checkpoint_dir=str(tmp_path/'job'),mps_checkpoint_interval=1)
+>       first=solve_local_purification(dims,terms,request,observables=observables)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/quantum/tests/test_mps_runtime.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/thermal_mps.py:243: in solve_local_purification
+    spec=prepare_local_purification(local_dimensions,terms,request,observables=observables,energy_offset=energy_offset)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+local_dimensions = [2, 2, 2]
+terms = [((0, 1), array([[0. +0.j, 0. +0.j, 0. +0.j, 0. +0.j],
+       [0. +0.j, 0. +0.j, 0.6+0.j, 0. +0.j],
+       [0. +0.j, 0...j, 0. +0.j]])), ((0,), array([[ 0.2,  0. ],
+       [ 0. , -0.2]])), ((1,), array([[ 0.3,  0. ],
+       [ 0. , -0.3]]))]
+request = {'basis_samples': 24, 'betas': [0.0, 0.2, 0.4], 'conserved_charges': [{'local_values': [0, 1], 'name': 'Q'}], 'max_memory_mb': 256, ...}
+
+    def prepare_local_purification(local_dimensions,terms,request,*,observables=None,energy_offset=0.,basis_count=None):
+        """Prepare a finite tensor model; terms use explicit major-factor site order.
+    
+        This low-level entry also accepts mixed local dimensions and open edges.
+        Fermionic signs/strings must already be represented by the supplied operators.
+        """
+        unknown=set(request)-_LOCAL_SETTINGS
+>       if unknown:raise ValueError('unsupported purification settings: '+','.join(sorted(unknown)))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: unsupported purification settings: mps_checkpoint_dir,mps_checkpoint_interval
+
+scripts/quantum/thermal_mps.py:37: ValueError
+_ test_completed_purification_resume_preserves_samples_and_observables_live[True-True] _
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-130/test_completed_purification_re1')
+complex_h = True, fixed = True
+
+    @pytest.mark.parametrize('complex_h,fixed',[(False,False),(True,True)])
+    def test_completed_purification_resume_preserves_samples_and_observables_live(tmp_path,complex_h,fixed):
+        from quantum.thermal_mps import solve_local_purification
+        dims,terms,request,observables=_case(complex_h,fixed)
+        request.update(mps_checkpoint_dir=str(tmp_path/'job'),mps_checkpoint_interval=1)
+>       first=solve_local_purification(dims,terms,request,observables=observables)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/quantum/tests/test_mps_runtime.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/thermal_mps.py:243: in solve_local_purification
+    spec=prepare_local_purification(local_dimensions,terms,request,observables=observables,energy_offset=energy_offset)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+local_dimensions = [2, 2, 2]
+terms = [((0, 1), array([[0. +0.j  , 0. +0.j  , 0. +0.j  , 0. +0.j  ],
+       [0. +0.j  , 0. +0.j  , 0.6+0.14j, 0. +0.j  ],
+  ... 0. +0.j  ]])), ((0,), array([[ 0.2,  0. ],
+       [ 0. , -0.2]])), ((1,), array([[ 0.3,  0. ],
+       [ 0. , -0.3]]))]
+request = {'basis_samples': 24, 'betas': [0.0, 0.2, 0.4], 'charge_sectors': [{'local_values': [0, 1], 'name': 'Q', 'total': 1}], 'max_memory_mb': 256, ...}
+
+    def prepare_local_purification(local_dimensions,terms,request,*,observables=None,energy_offset=0.,basis_count=None):
+        """Prepare a finite tensor model; terms use explicit major-factor site order.
+    
+        This low-level entry also accepts mixed local dimensions and open edges.
+        Fermionic signs/strings must already be represented by the supplied operators.
+        """
+        unknown=set(request)-_LOCAL_SETTINGS
+>       if unknown:raise ValueError('unsupported purification settings: '+','.join(sorted(unknown)))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: unsupported purification settings: mps_checkpoint_dir,mps_checkpoint_interval
+
+scripts/quantum/thermal_mps.py:37: ValueError
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_mps_runtime.py::test_restart_controls_are_validated_before_execution
+FAILED scripts/quantum/tests/test_mps_runtime.py::test_real_arithmetic_requires_exactly_real_hamiltonian
+FAILED scripts/quantum/tests/test_mps_runtime.py::test_completed_purification_resume_preserves_samples_and_observables_live[False-False]
+FAILED scripts/quantum/tests/test_mps_runtime.py::test_completed_purification_resume_preserves_samples_and_observables_live[True-True]
+4 failed in 0.25s

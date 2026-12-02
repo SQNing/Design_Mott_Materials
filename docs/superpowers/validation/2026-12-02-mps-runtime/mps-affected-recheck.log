@@ -1,0 +1,67 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-9.0.3, pluggy-1.6.0 -- /opt/homebrew/anaconda3/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/work-mps/translation-invariant-spin-model-simplifier
+plugins: anyio-4.12.1
+collecting ... collected 49 items
+
+scripts/quantum/tests/test_thermal_mps.py::test_large_local_space_preflight_uses_mps_storage PASSED [  2%]
+scripts/quantum/tests/test_thermal_mps.py::test_public_mps_route_and_automatic_fallback_precede_hilbert_allocation PASSED [  4%]
+scripts/quantum/tests/test_thermal_mps.py::test_purification_checks_full_matrices_and_resources PASSED [  6%]
+scripts/quantum/tests/test_thermal_mps.py::test_mps_order_preserves_tensor_factor_order_and_mixed_dimensions PASSED [  8%]
+scripts/quantum/tests/test_thermal_mps.py::test_explicit_mps_rejects_controls_for_other_methods[random_samples-2] PASSED [ 10%]
+scripts/quantum/tests/test_thermal_mps.py::test_explicit_mps_rejects_controls_for_other_methods[krylov_steps-3] PASSED [ 12%]
+scripts/quantum/tests/test_thermal_mps.py::test_explicit_mps_rejects_controls_for_other_methods[krylov_tolerance-1e-14] PASSED [ 14%]
+scripts/quantum/tests/test_thermal_mps.py::test_explicit_mps_rejects_controls_for_other_methods[thermal_exact_threshold-3] PASSED [ 16%]
+scripts/quantum/tests/test_thermal_mps.py::test_explicit_mps_rejects_controls_for_other_methods[sse_settings-value4] PASSED [ 18%]
+scripts/quantum/tests/test_thermal_mps.py::test_infinite_temperature_and_uncoupled_mixed_levels_live PASSED [ 20%]
+scripts/quantum/tests/test_thermal_mps.py::test_public_complex_multiplet_gibbs_observables_live PASSED [ 22%]
+scripts/quantum/tests/test_thermal_mps.py::test_unresolved_refinement_is_not_reported_converged PASSED [ 24%]
+scripts/quantum/tests/test_thermal_mps.py::test_mixed_nonadjacent_pair_and_scalar_offset_live PASSED [ 26%]
+scripts/quantum/tests/test_thermal_mps.py::test_single_site_nonhermitian_observable_keeps_small_complex_response_live PASSED [ 28%]
+scripts/quantum/tests/test_charge_mps.py::test_general_charge_count_seed_and_normalization_without_full_basis PASSED [ 30%]
+scripts/quantum/tests/test_charge_mps.py::test_canonical_bell_state_has_only_the_requested_physical_charge PASSED [ 32%]
+scripts/quantum/tests/test_charge_mps.py::test_full_gibbs_charges_do_not_silently_fix_a_total PASSED [ 34%]
+scripts/quantum/tests/test_charge_mps.py::test_complete_hamiltonian_charge_certificate_handles_cancelled_onsite_parts PASSED [ 36%]
+scripts/quantum/tests/test_charge_mps.py::test_neutral_part_is_taken_after_forming_the_full_observable_product PASSED [ 38%]
+scripts/quantum/tests/test_charge_mps.py::test_charge_inputs_and_workspace_are_explicit PASSED [ 40%]
+scripts/quantum/tests/test_charge_mps.py::test_retained_dmrg_compiles_explicit_qn_sector_and_neutral_products PASSED [ 42%]
+scripts/quantum/tests/test_charge_mps.py::test_purification_compiler_preserves_full_and_fixed_ensemble_semantics PASSED [ 44%]
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls PASSED [ 46%]
+scripts/quantum/tests/test_charge_mps.py::test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble[legacy0-charge_sectors] PASSED [ 48%]
+scripts/quantum/tests/test_charge_mps.py::test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble[legacy0-conserved_charges] PASSED [ 51%]
+scripts/quantum/tests/test_charge_mps.py::test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble[legacy1-charge_sectors] PASSED [ 53%]
+scripts/quantum/tests/test_charge_mps.py::test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble[legacy1-conserved_charges] PASSED [ 55%]
+scripts/quantum/tests/test_charge_mps.py::test_spin_variational_rejects_thermal_only_charge_controls[quantum_ground_state_dmrg] PASSED [ 57%]
+scripts/quantum/tests/test_charge_mps.py::test_spin_variational_rejects_thermal_only_charge_controls[quantum_ground_state_vmc] PASSED [ 59%]
+scripts/quantum/tests/test_charge_mps.py::test_retained_charge_dmrg_energy_density_and_correlations_live PASSED [ 61%]
+scripts/quantum/tests/test_charge_mps.py::test_charged_mixed_level_gibbs_and_canonical_purifications_live PASSED [ 63%]
+scripts/quantum/tests/test_charge_mps.py::test_two_charge_degenerate_local_labels_and_single_site_canonical_live PASSED [ 65%]
+scripts/quantum/tests/test_thermal_driver.py::test_arbitrary_complex_qutrit_model_full_trace PASSED [ 67%]
+scripts/quantum/tests/test_thermal_driver.py::test_sign_problem_auto_falls_back_without_dropping_interactions PASSED [ 69%]
+scripts/quantum/tests/test_thermal_driver.py::test_auto_can_choose_verified_sse_before_hilbert_vector_allocation PASSED [ 71%]
+scripts/quantum/tests/test_thermal_driver.py::test_auto_does_not_bypass_explicit_dimension_limit_with_sse PASSED [ 73%]
+scripts/quantum/tests/test_thermal_driver.py::test_large_sse_hilbert_metadata_remains_json_serializable PASSED [ 75%]
+scripts/quantum/tests/test_thermal_driver.py::test_unimplemented_settings_fail_closed[sz_total-0] PASSED [ 77%]
+scripts/quantum/tests/test_thermal_driver.py::test_unimplemented_settings_fail_closed[charge_sectors-value1] PASSED [ 79%]
+scripts/quantum/tests/test_thermal_driver.py::test_unimplemented_settings_fail_closed[boundary-open] PASSED [ 81%]
+scripts/quantum/tests/test_thermal_driver.py::test_unimplemented_settings_fail_closed[unsupported_option-True] PASSED [ 83%]
+scripts/quantum/tests/test_thermal_driver.py::test_unimplemented_settings_fail_closed[sse_settings-value4] PASSED [ 85%]
+scripts/quantum/tests/test_thermal_driver.py::test_unimplemented_settings_fail_closed[backend-dmrg] PASSED [ 87%]
+scripts/quantum/tests/test_thermal_driver.py::test_thermal_physical_operators_keep_units_and_noncommuting_products PASSED [ 89%]
+scripts/quantum/tests/test_thermal_driver.py::test_public_research_route_retained_thermal_and_report PASSED [ 91%]
+scripts/quantum/tests/test_thermal_driver.py::test_three_dimensional_entrypoint_uses_general_thermal_method PASSED [ 93%]
+scripts/quantum/tests/test_thermal_driver.py::test_explicit_legacy_ftlm_public_capability_remains_connected PASSED [ 95%]
+scripts/quantum/tests/test_thermal_driver.py::test_thermal_route_keeps_explicit_symmetry_repair_provenance PASSED [ 97%]
+scripts/quantum/tests/test_thermal_driver.py::test_actual_wannier_export_reaches_gibbs_ensemble SKIPPED [100%]
+
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_thermal_mps.py: 7 warnings
+scripts/quantum/tests/test_charge_mps.py: 8 warnings
+scripts/quantum/tests/test_thermal_driver.py: 10 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps-affected-recheck.xml -
+============ 48 passed, 1 skipped, 25 warnings in 651.92s (0:10:51) ============

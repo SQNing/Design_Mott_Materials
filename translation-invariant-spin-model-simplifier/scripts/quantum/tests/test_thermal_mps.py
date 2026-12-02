@@ -20,7 +20,9 @@ def test_large_local_space_preflight_uses_mps_storage():
 def test_public_mps_route_and_automatic_fallback_precede_hilbert_allocation():
     from quantum.thermal_driver import prepare_thermal
     model=canonical(pair_model(3,[(0,np.diag([0.,1.,2.]))],[]))
-    settings={'supercell_shape':[40,1,1],'temperatures':[1.],'max_memory_mb':256,'mps_maxdim':8}
+    # Multilevel SSE now supports this diagonal Hamiltonian. Request a Gibbs
+    # basis sample, which SSE does not supply, to exercise MPS fallback.
+    settings={'supercell_shape':[40,1,1],'temperatures':[1.],'max_memory_mb':256,'mps_maxdim':8,'basis_samples':4}
     explicit=prepare_thermal(model,{**settings,'quantum_method':'mps'})
     auto=prepare_thermal(model,{**settings,'quantum_method':'auto'})
     assert explicit['method']==auto['method']=='mps'

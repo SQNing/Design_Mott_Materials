@@ -35,14 +35,24 @@ def main():
     parser.add_argument('--seed',type=int,default=41031)
     parser.add_argument('--maxdim',type=int,default=48)
     parser.add_argument('--beta-step',type=float,default=.1)
+    parser.add_argument('--mps-memory-mb',type=float)
     parser.add_argument('--tolerance',type=float,default=1e-5)
     parser.add_argument('--folded-order',action='store_true')
+    parser.add_argument('--mps-checkpoint-dir',type=Path)
+    parser.add_argument('--mps-checkpoint-interval',type=int,default=10)
+    parser.add_argument('--mps-resume',action='store_true')
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args();n=math.prod(args.shape);d=4 if args.case=='spin3half' else 3
+    if args.method!='sse' and (args.workers!=1 or args.checkpoint_dir or args.resume or args.checkpoint_interval!=100):
+        raise ValueError('SSE runtime flags require --method sse')
+    if args.method!='mps' and (args.mps_checkpoint_dir or args.mps_resume or args.mps_checkpoint_interval!=10 or args.mps_memory_mb is not None):
+        raise ValueError('MPS runtime flags require --method mps')
+    if args.mps_resume and not args.mps_checkpoint_dir:raise ValueError('--mps-resume requires --mps-checkpoint-dir')
     if any(s<1 for s in args.shape) or n<2:raise ValueError('positive nontrivial shape required')
     sources=Path(__file__).resolve().parents[1]
     hashes={p.relative_to(sources.parent).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
             for folder in ['quantum','common'] for p in (sources.parent/folder).glob('*.py')}
+    hashes.update({p.relative_to(sources.parent).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sources.glob('*.jl')})
     hashes['benchmark']=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     # Explicit periodic graph; length-two directions have two translated bonds.
     cells=list(itertools.product(*(range(s) for s in args.shape)));index={c:i for i,c in enumerate(cells)}
@@ -76,11 +86,14 @@ def main():
     elif args.method=='mps':
         from quantum.thermal_mps import solve_local_purification
         request={'betas':args.betas,'mps_maxdim':args.maxdim,'mps_beta_step':args.beta_step,
-                 'mps_convergence_tolerance':args.tolerance,'max_memory_mb':65536,'seed':args.seed,
+                 'mps_convergence_tolerance':args.tolerance,'max_memory_mb':65536 if args.mps_memory_mb is None else args.mps_memory_mb,'seed':args.seed,
                  'conserved_charges':[{'name':'Q','local_values':list(range(d))}]}
         if args.folded_order:
             request['mps_order']=[v for i in range((n+1)//2) for v in
                                   ([i,n-1-i] if i!=n-1-i else [i])]
+        if args.mps_checkpoint_dir:
+            request.update(mps_checkpoint_dir=str(args.mps_checkpoint_dir),mps_resume=args.mps_resume,
+                           mps_checkpoint_interval=args.mps_checkpoint_interval)
         result=solve_local_purification([d]*n,[((i,j),pair) for i,j in bonds],request)
     else:
         from quantum.tests.test_retained_ed import canonical,pair_model,encoded

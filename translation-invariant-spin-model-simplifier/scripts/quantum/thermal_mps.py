@@ -15,9 +15,10 @@ from quantum.retained_operators import integer,positive,pack_matrix
 from quantum.finite_groups import check_memory
 from quantum.thermal_hamiltonian import _center_dense
 from quantum.thermal_trace import thermal_options
+from quantum.mps_runtime import MPS_RUNTIME_SETTINGS,runtime_options,checkpoint_job
 
 MPS_SETTINGS={'mps_beta_step','mps_maxdim','mps_cutoff','mps_convergence_tolerance',
-    'mps_truncation_tolerance','mps_order','mps_timeout_seconds','charge_sectors','conserved_charges'}
+    'mps_truncation_tolerance','mps_order','mps_timeout_seconds','charge_sectors','conserved_charges'}|MPS_RUNTIME_SETTINGS
 _LOCAL_SETTINGS=MPS_SETTINGS|{'temperatures','betas','max_memory_mb','max_dimension','basis_samples','seed'}
 
 
@@ -35,6 +36,7 @@ def prepare_local_purification(local_dimensions,terms,request,*,observables=None
     """
     unknown=set(request)-_LOCAL_SETTINGS
     if unknown:raise ValueError('unsupported purification settings: '+','.join(sorted(unknown)))
+    runtime=runtime_options(request)
     dims=_dimensions(local_dimensions);n=len(dims)
     memory=positive(request.get('max_memory_mb',512),'max_memory_mb')
     check_memory(1024*n,memory,'purification site metadata')
@@ -109,6 +111,7 @@ def prepare_local_purification(local_dimensions,terms,request,*,observables=None
         if not math.isfinite(scalar.real) or not math.isfinite(scalar.imag):raise ValueError('observable offset is nonfinite')
         return parsed,hermitian and scalar.imag==0,scalar
     compiled,_,_=parse(terms,hamiltonian=True)
+    real_h=all(not np.any(t['matrix']['imag']) for t in compiled)
     measured={}
     for name,records in (observables or {}).items():
         if not isinstance(name,str) or not name:raise ValueError('observable names must be nonempty strings')
@@ -121,17 +124,21 @@ def prepare_local_purification(local_dimensions,terms,request,*,observables=None
     right=[1]*(n+1)
     for i in reversed(range(n)):right[i]=min(refined,right[i+1]*fused[i])
     bonds=[min(left[i],right[i]) for i in range(n+1)]
-    mps_bytes=128*sum(fused[i]*bonds[i]*bonds[i+1] for i in range(n))
+    tensor_scale=.5 if real_h else 1.
+    mps_bytes=128*tensor_scale*sum(fused[i]*bonds[i]*bonds[i+1] for i in range(n))
     mpo_bonds=[int(x)+2 for x in crossing]
-    mpo_bytes=128*sum(fused[i]**2*mpo_bonds[i]*mpo_bonds[i+1] for i in range(n))
-    work_bytes=256*max(fused)**2*max(bonds)**2
+    mpo_bytes=128*tensor_scale*sum(fused[i]**2*mpo_bonds[i]*mpo_bonds[i+1] for i in range(n))
+    work_bytes=256*tensor_scale*max(fused)**2*max(bonds)**2
     # <H psi|H psi> carries two MPO links and two MPS links at a cut,
     # plus physical-leg intermediates. This can dominate for wide cuts.
-    variance_bytes=64*max(fused)*max((bond*width)**2 for bond,width in zip(bonds,mpo_bonds))
+    variance_bytes=64*tensor_scale*max(fused)*max((bond*width)**2 for bond,width in zip(bonds,mpo_bonds))
     observable_bytes=256*n*max(fused)**2*sum((2+sum(math.prod(ordered_dims[i]**2 for i in t['sites'][:-1])
         for t in o['terms']))**2 for o in measured.values())
     output_bytes=len(temperature['betas'])*(16384*(len(measured)+1)+128*n*temperature['basis_samples'])
     estimate=resident+gate_bytes+mps_bytes+mpo_bytes+work_bytes+variance_bytes+observable_bytes+output_bytes
+    # Checkpoint loading briefly retains a serialized MPS alongside rebuilt
+    # operators; streaming serialization avoids a second full byte buffer.
+    if runtime['checkpoint_dir'] is not None:estimate+=mps_bytes+output_bytes+65536
     check_memory(estimate,memory,'purification MPO/MPS, gates, refinements and output')
     offset=math.fsum(shifts)
     if not math.isfinite(offset):raise ValueError('total scalar energy offset is nonfinite')
@@ -140,7 +147,8 @@ def prepare_local_purification(local_dimensions,terms,request,*,observables=None
     return {'format':'spinforge-purification/v1','site_count':n,'local_dimensions':ordered_dims,
         'input_local_dimensions':dims,'terms':compiled,'observables':measured,'energy_offset':offset,
         'mps_order':list(order),'estimated_workspace_bytes':int(estimate),'log_hilbert_dimension':log_dimension,
-        'charge_symmetry':charge,
+        'charge_symmetry':charge,'arithmetic':'real' if real_h else 'complex',
+        'runtime':{**runtime,'max_checkpoint_bytes':int(memory*1024**2)},
         'parameters':{'betas':temperature['betas'].tolist(),'beta_step':step,'maxdim':chi,
             'refined_maxdim':refined,'cutoff':cutoff,'convergence_tolerance':tolerance,
             'truncation_tolerance':truncation,'basis_samples':temperature['basis_samples'],'seed':temperature['seed']}}
@@ -165,6 +173,8 @@ def _summary(spec,raw):
             'maximum_norm_consistency_error':max(r['maximum_norm_consistency_error'] for r in rows),
             'maximum_bond_dimensions':[r['maximum_bond_dimension'] for r in rows],
             'tensor_storage':[r.get('tensor_storage') for r in rows],
+            'state_element_types':[r.get('state_element_types') for r in rows],
+            'hamiltonian_element_types':[r.get('hamiltonian_element_types') for r in rows],
             'moment_roundoff_bound_per_site':max(r['moment_roundoff_bound'] for r in rows)/n,
             'definition':'time comparison holds bond controls fixed; bond comparison holds the fine time step fixed; extensive differences are per site'}
         converged=(max(time_differences.values(),default=0)<=parameters['convergence_tolerance'] and
@@ -207,7 +217,8 @@ def _summary(spec,raw):
         'ensemble':spec['charge_symmetry']['ensemble'] if spec.get('charge_symmetry') else 'full_gibbs',
         'charge_symmetry':({k:v for k,v in spec['charge_symmetry'].items() if k not in {'canonical_bell','initial_digits'}}
                            if spec.get('charge_symmetry') else None),
-        'backend':{'name':'ITensorMPS/ITensors','mode':'finite-temperature purification','versions':raw.get('versions')},
+        'backend':{'name':'ITensorMPS/ITensors','mode':'finite-temperature purification','versions':raw.get('versions'),
+                   'state_arithmetic':spec['arithmetic']},'execution':raw.get('execution'),
         'estimated_workspace_bytes':spec['estimated_workspace_bytes'],
         'convergence':{'verified':bool(all_converged),'kind':'time-step and bond/cutoff refinement',
             'criteria':{'refinement_tolerance':parameters['convergence_tolerance'],'truncation_tolerance':parameters['truncation_tolerance']},
@@ -225,13 +236,14 @@ def run_purification(spec,*,timeout=None):
     if not available or not (_DMRG_ENV/'Manifest.toml').is_file():
         return {'status':'backend-not-connected','method':'mps-purification',
             'blocker':'ITensorMPS Julia environment unavailable: '+detail}
-    with tempfile.NamedTemporaryFile('w',suffix='.json',delete=False) as handle:
-        json.dump(spec,handle,allow_nan=False);path=handle.name
-    env=dict(os.environ);env.update(extra)
-    command=prefix+[str(Path(__file__).with_name('run_thermal_mps.jl')),path]
-    try:completed=subprocess.run(command,capture_output=True,text=True,env=env,timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return {'status':'inconclusive','method':'mps-purification','blocker':'user-requested MPS subprocess timeout reached','input_payload_path':path}
+    with checkpoint_job(spec,_DMRG_ENV/'Manifest.toml') as compiled:
+        with tempfile.NamedTemporaryFile('w',suffix='.json',delete=False) as handle:
+            json.dump(compiled,handle,allow_nan=False);path=handle.name
+        env=dict(os.environ);env.update(extra)
+        command=prefix+[str(Path(__file__).with_name('run_thermal_mps.jl')),path]
+        try:completed=subprocess.run(command,capture_output=True,text=True,env=env,timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return {'status':'inconclusive','method':'mps-purification','blocker':'user-requested MPS subprocess timeout reached','input_payload_path':path}
     if completed.returncode:
         return {'status':'error','method':'mps-purification','blocker':completed.stderr.strip()[-4000:],'input_payload_path':path}
     raw=json.loads(completed.stdout.strip().splitlines()[-1]);result=_summary(spec,raw)

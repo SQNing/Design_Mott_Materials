@@ -29,6 +29,9 @@ _SPINS = ("Sx", "Sy", "Sz")
 
 def validate_spin_variational_request(request):
     """Reject physical restrictions that the spin MPS/VMC routes cannot apply."""
+    from quantum.mps_runtime import MPS_RUNTIME_SETTINGS
+    if set(request)&MPS_RUNTIME_SETTINGS:
+        raise ValueError('purification runtime controls require a thermal MPS task')
     if 'conserved_charges' in request:
         raise ValueError('conserved_charges is a thermal MPS control; spin DMRG/VMC supports explicit sz_total only')
     from quantum.sse_runtime import RUNTIME_SETTINGS

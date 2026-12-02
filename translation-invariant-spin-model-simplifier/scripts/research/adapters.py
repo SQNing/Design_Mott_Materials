@@ -80,6 +80,9 @@ def capability_for(model, task, settings):
     from common.canonical_hamiltonian import pair_coefficient_representation
     settings = settings if isinstance(settings, dict) else {}
     backend = str(settings.get("backend", "python"))
+    from quantum.mps_runtime import MPS_RUNTIME_SETTINGS
+    if set(settings)&MPS_RUNTIME_SETTINGS and task!='quantum_thermodynamics':
+        return {'status':'unsupported','blocker':'purification runtime controls require a thermal MPS task'}
     from quantum.sse_runtime import RUNTIME_SETTINGS
     if set(settings)&({'sse_charges'}|RUNTIME_SETTINGS) and not (task in {'quantum_thermodynamics','quantum_finite_size'} and
             (task=='quantum_finite_size' or backend in {'sse','qmc','quantum-sse-python'} or

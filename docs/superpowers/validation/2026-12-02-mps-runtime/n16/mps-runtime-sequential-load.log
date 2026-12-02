@@ -1,0 +1,16 @@
+START baseline
+DONE baseline inconclusive 319.0121299168095
+START candidate
+DONE candidate inconclusive 196.40698183421046
+START checkpoint
+DONE checkpoint inconclusive 200.2455944577232
+START resumed
+DONE resumed inconclusive 62.82014129217714
+Traceback (most recent call last):
+  File "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/work-mps/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/mps_runtime_scaling.py", line 50, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/work-mps/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/mps_runtime_scaling.py", line 38, in main
+    if any(error>1e-8 for d in differences.values() for error in d.values()):raise AssertionError(differences)
+                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'candidate': {'energy_per_site': 3.328081668030336e-07, 'heat_capacity_per_site': 3.421544320758585e-06, 'entropy_per_site': 2.585864580240127e-07, 'log_partition_function': 1.1875473404643344e-06}, 'checkpoint': {'energy_per_site': 3.328081668030336e-07, 'heat_capacity_per_site': 3.4215443065477302e-06, 'entropy_per_site': 2.585864580240127e-07, 'log_partition_function': 1.1875473404643344e-06}, 'resumed': {'energy_per_site': 3.328081668030336e-07, 'heat_capacity_per_site': 3.4215443065477302e-06, 'entropy_per_site': 2.585864580240127e-07, 'log_partition_function': 1.1875473404643344e-06}}

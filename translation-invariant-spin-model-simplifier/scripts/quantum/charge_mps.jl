@@ -29,7 +29,7 @@ function charge_sites(charge, dims, kind; purified=false)
     return result
 end
 
-function canonical_bell(charge,sites,dims)
+function canonical_bell(charge,sites,dims; element_type=ComplexF64)
     data=charge.canonical_bell;n=length(sites)
     links=[Index([explicit_qn(charge.backend_names,-Int.(q))=>1 for q in data.bond_charges[i+1]];
                  tags="Link,Canonical,l=$i") for i in 1:(n-1)]
@@ -38,7 +38,7 @@ function canonical_bell(charge,sites,dims)
         indices=Index[sites[i]]
         i>1 && push!(indices,dag(links[i-1]))
         i<n && push!(indices,links[i])
-        tensor=ITensor(ComplexF64,indices...)
+        tensor=ITensor(element_type,indices...)
         for entry in data.tensors[i]
             digit=Int(entry.digit)+1
             coordinates=[sites[i]=>((digit-1)*dims[i]+digit)]

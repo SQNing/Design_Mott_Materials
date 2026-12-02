@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_public_mps_route_and_automatic_fallback_precede_hilbert_allocation ____
+
+    def test_public_mps_route_and_automatic_fallback_precede_hilbert_allocation():
+        from quantum.thermal_driver import prepare_thermal
+        model=canonical(pair_model(3,[(0,np.diag([0.,1.,2.]))],[]))
+        settings={'supercell_shape':[40,1,1],'temperatures':[1.],'max_memory_mb':256,'mps_maxdim':8}
+        explicit=prepare_thermal(model,{**settings,'quantum_method':'mps'})
+        auto=prepare_thermal(model,{**settings,'quantum_method':'auto'})
+>       assert explicit['method']==auto['method']=='mps'
+E       AssertionError: assert 'mps' == 'sse'
+E         
+E         - sse
+E         + mps
+
+scripts/quantum/tests/test_thermal_mps.py:26: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_thermal_mps.py::test_public_mps_route_and_automatic_fallback_precede_hilbert_allocation
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_thermal_mps.py::test_public_mps_route_and_automatic_fallback_precede_hilbert_allocation
+1 failed, 1 warning in 0.59s

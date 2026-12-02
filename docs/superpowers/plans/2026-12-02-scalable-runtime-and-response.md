@@ -84,14 +84,59 @@ help complex Hamiltonians too; verify the full state/observables against the
 old path before accepting it. Installed sources are under
 `/Users/zhanghuanli/.julia/packages/ITensorMPS/fZDBz/src/`.
 
-## F5: corrected physical-operator dynamics (pending F4)
+Runtime implementation and interruption/semantic validation are complete;
+49 affected tests pass after supplying the frozen upstream dft2model checkout.
+Independent review Ready. N16 measured319.012/196.407/200.246/62.820 seconds for
+old/new/checkpoint/resume; resume performs zero new steps and preserves the grid.
+The strict old/new1e-8 comparison failed at a truncated near-degenerate Schmidt
+boundary, which was independently isolated using identical gates and removed by
+retaining the boundary. Same-dtype updated gates reproduce the old path. Keep
+all N16 runs inconclusive; the strict N4 full-rank control is being completed.
+N64 chi512/1024 remains active on the frozen snapshot with unchanged tolerances.
+
+## F5: corrected physical-operator dynamics (complete)
 
 Inspect existing ED/MPS/GSWT response contracts and the exported ordered bond
 corrections. Connect finite-support physical operators through reusable generic
 response paths; preserve anchor, units, tensor order and cross-sector actions.
 Keep SSE estimators explicit about which response classes they can measure.
-Write detailed implementation/acceptance tasks after inspecting those paths;
-do not claim arbitrary off-diagonal SSE response from diagonal estimators.
+F5 has no numerical dependency on F4b and was merged into local main first at
+`6cc0567` while the F4b comparison was investigated. 104 distinct affected tests,
+the final phase/JSON subset, independent review, TFIM6 ED/MPS response and
+square/cubic harmonic benchmarks passed. Details and limitations are in
+`2026-12-02-dressed-physical-response.md` and its validation directory. Do not
+claim arbitrary off-diagonal SSE response from diagonal estimators.
+
+Inspection identifies three explicit refusals to replace: the ED/MPS shared
+`dynamical_response.prepare_dynamics`, the harmonic `spectral_selection`, and
+the corresponding refusal assertions in `test_dressed_observables`. SSE keeps
+its estimator-specific refusal. Reuse `physical_local_terms`, which already
+preserves source/target anchors, ordered tensor factors and periodic images.
+Normalize by logical measured sites, not by the number of onsite/pair summands.
+
+ED: compile Fourier-weighted finite-support terms, apply them without dense
+global operators, and compare connected Lehmann poles, integrated weights and
+sum rules to independent exact embedding. Include complex matrices, opposite
+anchors, overlapping supports and translated images. Existing charge/irrep ED
+currently refuses `dynamics`; its separate eigenstate-transition API must not
+be silently replaced by projecting the operator into the starting sector.
+Explicit target channels require their own accounting if added here.
+
+MPS: compile the same terms into an exact operator MPO using ordered local
+factor products; remap all support sites to MPS order. Revise response-memory
+estimates for the actual operator MPO width before exact seed application.
+Compare time correlations with independent ED on small corrected-observable
+models. The existing fixed-charge MPS dynamics refusal remains necessary until
+the response is split into explicit target-charge channels.
+
+GSWT: expand each supplied pair observable about the actual two local rays,
+contract the spectator ground ray, and sum both endpoint linear vertices with
+the Fourier phase of the declared logical anchor. Magnetic-cell wrapping must
+carry its Bloch phase; a translated bond is not a self interaction merely
+because both endpoints share a magnetic-cell label. Test anchor changes and
+nonzero momenta against an explicit large periodic one-excitation construction.
+Only the linear one-boson response is included; a pair operator also has
+quadratic/multiboson weight, which must remain excluded explicitly.
 
 ## Completion evidence
 
