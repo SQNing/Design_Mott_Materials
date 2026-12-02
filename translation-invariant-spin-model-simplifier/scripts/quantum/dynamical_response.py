@@ -99,6 +99,8 @@ def prepare_dynamics(model, request, *, backend, dimension=None, remaining_memor
     if identifier not in identifiers:
         raise ValueError("dynamics requires an unambiguous supplied observable_id")
     records = [record for record in block["operators"] if record["observable_id"] == identifier]
+    if any(record.get("bond_corrections") for record in records):
+        raise ValueError("dynamics of bond-corrected physical observables is not connected; use static physical measurements")
     first = records[0]
     component = setting.get("component", first["components"][0] if len(first["components"]) == 1 else None)
     if component not in first["components"]:

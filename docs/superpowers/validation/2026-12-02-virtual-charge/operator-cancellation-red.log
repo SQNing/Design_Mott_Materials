@@ -1,0 +1,89 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_large_cancelling_bond_terms_preserve_weak_means_correlations_and_charges[matrix0] _
+
+matrix = array([[1., 0.],
+       [0., 1.]])
+
+    @pytest.mark.parametrize('matrix',[np.eye(2),np.array([[0.,1j],[-1j,0.]])])
+    def test_large_cancelling_bond_terms_preserve_weak_means_correlations_and_charges(matrix):
+        from types import SimpleNamespace
+        from quantum.eigenstate_operators import retained_state_operators
+        raw=pair_model(2,[(0,matrix)],[])
+        raw['physical_observables']={'schema_version':'local-observables/v1','operators':[
+            {'observable_id':'test','site':0,'basis_ref':'basis:retained_local','components':['a'],
+             'units':'one','coordinate_frame':'input','matrices':[encoded(matrix)],
+             'bond_corrections':[{'source':0,'target':0,'translation':[1,0,0],
+                'anchor':anchor,'order':2,'matrices':[encoded(operator)]}
+                for anchor,operator in [('source',1e16*np.kron(matrix,np.eye(2))),
+                                        ('target',-1e16*np.kron(np.eye(2),matrix))]]}]}
+        model=canonical(raw);n=2
+        plan=prepare_physical_measurement(model,{'supercell_shape':[2,1,1],
+            'observables':['physical_observables','physical_correlations']})
+        psi=np.array([1.,2j,.7j,-.2]);psi/=np.linalg.norm(psi)
+        measured=measure_state_vector(plan,psi)['operators'][0]
+        exact=[embed(matrix,[i],n) for i in range(n)]
+>       np.testing.assert_allclose(np.asarray(measured['expectations']).ravel(),
+            [np.vdot(psi,o@psi).real for o in exact],atol=1e-14)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-14
+E       
+E       Mismatched elements: 2 / 2 (100%)
+E       Mismatch at indices:
+E        [0]: 2.0 (ACTUAL), 1.0 (DESIRED)
+E        [1]: 0.0 (ACTUAL), 1.0 (DESIRED)
+E       Max absolute difference among violations: 1.
+E       Max relative difference among violations: 1.
+E        ACTUAL: array([2., 0.])
+E        DESIRED: array([1., 1.])
+
+scripts/quantum/tests/test_dressed_observables.py:175: AssertionError
+_ test_large_cancelling_bond_terms_preserve_weak_means_correlations_and_charges[matrix1] _
+
+matrix = array([[ 0.+0.j,  0.+1.j],
+       [-0.-1.j,  0.+0.j]])
+
+    @pytest.mark.parametrize('matrix',[np.eye(2),np.array([[0.,1j],[-1j,0.]])])
+    def test_large_cancelling_bond_terms_preserve_weak_means_correlations_and_charges(matrix):
+        from types import SimpleNamespace
+        from quantum.eigenstate_operators import retained_state_operators
+        raw=pair_model(2,[(0,matrix)],[])
+        raw['physical_observables']={'schema_version':'local-observables/v1','operators':[
+            {'observable_id':'test','site':0,'basis_ref':'basis:retained_local','components':['a'],
+             'units':'one','coordinate_frame':'input','matrices':[encoded(matrix)],
+             'bond_corrections':[{'source':0,'target':0,'translation':[1,0,0],
+                'anchor':anchor,'order':2,'matrices':[encoded(operator)]}
+                for anchor,operator in [('source',1e16*np.kron(matrix,np.eye(2))),
+                                        ('target',-1e16*np.kron(np.eye(2),matrix))]]}]}
+        model=canonical(raw);n=2
+        plan=prepare_physical_measurement(model,{'supercell_shape':[2,1,1],
+            'observables':['physical_observables','physical_correlations']})
+        psi=np.array([1.,2j,.7j,-.2]);psi/=np.linalg.norm(psi)
+        measured=measure_state_vector(plan,psi)['operators'][0]
+        exact=[embed(matrix,[i],n) for i in range(n)]
+>       np.testing.assert_allclose(np.asarray(measured['expectations']).ravel(),
+            [np.vdot(psi,o@psi).real for o in exact],atol=1e-14)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-14
+E       
+E       Mismatched elements: 2 / 2 (100%)
+E       Mismatch at indices:
+E        [0]: -1.0 (ACTUAL), -0.3978300180831826 (DESIRED)
+E        [1]: -2.0 (ACTUAL), -0.7739602169981916 (DESIRED)
+E       Max absolute difference among violations: 1.22603978
+E       Max relative difference among violations: 1.58411215
+E        ACTUAL: array([-1., -2.])
+E        DESIRED: array([-0.39783, -0.77396])
+
+scripts/quantum/tests/test_dressed_observables.py:175: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_dressed_observables.py::test_large_cancelling_bond_terms_preserve_weak_means_correlations_and_charges[matrix0]
+scripts/quantum/tests/test_dressed_observables.py::test_large_cancelling_bond_terms_preserve_weak_means_correlations_and_charges[matrix1]
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_dressed_observables.py::test_large_cancelling_bond_terms_preserve_weak_means_correlations_and_charges[matrix0]
+FAILED scripts/quantum/tests/test_dressed_observables.py::test_large_cancelling_bond_terms_preserve_weak_means_correlations_and_charges[matrix1]
+2 failed, 15 deselected, 2 warnings in 0.29s

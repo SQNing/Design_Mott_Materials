@@ -18,7 +18,7 @@ from quantum.retained_operators import (compile_retained_operators, retained_lay
 from common.physical_observables import PHYSICAL_NAMES, prepare_physical_measurement, measure_state_vector
 from quantum.eigenstate_analysis import (analysis_options, analysis_workspace, analyze_eigenstates,
                                          analysis_output_workspace, physical_output_workspace)
-from quantum.eigenstate_operators import retained_state_operators
+from quantum.eigenstate_operators import retained_state_operators, retained_charge_workspace
 
 
 _OBSERVABLES = {"gaps", "entanglement", "local_density_matrices"} | PHYSICAL_NAMES
@@ -120,7 +120,7 @@ def prepare_retained_ed(model, request):
         estimated += analysis_workspace(dimension, count)
         operator_count = len(analysis["charges"]) + len(analysis["permutations"]) + sum(v > 1 for v in shape)
         estimated += analysis_output_workspace(count, operator_count, site_count, d, requested)
-        estimated += len(analysis["charges"]) * (128 * basis_count * d * d + 512 * site_count + 8192)
+        estimated += retained_charge_workspace(model, analysis, site_count, d, basis_count)
         estimated += operator_count * (512 * site_count + 8192)
     if estimated > memory:
         raise ValueError("retained-local ED workspace exceeds max_memory_mb before allocation")

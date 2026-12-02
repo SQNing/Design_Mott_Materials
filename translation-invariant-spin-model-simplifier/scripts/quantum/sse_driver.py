@@ -169,6 +169,8 @@ def compile_sse(model, request):
         block = validate_physical_observables(model)
         records = [op for op in (block or {}).get("operators",[]) if op["observable_id"]==identifier]
         if not records: raise ValueError("SSE requested physical observable is missing")
+        if any(op.get("bond_corrections") for op in records):
+            raise ValueError("SSE response estimator does not support bond-corrected observables; use exact/TPQ/MPS physical measurements")
         for ci in range(math.prod(operators.shape)):
             for op in records:
                 if component not in op["components"]: raise ValueError("SSE requires an explicit physical component")

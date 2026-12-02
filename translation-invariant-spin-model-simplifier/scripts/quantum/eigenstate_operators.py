@@ -1,8 +1,28 @@
 """Operator actions in the actual ED basis, without full-space expansion."""
+import itertools
 import numpy as np
+from common.accurate_sums import local_operator_sum
 
 from quantum.eigenstate_analysis import (StateOperator, translated_sites,
     permutation_conservation, relative_norm, canonical_local_supports, normalized_support_norm)
+
+
+def retained_charge_workspace(model, options, site_count, d, basis_count):
+    """Bound validation copies, anchored terms and support decompositions first."""
+    if not options or not options['charges']:
+        return 0
+    records = (model.get('physical_observables') or {}).get('operators', [])
+    estimate = 0
+    for record in records:
+        components = len(record.get('components', []))
+        corrections = len(record.get('bond_corrections', []))
+        # restore_complex/deepcopy/list/ndarray representations coexist.
+        estimate += 2048 + 256*components*(d*d + corrections*d**4)
+        uses = sum(charge['observable_id'] == record.get('observable_id') for charge in options['charges'])
+        # physical_local_terms currently parses all components per anchor;
+        # canonical support decomposition and norm temporaries are included.
+        estimate += uses*(site_count//basis_count)*(8192 + 512*components*(d*d+corrections*d**4))
+    return estimate
 
 
 def _local_action(d, n, terms, vector):
@@ -19,13 +39,13 @@ def _local_action(d, n, terms, vector):
 
 def retained_state_operators(model, cluster, options, *, local_action_factory=None,
                              permutation_action_factory=None):
-    from common.physical_observables import validate_physical_observables
+    from common.physical_observables import validate_physical_observables, physical_local_terms
     d, n, shape, basis_count = (cluster.local_dimension, cluster.site_count,
                                cluster.shape, cluster.basis_count)
     result = []
     diagnostic_terms = canonical_local_supports(cluster.terms, d)
     h_norm = normalized_support_norm(diagnostic_terms, d)
-    block = validate_physical_observables(model)
+    block = validate_physical_observables(model) if options['charges'] else None
     for charge in options["charges"]:
         records = [r for r in (block or {}).get("operators", [])
                    if r["observable_id"] == charge["observable_id"]]
@@ -53,13 +73,27 @@ def retained_state_operators(model, cluster, options, *, local_action_factory=No
         conservation = {"status": "conserved" if error <= options["tolerance"] else "not_conserved",
                         "scope": "full_cluster", "method": "canonical-support-full-charge-commutator",
                         "relative_hilbert_schmidt_commutator": error, "tolerance": options["tolerance"]}
+        terms = []
+        for cell in itertools.product(*(range(length) for length in shape)):
+            for record in records:
+                component = record["components"].index(charge["component"])
+                terms.extend(physical_local_terms(record, cell, shape, basis_count)[component])
+        terms, scalar_offset = local_operator_sum(terms, d)
+        scalar_offset = scalar_offset.real
+        bound = sum(np.linalg.norm(matrix, 2) for _, matrix in terms)
+        if any(record.get("bond_corrections") for record in records):
+            # The onsite-charge commutator above cannot certify a bond charge.
+            # Small complete blocks receive the existing exact commutator check;
+            # other cases retain measured values/variances without a false label.
+            conservation = {"status": "not_verified", "scope": "full_cluster",
+                            "method": "bond-corrected charge requires a complete commutator check"}
         apply,outside=(local_action_factory(terms) if local_action_factory else
             (lambda vector,terms=terms:_local_action(d,n,terms,vector),None))
         result.append(StateOperator(charge["name"], "hermitian", apply, bound, conservation,
             {"definition": "sum over all cluster sites of the supplied local component",
              "observable_id": charge["observable_id"], "component": charge["component"],
              "units": records[0]["units"], "coordinate_frame": records[0]["coordinate_frame"]},
-            sum(offsets[site % basis_count] for site in range(n)),outside_norm=outside))
+            scalar_offset,outside_norm=outside))
     permutations = []
     for axis, length in enumerate(shape):
         if length > 1:

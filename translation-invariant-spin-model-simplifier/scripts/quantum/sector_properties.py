@@ -94,8 +94,11 @@ def selected_entanglement(states,vector,cut,d,memory_mb):
 
 
 def prepare_sector_operators(model,operators,states,codes,options,memory_mb,*,spin_context=None):
-    from quantum.eigenstate_operators import retained_state_operators
-    actions=[];remaining=memory_mb
+    from quantum.eigenstate_operators import retained_state_operators,retained_charge_workspace
+    charge_workspace=retained_charge_workspace(model,options,operators.site_count,
+        operators.local_dimension,operators.basis_count)
+    check_memory(charge_workspace,memory_mb,'dressed eigenstate charge workspace')
+    actions=[];remaining=memory_mb-charge_workspace/1024**2
     def local_factory(terms):
         nonlocal remaining
         action=reachable_action(terms,states,codes,operators.local_dimension,remaining)
@@ -136,7 +139,7 @@ def prepare_sector_operators(model,operators,states,codes,options,memory_mb,*,sp
             {**common,'status':'conserved' if max(errors)<=tol else 'not_verified','relative_component_errors':errors},
             {'definition':'total spin squared including full outside-sector action','units':'hbar^2','spin_casimir':True},outside_norm=outside)
         result=[s2,sz]+result
-    return result,sum(a.estimated_bytes for a in actions),max((len(a.codes) for a in actions),default=len(codes))
+    return result,charge_workspace+sum(a.estimated_bytes for a in actions),max((len(a.codes) for a in actions),default=len(codes))
 
 
 def project_state_operators(operators,q):

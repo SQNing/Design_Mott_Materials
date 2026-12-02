@@ -1,0 +1,158 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+______ test_dressed_means_overlapping_correlations_and_four_site_products ______
+
+    def test_dressed_means_overlapping_correlations_and_four_site_products():
+        raw,bare,left,right=corrected_model();n=4
+        plan=prepare_physical_measurement(canonical(raw),{'supercell_shape':[n,1,1],
+            'observables':['physical_observables','physical_correlations'],'observable_momenta':[[.17,0,0]]})
+        rng=np.random.default_rng(54);psi=rng.normal(size=2**n)+1j*rng.normal(size=2**n)
+        psi/=np.linalg.norm(psi)
+        operators=[[embed(bare[a],[i],n)+embed(left[a],[i,(i+1)%n],n)
+                    +embed(right[a],[(i-1)%n,i],n) for a in range(2)] for i in range(n)]
+        result=measure_state_vector(plan,psi)['operators'][0]
+        expected=[[np.vdot(psi,o@psi).real for o in row] for row in operators]
+>       np.testing.assert_allclose(result['expectations'],expected,atol=2e-13)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=2e-13
+E       
+E       Mismatched elements: 8 / 8 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0]: -0.08873220821064329 (ACTUAL), -0.08704727857234805 (DESIRED)
+E        [0, 1]: -0.14234465522390372 (ACTUAL), -0.16679278010314388 (DESIRED)
+E        [1, 0]: 0.5863252840890107 (ACTUAL), 0.5825601235114214 (DESIRED)
+E        [1, 1]: -0.2932547036291024 (ACTUAL), -0.2929355133525536 (DESIRED)
+E        [2, 0]: -0.3598551494549441 (ACTUAL), -0.3300294786534652 (DESIRED)
+E       Max absolute difference among violations: 0.02982567
+E       Max relative difference among violations: 0.27775719
+E        ACTUAL: array([[-0.088732, -0.142345],
+E              [ 0.586325, -0.293255],
+E              [-0.359855,  0.307407],
+E              [ 0.033868, -0.343371]])
+E        DESIRED: array([[-0.087047, -0.166793],
+E              [ 0.58256 , -0.292936],
+E              [-0.330029,  0.310181],
+E              [ 0.026506, -0.364472]])
+
+scripts/quantum/tests/test_dressed_observables.py:58: AssertionError
+__________ test_basis_change_transforms_the_ordered_pair_corrections ___________
+
+    def test_basis_change_transforms_the_ordered_pair_corrections():
+        from research.reductions import transform_model
+        raw,_,_,_=corrected_model()
+        u=np.array([[1.,1j],[1j,1.]])/np.sqrt(2)
+        original=canonical(raw)
+        changed,_=transform_model(original,{'kind':'change_local_basis','unitary':u.tolist()})
+        first=original['physical_observables']['operators'][0]['bond_corrections']
+        second=changed['physical_observables']['operators'][0]['bond_corrections']
+        pair=np.kron(u,u)
+        for left,right in zip(first,second):
+            for a,b in zip(left['matrices'],right['matrices']):
+>               np.testing.assert_allclose(restore_complex(b),pair.conj().T@np.asarray(restore_complex(a))@pair,atol=1e-14)
+E               AssertionError: 
+E               Not equal to tolerance rtol=1e-07, atol=1e-14
+E               
+E               Mismatched elements: 8 / 16 (50%)
+E               First 5 mismatches are at indices:
+E                [0, 2]: (0.13+0j) (ACTUAL), (2.7755575615628784e-19+0j) (DESIRED)
+E                [0, 3]: 0j (ACTUAL), 0.12999999999999995j (DESIRED)
+E                [1, 2]: 0j (ACTUAL), -0.12999999999999995j (DESIRED)
+E                [1, 3]: (-0.13+0j) (ACTUAL), (2.7755575615628784e-19+0j) (DESIRED)
+E                [2, 0]: (0.13+0j) (ACTUAL), (2.7755575615628784e-19+0j) (DESIRED)
+E               Max absolute difference among violations: 0.13
+E               Max relative difference among violations: 4.68374361e+17
+E                ACTUAL: array([[ 0.  +0.j,  0.  +0.j,  0.13+0.j,  0.  +0.j],
+E                      [ 0.  +0.j, -0.  +0.j,  0.  +0.j, -0.13+0.j],
+E                      [ 0.13+0.j,  0.  +0.j,  0.  +0.j,  0.  +0.j],
+E                      [ 0.  +0.j, -0.13+0.j,  0.  +0.j, -0.  +0.j]])
+E                DESIRED: array([[ 0.000000e+00+2.775558e-19j,  2.775558e-19+0.000000e+00j,
+E                        2.775558e-19+0.000000e+00j,  0.000000e+00+1.300000e-01j],
+E                      [-2.775558e-19+0.000000e+00j,  0.000000e+00+2.775558e-19j,...
+
+scripts/quantum/tests/test_dressed_observables.py:76: AssertionError
+________ test_invalid_pair_correction_is_not_silently_ignored[change0] _________
+
+change = {'anchor': 'missing'}
+
+    @pytest.mark.parametrize('change',[{'anchor':'missing'},{'source':9},{'translation':[.5,0,0]},
+                                      {'matrices':[[[0.,1.],[1.,0.]]]*2}])
+    def test_invalid_pair_correction_is_not_silently_ignored(change):
+        raw,_,_,_=corrected_model()
+        raw['physical_observables']['operators'][0]['bond_corrections'][0].update(change)
+>       with pytest.raises(ValueError,match='correction|pair|anchor'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_dressed_observables.py:84: Failed
+________ test_invalid_pair_correction_is_not_silently_ignored[change1] _________
+
+change = {'source': 9}
+
+    @pytest.mark.parametrize('change',[{'anchor':'missing'},{'source':9},{'translation':[.5,0,0]},
+                                      {'matrices':[[[0.,1.],[1.,0.]]]*2}])
+    def test_invalid_pair_correction_is_not_silently_ignored(change):
+        raw,_,_,_=corrected_model()
+        raw['physical_observables']['operators'][0]['bond_corrections'][0].update(change)
+>       with pytest.raises(ValueError,match='correction|pair|anchor'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_dressed_observables.py:84: Failed
+________ test_invalid_pair_correction_is_not_silently_ignored[change2] _________
+
+change = {'translation': [0.5, 0, 0]}
+
+    @pytest.mark.parametrize('change',[{'anchor':'missing'},{'source':9},{'translation':[.5,0,0]},
+                                      {'matrices':[[[0.,1.],[1.,0.]]]*2}])
+    def test_invalid_pair_correction_is_not_silently_ignored(change):
+        raw,_,_,_=corrected_model()
+        raw['physical_observables']['operators'][0]['bond_corrections'][0].update(change)
+>       with pytest.raises(ValueError,match='correction|pair|anchor'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_dressed_observables.py:84: Failed
+________ test_invalid_pair_correction_is_not_silently_ignored[change3] _________
+
+change = {'matrices': [[[0.0, 1.0], [1.0, 0.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+
+    @pytest.mark.parametrize('change',[{'anchor':'missing'},{'source':9},{'translation':[.5,0,0]},
+                                      {'matrices':[[[0.,1.],[1.,0.]]]*2}])
+    def test_invalid_pair_correction_is_not_silently_ignored(change):
+        raw,_,_,_=corrected_model()
+        raw['physical_observables']['operators'][0]['bond_corrections'][0].update(change)
+>       with pytest.raises(ValueError,match='correction|pair|anchor'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_dressed_observables.py:84: Failed
+__ test_wrapped_self_pair_and_unaffordable_correlation_workspace_are_rejected __
+
+    def test_wrapped_self_pair_and_unaffordable_correlation_workspace_are_rejected():
+        raw,_,_,_=corrected_model()
+>       with pytest.raises(ValueError,match='distinct|self'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_dressed_observables.py:90: Failed
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_dressed_observables.py::test_dressed_means_overlapping_correlations_and_four_site_products
+scripts/quantum/tests/test_dressed_observables.py::test_basis_change_transforms_the_ordered_pair_corrections
+scripts/quantum/tests/test_dressed_observables.py::test_invalid_pair_correction_is_not_silently_ignored[change0]
+scripts/quantum/tests/test_dressed_observables.py::test_invalid_pair_correction_is_not_silently_ignored[change1]
+scripts/quantum/tests/test_dressed_observables.py::test_invalid_pair_correction_is_not_silently_ignored[change2]
+scripts/quantum/tests/test_dressed_observables.py::test_invalid_pair_correction_is_not_silently_ignored[change3]
+scripts/quantum/tests/test_dressed_observables.py::test_wrapped_self_pair_and_unaffordable_correlation_workspace_are_rejected
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_dressed_observables.py::test_dressed_means_overlapping_correlations_and_four_site_products
+FAILED scripts/quantum/tests/test_dressed_observables.py::test_basis_change_transforms_the_ordered_pair_corrections
+FAILED scripts/quantum/tests/test_dressed_observables.py::test_invalid_pair_correction_is_not_silently_ignored[change0]
+FAILED scripts/quantum/tests/test_dressed_observables.py::test_invalid_pair_correction_is_not_silently_ignored[change1]
+FAILED scripts/quantum/tests/test_dressed_observables.py::test_invalid_pair_correction_is_not_silently_ignored[change2]
+FAILED scripts/quantum/tests/test_dressed_observables.py::test_invalid_pair_correction_is_not_silently_ignored[change3]
+FAILED scripts/quantum/tests/test_dressed_observables.py::test_wrapped_self_pair_and_unaffordable_correlation_workspace_are_rejected
+7 failed, 7 warnings in 0.14s

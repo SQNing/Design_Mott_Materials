@@ -139,7 +139,11 @@ def test_physical_estimators_gate_vmc_sampling_independently_of_energy():
     nk = SimpleNamespace(vqs=SimpleNamespace(FullSumState=type("FullSumState", (), {})),
                          operator=SimpleNamespace(LocalOperator=lambda *a, **k: None))
     _, _, checks = physical_measurements(nk, State(), None, plan, "metropolis")
-    assert checks and all(not entry["verified"] for entry in checks)
+    assert checks
+    # Scalar offsets may now be separate exact queries. Every logical random
+    # operator must still fail its sampling certificate in this bad-chain case.
+    assert all(not all(checks[i]['verified'] for i in indices)
+               for indices in plan['linear_combinations'])
 
 
 def test_vmc_measurement_connectivity_is_included_in_the_resource_budget():
@@ -173,7 +177,8 @@ def test_real_metropolis_physical_moment_reports_estimator_uncertainty(tmp_path)
     assert np.all(np.abs(mean) < 5 * errors) and np.all(errors > 0)
 
 
-def test_actual_hr_export_physical_moment_reaches_ed(tmp_path, monkeypatch):
+@pytest.mark.parametrize('observable_order', [0, 2])
+def test_actual_hr_export_physical_moment_reaches_ed(tmp_path, monkeypatch, observable_order):
     repo = Path(__file__).resolve().parents[4]
     upstream = Path(os.environ.get("DFT2MODEL_ROOT", repo.parent / "dft2model"))
     example_path = upstream / "examples/square_hubbard/run.py"
@@ -186,6 +191,7 @@ def test_actual_hr_export_physical_moment_reaches_ed(tmp_path, monkeypatch):
     config = json.loads((example_path.parent / "config.json").read_text())
     matrices = [np.array([[0., -1.], [-1., 0.]]), np.array([[0., 1j], [-1j, 0.]]), np.diag([-1., 1.])]
     config["moment_onebody"] = [{"real": m.real.tolist(), "imag": m.imag.tolist()} for m in matrices]
+    config['observable_order'] = observable_order
     problem, bonds = build_problem_from_wannier(example_path.parent / "inputs/wannier90_hr.dat", config)
     computed = pipeline.run(problem, bonds)
     spec = importlib.util.spec_from_file_location("physical_upstream_export", example_path)
@@ -207,7 +213,13 @@ def test_actual_hr_export_physical_moment_reaches_ed(tmp_path, monkeypatch):
     assert np.allclose(op["expectations"], 0, atol=1e-9)  # finite AFM singlet
     assert np.allclose(restore_complex(op["structure_factors"][0]["matrix"]), 0, atol=1e-9)
     corr = np.asarray(restore_complex(op["correlations"]["tensor"]))
-    assert np.allclose(np.einsum("iaia->i", corr), 3, atol=1e-9)  # mu = -sigma, not S= sigma/2
+    local_sum = np.einsum("iaia->i", corr).real
+    if observable_order == 0:
+        assert np.allclose(local_sum, 3, atol=1e-9)  # mu = -sigma, not S= sigma/2
+    else:
+        assert np.all(local_sum < 3-1e-5)  # charge fluctuations reduce low-energy local weight
+        exported=json.loads(path.read_text())['physical_observables']['operators'][0]
+        assert len(exported['bond_corrections']) == 4  # two retained positive bonds, both anchors
 
 
 @pytest.mark.parametrize("field,value", [("basis_ref", "wrong"), ("units", ""), ("site", 8),

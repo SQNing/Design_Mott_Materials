@@ -6,6 +6,7 @@ import math
 import numpy as np
 
 from research.contracts import restore_complex, json_safe
+from common.accurate_sums import complex_fsum, local_operator_sum
 
 PHYSICAL_NAMES = {"physical_observables", "physical_correlations"}
 
@@ -54,6 +55,47 @@ def validate_physical_observables(model):
                 raise ValueError("physical observable matrix must be finite, Hermitian and match its basis")
             parsed.append(matrix.tolist())
         op["matrices"] = parsed
+        corrections = op.get("bond_corrections", [])
+        if not isinstance(corrections, list):
+            raise ValueError("physical bond corrections must be a list")
+        identities = set()
+        for correction in corrections:
+            if not isinstance(correction, dict):
+                raise ValueError("physical bond correction must be an object")
+            source, target = correction.get("source"), correction.get("target")
+            if any(isinstance(s, bool) or not isinstance(s, int) or not 0 <= s < len(basis_sites)
+                   for s in (source, target)):
+                raise ValueError("physical bond correction site outside structure")
+            translation, anchor = correction.get("translation"), correction.get("anchor")
+            if (not isinstance(translation, list) or len(translation) != 3 or
+                    any(isinstance(x, bool) or not isinstance(x, int) for x in translation)):
+                raise ValueError("physical bond correction translation must be three integers")
+            if anchor not in ("source", "target") or correction[anchor] != site:
+                raise ValueError("physical bond correction anchor must identify the observable site")
+            if source == target and not any(translation):
+                raise ValueError("physical pair correction requires distinct sites")
+            if isinstance(correction.get("order"), bool) or correction.get("order") != 2:
+                raise ValueError("physical bond correction order must be 2")
+            identity = (source, target, tuple(translation), anchor)
+            if identity in identities:
+                raise ValueError("duplicate physical bond correction")
+            identities.add(identity)
+            pair_dim = math.prod(int(registry[site_records[basis_sites[s]["site_ref"]]["basis_ref"]]["dimension"])
+                                 for s in (source, target))
+            matrices = correction.get("matrices")
+            if not isinstance(matrices, list) or len(matrices) != len(components):
+                raise ValueError("physical pair correction components do not match local components")
+            parsed = []
+            for matrix in matrices:
+                matrix = np.asarray(matrix, complex)
+                if matrix.shape != (pair_dim, pair_dim) or not np.all(np.isfinite(matrix)):
+                    raise ValueError("physical pair correction matrix has invalid dimension or values")
+                centered = matrix - matrix[0, 0].real*np.eye(pair_dim)
+                scale = np.max(abs(centered))
+                if np.max(abs(centered-centered.conj().T)) > 1e-12*scale:
+                    raise ValueError("physical pair correction must be Hermitian")
+                parsed.append(matrix.tolist())
+            correction["matrices"] = parsed
         convention = (tuple(components), op["units"], op["coordinate_frame"])
         if op["observable_id"] in conventions and conventions[op["observable_id"]] != convention:
             raise ValueError("physical observable components/units/frame differ between sites")
@@ -69,17 +111,55 @@ def query_matrix(query):
     return np.asarray(query["matrix"]["real"]) + 1j * np.asarray(query["matrix"]["imag"])
 
 
+def physical_local_terms(record, cell, shape, basis_count):
+    """One logical local observable is a sum of onsite and anchored bond terms."""
+    def index(coordinates, site):
+        x, y, z = [int(v) % length for v, length in zip(coordinates, shape)]
+        return ((x*shape[1]+y)*shape[2]+z)*basis_count+site
+    site = index(cell, record["site"])
+    terms = [[([site], np.asarray(matrix, complex))] for matrix in record["matrices"]]
+    for correction in record.get("bond_corrections", []):
+        delta = np.asarray(correction["translation"], int)
+        source_cell = np.asarray(cell) - delta if correction["anchor"] == "target" else np.asarray(cell)
+        sites = [index(source_cell, correction["source"]), index(source_cell+delta, correction["target"])]
+        if sites[0] == sites[1]:
+            raise ValueError("physical pair correction wraps to a self pair; use a cluster with distinct endpoints")
+        for component, matrix in zip(terms, correction["matrices"]):
+            component.append((sites, np.asarray(matrix, complex)))
+    # Remove only exact identity factors before contractions/products. General
+    # matrices retain all entries, including weak diagonals that a partial-trace
+    # decomposition could erase by introducing large cancelling intermediates.
+    result = []
+    d = len(record['matrices'][0])
+    for component in terms:
+        supports, scalar = local_operator_sum(component, d)
+        if scalar:
+            supports.append(((site,), scalar*np.eye(d)))
+        result.append([(list(sites), matrix) for sites, matrix in supports])
+    return result
+
+
+def _support_matrix(matrix, sites, union, d):
+    order = list(sites) + [i for i in union if i not in sites]
+    full = np.kron(matrix, np.eye(d**(len(union)-len(sites))))
+    axes = [order.index(i) for i in union]
+    return full.reshape([d]*(2*len(union))).transpose(axes+[len(union)+i for i in axes]).reshape(full.shape)
+
+
 def prepare_physical_measurement(model, request):
     """Compile only requested measurements, preserving site and factor order."""
     requested = request.get("observables", True)
-    block = validate_physical_observables(model)
-    enabled = bool(block) if requested is True else bool(set(requested or []) & PHYSICAL_NAMES)
+    enabled = bool(model.get('physical_observables')) if requested is True else bool(set(requested or []) & PHYSICAL_NAMES)
     if not enabled:
         if "observable_momenta" in request:
             raise ValueError("observable_momenta requires physical_correlations")
         return None
+    block = model.get('physical_observables')
     if block is None:
         raise ValueError("physical observable operator matrices must be supplied; none are inferred")
+    if (not isinstance(block, dict) or block.get('schema_version') != 'local-observables/v1'
+            or not isinstance(block.get('operators'), list) or not block['operators']):
+        raise ValueError('physical observables require a local-observables/v1 operator list')
     correlations = not isinstance(requested, bool) and "physical_correlations" in requested
     q_points = np.asarray(request.get("observable_momenta", []), dtype=float)
     if q_points.size:
@@ -91,20 +171,37 @@ def prepare_physical_measurement(model, request):
     d, shape, basis_count, n = retained_layout(model, request.get("supercell_shape"))
     grouped = {}
     for op in block["operators"]:
+        if (not isinstance(op, dict) or not isinstance(op.get('observable_id'), str)
+                or not isinstance(op.get('components'), list) or not op['components']
+                or not isinstance(op.get('bond_corrections', []), list)):
+            raise ValueError('physical observable requires id, components and a correction list')
         grouped.setdefault(op["observable_id"], []).append(op)
     # Preflight the explicit matrix queries before quadratic correlation allocation.
     estimate = 0
     for records in grouped.values():
+        estimate += sum(2048 + 256*len(r['components'])*(d*d + len(r.get('bond_corrections', []))*d**4)
+                        for r in records)
         count = len(records) * math.prod(shape) * len(records[0]["components"])
-        estimate += 512 * count + 64 * count * d * d
+        # Allow identity offsets and any stripped exact onsite tensor factors.
+        terms = max(2+2*len(r.get("bond_corrections", [])) for r in records)
+        arity = 2 if any(r.get('bond_corrections') for r in records) else 1
+        estimate += count * terms * (1024 + 128*d**(2*arity))
         if correlations:
-            estimate += (count * (count + 1) // 2) * (512 + 64 * d ** 4) + 64 * count * count
+            estimate += (count*(count+1)//2) * terms**2 * (1024+128*d**(4*arity)) + 128*count*count
     if estimate > positive(request.get("max_memory_mb", 512), "max_memory_mb") * 1024 ** 2:
         raise ValueError("physical observable workspace exceeds max_memory_mb")
-    queries, groups = [], []
+    block = validate_physical_observables(model)
+    grouped = {}
+    for op in block['operators']:
+        grouped.setdefault(op['observable_id'], []).append(op)
+    queries, groups, combinations = [], [], []
     def add(sites, matrix):
         index = len(queries)
         queries.append({"sites": list(sites), "matrix": _pack(matrix)})
+        return index
+    def combine(terms):
+        index = len(combinations)
+        combinations.append([add(sites, matrix) for sites, matrix in terms])
         return index
     for identifier, records in grouped.items():
         slots, sites, positions, means = [], [], [], []
@@ -116,22 +213,26 @@ def prepare_physical_measurement(model, request):
                     raise ValueError("physical structure factors require explicit fractional site positions")
                 positions.append((np.asarray(cell) + np.asarray(position)).tolist() if position is not None else None)
                 sites.append(site)
-                matrices = [np.asarray(m, dtype=complex) for m in record["matrices"]]
-                means.append([add([site], matrix) for matrix in matrices])
-                slots.extend((site, matrix) for matrix in matrices)
+                terms = physical_local_terms(record, cell, shape, basis_count)
+                means.append([combine(component) for component in terms])
+                slots.extend(terms)
         pairs = []
         if correlations:
-            for a, (i, left) in enumerate(slots):
+            for a, left_terms in enumerate(slots):
                 for b in range(a, len(slots)):
-                    j, right = slots[b]
-                    sites_query, matrix = ([i], left @ right) if i == j else ([i, j], np.kron(left, right))
-                    pairs.append([a, b, add(sites_query, matrix)])
+                    terms = []
+                    for i, left in left_terms:
+                        for j, right in slots[b]:
+                            union = list(i) + [site for site in j if site not in i]
+                            matrix = _support_matrix(left, i, union, d) @ _support_matrix(right, j, union, d)
+                            terms.append((union, matrix))
+                    pairs.append([a, b, combine(terms)])
         groups.append({"observable_id": identifier, "components": records[0]["components"],
                        "units": records[0]["units"], "coordinate_frame": records[0]["coordinate_frame"],
                        "sites": sites, "positions": positions, "mean_indices": means,
                        "pair_indices": pairs,
                        "projection": [record.get("projection", {"kind": "supplied_in_model_basis"}) for record in records]})
-    return {"queries": queries, "groups": groups, "correlations": correlations,
+    return {"queries": queries, "linear_combinations": combinations, "groups": groups, "correlations": correlations,
             "q_points": q_points.tolist(), "estimated_workspace_bytes": estimate,
             "supercell_shape": list(shape), "local_dimension": d, "site_count": n}
 
@@ -142,6 +243,13 @@ def summarize_physical_measurements(plan, values, *, state, standard_errors=None
     values = np.asarray(values, dtype=complex)
     if values.shape != (len(plan["queries"]),) or not np.all(np.isfinite(values)):
         raise ValueError("physical measurement values are missing or nonfinite")
+    combinations = plan.get("linear_combinations", [[i] for i in range(len(values))])
+    values = np.asarray([complex_fsum(values[i] for i in indices) for indices in combinations])
+    if standard_errors is not None:
+        errors = np.asarray(standard_errors, float)
+        if errors.shape != (len(plan["queries"]),) or not np.all(np.isfinite(errors)) or np.any(errors < 0):
+            raise ValueError("physical measurement standard errors are missing or invalid")
+        standard_errors = np.asarray([math.fsum(errors[i] for i in indices) for indices in combinations])
     result = []
     for group in plan["groups"]:
         output = {key: deepcopy(group[key]) for key in ("observable_id", "components", "units",
@@ -151,6 +259,7 @@ def summarize_physical_measurements(plan, values, *, state, standard_errors=None
         output["expectations"] = mean.tolist()
         if standard_errors is not None:
             output["expectation_standard_errors"] = np.asarray(standard_errors)[indices].tolist()
+            output["error_scope"] = "Conservative sum of primitive standard errors; cross-query covariance is unknown."
         if plan["correlations"]:
             size, components = len(group["sites"]), len(group["components"])
             corr = np.zeros((size * components, size * components), dtype=complex)
@@ -166,7 +275,7 @@ def summarize_physical_measurements(plan, values, *, state, standard_errors=None
                 for a, b, index in group["pair_indices"]:
                     errors[a, b] = errors[b, a] = standard_errors[index]
                 output["correlations"]["standard_error_tensor"] = errors.reshape(size, components, size, components).tolist()
-                output["correlations"]["error_scope"] = "Root-sum-square error of real/imaginary estimators; cross-query covariance not included."
+                output["correlations"]["error_scope"] = "Conservative sum of primitive standard errors; cross-query covariance is unknown."
             output["structure_factors"] = []
             for q in plan["q_points"]:
                 phase = np.exp(-2j * np.pi * np.asarray(group["positions"]) @ np.asarray(q))
@@ -178,7 +287,8 @@ def summarize_physical_measurements(plan, values, *, state, standard_errors=None
     return {"schema_version": "physical-observables/v1", "state": state,
             "supercell_shape": plan["supercell_shape"], "momentum_coordinates": "primitive reciprocal lattice units",
             "operators": result, "limitations": ["Only supplied operators and explicitly covered sites are measured.",
-                "Projected operators retain their recorded projection approximation."]}
+                "Projected operators retain their recorded projection approximation.",
+                "Correlations are products of the supplied effective operators; full electronic equal-time products require separate downfolding."]}
 
 
 def measure_state_vector(plan, psi):

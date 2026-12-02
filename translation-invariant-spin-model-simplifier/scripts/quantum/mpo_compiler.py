@@ -261,7 +261,7 @@ def compile_retained_opsum(model, request):
     physical = prepare_physical_measurement(model, {**request, "max_memory_mb": (memory - estimated) / 1024 ** 2})
     if physical:
         estimated += physical["estimated_workspace_bytes"]
-        measurement_width = d * d + 2 if any(len(q["sites"]) == 2 for q in physical["queries"]) else 2
+        measurement_width = 2 + max((d**(2*(len(q["sites"])-1)) for q in physical["queries"]), default=0)
         estimated += (64 * n * d * d * measurement_width ** 2 +
                       64 * maxdim * maxdim * d * d * measurement_width)
         if estimated > memory:

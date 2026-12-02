@@ -115,8 +115,13 @@ def transform_model(full_model, transformation):
     for record in model.get("physical_observables", {}).get("operators", []):
         record["matrices"] = [(embedding.conj().T @ _array(matrix) @ embedding).tolist()
                               for matrix in record["matrices"]]
+        pair_embedding = np.kron(embedding, embedding)
+        for correction in record.get("bond_corrections", []):
+            correction["matrices"] = [(pair_embedding.conj().T @ _array(matrix) @ pair_embedding).tolist()
+                                      for matrix in correction["matrices"]]
         record["projection"] = {"kind": "unitary_basis_change" if rotation else "direct_subspace_projection", "parent": record.get("projection"),
-                                "retained_dimension": reduced_dimension, "virtual_charge_corrections": "not included"}
+                                "retained_dimension": reduced_dimension,
+                                "virtual_charge_corrections": "parent bond corrections transformed" if record.get("bond_corrections") else "not included"}
     model["local_basis_labels"] = list(labels)
     return model, {"kind": kind, "full_dimension": dimension, "reduced_dimension": reduced_dimension,
                    "isometry": embedding.tolist(), "orthogonality_residual": orthogonality,

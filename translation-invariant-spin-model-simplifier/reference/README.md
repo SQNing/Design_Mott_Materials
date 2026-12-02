@@ -51,6 +51,7 @@ stages added on top of the core skill contracts:
 - `research-workflow.md`
 - `mechanism-workflow.md`
 - `physical-reductions.md`
+- `physical-observables.md`
 - `research-reliability-acceptance.md`
 
 The acceptance and design records kept for provenance are:

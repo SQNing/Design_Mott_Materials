@@ -1,0 +1,14 @@
+........................................                                 [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_dressed_observables.py: 21 warnings
+scripts/quantum/tests/test_physical_observables.py: 23 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+scripts/quantum/tests/test_physical_observables.py::test_actual_hr_export_physical_moment_reaches_ed[0]
+scripts/quantum/tests/test_physical_observables.py::test_actual_hr_export_physical_moment_reaches_ed[2]
+  /Users/zhanghuanli/.codex-validation/virtual-charge-observables-WAsRwbOF/dft2model/src/dft2mott_model/analysis.py:97: RuntimeWarning: invalid value encountered in divide
+    x /= np.linalg.norm(x)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+40 passed, 46 warnings in 244.46s (0:04:04)

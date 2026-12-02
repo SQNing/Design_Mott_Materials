@@ -167,6 +167,8 @@ def spectral_selection(block, setting, dimension, site_count):
     if identifier not in ids:
         raise ValueError("spectral weights require an unambiguous supplied observable_id")
     records = [record for record in records if record["observable_id"] == identifier]
+    if any(record.get("bond_corrections") for record in records):
+        raise ValueError("harmonic spectral weights for bond-corrected observables require a bond-vertex expansion; use static physical measurements")
     first = records[0]
     components = first["components"]
     component = setting.get("component", "trace")

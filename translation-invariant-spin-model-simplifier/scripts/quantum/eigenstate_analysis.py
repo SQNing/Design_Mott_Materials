@@ -9,6 +9,7 @@ import json
 
 import numpy as np
 import scipy.linalg
+from common.accurate_sums import complex_fsum, matrix_fsum
 
 
 EXACT_CHECK_LIMIT = 256
@@ -300,24 +301,24 @@ def canonical_local_supports(terms, d):
     identity = np.eye(d)
     result = {}
     def add(sites, matrix):
-        result[sites] = result.get(sites, 0) + matrix
+        result.setdefault(sites, []).append(matrix)
     for sites, matrix in terms:
         sites = tuple(sites)
         if len(sites) == 1:
-            add(sites, matrix - np.trace(matrix) / d * identity)
+            add(sites, matrix - complex_fsum(matrix.diagonal()) / d * identity)
         else:
             if sites[0] > sites[1]:
                 sites = sites[::-1]
                 matrix = matrix.reshape(d, d, d, d).transpose(1, 0, 3, 2).reshape(d * d, d * d)
             tensor = matrix.reshape(d, d, d, d)
-            scalar = np.trace(matrix) / (d * d)
-            left = np.trace(tensor, axis1=1, axis2=3) / d - scalar * identity
-            right = np.trace(tensor, axis1=0, axis2=2) / d - scalar * identity
-            connected = matrix - np.kron(left, identity) - np.kron(identity, right) - scalar * np.eye(d * d)
+            scalar = complex_fsum(matrix.diagonal()) / (d * d)
+            left = matrix_fsum(tensor[:, i, :, i] for i in range(d)) / d - scalar * identity
+            right = matrix_fsum(tensor[i, :, i, :] for i in range(d)) / d - scalar * identity
+            connected = matrix_fsum([matrix, -np.kron(left, identity), -np.kron(identity, right), -scalar*np.eye(d*d)])
             add((sites[0],), left)
             add((sites[1],), right)
             add(sites, connected)
-    return list(result.items())
+    return [(sites, matrix_fsum(matrices)) for sites, matrices in result.items()]
 
 
 def normalized_support_norm(terms, d):

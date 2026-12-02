@@ -1,0 +1,24 @@
+{
+  "base": "0df3cd061cec6562a441cddc79b324f758e2ad93",
+  "remote_snapshot": "/Users/zhanghuanli/.codex-validation/virtual-charge-observables-WAsRwbOF/final-spinforge",
+  "local_remote_match": true,
+  "files": {
+    "translation-invariant-spin-model-simplifier/scripts/common/accurate_sums.py": "ea03ba5aae21eb3376edba752887e7a718fd6bb2b3c13bff599547ea6da22a23",
+    "translation-invariant-spin-model-simplifier/scripts/common/physical_observables.py": "08fcbc29fd81cf9ac34b3659adab671854628f51e8bea70953e7a88865c1e9ca",
+    "translation-invariant-spin-model-simplifier/scripts/lswt/general_spectral_weights.py": "7bde68dcc2049b1b06bf43ff0d40502983f435aed45c3dc634e238256bb7a7c3",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/dynamical_response.py": "76e0a29ab8eac17c7ee379f8de4be6966d3fa9992f6bea5114265d65e5a1ae25",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/eigenstate_analysis.py": "bec4dd8dd81144138c73111a616386b35ebea573736d8a335e475b5c575ac1f7",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/eigenstate_operators.py": "6b03523e67c12b4a615875e41b16ea24ad5af8d7e2fe6640af618ea8aaf5eeb2",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/local_matrix_products.jl": "f8ba82db7f7bee45120153ead443d9980ac8f0fe133bd97a3aeaf7b3939dd7c6",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/mpo_compiler.py": "2d3a774a8f7ffa24c101ba2b51912c2f6e894ed5f554d9fc3a0bac0908647f25",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/retained_ed.py": "814e022eddd85d1b44f7a1c4bf81c6519ddfe125a14ee25fb91d3b7630be8f38",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/run_dmrg_itensor.jl": "291864756b424b223f620527c321e5da5fe00e1dd0c50b1c35fb9d4c5b7b3fe6",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/run_thermal_mps.jl": "71d3f44478ab6c726e6120fce1f640794f9c22a52fbfb84126d5ade3460d0c26",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/sector_properties.py": "6968bb93ea9a82016a459e147847e682ec33a20a96ef884c1753e779eb05f244",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/sse_driver.py": "514581514076c60729133b9ef639a8be7737532b393f4902fc92dabaf61e9213",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/tests/test_dressed_observables.py": "737db629ed931c22aa1cb386bd4335b35f105451645ae3bd485403d0c0bd3769",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/tests/test_physical_observables.py": "c04bf3b88f6bd0b2d09c9e0aa98b2b6d3350ba84d15c72898f8f651970f24f64",
+    "translation-invariant-spin-model-simplifier/scripts/quantum/thermal_mps.py": "9218018a0b1cd28f7d787d0fcc80cb6cb53977cced0b0c029d5db38395d1348d",
+    "translation-invariant-spin-model-simplifier/scripts/research/reductions.py": "bd87560a54460e42482ac009ca462cdfe1b17dccd84fe19419d39859c5f3014e"
+  }
+}

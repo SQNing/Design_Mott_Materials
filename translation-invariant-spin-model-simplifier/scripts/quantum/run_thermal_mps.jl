@@ -1,5 +1,6 @@
 # Complete-matrix thermal purification. Physical-major, ancilla-minor sites.
 using ITensors, ITensorMPS, JSON3, LinearAlgebra, Random
+include("local_matrix_products.jl")
 const THERMAL_OPERATORS = Dict{String,Matrix{ComplexF64}}()
 function ITensors.op(::OpName{name}, ::SiteType"ThermalPurified", s::Index) where {name}
     key=String(name)
@@ -17,21 +18,15 @@ function build_mpo(terms,sites,dims)
     for (k,term) in enumerate(terms)
         indices=Int.(term.sites).+1
         matrix=decode_matrix(term.matrix)
-        i=indices[1];di=dims[i]
-        if length(indices)==1
-            name="Local_$(k)";THERMAL_OPERATORS[name]=kron(matrix,Matrix{ComplexF64}(I,di,di))
-            os+=1.,name,i;count+=1
-        else
-            j=indices[2];dj=dims[j]
-            for a in 1:di,c in 1:di
-                block=matrix[((a-1)*dj+1):(a*dj),((c-1)*dj+1):(c*dj)]
-                all(iszero,block) && continue
-                e=zeros(ComplexF64,di,di);e[a,c]=1
-                left="L_$(k)_$(a)_$(c)";right="R_$(k)_$(a)_$(c)"
-                THERMAL_OPERATORS[left]=kron(e,Matrix{ComplexF64}(I,di,di))
-                THERMAL_OPERATORS[right]=kron(block,Matrix{ComplexF64}(I,dj,dj))
-                os+=1.,left,i,right,j;count+=1
+        local_matrix_products(matrix, dims[indices]) do factors
+            count+=1
+            product=Any[1.0]
+            for (j,factor) in enumerate(factors)
+                name="Product_$(count)_$(j)";d=dims[indices[j]]
+                THERMAL_OPERATORS[name]=kron(factor,Matrix{ComplexF64}(I,d,d))
+                append!(product,[name,indices[j]])
             end
+            os+=Tuple(product)
         end
     end
     if count==0

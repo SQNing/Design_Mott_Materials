@@ -64,8 +64,9 @@ def prepare_local_purification(local_dimensions,terms,request,*,observables=None
         parsed=[];hermitian=True;observable_offsets=[]
         for sites,raw in records:
             sites=tuple(integer(i,'term site') for i in sites)
-            if len(sites) not in (1,2) or len(set(sites))!=len(sites) or any(i>=n for i in sites):
-                raise ValueError('purification requires onsite or pair terms on distinct valid sites')
+            if (not sites or (hamiltonian and len(sites) not in (1,2)) or
+                    len(set(sites))!=len(sites) or any(i>=n for i in sites)):
+                raise ValueError('purification requires onsite/pair Hamiltonian terms and finite-support observables on distinct valid sites')
             dim=math.prod(dims[i] for i in sites)
             resident+=256*dim**2+1024
             check_memory(resident,memory,'purification local matrices and JSON')
@@ -112,7 +113,8 @@ def prepare_local_purification(local_dimensions,terms,request,*,observables=None
     # <H psi|H psi> carries two MPO links and two MPS links at a cut,
     # plus physical-leg intermediates. This can dominate for wide cuts.
     variance_bytes=64*max(fused)*max((bond*width)**2 for bond,width in zip(bonds,mpo_bonds))
-    observable_bytes=256*n*max(fused)**2*sum((2+sum(ordered_dims[t['sites'][0]]**2 for t in o['terms']))**2 for o in measured.values())
+    observable_bytes=256*n*max(fused)**2*sum((2+sum(math.prod(ordered_dims[i]**2 for i in t['sites'][:-1])
+        for t in o['terms']))**2 for o in measured.values())
     output_bytes=len(temperature['betas'])*(16384*(len(measured)+1)+128*n*temperature['basis_samples'])
     estimate=resident+gate_bytes+mps_bytes+mpo_bytes+work_bytes+variance_bytes+observable_bytes+output_bytes
     check_memory(estimate,memory,'purification MPO/MPS, gates, refinements and output')

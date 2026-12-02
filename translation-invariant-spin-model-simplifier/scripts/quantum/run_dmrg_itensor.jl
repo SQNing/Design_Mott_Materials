@@ -9,6 +9,7 @@ using JSON3
 using LinearAlgebra
 using Printf
 using Random
+include("local_matrix_products.jl")
 
 # ---------------------------------------------------------------------------
 # Generic spin-S site type with optional Sz conservation (QN("Sz", 2m)).
@@ -72,6 +73,7 @@ function decode_matrix(record)
 end
 
 function retained_opsum(payload, d)
+    empty!(RETAINED_OPERATORS)
     for a in 1:d, b in 1:d
         e = zeros(ComplexF64, d, d)
         e[a,b] = 1
@@ -83,23 +85,16 @@ function retained_opsum(payload, d)
     for term in payload.terms
         name = String(term.operator_ref)
         matrix = matrices[name]
-        i = Int(term.sites[1]) + 1
-        if length(term.sites) == 1
-            RETAINED_OPERATORS[name] = matrix
-            os += 1.0, name, i
+        indices = Int.(term.sites).+1
+        local_matrix_products(matrix, fill(d, length(indices))) do factors
             count += 1
-        else
-            j = Int(term.sites[2]) + 1
-            # Exact block expansion H = sum_ac E_ac(i) tensor H_ac(j).
-            # This uses d^2 local products, with no SVD/rank approximation.
-            for a in 1:d, c in 1:d
-                block = matrix[((a-1)*d+1):(a*d), ((c-1)*d+1):(c*d)]
-                all(iszero, block) && continue
-                block_name = "$(name)_$(a)_$(c)"
-                RETAINED_OPERATORS[block_name] = block
-                os += 1.0, "E_$(a)_$(c)", i, block_name, j
-                count += 1
+            product = Any[1.0]
+            for (k, factor) in enumerate(factors)
+                key = "Product_$(count)_$(k)"
+                RETAINED_OPERATORS[key] = factor
+                append!(product, [key, indices[k]])
             end
+            os += Tuple(product)
         end
     end
     if count == 0
