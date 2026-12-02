@@ -1,0 +1,87 @@
+{
+  "status": "partial",
+  "scope": "Two completed time-step runs only. The independent bond/cutoff refinement is still required; no final convergence status follows.",
+  "rows_path": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-progress-audit-two-runs/rows.json",
+  "rows_sha256": "6fbd2c7d06cc06e5c585137b00640d1de0cee308d3a478e108bb6796ca31217d",
+  "source_validation": {
+    "source_identity_verified": true,
+    "identity": "a7537cb1ca72163f05c7e922427550ee3fc6c4e42b2a31e2024a9cb2bf01ff75",
+    "source_file_count": 87,
+    "manifest_sha256": "eb6c3f977bf889d9a96e59177244bafecacff5f32b0216ebd078c96dd0c33559"
+  },
+  "site_count": 64,
+  "parameters": {
+    "betas": [
+      0.5,
+      1.0
+    ],
+    "cutoff": 1e-12,
+    "truncation_tolerance": 1e-08,
+    "maxdim": 512,
+    "refined_maxdim": 1024,
+    "beta_step": 0.025,
+    "seed": 41031,
+    "basis_samples": 0,
+    "convergence_tolerance": 0.0001
+  },
+  "maximum_relative_discarded_norm": {
+    "1": 3.262365710909876e-09,
+    "2": 2.321761227719321e-09
+  },
+  "grid": [
+    {
+      "beta": 0.5,
+      "temperature": 2.0,
+      "quantities": {
+        "energy_per_site": {
+          "coarse": -0.6521826925348184,
+          "fine": -0.6521661289792848,
+          "absolute_difference": 1.656355553358857e-05
+        },
+        "heat_capacity_per_site": {
+          "coarse": 0.27688611726483003,
+          "fine": 0.27687445700395585,
+          "absolute_difference": 1.166026087418004e-05
+        },
+        "entropy_per_site": {
+          "coarse": 0.9406425147017298,
+          "fine": 0.9406465989323374,
+          "absolute_difference": 4.084230607603878e-06
+        },
+        "log_partition_function_per_site": {
+          "coarse": 1.266733860969139,
+          "fine": 1.2667296634219798,
+          "absolute_difference": 4.197547159190407e-06
+        }
+      },
+      "time_refinement_within_threshold": true
+    },
+    {
+      "beta": 1.0,
+      "temperature": 1.0,
+      "quantities": {
+        "energy_per_site": {
+          "coarse": -1.0528463297325779,
+          "fine": -1.0528121399083425,
+          "absolute_difference": 3.418982423530892e-05
+        },
+        "heat_capacity_per_site": {
+          "coarse": 0.5290641854478508,
+          "fine": 0.5290528534559371,
+          "absolute_difference": 1.133199191372114e-05
+        },
+        "entropy_per_site": {
+          "coarse": 0.6523902613635446,
+          "fine": 0.6524040405315836,
+          "absolute_difference": 1.3779168039018685e-05
+        },
+        "log_partition_function_per_site": {
+          "coarse": 1.7052365910961225,
+          "fine": 1.7052161804399262,
+          "absolute_difference": 2.0410656196290233e-05
+        }
+      },
+      "time_refinement_within_threshold": true
+    }
+  ]
+}

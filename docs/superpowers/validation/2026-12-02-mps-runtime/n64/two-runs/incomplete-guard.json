@@ -1,0 +1,7 @@
+{
+  "scope": "Actual earlier partial checkpoint audit must not yield a two-completed-run report.",
+  "returncode": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-progress-audit-two-runs/summarize_time_refinement.py\", line 55, in <module>\n    main()\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-progress-audit-two-runs/summarize_time_refinement.py\", line 24, in main\n    raise ValueError('time refinement controls or completed temperature grid differ')\nValueError: time refinement controls or completed temperature grid differ\n",
+  "output_written": false,
+  "passed": true
+}

@@ -93,3 +93,25 @@ OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 JULIA_NUM_THREADS=1 \
 
 若长计算以后需要恢复，使用原 `candidate-mps-r1` 和原检查点目录；当前main包含
 F5源码变化，身份不同。审计副本只用于检查，保持原运行独占检查点目录的约定。
+
+## 前两轮完成后的时间步核对
+
+第三轮已启动后，将已完成的run1/run2复制到独立的远端
+`mps64-progress-audit-two-runs`；两份普通文件的摘要和复制时进度记录于
+`two-runs/copy-manifest.json`。继续使用上面带有强制来源校验的reader，身份与
+Manifest均匹配。没有读取或改写第三轮的活动状态。
+
+`two-runs/time-refinement-summary.json`由 `summarize_time_refinement.py` 在studio2
+生成，仍标记为partial。固定bond512，将beta步长从0.025减半到0.0125后：
+
+| 温度 | E/N绝对变化 | C/N绝对变化 | S/N绝对变化 | logZ/N绝对变化 |
+| --- | ---: | ---: | ---: | ---: |
+| 2 | 1.65636e-5 | 1.16603e-5 | 4.08423e-6 | 4.19755e-6 |
+| 1 | 3.41898e-5 | 1.13320e-5 | 1.37792e-5 | 2.04107e-5 |
+
+上述时间步差异均低于原1e-4阈值；第二轮最大单次截断损失2.32176e-9，也低于
+原1e-8阈值。它们不能替代bond1024第三轮的独立检查，不作为最终整体收敛结论。
+使用此前实际未完成的第二轮记录运行同一摘要工具会拒绝，见
+`two-runs/incomplete-guard.json`。数值状态的大文件保留在studio2，仅归档JSON与日志。
+独立只读审查复算四项每站点差异、核对完成标记及源码/副本摘要后给出Ready；
+范围仅为这份两轮中间证据，未对第三轮或整体收敛作结论。

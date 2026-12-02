@@ -1,0 +1,15 @@
+{
+  "scope": "Immutable ordinary-file copies after run2 completed. The third bond refinement remains active; these two runs cannot establish final convergence.",
+  "observed_live_progress": {
+    "next_beta_index": 1,
+    "pid": 2059,
+    "steps": 15,
+    "run": 3,
+    "interval_steps_done": 15,
+    "complete": false
+  },
+  "checkpoint_sha256": {
+    "run-1.jls": "26c2c40730ec87f357b7ebc45e143dcfced6cf6508d195ab6a0220853ccba5b4",
+    "run-2.jls": "993e7da6f820faeb483ee3b6fe4be7fd92104543f776c556d0eb405be9050f91"
+  }
+}
