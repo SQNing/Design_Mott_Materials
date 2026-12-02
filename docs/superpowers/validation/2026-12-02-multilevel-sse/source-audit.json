@@ -1,0 +1,172 @@
+{
+  "base_commit": "75df603bd77208bb9af60e7c69424e59e9a7697e",
+  "remote_root": "/Users/zhanghuanli/.codex-validation/multilevel-sse-yCW5QbsU",
+  "snapshots": {
+    "final-spinforge": {
+      "quantum/sse_multilevel.py": "153398343dbe73cf93a68b0472ac8eea906e284d05b302f7a66dfcd7a669891a",
+      "quantum/sse_driver.py": "d47eb3d809275596fdfaab591cc2742a4a141850b940c827d145ba8ebca2351d",
+      "quantum/retained_operators.py": "6da27d43df2f9ffe9978eefc746a37e68e974ab0cc781808056d192835bd0779",
+      "quantum/mps_charges.py": "1abb3b23e00e5e1c820dc31afcc2451dadc976d1ee2ed1913a0607413c6473a5",
+      "quantum/mpo_compiler.py": "fd66938d5696b236a1d847f1fc15c2157450dabeb6fea19eda5c6e4315b39b89",
+      "quantum/thermal_driver.py": "f85af3167aebf2f341d78e7248d64a04daa0d35ca3a05b860e6837005481ce8a",
+      "research/adapters.py": "d42bbe93d1b9c171fe0f591225f677dd85a58d218d80e71447ce1de65cc367be",
+      "three_dimensional/workflow.py": "85c72bc056b1930a7dd9e211bed537423b98f777272a2d0ab0d7966a797b09ba",
+      "quantum/tests/test_multilevel_sse.py": "846263c26322ee2c63465eb113f0f55a2902111faf0acf6f4cb7c4e058696355",
+      "quantum/benchmarks/multilevel_sse_scaling.py": "5e5229fd9d9499e1cffb86aeef674ff0baafdfafffa703e0e63ea4f901b41d2a",
+      "common/accurate_sums.py": "ea03ba5aae21eb3376edba752887e7a718fd6bb2b3c13bff599547ea6da22a23",
+      "common/mc_statistics.py": "151728e1e436e6529343445ae0e7b42db5355a0389bc6c9d3ceb736412a37028"
+    },
+    "final-offset-spinforge": {
+      "quantum/sse_multilevel.py": "c7a1cc773cc5067ad59249883592b9e4609a5952f8b4219261dec9d54ca4209d",
+      "quantum/sse_driver.py": "d47eb3d809275596fdfaab591cc2742a4a141850b940c827d145ba8ebca2351d",
+      "quantum/retained_operators.py": "6da27d43df2f9ffe9978eefc746a37e68e974ab0cc781808056d192835bd0779",
+      "quantum/mps_charges.py": "1abb3b23e00e5e1c820dc31afcc2451dadc976d1ee2ed1913a0607413c6473a5",
+      "quantum/mpo_compiler.py": "fd66938d5696b236a1d847f1fc15c2157450dabeb6fea19eda5c6e4315b39b89",
+      "quantum/thermal_driver.py": "f85af3167aebf2f341d78e7248d64a04daa0d35ca3a05b860e6837005481ce8a",
+      "research/adapters.py": "d42bbe93d1b9c171fe0f591225f677dd85a58d218d80e71447ce1de65cc367be",
+      "three_dimensional/workflow.py": "85c72bc056b1930a7dd9e211bed537423b98f777272a2d0ab0d7966a797b09ba",
+      "quantum/tests/test_multilevel_sse.py": "573ae948944fc60a036b444da71ebd5f38875d58fb63b8e84c2b5ad18cf6ef5c",
+      "quantum/benchmarks/multilevel_sse_scaling.py": "5fae6505f5bba07088e1e9467989528e8c56f50771a3aed98fffad4ca630d43d",
+      "common/accurate_sums.py": "ea03ba5aae21eb3376edba752887e7a718fd6bb2b3c13bff599547ea6da22a23",
+      "common/mc_statistics.py": "151728e1e436e6529343445ae0e7b42db5355a0389bc6c9d3ceb736412a37028"
+    },
+    "final-sum-spinforge": {
+      "quantum/sse_multilevel.py": "c7a1cc773cc5067ad59249883592b9e4609a5952f8b4219261dec9d54ca4209d",
+      "quantum/sse_driver.py": "d47eb3d809275596fdfaab591cc2742a4a141850b940c827d145ba8ebca2351d",
+      "quantum/retained_operators.py": "c4ada3c5c397e63cb3dc34025b5db8fe003f4ed26300fd0adb43151e94850644",
+      "quantum/mps_charges.py": "1abb3b23e00e5e1c820dc31afcc2451dadc976d1ee2ed1913a0607413c6473a5",
+      "quantum/mpo_compiler.py": "fd66938d5696b236a1d847f1fc15c2157450dabeb6fea19eda5c6e4315b39b89",
+      "quantum/thermal_driver.py": "f85af3167aebf2f341d78e7248d64a04daa0d35ca3a05b860e6837005481ce8a",
+      "research/adapters.py": "d42bbe93d1b9c171fe0f591225f677dd85a58d218d80e71447ce1de65cc367be",
+      "three_dimensional/workflow.py": "85c72bc056b1930a7dd9e211bed537423b98f777272a2d0ab0d7966a797b09ba",
+      "quantum/tests/test_multilevel_sse.py": "3aabd3b320812fba66f5f956548df534c9be8405d545f05663edc2466b133546",
+      "quantum/benchmarks/multilevel_sse_scaling.py": "5fae6505f5bba07088e1e9467989528e8c56f50771a3aed98fffad4ca630d43d",
+      "common/accurate_sums.py": "ea03ba5aae21eb3376edba752887e7a718fd6bb2b3c13bff599547ea6da22a23",
+      "common/mc_statistics.py": "151728e1e436e6529343445ae0e7b42db5355a0389bc6c9d3ceb736412a37028"
+    },
+    "final-reviewed-spinforge": {
+      "quantum/sse_multilevel.py": "c7a1cc773cc5067ad59249883592b9e4609a5952f8b4219261dec9d54ca4209d",
+      "quantum/sse_driver.py": "d47eb3d809275596fdfaab591cc2742a4a141850b940c827d145ba8ebca2351d",
+      "quantum/retained_operators.py": "c4ada3c5c397e63cb3dc34025b5db8fe003f4ed26300fd0adb43151e94850644",
+      "quantum/mps_charges.py": "1abb3b23e00e5e1c820dc31afcc2451dadc976d1ee2ed1913a0607413c6473a5",
+      "quantum/mpo_compiler.py": "fd66938d5696b236a1d847f1fc15c2157450dabeb6fea19eda5c6e4315b39b89",
+      "quantum/thermal_driver.py": "0573e5b885da48ba96cd2008fe444fde1f3a96617f61d71741ed99666e7acdde",
+      "research/adapters.py": "d42bbe93d1b9c171fe0f591225f677dd85a58d218d80e71447ce1de65cc367be",
+      "three_dimensional/workflow.py": "85c72bc056b1930a7dd9e211bed537423b98f777272a2d0ab0d7966a797b09ba",
+      "quantum/tests/test_multilevel_sse.py": "7103a142962e43d654d0395eb4652f7732c33d05098bf760865667d213d9bdea",
+      "quantum/benchmarks/multilevel_sse_scaling.py": "b7d038c812d00704be8c5369912daebea8edfd8a0a97afba40b8c16e4148db93",
+      "common/accurate_sums.py": "ea03ba5aae21eb3376edba752887e7a718fd6bb2b3c13bff599547ea6da22a23",
+      "common/mc_statistics.py": "151728e1e436e6529343445ae0e7b42db5355a0389bc6c9d3ceb736412a37028"
+    },
+    "final-compensated-spinforge": {
+      "quantum/sse_multilevel.py": "31f895ab66c136e8677a5457fc538b676597f4adb6d39eba945fd9ae679514bb",
+      "quantum/sse_driver.py": "d47eb3d809275596fdfaab591cc2742a4a141850b940c827d145ba8ebca2351d",
+      "quantum/retained_operators.py": "c4ada3c5c397e63cb3dc34025b5db8fe003f4ed26300fd0adb43151e94850644",
+      "quantum/mps_charges.py": "1abb3b23e00e5e1c820dc31afcc2451dadc976d1ee2ed1913a0607413c6473a5",
+      "quantum/mpo_compiler.py": "fd66938d5696b236a1d847f1fc15c2157450dabeb6fea19eda5c6e4315b39b89",
+      "quantum/thermal_driver.py": "0573e5b885da48ba96cd2008fe444fde1f3a96617f61d71741ed99666e7acdde",
+      "research/adapters.py": "d42bbe93d1b9c171fe0f591225f677dd85a58d218d80e71447ce1de65cc367be",
+      "three_dimensional/workflow.py": "85c72bc056b1930a7dd9e211bed537423b98f777272a2d0ab0d7966a797b09ba",
+      "quantum/tests/test_multilevel_sse.py": "f03472975c145d0682f1523c765eca20e379fddc9fa75876db9097442b26a15e",
+      "quantum/benchmarks/multilevel_sse_scaling.py": "b7d038c812d00704be8c5369912daebea8edfd8a0a97afba40b8c16e4148db93",
+      "common/accurate_sums.py": "ea03ba5aae21eb3376edba752887e7a718fd6bb2b3c13bff599547ea6da22a23",
+      "common/mc_statistics.py": "151728e1e436e6529343445ae0e7b42db5355a0389bc6c9d3ceb736412a37028"
+    },
+    "final-scaled-spinforge": {
+      "quantum/sse_multilevel.py": "d005f936326d481c21472fe2192c45e89c7db47c7184b1e0a0b9bd99b2811c5e",
+      "quantum/sse_driver.py": "d47eb3d809275596fdfaab591cc2742a4a141850b940c827d145ba8ebca2351d",
+      "quantum/retained_operators.py": "c4ada3c5c397e63cb3dc34025b5db8fe003f4ed26300fd0adb43151e94850644",
+      "quantum/mps_charges.py": "1abb3b23e00e5e1c820dc31afcc2451dadc976d1ee2ed1913a0607413c6473a5",
+      "quantum/mpo_compiler.py": "fd66938d5696b236a1d847f1fc15c2157450dabeb6fea19eda5c6e4315b39b89",
+      "quantum/thermal_driver.py": "0573e5b885da48ba96cd2008fe444fde1f3a96617f61d71741ed99666e7acdde",
+      "research/adapters.py": "d42bbe93d1b9c171fe0f591225f677dd85a58d218d80e71447ce1de65cc367be",
+      "three_dimensional/workflow.py": "85c72bc056b1930a7dd9e211bed537423b98f777272a2d0ab0d7966a797b09ba",
+      "quantum/tests/test_multilevel_sse.py": "ed9196666c9f3e05196371f74d60748454b3116fdf93c60ae8bb81881ef4b366",
+      "quantum/benchmarks/multilevel_sse_scaling.py": "b7d038c812d00704be8c5369912daebea8edfd8a0a97afba40b8c16e4148db93",
+      "common/accurate_sums.py": "ea03ba5aae21eb3376edba752887e7a718fd6bb2b3c13bff599547ea6da22a23",
+      "common/mc_statistics.py": "151728e1e436e6529343445ae0e7b42db5355a0389bc6c9d3ceb736412a37028"
+    }
+  },
+  "plan_fingerprints": {
+    "before": {
+      "spin1-chain6": "0057fd2cb01c526112cfc1dfc9b102d9b25a9ae5c97b5c01c5e45910067350bc",
+      "spin3half-chain4": "3a4386180459497b0f60f39f100e51fb56701ee9d3b344d676f0faea337f42f8",
+      "spin1-chain64": "20057459756bacee10906423041f7c1c27f9080ec05f3acc0301861b4cea866f",
+      "spin1-square256": "79e5b799d65ba35548514c2150fe136c301baabc55c28737c55618f30b64c7c9",
+      "su3-chain256": "545692d2033cde92c12cbb027910f60a004a1ad123c76bbfaec5e0fab63bc5ea"
+    },
+    "after": {
+      "spin1-chain6": "0057fd2cb01c526112cfc1dfc9b102d9b25a9ae5c97b5c01c5e45910067350bc",
+      "spin3half-chain4": "3a4386180459497b0f60f39f100e51fb56701ee9d3b344d676f0faea337f42f8",
+      "spin1-chain64": "20057459756bacee10906423041f7c1c27f9080ec05f3acc0301861b4cea866f",
+      "spin1-square256": "79e5b799d65ba35548514c2150fe136c301baabc55c28737c55618f30b64c7c9",
+      "su3-chain256": "545692d2033cde92c12cbb027910f60a004a1ad123c76bbfaec5e0fab63bc5ea"
+    }
+  },
+  "scope": "SSE benchmark snapshots differ from final code only in duplicate-support compensated assembly and legacy nested setting routing; all five benchmark compiled plans are byte-identical. MPS benchmark uses solve_local_purification directly, so neither change affects it. Final consumer and public-entry tests run against final-reviewed-spinforge. The final compensated snapshot changes only measurement accumulation and its regression: worldline-cut invariance is tested; separate identical-seed probes preserve expansion orders and all run diagnostics, with at most 1.98e-16 scaled differences for the benchmark moment scales. A final 16x16 benchmark uses that snapshot. Final-scaled additionally uses scale-normalized accumulation of positive powers to retain representable subnormal fourth moments without summation overflow; identical-seed trajectory/moment comparison is repeated.",
+  "benchmark_compiled_plans_identical": true,
+  "compensated_measurement_probe": {
+    "spin1": {
+      "expansion_order_columns_identical": true,
+      "run_diagnostics_identical": true,
+      "maximum_sample_difference": 1.7763568394002505e-15,
+      "maximum_scaled_sample_difference": 1.9737298215558337e-16
+    },
+    "spin3half": {
+      "expansion_order_columns_identical": true,
+      "run_diagnostics_identical": true,
+      "maximum_sample_difference": 1.7763568394002505e-15,
+      "maximum_scaled_sample_difference": 1.9737298215558337e-16
+    },
+    "su3": {
+      "expansion_order_columns_identical": true,
+      "run_diagnostics_identical": true,
+      "maximum_sample_difference": 7.105427357601002e-15,
+      "maximum_scaled_sample_difference": 1.9737298215558337e-16
+    }
+  },
+  "final_snapshot": "final-scaled-spinforge",
+  "scaled_measurement_probe": {
+    "spin1": {
+      "expansion_order_columns_identical": true,
+      "run_diagnostics_identical": true,
+      "maximum_sample_difference": 1.7763568394002505e-15,
+      "maximum_scaled_sample_difference": 1.9737298215558337e-16
+    },
+    "spin3half": {
+      "expansion_order_columns_identical": true,
+      "run_diagnostics_identical": true,
+      "maximum_sample_difference": 1.7763568394002505e-15,
+      "maximum_scaled_sample_difference": 1.9737298215558337e-16
+    },
+    "su3": {
+      "expansion_order_columns_identical": true,
+      "run_diagnostics_identical": true,
+      "maximum_sample_difference": 7.105427357601002e-15,
+      "maximum_scaled_sample_difference": 1.9737298215558337e-16
+    }
+  },
+  "completed_mps_backend_verification": {
+    "snapshot": "final-reviewed-spinforge",
+    "scope": "SHA-256 checked after run completion against local sources; Python start hashes are stored in spin1-mps64-refined.json",
+    "hashes": {
+      "quantum/run_thermal_mps.jl": "91162bc6a94f70c3ad96d9010d279957204f023517f8429dc0a2347cfc361bba",
+      "quantum/charge_mps.jl": "f3d0dfa0356c5a4130023de33c3a80be100be94657b151c4b27d514b54d47ae5",
+      "quantum/local_matrix_products.jl": "f8ba82db7f7bee45120153ead443d9980ac8f0fe133bd97a3aeaf7b3939dd7c6"
+    }
+  },
+  "local_verified_hashes": {
+    "quantum/sse_multilevel.py": "d005f936326d481c21472fe2192c45e89c7db47c7184b1e0a0b9bd99b2811c5e",
+    "quantum/sse_driver.py": "d47eb3d809275596fdfaab591cc2742a4a141850b940c827d145ba8ebca2351d",
+    "quantum/retained_operators.py": "c4ada3c5c397e63cb3dc34025b5db8fe003f4ed26300fd0adb43151e94850644",
+    "quantum/mps_charges.py": "1abb3b23e00e5e1c820dc31afcc2451dadc976d1ee2ed1913a0607413c6473a5",
+    "quantum/mpo_compiler.py": "fd66938d5696b236a1d847f1fc15c2157450dabeb6fea19eda5c6e4315b39b89",
+    "quantum/thermal_driver.py": "0573e5b885da48ba96cd2008fe444fde1f3a96617f61d71741ed99666e7acdde",
+    "research/adapters.py": "d42bbe93d1b9c171fe0f591225f677dd85a58d218d80e71447ce1de65cc367be",
+    "three_dimensional/workflow.py": "85c72bc056b1930a7dd9e211bed537423b98f777272a2d0ab0d7966a797b09ba",
+    "quantum/tests/test_multilevel_sse.py": "ed9196666c9f3e05196371f74d60748454b3116fdf93c60ae8bb81881ef4b366",
+    "quantum/benchmarks/multilevel_sse_scaling.py": "b7d038c812d00704be8c5369912daebea8edfd8a0a97afba40b8c16e4148db93",
+    "common/accurate_sums.py": "ea03ba5aae21eb3376edba752887e7a718fd6bb2b3c13bff599547ea6da22a23",
+    "common/mc_statistics.py": "151728e1e436e6529343445ae0e7b42db5355a0389bc6c9d3ceb736412a37028"
+  }
+}

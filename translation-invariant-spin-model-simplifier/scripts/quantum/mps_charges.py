@@ -163,7 +163,7 @@ def _canonical_data(values, target, tables, memory_mb, resident):
 
 
 def prepare_mps_charges(dimensions, terms, records, *, fixed, canonical=False,
-                        memory_mb=512., basis_count=None, order=None, seed=0):
+                        memory_mb=512., basis_count=None, order=None, seed=0, integer_limit=2**63-1):
     """Return (JSON charge specification, equivalent input-order Hamiltonian).
 
     Site charges, initial digits and canonical Bell tensors use MPS ``order``;
@@ -219,7 +219,8 @@ def prepare_mps_charges(dimensions, terms, records, *, fixed, canonical=False,
         divisor = math.gcd(*(abs(value-origin) for row, origin in zip(values, origins) for value in row)) or 1
         normalized = [[(value-origin)//divisor for value in row] for row, origin in zip(values, origins)]
         extent = sum(max(row)-min(row) for row in normalized)
-        if max(extent, abs(sum(min(row) for row in normalized)), abs(sum(max(row) for row in normalized))) > 2**63-1:
+        if integer_limit is not None and max(extent, abs(sum(min(row) for row in normalized)),
+                                            abs(sum(max(row) for row in normalized))) > integer_limit:
             raise ValueError('normalized MPS charges exceed the installed backend integer range')
         all_values.append(normalized)
         normalizations.append({'name': name, 'site_origins': [_json_integer(v) for v in origins],

@@ -1,0 +1,2 @@
+{"case": "su3", "method": "sse", "site_count": 256, "shape": [256, 1, 1], "wall_seconds": 290.65656950045377, "self_peak_rss_bytes_macos": 136708096, "child_peak_rss_bytes_macos": 0}
+STATUS ok

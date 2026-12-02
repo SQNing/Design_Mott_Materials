@@ -1,0 +1,34 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_charge_memory_preflight_precedes_default_label_allocation ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1076b2650>
+
+    def test_charge_memory_preflight_precedes_default_label_allocation(monkeypatch):
+        from types import SimpleNamespace
+        import quantum.sse_multilevel as module
+        def forbidden_range(*args):
+            raise AssertionError('charge labels allocated before budget check')
+        monkeypatch.setattr(module,'range',forbidden_range,raising=False)
+        operators=SimpleNamespace(site_count=1,local_dimension=10**12,terms=[],basis_count=1)
+        for request in ({},{'sse_charges':[{'name':'Q','local_values':[0]}]}):
+            with pytest.raises(ValueError,match='memory|workspace'):
+>               module.prepare_multilevel_operators(operators,request,1024**2)
+
+scripts/quantum/tests/test_multilevel_sse.py:156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/sse_multilevel.py:45: in prepare_multilevel_operators
+    records=request.get('sse_charges',[{'name':'certified_basis_digit','local_values':list(range(d))}])
+                                                                                           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (1000000000000,)
+
+    def forbidden_range(*args):
+>       raise AssertionError('charge labels allocated before budget check')
+E       AssertionError: charge labels allocated before budget check
+
+scripts/quantum/tests/test_multilevel_sse.py:151: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_multilevel_sse.py::test_charge_memory_preflight_precedes_default_label_allocation
+1 failed, 12 deselected in 0.21s

@@ -1,0 +1,43 @@
+[
+  {
+    "charges": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ]
+    ],
+    "closed_states": 19,
+    "max_open_states": 31,
+    "row_error": 2.220446049250313e-16,
+    "balance_error": 5.204170427930421e-18,
+    "stationary_error": 2.7755575615628914e-17,
+    "connected_pairs": 361
+  },
+  {
+    "charges": [
+      [
+        0,
+        1,
+        3
+      ],
+      [
+        0,
+        2,
+        3
+      ]
+    ],
+    "closed_states": 15,
+    "max_open_states": 13,
+    "row_error": 2.220446049250313e-16,
+    "balance_error": 3.469446951953614e-18,
+    "stationary_error": 2.7755575615628914e-17,
+    "connected_pairs": 129
+  }
+]
+RESOURCE_PROBE AllocationBeforeGuard default charge list constructed before memory guard

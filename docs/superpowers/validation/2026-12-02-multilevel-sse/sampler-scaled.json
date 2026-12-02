@@ -1,0 +1,54 @@
+{
+  "spin1": {
+    "seed": 415,
+    "maximum_expansion_order": 39,
+    "string_length": 77,
+    "offdiagonal_visits": 6890,
+    "loop_vertex_visits": 114902,
+    "loop_bounces": 42577,
+    "clusters": 0,
+    "trace_verified": true,
+    "local_digit_visits": [
+      2701,
+      2653,
+      2646
+    ],
+    "scattering_cache_entries": 52,
+    "scattering_cache_budget_bytes": 2654208
+  },
+  "spin3half": {
+    "seed": 415,
+    "maximum_expansion_order": 78,
+    "string_length": 123,
+    "offdiagonal_visits": 16096,
+    "loop_vertex_visits": 271653,
+    "loop_bounces": 101979,
+    "clusters": 0,
+    "trace_verified": true,
+    "local_digit_visits": [
+      2079,
+      1822,
+      2047,
+      2052
+    ],
+    "scattering_cache_entries": 174,
+    "scattering_cache_budget_bytes": 8388608
+  },
+  "su3": {
+    "seed": 415,
+    "maximum_expansion_order": 36,
+    "string_length": 60,
+    "offdiagonal_visits": 3576,
+    "loop_vertex_visits": 85211,
+    "loop_bounces": 34181,
+    "clusters": 0,
+    "trace_verified": true,
+    "local_digit_visits": [
+      2735,
+      2781,
+      2484
+    ],
+    "scattering_cache_entries": 48,
+    "scattering_cache_budget_bytes": 2654208
+  }
+}

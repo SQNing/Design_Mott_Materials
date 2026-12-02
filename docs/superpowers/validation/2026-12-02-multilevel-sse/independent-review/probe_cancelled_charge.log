@@ -1,0 +1,2 @@
+source_terms 3
+ACCEPTED {'status': 'conserved', 'scope': 'complete finite onsite/pair Hamiltonian', 'method': 'exact forbidden-transition sums and neighbour functions', 'removed_term_entries': 0, 'projection_scope': 'removed terms sum to the zero operator on the full tensor space'} kernels 0 offset 0.0

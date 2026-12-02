@@ -1,0 +1,9 @@
+...........................                                              [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_multilevel_sse.py: 11 warnings
+scripts/quantum/tests/test_charge_mps.py: 7 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+27 passed, 3 deselected, 18 warnings in 24.05s

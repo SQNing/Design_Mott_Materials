@@ -89,7 +89,9 @@ bond4, full Gibbs XX128 and canonical spin-one N128 with independent thermal
 references. XX64 finite-bond controls retain their actual inconclusive flags.
 Evidence and source hashes: `../validation/2026-12-02-charge-mps/README.md`.
 
-## F3: multilevel sign-free SSE and scale study (pending)
+F2 was committed and fast-forward merged to local main as `75df603`.
+
+## F3: multilevel sign-free SSE and scale study (complete)
 
 - Compile full finite onsite/pair matrices for explicit local dimensions into
   nonnegative vertices. Generalize linked worldlines and directed-loop detailed
@@ -120,10 +122,33 @@ updates remain a separate supported path. Arbitrary uncharged multilevel
 vertices need a different worm source/termination construction and are not
 made correct by merely replacing XOR with a larger local digit.
 
+F3 implementation and independent review are ready. Final multilevel tests:
+24 passed; public/generic thermal controls: 38 passed, 1 skipped; actual
+retained DMRG/VMC consumers: 30 passed (overlapping earlier coverage).
+Independent QuSpin controls and N64/N256/16x16 SSE runs are complete; final
+compensated measurement rerun on the 16x16 spin-one square passes too. Seven
+review findings, including trace-cut invariance and representable weak fourth
+moments, have closed with red/green and independent evidence.
+
+The refined spin-one N64 QN MPS benchmark completed without a time cutoff:
+bond128/256, beta-step0.025/0.0125, beta0.5/1; 12407.81 seconds and 8.50 GB
+child peak RSS. Beta0.5 passes the requested 1e-4/site refinement and 1e-8
+truncation checks; beta1 fails them, so the run retains `inconclusive`.
+At beta0.5 SSE/MPS energy and heat capacity differ by 1.10/1.68 SSE standard
+errors. The beta1 MPS bond differences remain 1.04e-3/2.08e-3 per site and are
+not promoted to converged reference values. Both initial and refined attempts
+are retained; the regenerated comparison has no missing cases and includes
+per-temperature convergence flags. No unresolved implementation defect was
+identified by this scale study.
+Complete source and benchmark audit is under
+`../validation/2026-12-02-multilevel-sse/`; remote root
+`/Users/zhanghuanli/.codex-validation/multilevel-sse-yCW5QbsU`.
+
 ## Completion audit
 
-Verify the complete physical-operator handoff and both scaling capabilities,
-inspect all numerical logs and current-source hashes, update capability docs,
-and merge each completed phase. Leave the goal active while any required phase
-is incomplete. Finite-temperature dynamics is a later feature, not the resource
-scaling deliverable of this goal.
+The complete physical-operator handoff and both scaling capabilities have scoped
+numerical evidence and independent review. Final production source hashes match
+the tested studio2 snapshot; numerical logs and capability documentation include
+both successful and inconclusive cases. Each phase is integrated into local main.
+Finite-temperature dynamics remains a later feature, not the resource scaling
+deliverable of this goal.

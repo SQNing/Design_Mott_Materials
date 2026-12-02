@@ -1,0 +1,97 @@
+{
+  "source_sha256": "d005f936326d481c21472fe2192c45e89c7db47c7184b1e0a0b9bd99b2811c5e",
+  "all_vertices_positive_and_charge_legal": true,
+  "trace_closed": true,
+  "cycles": [
+    {
+      "cut": 0,
+      "codes": [
+        [
+          2,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          2,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          2,
+          0
+        ]
+      ],
+      "exact_moments": [
+        "10000000000000001",
+        "-9999999999999997",
+        "2"
+      ],
+      "expected_mean": "2",
+      "observed_mean": 2.0
+    },
+    {
+      "cut": 1,
+      "codes": [
+        [
+          0,
+          2,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          2
+        ]
+      ],
+      "exact_moments": [
+        "-9999999999999997",
+        "2",
+        "10000000000000001"
+      ],
+      "expected_mean": "2",
+      "observed_mean": 2.0
+    },
+    {
+      "cut": 2,
+      "codes": [
+        [
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          2,
+          1,
+          1
+        ]
+      ],
+      "exact_moments": [
+        "2",
+        "10000000000000001",
+        "-9999999999999997"
+      ],
+      "expected_mean": "2",
+      "observed_mean": 2.0
+    }
+  ]
+}

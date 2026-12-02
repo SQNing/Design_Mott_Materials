@@ -1,0 +1,15 @@
+.........                                                                [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_multilevel_sse.py::test_local_sign_gauge_reproduces_complete_multilevel_matrix
+scripts/quantum/tests/test_multilevel_sse.py::test_multilevel_compiler_and_explicit_relabelled_charge
+scripts/quantum/tests/test_multilevel_sse.py::test_multilevel_sse_refuses_unsupported_charge_and_sign_classes
+scripts/quantum/tests/test_multilevel_sse.py::test_multilevel_sse_refuses_unsupported_charge_and_sign_classes
+scripts/quantum/tests/test_multilevel_sse.py::test_multilevel_sse_refuses_unsupported_charge_and_sign_classes
+scripts/quantum/tests/test_multilevel_sse.py::test_public_multilevel_sse_thermal_estimators_against_independent_ed[spin_one]
+scripts/quantum/tests/test_multilevel_sse.py::test_public_multilevel_sse_thermal_estimators_against_independent_ed[permutation]
+scripts/quantum/tests/test_multilevel_sse.py::test_public_multilevel_sse_thermal_estimators_against_independent_ed[nonconserved_moment]
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+9 passed, 8 warnings in 22.31s

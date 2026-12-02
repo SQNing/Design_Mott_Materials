@@ -31,6 +31,8 @@ def validate_spin_variational_request(request):
     """Reject physical restrictions that the spin MPS/VMC routes cannot apply."""
     if 'conserved_charges' in request:
         raise ValueError('conserved_charges is a thermal MPS control; spin DMRG/VMC supports explicit sz_total only')
+    if 'sse_charges' in request:
+        raise ValueError('sse_charges requires an explicit SSE task, not spin DMRG/VMC')
     if request.get("boundary","periodic")!="periodic":
         raise ValueError("MPS/VMC spin compilation currently supports periodic boundary only")
     for key in ("momentum","compare_sectors","charge_sectors","symmetry_sector","symmetry_sectors"):

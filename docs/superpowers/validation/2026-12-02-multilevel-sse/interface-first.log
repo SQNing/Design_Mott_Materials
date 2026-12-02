@@ -1,0 +1,37 @@
+....F.                                                                   [100%]
+=================================== FAILURES ===================================
+_____ test_three_level_permutation_worldlines_sample_all_colors_and_close ______
+
+    def test_three_level_permutation_worldlines_sample_all_colors_and_close():
+        from quantum.sse_multilevel import sample_multilevel_chain
+        # H=-P on one bond. Symmetric/antisymmetric multiplicities are 6 and 3.
+        d=3;swap=np.eye(9).reshape(3,3,3,3).transpose(1,0,2,3).reshape(9,9)
+        kernel={'sites':[0,1],'matrix':2*np.eye(9)+swap,'dimensions':[d,d],
+                'charges':[list(range(d)),list(range(d))]}
+        plan={'site_count':2,'local_dimension':3,'kernels':[kernel],'string_length':32,
+            'loop_updates':2,'moment_offsets':np.zeros(2),'moment_values':np.tile([-1.,0.,1.],(2,1)),
+            'scattering_cache_budget_bytes':1024**2}
+        beta=.8
+        samples,diagnostics=sample_multilevel_chain(plan,beta,burn_in=500,sweeps=12000,interval=1,seed=31)
+        exact=-(6*np.exp(beta)-3*np.exp(-beta))/(6*np.exp(beta)+3*np.exp(-beta))
+>       assert 2-samples[:,0].mean()/beta==pytest.approx(exact,abs=.03)
+E       assert np.float64(-0...8333333333332) == -0.8166157979317487 ± 0.03
+E         
+E         comparison failed
+E         Obtained: -0.7858333333333332
+E         Expected: -0.8166157979317487 ± 0.03
+
+scripts/quantum/tests/test_multilevel_sse.py:97: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_multilevel_sse.py::test_local_sign_gauge_reproduces_complete_multilevel_matrix
+scripts/quantum/tests/test_multilevel_sse.py::test_multilevel_compiler_and_explicit_relabelled_charge
+scripts/quantum/tests/test_multilevel_sse.py::test_multilevel_sse_refuses_unsupported_charge_and_sign_classes
+scripts/quantum/tests/test_multilevel_sse.py::test_multilevel_sse_refuses_unsupported_charge_and_sign_classes
+scripts/quantum/tests/test_multilevel_sse.py::test_multilevel_sse_refuses_unsupported_charge_and_sign_classes
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_multilevel_sse.py::test_three_level_permutation_worldlines_sample_all_colors_and_close
+1 failed, 5 passed, 5 warnings in 1.64s

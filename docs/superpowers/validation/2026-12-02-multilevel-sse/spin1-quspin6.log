@@ -1,0 +1,2 @@
+{"case": "spin1", "method": "quspin", "site_count": 6, "shape": [6, 1, 1], "wall_seconds": 1.1286272499710321, "self_peak_rss_bytes_macos": 197378048, "child_peak_rss_bytes_macos": 0}
+STATUS ok

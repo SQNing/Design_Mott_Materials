@@ -1,0 +1,18 @@
+{
+  "source": "/Users/zhanghuanli/.codex-validation/review-multilevel-sse-0Z7jGr/scaled-closed-jRHYh5",
+  "n": 4096,
+  "observed_order2": 1e-160,
+  "observed_order4": 1e-320,
+  "representable_expected_order4": 1e-320,
+  "binder": 0.6666666666666667,
+  "expected_binder": 0.6666666666666666,
+  "analytic_constant_columns": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ]
+}

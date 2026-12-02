@@ -1,0 +1,175 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+__________ test_multilevel_scattering_obeys_pairwise_detailed_balance __________
+
+    def test_multilevel_scattering_obeys_pairwise_detailed_balance():
+>       from quantum.sse_multilevel import scattering_options,vertex_weight
+E       ModuleNotFoundError: No module named 'quantum.sse_multilevel'
+
+scripts/quantum/tests/test_multilevel_sse.py:16: ModuleNotFoundError
+_________ test_local_sign_gauge_reproduces_complete_multilevel_matrix __________
+
+    def test_local_sign_gauge_reproduces_complete_multilevel_matrix():
+>       from quantum.sse_multilevel import prepare_multilevel_operators
+E       ModuleNotFoundError: No module named 'quantum.sse_multilevel'
+
+scripts/quantum/tests/test_multilevel_sse.py:40: ModuleNotFoundError
+___________ test_multilevel_compiler_and_explicit_relabelled_charge ____________
+
+    def test_multilevel_compiler_and_explicit_relabelled_charge():
+        from quantum.sse_driver import compile_sse
+        from quantum.tests.test_retained_ed import canonical,pair_model
+        order=[1,0,2];u=np.eye(3)[order];h=np.kron(u,u)@spin_one_pair()@np.kron(u,u).T
+        model=canonical(pair_model(3,[],[(0,0,[1,0,0],h)]))
+        with pytest.raises(ValueError,match='charge|conserv'):
+>           compile_sse(model,{'supercell_shape':[4,1,1],'temperatures':[1.]})
+
+scripts/quantum/tests/test_multilevel_sse.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = {'lattice_structure': {'basis_sites': [{'position': [0.0, 0.0, 0.0], 'site_ref': 'site:0'}], 'bond_orbits': [{'directe...ite:0', ...}]}, 'schema_version': 'canonical-hamiltonian/v1', 'source_schema_version': 'lattice-term-contract/v1', ...}
+request = {'supercell_shape': [4, 1, 1], 'temperatures': [1.0]}
+
+    def compile_sse(model, request):
+        unknown = set(request)-_SETTINGS
+        if unknown: raise ValueError("unsupported SSE settings: "+",".join(sorted(unknown)))
+        if request.get("quantum_method","sse") not in {"sse","qmc","directed_loop"}:
+            raise ValueError("SSE quantum_method must be sse, qmc, or directed_loop")
+        temperature = [positive(t,"temperature") for t in request.get("temperatures",[])]
+        if not temperature or len(set(temperature)) != len(temperature):
+            raise ValueError("SSE requires distinct positive temperatures")
+        sampling = {key:integer(request.get(key,default),key,minimum) for key,default,minimum in
+            (("seed",0,0),("burn_in",1000,0),("sweeps",4000,4),("measurement_interval",1,1),("chains",4,2))}
+        samples = math.ceil(sampling["sweeps"]/sampling["measurement_interval"])
+        if samples < 4: raise ValueError("SSE requires at least four samples per chain")
+        memory = positive(request.get("max_memory_mb",512),"max_memory_mb")*1024**2
+        if 128*samples*9*sampling["chains"] > memory:
+            raise ValueError("SSE sampling memory exceeds max_memory_mb")
+        binary, ordinary = _binary_model(model,request)
+        operators = compile_retained_operators(binary,request.get("supercell_shape"),
+            boundary=request.get("boundary","periodic"),max_memory_mb=memory/1024**2)
+        if operators.local_dimension != 2:
+>           raise ValueError("SSE verified vertices require local dimension 2; no spin inferred")
+E           ValueError: SSE verified vertices require local dimension 2; no spin inferred
+
+scripts/quantum/sse_driver.py:75: ValueError
+
+During handling of the above exception, another exception occurred:
+
+    def test_multilevel_compiler_and_explicit_relabelled_charge():
+        from quantum.sse_driver import compile_sse
+        from quantum.tests.test_retained_ed import canonical,pair_model
+        order=[1,0,2];u=np.eye(3)[order];h=np.kron(u,u)@spin_one_pair()@np.kron(u,u).T
+        model=canonical(pair_model(3,[],[(0,0,[1,0,0],h)]))
+>       with pytest.raises(ValueError,match='charge|conserv'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'charge|conserv'
+E         Actual message: 'SSE verified vertices require local dimension 2; no spin inferred'
+
+scripts/quantum/tests/test_multilevel_sse.py:61: AssertionError
+_______ test_multilevel_sse_refuses_unsupported_charge_and_sign_classes ________
+
+    def test_multilevel_sse_refuses_unsupported_charge_and_sign_classes():
+        from quantum.sse_driver import compile_sse
+        from quantum.tests.test_retained_ed import canonical,pair_model
+        h=spin_one_pair();base={'supercell_shape':[3,1,1],'temperatures':[1.]}
+        with pytest.raises(ValueError,match='sign'):
+>           compile_sse(canonical(pair_model(3,[],[(0,0,[1,0,0],h)])),base)
+
+scripts/quantum/tests/test_multilevel_sse.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = {'lattice_structure': {'basis_sites': [{'position': [0.0, 0.0, 0.0], 'site_ref': 'site:0'}], 'bond_orbits': [{'directe...ite:0', ...}]}, 'schema_version': 'canonical-hamiltonian/v1', 'source_schema_version': 'lattice-term-contract/v1', ...}
+request = {'supercell_shape': [3, 1, 1], 'temperatures': [1.0]}
+
+    def compile_sse(model, request):
+        unknown = set(request)-_SETTINGS
+        if unknown: raise ValueError("unsupported SSE settings: "+",".join(sorted(unknown)))
+        if request.get("quantum_method","sse") not in {"sse","qmc","directed_loop"}:
+            raise ValueError("SSE quantum_method must be sse, qmc, or directed_loop")
+        temperature = [positive(t,"temperature") for t in request.get("temperatures",[])]
+        if not temperature or len(set(temperature)) != len(temperature):
+            raise ValueError("SSE requires distinct positive temperatures")
+        sampling = {key:integer(request.get(key,default),key,minimum) for key,default,minimum in
+            (("seed",0,0),("burn_in",1000,0),("sweeps",4000,4),("measurement_interval",1,1),("chains",4,2))}
+        samples = math.ceil(sampling["sweeps"]/sampling["measurement_interval"])
+        if samples < 4: raise ValueError("SSE requires at least four samples per chain")
+        memory = positive(request.get("max_memory_mb",512),"max_memory_mb")*1024**2
+        if 128*samples*9*sampling["chains"] > memory:
+            raise ValueError("SSE sampling memory exceeds max_memory_mb")
+        binary, ordinary = _binary_model(model,request)
+        operators = compile_retained_operators(binary,request.get("supercell_shape"),
+            boundary=request.get("boundary","periodic"),max_memory_mb=memory/1024**2)
+        if operators.local_dimension != 2:
+>           raise ValueError("SSE verified vertices require local dimension 2; no spin inferred")
+E           ValueError: SSE verified vertices require local dimension 2; no spin inferred
+
+scripts/quantum/sse_driver.py:75: ValueError
+
+During handling of the above exception, another exception occurred:
+
+    def test_multilevel_sse_refuses_unsupported_charge_and_sign_classes():
+        from quantum.sse_driver import compile_sse
+        from quantum.tests.test_retained_ed import canonical,pair_model
+        h=spin_one_pair();base={'supercell_shape':[3,1,1],'temperatures':[1.]}
+>       with pytest.raises(ValueError,match='sign'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'sign'
+E         Actual message: 'SSE verified vertices require local dimension 2; no spin inferred'
+
+scripts/quantum/tests/test_multilevel_sse.py:72: AssertionError
+_____ test_three_level_permutation_worldlines_sample_all_colors_and_close ______
+
+    def test_three_level_permutation_worldlines_sample_all_colors_and_close():
+>       from quantum.sse_multilevel import sample_multilevel_chain
+E       ModuleNotFoundError: No module named 'quantum.sse_multilevel'
+
+scripts/quantum/tests/test_multilevel_sse.py:83: ModuleNotFoundError
+__________________ test_spin_one_ordinary_public_compilation ___________________
+
+    def test_spin_one_ordinary_public_compilation():
+        from quantum.tests.helpers import chain_model
+        from common.canonical_hamiltonian import compile_canonical_hamiltonian
+        from quantum.sse_driver import compile_sse
+>       plan=compile_sse(compile_canonical_hamiltonian(chain_model()),
+            {'spin':1.,'supercell_shape':[4,1,1],'temperatures':[1.]})
+
+scripts/quantum/tests/test_multilevel_sse.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/sse_driver.py:71: in compile_sse
+    binary, ordinary = _binary_model(model,request)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = {'lattice_structure': {'basis_sites': [{'position': [0.0, 0.0, 0.0], 'site_ref': 'site:0'}], 'lattice_vectors': [[1.0,...'Sy', 'Sz']}}}, 'schema_version': 'canonical-hamiltonian/v1', 'source_schema_version': 'lattice-term-contract/v1', ...}
+request = {'spin': 1.0, 'supercell_shape': [4, 1, 1], 'temperatures': [1.0]}
+
+    def _binary_model(model, request):
+        spaces = model.get("local_hilbert",{}).get("classical_spaces",{})
+        ordinary = bool(spaces) and all(s.get("kind") == "unit_vector_sphere" for s in spaces.values())
+        if not ordinary:
+            if "spin" in request:
+                raise ValueError("SSE never infers a physical spin for retained levels")
+            return model, False
+        if request.get("spin") != .5:
+>           raise ValueError("ordinary-spin SSE requires explicit spin=0.5")
+E           ValueError: ordinary-spin SSE requires explicit spin=0.5
+
+scripts/quantum/sse_driver.py:31: ValueError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_multilevel_sse.py::test_multilevel_compiler_and_explicit_relabelled_charge
+scripts/quantum/tests/test_multilevel_sse.py::test_multilevel_sse_refuses_unsupported_charge_and_sign_classes
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_multilevel_sse.py::test_multilevel_scattering_obeys_pairwise_detailed_balance
+FAILED scripts/quantum/tests/test_multilevel_sse.py::test_local_sign_gauge_reproduces_complete_multilevel_matrix
+FAILED scripts/quantum/tests/test_multilevel_sse.py::test_multilevel_compiler_and_explicit_relabelled_charge
+FAILED scripts/quantum/tests/test_multilevel_sse.py::test_multilevel_sse_refuses_unsupported_charge_and_sign_classes
+FAILED scripts/quantum/tests/test_multilevel_sse.py::test_three_level_permutation_worldlines_sample_all_colors_and_close
+FAILED scripts/quantum/tests/test_multilevel_sse.py::test_spin_one_ordinary_public_compilation
+6 failed, 2 warnings in 0.79s

@@ -1,4 +1,4 @@
-"""Finite-temperature SSE of complete, explicitly verified binary local models."""
+"""Finite-temperature SSE of complete, explicitly verified local matrices."""
 from copy import deepcopy
 import hashlib
 import itertools
@@ -17,22 +17,47 @@ from research.contracts import json_safe, restore_complex
 _SETTINGS = {"supercell_shape","boundary","backend","quantum_method","temperatures",
     "max_memory_mb","seed","burn_in","sweeps","measurement_interval","chains","loop_updates",
     "observable_id","component","order_momentum","correlation_pairs","spin",
-    "expansion_tail_tolerance","rhat_limit","min_effective_samples"}
+    "expansion_tail_tolerance","rhat_limit","min_effective_samples","sse_charges"}
 
 
-def _binary_model(model, request):
+def _input_workspace(model,memory):
+    """Bound input decoding/copies and JSON provenance before allocating them.
+
+    Walk with iterators, not a flattened node list. Repeated references count
+    repeatedly because JSON and complex decoding expand them as a value tree.
+    The input itself and interpreter baseline are not charged to this workspace.
+    """
+    stack=[iter([model])];estimate=0
+    while stack:
+        try:value=next(stack[-1])
+        except StopIteration:stack.pop();continue
+        estimate+=512
+        if isinstance(value,dict):stack.append(itertools.chain(value.keys(),value.values()))
+        elif isinstance(value,(list,tuple)):stack.append(iter(value))
+        elif isinstance(value,np.ndarray):estimate+=256*value.size
+        elif isinstance(value,str):estimate+=16*len(value)
+        elif isinstance(value,int):estimate+=4*value.bit_length()
+        if estimate>memory:raise ValueError('SSE input-copy and provenance workspace exceeds max_memory_mb')
+    return estimate
+
+
+def _local_model(model, request):
     spaces = model.get("local_hilbert",{}).get("classical_spaces",{})
     ordinary = bool(spaces) and all(s.get("kind") == "unit_vector_sphere" for s in spaces.values())
     if not ordinary:
         if "spin" in request:
             raise ValueError("SSE never infers a physical spin for retained levels")
         return model, False
-    if request.get("spin") != .5:
-        raise ValueError("ordinary-spin SSE requires explicit spin=0.5")
+    from quantum.ed_sectors import spin_dimension
+    if 'spin' not in request:raise ValueError('ordinary-spin SSE requires explicit spin')
+    d=spin_dimension(request['spin']);s=float(request['spin'])
+    if 256*d**4*max(1,len(model['terms']))>positive(request.get('max_memory_mb',512),'max_memory_mb')*1024**2:
+        raise ValueError('SSE local spin matrix memory exceeds max_memory_mb')
     binary = deepcopy(model)
     for s in binary["local_hilbert"]["classical_spaces"].values():
-        s.update(kind="complex_projective_space",dimension=2)
-    spin = [np.array([[0,1],[1,0]])/2, np.array([[0,-1j],[1j,0]])/2,np.diag([.5,-.5])]
+        s.update(kind="complex_projective_space",dimension=d)
+    s=float(request['spin']);m=s-np.arange(d);plus=np.diag(np.sqrt(s*(s+1)-m[1:]*(m[1:]+1)),1)
+    spin = [(plus+plus.T)/2,(plus-plus.T)/(2j),np.diag(m)]
     from common.hamiltonian_symmetry_action import _local_frames
     frames = _local_frames(model["lattice_structure"])
     for term in binary["terms"]:
@@ -68,82 +93,90 @@ def compile_sse(model, request):
     memory = positive(request.get("max_memory_mb",512),"max_memory_mb")*1024**2
     if 128*samples*9*sampling["chains"] > memory:
         raise ValueError("SSE sampling memory exceeds max_memory_mb")
-    binary, ordinary = _binary_model(model,request)
+    input_bytes=_input_workspace(model,memory)
+    binary, ordinary = _local_model(model,{**request,'max_memory_mb':(memory-input_bytes)/1024**2})
     operators = compile_retained_operators(binary,request.get("supercell_shape"),
-        boundary=request.get("boundary","periodic"),max_memory_mb=memory/1024**2)
-    if operators.local_dimension != 2:
-        raise ValueError("SSE verified vertices require local dimension 2; no spin inferred")
-    n = operators.site_count
-    transverse = False
-    terms = []
-    combined = {}
-    for sites,matrix in operators.terms:
-        if len(sites)==2 and sites[0]>sites[1]:
-            sites=sites[::-1]; matrix=matrix.reshape(2,2,2,2).transpose(1,0,3,2).reshape(4,4)
-        combined[sites] = combined.get(sites,0)+matrix
-    for sites,matrix in combined.items():
-        if np.any(matrix.imag): raise ValueError("SSE complex matrix elements are unsupported")
-        h = matrix.real
-        if not np.array_equal(h,h.T): raise ValueError("SSE requires symmetric real matrices")
-        off = h-np.diag(np.diag(h))
-        if len(sites) == 1:
-            transverse |= bool(off[0,1])
-        else:
-            off = off.copy(); off[1,2] = off[2,1] = 0
-            if np.any(off): raise ValueError("SSE unsupported pair offdiagonal elements; none dropped")
-        terms.append((sites,h))
-    algorithm = "ising_cluster" if transverse else "directed_loop"
-    gauge = np.zeros(n,int)
-    graph = [[] for _ in range(n)]
-    if not transverse:
-        for sites,h in terms:
-            if len(sites)==2 and h[1,2]:
-                i,j = sites; sign = -int(np.sign(h[1,2]))
-                graph[i].append((j,sign)); graph[j].append((i,sign))
-        for root in range(n):
-            if gauge[root]: continue
-            gauge[root]=1; stack=[root]
-            while stack:
-                i=stack.pop()
-                for j,sign in graph[i]:
-                    expected=gauge[i]*sign
-                    if gauge[j] and gauge[j]!=expected: raise ValueError("SSE sign problem: inconsistent exchange gauge on finite periodic graph")
-                    if not gauge[j]: gauge[j]=expected; stack.append(j)
+        boundary=request.get("boundary","periodic"),max_memory_mb=(memory-input_bytes)/1024**2)
+    n = operators.site_count;d=operators.local_dimension
+    multilevel=d!=2 or 'sse_charges' in request
+    extra={}
+    if multilevel:
+        from quantum.sse_multilevel import prepare_multilevel_operators
+        extra=prepare_multilevel_operators(operators,request,memory-input_bytes-operators.estimated_operator_bytes)
+        kernels=extra['kernels'];gauge=np.asarray(extra['gauge'],int)
+        offset=extra['constant_offset'];norm_bound=extra['norm_bound']
+        algorithm='multilevel_directed_loop'
     else:
-        gauge[:] = 1
-        for sites,h in terms:
-            if len(sites)==1 and h[0,1]: gauge[sites[0]] = -int(np.sign(h[0,1]))
-    kernels, offset, norm_bound = [], 0., 0.
-    for sites,h in terms:
-        h = h.copy()
-        # Center before diagonalization: a large scalar must not obscure the
-        # eigenvalue padding or turn an exchange kernel non-PSD numerically.
-        scalar=float(h[0,0]); h -= scalar*np.eye(len(h)); offset += scalar
-        if not np.all(np.isfinite(h)): raise ValueError("SSE local energy range exceeds floating-point representation")
-        if transverse:
-            if len(sites)==1:
-                if h[0,0] != h[1,1]: raise ValueError("SSE transverse-Ising cluster rules do not support longitudinal fields")
-                field = abs(h[0,1]); shift = float(h[0,0]+field)
-                k = field*np.ones((2,2))
+        transverse = False
+        terms = []
+        combined = {}
+        for sites,matrix in operators.terms:
+            if len(sites)==2 and sites[0]>sites[1]:
+                sites=sites[::-1]; matrix=matrix.reshape(2,2,2,2).transpose(1,0,3,2).reshape(4,4)
+            combined[sites] = combined.get(sites,0)+matrix
+        for sites,matrix in combined.items():
+            if np.any(matrix.imag): raise ValueError("SSE complex matrix elements are unsupported")
+            h = matrix.real
+            if not np.array_equal(h,h.T): raise ValueError("SSE requires symmetric real matrices")
+            off = h-np.diag(np.diag(h))
+            if len(sites) == 1:
+                transverse |= bool(off[0,1])
             else:
-                if h[1,2]: raise ValueError("SSE mixed transverse-field and exchange offdiagonal vertices unsupported")
-                if h[0,0]!=h[3,3] or h[1,1]!=h[2,2]:
-                    raise ValueError("SSE transverse-Ising pairs require spin-flip symmetric diagonal matrices")
-                shift = float(max(np.diag(h))); k = shift*np.eye(4)-h
+                off = off.copy(); off[1,2] = off[2,1] = 0
+                if np.any(off): raise ValueError("SSE unsupported pair offdiagonal elements; none dropped")
+            terms.append((sites,h))
+        algorithm = "ising_cluster" if transverse else "directed_loop"
+        gauge = np.zeros(n,int)
+        graph = [[] for _ in range(n)]
+        if not transverse:
+            for sites,h in terms:
+                if len(sites)==2 and h[1,2]:
+                    i,j = sites; sign = -int(np.sign(h[1,2]))
+                    graph[i].append((j,sign)); graph[j].append((i,sign))
+            for root in range(n):
+                if gauge[root]: continue
+                gauge[root]=1; stack=[root]
+                while stack:
+                    i=stack.pop()
+                    for j,sign in graph[i]:
+                        expected=gauge[i]*sign
+                        if gauge[j] and gauge[j]!=expected: raise ValueError("SSE sign problem: inconsistent exchange gauge on finite periodic graph")
+                        if not gauge[j]: gauge[j]=expected; stack.append(j)
         else:
-            if len(sites)==2: h[1,2] = h[2,1] = -abs(h[1,2])
-            if np.array_equal(h, h[0,0]*np.eye(len(h))):
-                offset += float(h[0,0]); continue
-            eigen = np.linalg.eigvalsh(h)
-            # Positive diagonal padding improves ergodicity; every added scalar
-            # is subtracted back through the exact Hamiltonian constant.
-            shift = float(eigen[-1]+.25*(eigen[-1]-eigen[0]))
-            k = shift*np.eye(len(h))-h
-        offset += shift
-        if np.any(k < 0): raise ValueError("SSE kernel is not nonnegative")
-        if np.any(k):
-            kernels.append({"sites":list(sites),"matrix":k})
-            norm_bound += float(np.linalg.eigvalsh(k)[-1])
+            gauge[:] = 1
+            for sites,h in terms:
+                if len(sites)==1 and h[0,1]: gauge[sites[0]] = -int(np.sign(h[0,1]))
+        kernels, offset, norm_bound = [], 0., 0.
+        for sites,h in terms:
+            h = h.copy()
+            # Center before diagonalization: a large scalar must not obscure the
+            # eigenvalue padding or turn an exchange kernel non-PSD numerically.
+            scalar=float(h[0,0]); h -= scalar*np.eye(len(h)); offset += scalar
+            if not np.all(np.isfinite(h)): raise ValueError("SSE local energy range exceeds floating-point representation")
+            if transverse:
+                if len(sites)==1:
+                    if h[0,0] != h[1,1]: raise ValueError("SSE transverse-Ising cluster rules do not support longitudinal fields")
+                    field = abs(h[0,1]); shift = float(h[0,0]+field)
+                    k = field*np.ones((2,2))
+                else:
+                    if h[1,2]: raise ValueError("SSE mixed transverse-field and exchange offdiagonal vertices unsupported")
+                    if h[0,0]!=h[3,3] or h[1,1]!=h[2,2]:
+                        raise ValueError("SSE transverse-Ising pairs require spin-flip symmetric diagonal matrices")
+                    shift = float(max(np.diag(h))); k = shift*np.eye(4)-h
+            else:
+                if len(sites)==2: h[1,2] = h[2,1] = -abs(h[1,2])
+                if np.array_equal(h, h[0,0]*np.eye(len(h))):
+                    offset += float(h[0,0]); continue
+                eigen = np.linalg.eigvalsh(h)
+                # Positive diagonal padding improves ergodicity; every added scalar
+                # is subtracted back through the exact Hamiltonian constant.
+                shift = float(eigen[-1]+.25*(eigen[-1]-eigen[0]))
+                k = shift*np.eye(len(h))-h
+            offset += shift
+            if np.any(k < 0): raise ValueError("SSE kernel is not nonnegative")
+            if np.any(k):
+                kernels.append({"sites":list(sites),"matrix":k})
+                norm_bound += float(np.linalg.eigvalsh(k)[-1])
     tolerance = positive(request.get("expansion_tail_tolerance",1e-12),"expansion_tail_tolerance")
     if tolerance > 1e-8: raise ValueError("expansion_tail_tolerance must be <= 1e-8")
     mu = norm_bound/min(temperature)
@@ -156,6 +189,7 @@ def compile_sse(model, request):
     # Poisson distributions with means <= beta*sum ||K_b||. This bounds the
     # omitted partition weight (not arbitrary unbounded observable moments).
     offsets, slopes = np.zeros(n),np.zeros(n)
+    moment_values=np.zeros((n,d))
     identifier = request.get("observable_id")
     component = request.get("component")
     definition = None
@@ -164,6 +198,7 @@ def compile_sse(model, request):
         if identifier not in (None,"spin") or component not in (None,"z"):
             raise ValueError("ordinary SSE measures explicit spin z only")
         offsets[:]=0; slopes[:]=.5; selected=list(range(n))
+        moment_values[:]=float(request['spin'])-np.arange(d)
         definition={"observable_id":"spin","component":"z","units":"hbar","coordinate_frame":"global_cartesian"}
     elif identifier is not None:
         block = validate_physical_observables(model)
@@ -178,8 +213,14 @@ def compile_sse(model, request):
                 if np.any(matrix.imag) or np.any(matrix-np.diag(np.diag(matrix))):
                     raise ValueError("SSE response estimator requires a real diagonal supplied observable")
                 site = ci*operators.basis_count+op["site"]
-                offsets[site]=matrix.diagonal().real.mean()
-                slopes[site]=(matrix[0,0].real-matrix[1,1].real)/2
+                diagonal=matrix.diagonal().real
+                if multilevel:
+                    origin=float(diagonal[0])
+                    offsets[site]=origin if origin and np.all((diagonal/origin>=.5)&(diagonal/origin<=2.)) else 0.
+                    moment_values[site]=diagonal-offsets[site]
+                else:
+                    offsets[site]=diagonal.mean()
+                    slopes[site]=(matrix[0,0].real-matrix[1,1].real)/2
                 selected.append(site)
         definition={k:records[0][k] for k in ("observable_id","units","coordinate_frame")}
         definition.update(component=component,projection=[r.get("projection",{}) for r in records])
@@ -190,20 +231,30 @@ def compile_sse(model, request):
     positions = [np.asarray(cell)+np.asarray(site["position"]) for cell in itertools.product(
         *(range(s) for s in operators.shape)) for site in model["lattice_structure"]["basis_sites"]]
     phases = np.exp(2j*np.pi*np.asarray(positions)@q)
+    if multilevel:
+        # Fourth moments are sampled explicitly; reject an overflowing unit
+        # scale before the worker instead of emitting nonfinite statistics.
+        magnitude=math.fsum(float(np.max(abs(row)))+abs(float(offset)) for row,offset in zip(moment_values,offsets))
+        if not math.isfinite(magnitude) or magnitude>np.finfo(float).max**.25/4:
+            raise ValueError('SSE moment units overflow fourth-moment estimators; rescale the supplied observable')
     pairs = request.get("correlation_pairs",[])
     if not isinstance(pairs,list): raise ValueError("correlation_pairs must list global site-index pairs")
     for pair in pairs:
         if not isinstance(pair,(list,tuple)) or len(pair)!=2: raise ValueError("invalid correlation_pairs")
         for index in pair:
             if integer(index,"correlation site") not in selected: raise ValueError("correlation site has no supplied observable")
-    estimated = operators.estimated_operator_bytes + 2048*capacity + 8192*len(kernels) + 128*n
+    estimated = input_bytes + operators.estimated_operator_bytes + 2048*capacity + 8192*len(kernels) + 128*n
+    cache_budget=min(int(memory)//8,4096*len(kernels)*d**4) if multilevel else 0
+    estimated+=extra.get('estimated_workspace_bytes',0)+cache_budget+256*n*d
     estimated += 128*samples*(9+len(pairs))*sampling["chains"] + 2048*len(temperature)*sampling["chains"]*64*(9+len(pairs))
     if estimated > memory: raise ValueError("SSE workspace and result memory exceed max_memory_mb")
     rhat = positive(request.get("rhat_limit",1.05),"rhat_limit")
     effective = positive(request.get("min_effective_samples",50),"min_effective_samples")
     if not 1 < rhat <= 1.1 or effective < 50: raise ValueError("SSE diagnostics require 1 < rhat_limit <= 1.1 and effective samples >= 50")
-    return {"site_count":n,"supercell_shape":list(operators.shape),"kernels":kernels,
+    return {"site_count":n,"local_dimension":d,"supercell_shape":list(operators.shape),"kernels":kernels,
         "algorithm":algorithm,"gauge":gauge.tolist(),"constant_offset":offset,"string_length":capacity,
+        "charge_certificate":extra.get('charge_certificate'),"loop_charge":extra.get('loop_charge'),
+        "moment_values":moment_values,"scattering_cache_budget_bytes":cache_budget,
         "expansion_tail_bound":tail,"expansion_poisson_mean_bound":mu,"estimated_workspace_bytes":estimated,
         "loop_updates":integer(request.get("loop_updates",n),"loop_updates",1),
         "moment_offsets":offsets,"moment_slopes":slopes,"order_phases":phases,"order_momentum":q.tolist(),
@@ -215,6 +266,9 @@ def compile_sse(model, request):
 
 
 def _constant_columns(plan):
+    if plan['algorithm']=='multilevel_directed_loop':
+        from quantum.sse_multilevel import constant_columns
+        return constant_columns(plan)
     slopes, offsets = plan["moment_slopes"],plan["moment_offsets"]
     active = np.flatnonzero(slopes)
     constant = {0,1} if not plan["kernels"] else set()
@@ -236,19 +290,23 @@ def _estimator(means,plan,beta):
     n,n2,m,m2,m4,absolute,kubo,o2,o4 = means[:9]
     sites, measured = plan["site_count"],max(1,plan["measured_site_count"])
     return np.array([(plan["constant_offset"]-n/beta)/sites,(n2-n*n-n)/sites,
-        (m+plan["moment_offsets"].sum())/measured,(kubo-beta*m*m)/measured,o2/measured**2,
+        math.fsum([float(m),*plan["moment_offsets"]])/measured,(kubo-beta*m*m)/measured,o2/measured**2,
         1-o4/(3*o2*o2) if o2>0 else np.nan,*means[9:]])
 
 
 def solve_sse(model,request):
     plan = compile_sse(model,request)
+    sampler=sample_sse_chain
+    if plan['algorithm']=='multilevel_directed_loop':
+        from quantum.sse_multilevel import sample_multilevel_chain
+        sampler=sample_multilevel_chain
     sampling = plan["sampling"]
     grid=[]
     for ti,temperature in enumerate(plan["temperatures"]):
         chains, runs = [],[]
         for ci in range(sampling["chains"]):
             seed = int(np.random.SeedSequence([sampling["seed"],ti,ci]).generate_state(1)[0])
-            samples,run = sample_sse_chain(plan,1/temperature,burn_in=sampling["burn_in"],
+            samples,run = sampler(plan,1/temperature,burn_in=sampling["burn_in"],
                 sweeps=sampling["sweeps"],interval=sampling["measurement_interval"],seed=seed)
             chains.append(samples); runs.append(run)
         blocks,diagnostics = independent_blocks(chains,constant_columns=_constant_columns(plan),
@@ -276,14 +334,15 @@ def solve_sse(model,request):
         grid.append(row)
     passed=all(row["diagnostics"]["passed"] for row in grid)
     return {"status":"ok" if passed else "inconclusive","method":"quantum-sse-"+plan["algorithm"],
-        "grid":grid,"site_count":plan["site_count"],"supercell_shape":plan["supercell_shape"],
+        "grid":grid,"site_count":plan["site_count"],"local_dimension":plan['local_dimension'],"supercell_shape":plan["supercell_shape"],
         "physical_definition":plan["physical_definition"],"order_momentum":plan["order_momentum"],
         "model_hash":plan["model_hash"],"units":plan["units"],"sampling":{**sampling,"equilibration_verified":passed},
         "comparison_provenance":{"model_hash":plan["model_hash"],"ensemble":"quantum_sse",
             "boundary":"periodic","energy_units":plan["units"],"observable":plan["physical_definition"],
             "order_momentum":plan["order_momentum"],"binder_definition":"1-m4/(3*m2^2)","independent_points":True},
         "compilation":{k:plan[k] for k in ("algorithm","gauge","constant_offset","term_mapping",
-            "string_length","expansion_tail_bound","expansion_poisson_mean_bound","estimated_workspace_bytes")},
+            "string_length","expansion_tail_bound","expansion_poisson_mean_bound","estimated_workspace_bytes",
+            "charge_certificate","loop_charge","scattering_cache_budget_bytes")},
         "thermodynamics_v1":{"schema_version":"thermodynamics/v1","source":"quantum_sse",
             "grid":grid,"equilibration_certified":passed},
         "definitions":{"temperature":"model energy units, k_B=1","heat_capacity_per_site":"(Var(n)-mean(n))/N",
@@ -291,7 +350,8 @@ def solve_sse(model,request):
             "order":"sum exp(2pi i q.r_i) supplied local moment / measured site count",
             "binder_cumulant":"1 - <|order|^4> / (3 <|order|^2>^2)"},
         "limitations":["Finite periodic cluster; no thermodynamic-limit claim.",
-            "Only verified real binary XXZ or transverse-Ising vertices and diagonal supplied moments.",
+            ("Multilevel loops require a certified nondegenerate additive charge and real nonnegative gauged vertices; diagonal supplied moments."
+             if plan['algorithm']=='multilevel_directed_loop' else "Verified real binary XXZ or transverse-Ising vertices and diagonal supplied moments."),
             "SSE samples actual operator strings; no ED substitution. Errors are block jackknife estimates.",
             "Expansion bound controls omitted partition weight; sampling diagnostics cannot prove equilibration."]}
 

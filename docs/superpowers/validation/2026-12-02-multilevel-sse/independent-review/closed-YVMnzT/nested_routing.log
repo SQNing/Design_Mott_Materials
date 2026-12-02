@@ -1,0 +1,2 @@
+uses_generic_thermal True
+{"status": "unsupported", "blocker": "generic quantum_method must be auto, exact, tpq or mps; use explicit SSE route for sse"}

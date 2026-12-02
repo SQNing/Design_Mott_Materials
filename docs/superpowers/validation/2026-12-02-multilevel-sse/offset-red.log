@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_order_moments_preserve_cancelled_large_scalar_offsets __________
+
+    def test_order_moments_preserve_cancelled_large_scalar_offsets():
+        from quantum.sse_multilevel import _measurement,constant_columns
+        plan={'moment_values':np.array([[0.,2.,-2.],[0.,0.,0.],[0.,0.,0.]]),
+              'moment_offsets':np.array([1e16,1.,-1e16]),'order_phases':np.ones(3,complex),
+              'beta':.7,'kernels':[],'correlation_pairs':[]}
+        for digit,expected in enumerate([1.,3.,-1.]):
+            row=_measurement(np.array([digit,0,0]),np.empty((0,4),int),[],[],plan)
+>           assert row[7]==expected**2 and row[8]==expected**4
+E           assert (np.float64(0.0) == (1.0 ** 2))
+
+scripts/quantum/tests/test_multilevel_sse.py:233: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_multilevel_sse.py::test_order_moments_preserve_cancelled_large_scalar_offsets
+1 failed, 16 deselected in 0.17s

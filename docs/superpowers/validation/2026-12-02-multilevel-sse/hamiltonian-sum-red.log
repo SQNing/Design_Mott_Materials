@@ -1,0 +1,38 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_cancelling_input_terms_cannot_hide_a_broken_charge ____________
+
+    def test_cancelling_input_terms_cannot_hide_a_broken_charge():
+        from quantum.sse_driver import compile_sse
+        from quantum.retained_operators import compile_retained_operators
+        from quantum.tests.test_retained_ed import canonical,pair_model
+        x=np.zeros((3,3));x[0,1]=x[1,0]=1.
+        model=canonical(pair_model(3,[(0,scale*x) for scale in [1e16,1e-20,-1e16]],[]))
+        finite=compile_retained_operators(model,[1,1,1])
+>       np.testing.assert_array_equal(finite.terms[0][1],1e-20*x)
+E       AssertionError: 
+E       Arrays are not equal
+E       
+E       Mismatched elements: 2 / 9 (22.2%)
+E       Mismatch at indices:
+E        [0, 1]: 0j (ACTUAL), 1e-20 (DESIRED)
+E        [1, 0]: 0j (ACTUAL), 1e-20 (DESIRED)
+E       Max absolute difference among violations: 1.e-20
+E       Max relative difference among violations: 1.
+E        ACTUAL: array([[0.+0.j, 0.+0.j, 0.+0.j],
+E              [0.+0.j, 0.+0.j, 0.+0.j],
+E              [0.+0.j, 0.+0.j, 0.+0.j]])
+E        DESIRED: array([[0.e+00, 1.e-20, 0.e+00],
+E              [1.e-20, 0.e+00, 0.e+00],
+E              [0.e+00, 0.e+00, 0.e+00]])
+
+scripts/quantum/tests/test_multilevel_sse.py:244: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_multilevel_sse.py::test_cancelling_input_terms_cannot_hide_a_broken_charge
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_multilevel_sse.py::test_cancelling_input_terms_cannot_hide_a_broken_charge
+1 failed, 17 deselected, 1 warning in 0.56s

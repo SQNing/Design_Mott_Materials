@@ -1,0 +1,44 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_physical_input_copy_budget_is_checked_before_decoding __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x102f9e780>
+
+    def test_physical_input_copy_budget_is_checked_before_decoding(monkeypatch):
+        import quantum.sse_driver as module
+        from quantum.tests.test_retained_ed import canonical,pair_model
+        from quantum.tests.test_sse_qmc import measured
+        raw=measured(pair_model(3,[],[]),np.diag([-1.,0.,1.]))
+        model=canonical(raw);op=model['physical_observables']['operators'][0]
+        op['components']=['c'+str(i) for i in range(10000)]
+        op['matrices']=[op['matrices'][0]]*10000
+        def forbidden_decode(*args):raise AssertionError('physical block copied before budget check')
+        monkeypatch.setattr(module,'validate_physical_observables',forbidden_decode)
+        with pytest.raises(ValueError,match='memory|workspace'):
+>           module.compile_sse(model,{'supercell_shape':[1,1,1],'temperatures':[1.],
+                'observable_id':'moment','component':'c0','max_memory_mb':4,
+                'sweeps':4,'burn_in':0,'chains':2})
+
+scripts/quantum/tests/test_multilevel_sse.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/sse_driver.py:182: in compile_sse
+    block = validate_physical_observables(model)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ({'lattice_structure': {'basis_sites': [{'position': [0.0, 0.0, 0.0], 'site_ref': 'site:0'}], 'bond_orbits': [], 'high....], [...], ...], ...}], 'schema_version': 'local-observables/v1'}, 'schema_version': 'canonical-hamiltonian/v1', ...},)
+
+>   def forbidden_decode(*args):raise AssertionError('physical block copied before budget check')
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: physical block copied before budget check
+
+scripts/quantum/tests/test_multilevel_sse.py:167: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_multilevel_sse.py::test_physical_input_copy_budget_is_checked_before_decoding
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_multilevel_sse.py::test_physical_input_copy_budget_is_checked_before_decoding
+1 failed, 15 deselected, 1 warning in 0.61s

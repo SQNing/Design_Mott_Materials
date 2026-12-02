@@ -1,0 +1,74 @@
+...........................................................s............ [ 53%]
+...............................s............sss.sF...FF.......           [100%]
+=================================== FAILURES ===================================
+__________ test_real_complex_three_level_vmc_optimization_matches_ed ___________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-115/test_real_complex_three_level_0')
+
+    def test_real_complex_three_level_vmc_optimization_matches_ed(tmp_path):
+        raw, onsite, bonds, shape = complex_model(multisite=True)
+        values, vectors = np.linalg.eigh(dense_reference(3, shape, 2, onsite, bonds))
+        expected = values[0]
+        result = run_vmc(tmp_path, raw, {"supercell_shape": shape, "vmc_sampler": "full_sum",
+            "vmc_n_iter": 400, "vmc_learning_rate": .05, "seed": 9,
+            "vmc_variance_tol": 1e-6, "observables": ["local_density_matrices"], "crosscheck": True})
+>       assert result["scientific_status"] == "usable_within_scope", result
+E       AssertionError: {'blocker': 'backend-not-connected: netket-unavailable (netket venv missing: /Users/zhanghuanli/.codex-validation/mult...-m pip install netket`))', 'diagnostics': [], 'execution_status': 'not_started', 'finished_at': 1796199582.072177, ...}
+E       assert 'unsupported' == 'usable_within_scope'
+E         
+E         - usable_within_scope
+E         + unsupported
+
+scripts/quantum/tests/test_retained_vmc.py:76: AssertionError
+______________ test_retained_vmc_runs_actual_metropolis_sampling _______________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-115/test_retained_vmc_runs_actual_0')
+
+    def test_retained_vmc_runs_actual_metropolis_sampling(tmp_path):
+        matrix = -np.ones((3, 3)) / 3
+        raw = pair_model(3, [(0, matrix)], [])
+        result = run_vmc(tmp_path, raw, {"supercell_shape": [4, 1, 1], "vmc_sampler": "metropolis",
+            "vmc_n_iter": 80, "vmc_n_samples": 512, "vmc_final_samples": 2048,
+            "vmc_n_chains": 8, "rbm_alpha": 1, "seed": 21,
+            "vmc_variance_tol": 1e-3, "observables": False})
+>       assert result["scientific_status"] == "usable_within_scope", result
+E       AssertionError: {'blocker': 'backend-not-connected: netket-unavailable (netket venv missing: /Users/zhanghuanli/.codex-validation/mult...m pip install netket`))', 'diagnostics': [], 'execution_status': 'not_started', 'finished_at': 1796199582.1114361, ...}
+E       assert 'unsupported' == 'usable_within_scope'
+E         
+E         - usable_within_scope
+E         + unsupported
+
+scripts/quantum/tests/test_retained_vmc.py:125: AssertionError
+____________ test_retained_vmc_underoptimization_stays_inconclusive ____________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-115/test_retained_vmc_underoptimiz0')
+
+    def test_retained_vmc_underoptimization_stays_inconclusive(tmp_path):
+        raw, _, _, shape = complex_model(multisite=True)
+        result = run_vmc(tmp_path, raw, {"supercell_shape": shape, "vmc_sampler": "full_sum",
+            "vmc_n_iter": 1, "vmc_variance_tol": 1e-12, "observables": False, "seed": 1})
+>       assert result["scientific_status"] == "inconclusive", result
+E       AssertionError: {'blocker': 'backend-not-connected: netket-unavailable (netket venv missing: /Users/zhanghuanli/.codex-validation/mult...m pip install netket`))', 'diagnostics': [], 'execution_status': 'not_started', 'finished_at': 1796199582.1273558, ...}
+E       assert 'unsupported' == 'inconclusive'
+E         
+E         - inconclusive
+E         + unsupported
+
+scripts/quantum/tests/test_retained_vmc.py:138: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_multilevel_sse.py: 16 warnings
+scripts/quantum/tests/test_sse_qmc.py: 19 warnings
+scripts/quantum/tests/test_thermal_driver.py: 10 warnings
+scripts/quantum/tests/test_charge_mps.py: 7 warnings
+scripts/quantum/tests/test_retained_ed.py: 27 warnings
+scripts/quantum/tests/test_retained_dmrg.py: 12 warnings
+scripts/quantum/tests/test_retained_vmc.py: 13 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_retained_vmc.py::test_real_complex_three_level_vmc_optimization_matches_ed
+FAILED scripts/quantum/tests/test_retained_vmc.py::test_retained_vmc_runs_actual_metropolis_sampling
+FAILED scripts/quantum/tests/test_retained_vmc.py::test_retained_vmc_underoptimization_stays_inconclusive
+3 failed, 125 passed, 6 skipped, 3 deselected, 104 warnings in 59.05s

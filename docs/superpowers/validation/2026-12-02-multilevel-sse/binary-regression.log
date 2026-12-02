@@ -1,0 +1,9 @@
+.......................................s                                 [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_sse_qmc.py: 19 warnings
+scripts/quantum/tests/test_thermal_driver.py: 10 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+39 passed, 1 skipped, 29 warnings in 16.41s

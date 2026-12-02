@@ -40,7 +40,9 @@ meV，不能直接当作 Kelvin。物理算符保持自身单位，例如磁矩�
 
 `quantum_method` 可显式设为 `exact`、`tpq`、`mps`（别名 `purification`）。显式 `sse`/`qmc` 请求保留严格的
 SSE 能力检查；要允许其它方法接手，使用 `auto`。自动路由记录 `method_selection`
-及 SSE 不适用的原因。局域维数不等于二、复数矩阵、顶点类型或符号检查失败是不同
+及 SSE 不适用的原因。多能级 SSE 已支持通过完整矩阵检查的非简并可加整数荷与
+实符号规范；默认尝试并验证局域基底序号荷，需要时可在 `sse_settings.sse_charges`
+提供显式荷标签。详见 [SSE 顶点与测量](quantum-sse.md)。复数矩阵、荷不守恒、顶点类型或符号检查失败是不同
 原因，不能一概解释为已证明存在不可消除的符号问题。
 
 `thermal_exact_threshold` 默认 512，只是自动算法选择阈值，不是 Hilbert 空间上限。
@@ -69,7 +71,7 @@ jackknife；它不包含有限样本偏差、Krylov 截断、浮点误差或有�
 
 `return_probabilities=true` 同时输出基底概率。SSE 当前不输出这种完整基底分布，
 所以请求它会让自动路由使用 exact/TPQ；MPS 支持 `basis_samples`，但不枚举整个基底概率。SSE 的熵、自由能不是
-现有算符串估计器的输出；要求这些量时显式选择 exact/TPQ。
+现有算符串估计器的输出；要求这些量时显式选择 exact/TPQ/MPS。
 
 ## 有限矩阵、稀疏矩阵和任意局域维数
 

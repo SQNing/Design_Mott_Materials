@@ -171,7 +171,7 @@ answered_within_scope 必须有覆盖 requested_tasks 的当前模型结果、�
 | 不支持项 | 完整模型含当前求解器不支持的项时停止，保存原项；不截断为双线性模型 |
 | Sunny（CPN） | settings.backend=sunny 时接通 `sunny-cpn-minimize`（task=classical_ground_state）与 Sunny 有限温采样（task=classical_monte_carlo，temperatures/pt_temperatures/wl_bounds）。仅限保留 N 能级 CPN 模型；Julia 环境探测失败时返回 `backend-not-connected: julia-unavailable`，不回退到 Python 后端 |
 | 量子 ED | task=quantum_low_energy：支持 eigenvalues="all" 全谱与 eigenvalues_only；局域能级可指定整数 charge_sectors 与有限单项式群的不可约表示/行分块，不从维数推断 spin。没有默认 N 或 Hilbert 维数硬上限；1024 是自动稠密/迭代选择阈值，全谱仍走稠密分块，并按实际块和输出预检内存。max_dimension 仅作为用户显式约束 |
-| 其它量子后端 | ITensor DMRG、NetKet VMC 接受一般 retained-local onsite/pair 算符，支持有限周期链、二维与三维几何及自定义排序。quantum_thermodynamics 接通任意局域维数的完整复 Hermitian 模型，可用精确热迹、随机热态或通过检查的二能级 SSE；详见 [通用有限温接口](quantum-thermal.md) |
+| 其它量子后端 | ITensor DMRG、NetKet VMC 接受一般 retained-local onsite/pair 算符，支持有限周期链、二维与三维几何及自定义排序。quantum_thermodynamics 接通任意局域维数的完整复 Hermitian 模型，可用精确热迹、随机热态、MPS 或通过检查的二能级/多能级 SSE；详见 [通用有限温接口](quantum-thermal.md) |
 | 显式指定其它后端 | 除上述已接通路由外，未连接到此入口的请求返回 backend-not-connected，适配层不自动替换后端 |
 
 矩阵单位基的对称作用用 dimension² × dimension² 的显式 symmetry_actions 表示；它对局域算符矩阵按 row-major 的 (bra,ket) 索引作用。pair_matrix 存储为 (left_bra,right_bra;left_ket,right_ket)，换端是交换两个 Hilbert 因子，不是 Hermitian 转置。
@@ -210,7 +210,7 @@ propose_reduction 的 project_local_space 同时投影 Hamiltonian、物理算�
 task=quantum_ground_state_vmc 使用 NetKet 的通用离散局域空间和复数多值 RBM，保持完整 onsite/pair 矩阵及输入基顺序。vmc_sampler=full_sum 对当前变分态精确求和，不对角化求基态；metropolis 进行实际采样，auto 在维数不超过 vmc_exact_threshold（默认 20000）时选 full_sum，否则选 metropolis。另有 exact 模式，从枚举得到的概率分布独立抽样，仍有采样误差。优化由 vmc_n_iter、rbm_alpha、vmc_learning_rate 控制；采样设置包括 vmc_n_samples、vmc_final_samples、vmc_n_chains 和 seed。observables 支持 local_density_matrices；crosscheck=true 在 ED 资源范围内比较能量。方差阈值 vmc_variance_tol 按站点计，未满足时为 inconclusive。输出误差对应总能量，并单独给出每站点误差；不包含 ansatz 偏差。低方差也可能来自激发态，不能据此证明全局基态。
 
 task=quantum_thermodynamics 配合 quantum_method=sse 可进行真实 SSE 有限温采样。
-完整二能级矩阵先接受 XXZ／横场 Ising 顶点和有限周期图的符号检查；普通自旋需明确 spin=0.5。
+完整二能级矩阵先接受 XXZ／横场 Ising 顶点和有限周期图的符号检查；多能级矩阵还需通过非简并可加整数荷认证及局域实符号规范检查。普通自旋需明确 spin，允许适用的更高自旋；详见 [SSE](quantum-sse.md)。
 物理磁矩必须提供 observable_id、component 及对应的对角矩阵。能量、热容、Kubo 磁化率、关联和 Binder 累积量带独立链诊断与分块误差；短采样或冻结链给出 inconclusive。
 接口、限制与可重采样的数据格式见 [quantum-sse.md](quantum-sse.md)。
 

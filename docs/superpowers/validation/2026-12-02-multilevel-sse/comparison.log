@@ -1,0 +1,812 @@
+{
+  "cases": {
+    "final-spin1-chain6": {
+      "status": "ok",
+      "site_count": 6,
+      "wall_seconds": 17.975141290575266,
+      "self_peak_rss_bytes_macos": 125911040,
+      "child_peak_rss_bytes_macos": 0,
+      "grid": [
+        {
+          "temperature": 2.0,
+          "energy_per_site": {
+            "value": -0.6520416666666659,
+            "stderr": 0.008604882445816267
+          },
+          "heat_capacity_per_site": {
+            "value": 0.29666874739584054,
+            "stderr": 0.01490362918202737
+          },
+          "uniform_susceptibility_per_site": {
+            "value": 0.16283385286458332,
+            "stderr": 0.0016043907506507534
+          },
+          "diagnostics": {
+            "passed": true,
+            "failures": [],
+            "max_split_rhat": 1.0002722414738625,
+            "min_effective_samples_per_chain": 3064.3737458197256,
+            "block_size_samples": 125
+          },
+          "trace_verified": true,
+          "max_expansion_order": 23,
+          "max_cache_entries": 52
+        },
+        {
+          "temperature": 1.0,
+          "energy_per_site": {
+            "value": -1.110171874999999,
+            "stderr": 0.00651435223367111
+          },
+          "heat_capacity_per_site": {
+            "value": 0.5580323227539564,
+            "stderr": 0.031663748076048624
+          },
+          "uniform_susceptibility_per_site": {
+            "value": 0.16271002457682274,
+            "stderr": 0.0020757769076380026
+          },
+          "diagnostics": {
+            "passed": true,
+            "failures": [],
+            "max_split_rhat": 1.0007122731031057,
+            "min_effective_samples_per_chain": 1864.7679264718477,
+            "block_size_samples": 125
+          },
+          "trace_verified": true,
+          "max_expansion_order": 36,
+          "max_cache_entries": 52
+        }
+      ]
+    },
+    "spin1-chain6-independent": {
+      "status": "ok",
+      "site_count": 6,
+      "wall_seconds": 70.56056812498719,
+      "self_peak_rss_bytes_macos": 196395008,
+      "child_peak_rss_bytes_macos": 0,
+      "grid": [
+        {
+          "temperature": 2.0,
+          "energy_per_site": {
+            "value": -0.6577812500000005,
+            "stderr": 0.00410748032141647
+          },
+          "heat_capacity_per_site": {
+            "value": 0.28841021988931015,
+            "stderr": 0.006557662869574034
+          },
+          "uniform_susceptibility_per_site": {
+            "value": 0.1647338687693278,
+            "stderr": 0.0007235985441155926
+          },
+          "diagnostics": {
+            "passed": true,
+            "failures": [],
+            "max_split_rhat": 1.0000760632160273,
+            "min_effective_samples_per_chain": 12855.00330780166,
+            "block_size_samples": 500
+          },
+          "trace_verified": true,
+          "max_expansion_order": 23,
+          "max_cache_entries": 52
+        },
+        {
+          "temperature": 1.0,
+          "energy_per_site": {
+            "value": -1.0908580729166661,
+            "stderr": 0.0032607593264787666
+          },
+          "heat_capacity_per_site": {
+            "value": 0.5666889155985881,
+            "stderr": 0.016486925242109617
+          },
+          "uniform_susceptibility_per_site": {
+            "value": 0.16496750386555994,
+            "stderr": 0.001035729263342199
+          },
+          "diagnostics": {
+            "passed": true,
+            "failures": [],
+            "max_split_rhat": 1.0000786915018602,
+            "min_effective_samples_per_chain": 7234.4944920171465,
+            "block_size_samples": 500
+          },
+          "trace_verified": true,
+          "max_expansion_order": 40,
+          "max_cache_entries": 52
+        }
+      ]
+    },
+    "spin1-quspin6": {
+      "status": "ok",
+      "site_count": 6,
+      "wall_seconds": 1.1286272499710321,
+      "self_peak_rss_bytes_macos": 197378048,
+      "child_peak_rss_bytes_macos": 0,
+      "grid": [
+        {
+          "beta": 0.5,
+          "energy_per_site": -0.6573866960149479,
+          "heat_capacity_per_site": 0.286948072213238
+        },
+        {
+          "beta": 1.0,
+          "energy_per_site": -1.0895826118742125,
+          "heat_capacity_per_site": 0.5851834873617793
+        }
+      ]
+    },
+    "final-spin3half-chain4": {
+      "status": "ok",
+      "site_count": 4,
+      "wall_seconds": 22.690503041259944,
+      "self_peak_rss_bytes_macos": 127057920,
+      "child_peak_rss_bytes_macos": 0,
+      "grid": [
+        {
+          "temperature": 2.0,
+          "energy_per_site": {
+            "value": -2.14859375,
+            "stderr": 0.02047850594475064
+          },
+          "heat_capacity_per_site": {
+            "value": 0.6449980224609408,
+            "stderr": 0.03621495555359988
+          },
+          "uniform_susceptibility_per_site": {
+            "value": 0.17593874218749986,
+            "stderr": 0.0026031428255765634
+          },
+          "diagnostics": {
+            "passed": true,
+            "failures": [],
+            "max_split_rhat": 1.0011715093112479,
+            "min_effective_samples_per_chain": 952.6192754344623,
+            "block_size_samples": 125
+          },
+          "trace_verified": true,
+          "max_expansion_order": 31,
+          "max_cache_entries": 174
+        },
+        {
+          "temperature": 1.0,
+          "energy_per_site": {
+            "value": -2.750937500000001,
+            "stderr": 0.014242988793768337
+          },
+          "heat_capacity_per_site": {
+            "value": 0.4892152343749867,
+            "stderr": 0.06305149336940667
+          },
+          "uniform_susceptibility_per_site": {
+            "value": 0.14663241308593755,
+            "stderr": 0.003503103461148811
+          },
+          "diagnostics": {
+            "passed": true,
+            "failures": [],
+            "max_split_rhat": 1.0011157018322683,
+            "min_effective_samples_per_chain": 428.95725521228223,
+            "block_size_samples": 125
+          },
+          "trace_verified": true,
+          "max_expansion_order": 49,
+          "max_cache_entries": 174
+        }
+      ]
+    },
+    "spin3half-quspin4": {
+      "status": "ok",
+      "site_count": 4,
+      "wall_seconds": 0.5424448745325208,
+      "self_peak_rss_bytes_macos": 191578112,
+      "child_peak_rss_bytes_macos": 0,
+      "grid": [
+        {
+          "beta": 0.5,
+          "energy_per_site": -2.143935437858967,
+          "heat_capacity_per_site": 0.6363362225866473
+        },
+        {
+          "beta": 1.0,
+          "energy_per_site": -2.7373581253452275,
+          "heat_capacity_per_site": 0.4643290666671568
+        }
+      ]
+    },
+    "final-spin1-chain64": {
+      "status": "ok",
+      "site_count": 64,
+      "wall_seconds": 150.43601604178548,
+      "self_peak_rss_bytes_macos": 132349952,
+      "child_peak_rss_bytes_macos": 0,
+      "grid": [
+        {
+          "temperature": 2.0,
+          "energy_per_site": {
+            "value": -0.6548095703124985,
+            "stderr": 0.0023775734382432976
+          },
+          "heat_capacity_per_site": {
+            "value": 0.2564277400971211,
+            "stderr": 0.01220037740186412
+          },
+          "uniform_susceptibility_per_site": {
+            "value": 0.16349403076171867,
+            "stderr": 0.0014304134907925973
+          },
+          "diagnostics": {
+            "passed": true,
+            "failures": [],
+            "max_split_rhat": 1.0001475360083225,
+            "min_effective_samples_per_chain": 3178.301589070024,
+            "block_size_samples": 125
+          },
+          "trace_verified": true,
+          "max_expansion_order": 116,
+          "max_cache_entries": 52
+        },
+        {
+          "temperature": 1.0,
+          "energy_per_site": {
+            "value": -1.0545244140624994,
+            "stderr": 0.0017350007589211364
+          },
+          "heat_capacity_per_site": {
+            "value": 0.5211203681028977,
+            "stderr": 0.028388976403944843
+          },
+          "uniform_susceptibility_per_site": {
+            "value": 0.16862914842224117,
+            "stderr": 0.0018321317516999157
+          },
+          "diagnostics": {
+            "passed": true,
+            "failures": [],
+            "max_split_rhat": 1.0004154453301197,
+            "min_effective_samples_per_chain": 1787.8196054825667,
+            "block_size_samples": 125
+          },
+          "trace_verified": true,
+          "max_expansion_order": 247,
+          "max_cache_entries": 52
+        }
+      ]
+    },
+    "final-spin1-square256": {
+      "status": "ok",
+      "site_count": 256,
+      "wall_seconds": 492.38229358382523,
+      "self_peak_rss_bytes_macos": 139706368,
+      "child_peak_rss_bytes_macos": 0,
+      "grid": [
+        {
+          "temperature": 2.0,
+          "energy_per_site": {
+            "value": -1.3979599609375009,
+            "stderr": 0.0014448684594101536
+          },
+          "heat_capacity_per_site": {
+            "value": 0.628222221617504,
+            "stderr": 0.025689171926312086
+          },
+          "uniform_susceptibility_per_site": {
+            "value": 0.10394017654228208,
+            "stderr": 0.0008471079114117615
+          },
+          "diagnostics": {
+            "passed": true,
+            "failures": [],
+            "max_split_rhat": 1.000271038300021,
+            "min_effective_samples_per_chain": 3498.3443413869354,
+            "block_size_samples": 125
+          },
+          "trace_verified": true,
+          "max_expansion_order": 762,
+          "max_cache_entries": 52
+        }
+      ]
+    },
+    "stable-spin1-square256": {
+      "status": "ok",
+      "site_count": 256,
+      "wall_seconds": 552.1324318330735,
+      "self_peak_rss_bytes_macos": 135233536,
+      "child_peak_rss_bytes_macos": 0,
+      "grid": [
+        {
+          "temperature": 2.0,
+          "energy_per_site": {
+            "value": -1.3979599609375009,
+            "stderr": 0.0014448684594101536
+          },
+          "heat_capacity_per_site": {
+            "value": 0.628222221617504,
+            "stderr": 0.025689171926312086
+          },
+          "uniform_susceptibility_per_site": {
+            "value": 0.10394017654228208,
+            "stderr": 0.0008471079114117615
+          },
+          "diagnostics": {
+            "passed": true,
+            "failures": [],
+            "max_split_rhat": 1.000271038300021,
+            "min_effective_samples_per_chain": 3498.3443413869354,
+            "block_size_samples": 125
+          },
+          "trace_verified": true,
+          "max_expansion_order": 762,
+          "max_cache_entries": 52
+        }
+      ]
+    },
+    "final-su3-chain256": {
+      "status": "ok",
+      "site_count": 256,
+      "wall_seconds": 290.65656950045377,
+      "self_peak_rss_bytes_macos": 136708096,
+      "child_peak_rss_bytes_macos": 0,
+      "grid": [
+        {
+          "temperature": 1.0,
+          "energy_per_site": {
+            "value": -0.8178317871093737,
+            "stderr": 0.0008622375356416443
+          },
+          "heat_capacity_per_site": {
+            "value": 0.20341970945893761,
+            "stderr": 0.023087840071506504
+          },
+          "uniform_susceptibility_per_site": {
+            "value": 1.0699920058250423,
+            "stderr": 0.015319334939144457
+          },
+          "diagnostics": {
+            "passed": true,
+            "failures": [],
+            "max_split_rhat": 1.0007576466985648,
+            "min_effective_samples_per_chain": 1125.173199311016,
+            "block_size_samples": 125
+          },
+          "trace_verified": true,
+          "max_expansion_order": 728,
+          "max_cache_entries": 48
+        }
+      ]
+    },
+    "spin1-mps64": {
+      "status": "inconclusive",
+      "site_count": 64,
+      "wall_seconds": 464.2995333755389,
+      "self_peak_rss_bytes_macos": 75563008,
+      "child_peak_rss_bytes_macos": 4178853888,
+      "grid": [
+        {
+          "beta": 0.5,
+          "temperature": 2.0,
+          "converged": false,
+          "energy_per_site": {
+            "value": -0.6521592721741671,
+            "refinement_difference": 0.001338785631445738
+          },
+          "heat_capacity_per_site": {
+            "value": 0.27678948443581675,
+            "refinement_difference": 0.001312001484045311
+          },
+          "energy": {
+            "value": -41.7381934191467,
+            "refinement_difference": 0.08568228041252723
+          },
+          "heat_capacity": {
+            "value": 17.71452700389227,
+            "refinement_difference": 0.0839680949788999
+          },
+          "log_partition_function": {
+            "value": 81.07139772929592,
+            "refinement_difference": 0.008787034926896808
+          },
+          "diagnostics": {
+            "time_step_differences": {
+              "energy_centered": 0.00010393569511069067,
+              "heat_capacity": 3.287997736123316e-05,
+              "entropy": 1.005281538268843e-05,
+              "log_partition_function_centered": 4.191503217265691e-05
+            },
+            "bond_refinement_differences": {
+              "energy_centered": 0.001338785631445738,
+              "heat_capacity": 0.001312001484045311,
+              "entropy": 0.0005320953949901064,
+              "log_partition_function_centered": 0.00013729742073276263
+            },
+            "maximum_relative_discarded_norm": 8.940710342475457e-05,
+            "maximum_bond_dimensions": [
+              48,
+              48,
+              96
+            ]
+          }
+        },
+        {
+          "beta": 1.0,
+          "temperature": 1.0,
+          "converged": false,
+          "energy_per_site": {
+            "value": -1.051231968553361,
+            "refinement_difference": 0.010157308777548835
+          },
+          "heat_capacity_per_site": {
+            "value": 0.5264006743620939,
+            "refinement_difference": 0.006532922698283983
+          },
+          "energy": {
+            "value": -67.27884598741511,
+            "refinement_difference": 0.6500677617631254
+          },
+          "heat_capacity": {
+            "value": 33.68964315917401,
+            "refinement_difference": 0.4181070526901749
+          },
+          "log_partition_function": {
+            "value": 109.11798862479748,
+            "refinement_difference": 0.18997487717501826
+          },
+          "diagnostics": {
+            "time_step_differences": {
+              "energy_centered": 0.00012800233402288086,
+              "heat_capacity": 0.0004961546974868725,
+              "entropy": 9.279273464279925e-06,
+              "log_partition_function_centered": 0.00013728160748716078
+            },
+            "bond_refinement_differences": {
+              "energy_centered": 0.010157308777548835,
+              "heat_capacity": 0.006532922698283983,
+              "entropy": 0.007188951321689174,
+              "log_partition_function_centered": 0.0029683574558596604
+            },
+            "maximum_relative_discarded_norm": 0.0011912459955318866,
+            "maximum_bond_dimensions": [
+              48,
+              48,
+              96
+            ]
+          }
+        }
+      ]
+    },
+    "spin1-mps64-refined": {
+      "status": "inconclusive",
+      "site_count": 64,
+      "wall_seconds": 12407.810143624432,
+      "self_peak_rss_bytes_macos": 69320704,
+      "child_peak_rss_bytes_macos": 8502870016,
+      "grid": [
+        {
+          "beta": 0.5,
+          "temperature": 2.0,
+          "converged": true,
+          "energy_per_site": {
+            "value": -0.6521833588196064,
+            "refinement_difference": 3.563693946917468e-05
+          },
+          "heat_capacity_per_site": {
+            "value": 0.2768883612506201,
+            "refinement_difference": 6.709769006363331e-05
+          },
+          "energy": {
+            "value": -41.73973496445481,
+            "refinement_difference": 0.0022807641260271794
+          },
+          "heat_capacity": {
+            "value": 17.720855120039687,
+            "refinement_difference": 0.004294252164072532
+          },
+          "log_partition_function": {
+            "value": 81.07087920874747,
+            "refinement_difference": 0.0002728764406327855
+          },
+          "diagnostics": {
+            "time_step_differences": {
+              "energy_centered": 1.8452507410282593e-05,
+              "heat_capacity": 1.7511315711260522e-05,
+              "entropy": 4.962559320254023e-06,
+              "log_partition_function_centered": 4.263694384887273e-06
+            },
+            "bond_refinement_differences": {
+              "energy_centered": 3.563693946917468e-05,
+              "heat_capacity": 6.709769006363331e-05,
+              "entropy": 1.3880245375741396e-05,
+              "log_partition_function_centered": 3.938224358845943e-06
+            },
+            "maximum_relative_discarded_norm": 8.061656453506316e-09,
+            "maximum_bond_dimensions": [
+              128,
+              128,
+              256
+            ]
+          }
+        },
+        {
+          "beta": 1.0,
+          "temperature": 1.0,
+          "converged": false,
+          "energy_per_site": {
+            "value": -1.052675244629285,
+            "refinement_difference": 0.0010398341395472244
+          },
+          "heat_capacity_per_site": {
+            "value": 0.5282663154450233,
+            "refinement_difference": 0.002084988824890388
+          },
+          "energy": {
+            "value": -67.37121565627425,
+            "refinement_difference": 0.06654938493102236
+          },
+          "heat_capacity": {
+            "value": 33.809044188481494,
+            "refinement_difference": 0.13343928479298484
+          },
+          "log_partition_function": {
+            "value": 109.13349214927496,
+            "refinement_difference": 0.01246172414144553
+          },
+          "diagnostics": {
+            "time_step_differences": {
+              "energy_centered": 0.00016947735458394675,
+              "heat_capacity": 0.0002090141454687,
+              "entropy": 0.00012219902520227421,
+              "log_partition_function_centered": 4.7278329381672535e-05
+            },
+            "bond_refinement_differences": {
+              "energy_centered": 0.0010398341395472244,
+              "heat_capacity": 0.002084988824890388,
+              "entropy": 0.000845119699837138,
+              "log_partition_function_centered": 0.0001947144397100864
+            },
+            "maximum_relative_discarded_norm": 1.4804733565743082e-06,
+            "maximum_bond_dimensions": [
+              128,
+              128,
+              256
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "source": "final-spin1-chain6",
+      "reference": "spin1-quspin6",
+      "beta": 0.5,
+      "reference_status": "ok",
+      "reference_row_converged": null,
+      "quantities": {
+        "energy_per_site": {
+          "sse_value": -0.6520416666666659,
+          "sse_stderr": 0.008604882445816267,
+          "reference_value": -0.6573866960149479,
+          "difference": 0.005345029348282071,
+          "difference_over_sse_stderr": 0.6211623902986436
+        },
+        "heat_capacity_per_site": {
+          "sse_value": 0.29666874739584054,
+          "sse_stderr": 0.01490362918202737,
+          "reference_value": 0.286948072213238,
+          "difference": 0.009720675182602556,
+          "difference_over_sse_stderr": 0.6522354430506727
+        }
+      }
+    },
+    {
+      "source": "final-spin1-chain6",
+      "reference": "spin1-quspin6",
+      "beta": 1.0,
+      "reference_status": "ok",
+      "reference_row_converged": null,
+      "quantities": {
+        "energy_per_site": {
+          "sse_value": -1.110171874999999,
+          "sse_stderr": 0.00651435223367111,
+          "reference_value": -1.0895826118742125,
+          "difference": -0.02058926312578646,
+          "difference_over_sse_stderr": -3.160600223513482
+        },
+        "heat_capacity_per_site": {
+          "sse_value": 0.5580323227539564,
+          "sse_stderr": 0.031663748076048624,
+          "reference_value": 0.5851834873617793,
+          "difference": -0.027151164607822853,
+          "difference_over_sse_stderr": -0.8574842290499646
+        }
+      }
+    },
+    {
+      "source": "spin1-chain6-independent",
+      "reference": "spin1-quspin6",
+      "beta": 0.5,
+      "reference_status": "ok",
+      "reference_row_converged": null,
+      "quantities": {
+        "energy_per_site": {
+          "sse_value": -0.6577812500000005,
+          "sse_stderr": 0.00410748032141647,
+          "reference_value": -0.6573866960149479,
+          "difference": -0.00039455398505261474,
+          "difference_over_sse_stderr": -0.09605742552080013
+        },
+        "heat_capacity_per_site": {
+          "sse_value": 0.28841021988931015,
+          "sse_stderr": 0.006557662869574034,
+          "reference_value": 0.286948072213238,
+          "difference": 0.0014621476760721674,
+          "difference_over_sse_stderr": 0.22296780196740187
+        }
+      }
+    },
+    {
+      "source": "spin1-chain6-independent",
+      "reference": "spin1-quspin6",
+      "beta": 1.0,
+      "reference_status": "ok",
+      "reference_row_converged": null,
+      "quantities": {
+        "energy_per_site": {
+          "sse_value": -1.0908580729166661,
+          "sse_stderr": 0.0032607593264787666,
+          "reference_value": -1.0895826118742125,
+          "difference": -0.001275461042453685,
+          "difference_over_sse_stderr": -0.3911546099389775
+        },
+        "heat_capacity_per_site": {
+          "sse_value": 0.5666889155985881,
+          "sse_stderr": 0.016486925242109617,
+          "reference_value": 0.5851834873617793,
+          "difference": -0.018494571763191137,
+          "difference_over_sse_stderr": -1.121772040062009
+        }
+      }
+    },
+    {
+      "source": "final-spin3half-chain4",
+      "reference": "spin3half-quspin4",
+      "beta": 0.5,
+      "reference_status": "ok",
+      "reference_row_converged": null,
+      "quantities": {
+        "energy_per_site": {
+          "sse_value": -2.14859375,
+          "sse_stderr": 0.02047850594475064,
+          "reference_value": -2.143935437858967,
+          "difference": -0.004658312141033072,
+          "difference_over_sse_stderr": -0.2274732421203394
+        },
+        "heat_capacity_per_site": {
+          "sse_value": 0.6449980224609408,
+          "sse_stderr": 0.03621495555359988,
+          "reference_value": 0.6363362225866473,
+          "difference": 0.008661799874293497,
+          "difference_over_sse_stderr": 0.23917742661518981
+        }
+      }
+    },
+    {
+      "source": "final-spin3half-chain4",
+      "reference": "spin3half-quspin4",
+      "beta": 1.0,
+      "reference_status": "ok",
+      "reference_row_converged": null,
+      "quantities": {
+        "energy_per_site": {
+          "sse_value": -2.750937500000001,
+          "sse_stderr": 0.014242988793768337,
+          "reference_value": -2.7373581253452275,
+          "difference": -0.013579374654773435,
+          "difference_over_sse_stderr": -0.9534076626329124
+        },
+        "heat_capacity_per_site": {
+          "sse_value": 0.4892152343749867,
+          "sse_stderr": 0.06305149336940667,
+          "reference_value": 0.4643290666671568,
+          "difference": 0.02488616770782992,
+          "difference_over_sse_stderr": 0.39469592832681394
+        }
+      }
+    },
+    {
+      "source": "final-spin1-chain64",
+      "reference": "spin1-mps64",
+      "beta": 0.5,
+      "reference_status": "inconclusive",
+      "reference_row_converged": false,
+      "quantities": {
+        "energy_per_site": {
+          "sse_value": -0.6548095703124985,
+          "sse_stderr": 0.0023775734382432976,
+          "reference_value": -0.6521592721741671,
+          "difference": -0.0026502981383313973,
+          "difference_over_sse_stderr": -1.114707161386193
+        },
+        "heat_capacity_per_site": {
+          "sse_value": 0.2564277400971211,
+          "sse_stderr": 0.01220037740186412,
+          "reference_value": 0.27678948443581675,
+          "difference": -0.020361744338695642,
+          "difference_over_sse_stderr": -1.6689438095238374
+        }
+      }
+    },
+    {
+      "source": "final-spin1-chain64",
+      "reference": "spin1-mps64",
+      "beta": 1.0,
+      "reference_status": "inconclusive",
+      "reference_row_converged": false,
+      "quantities": {
+        "energy_per_site": {
+          "sse_value": -1.0545244140624994,
+          "sse_stderr": 0.0017350007589211364,
+          "reference_value": -1.051231968553361,
+          "difference": -0.00329244550913832,
+          "difference_over_sse_stderr": -1.89766228758634
+        },
+        "heat_capacity_per_site": {
+          "sse_value": 0.5211203681028977,
+          "sse_stderr": 0.028388976403944843,
+          "reference_value": 0.5264006743620939,
+          "difference": -0.005280306259196177,
+          "difference_over_sse_stderr": -0.1859984729305859
+        }
+      }
+    },
+    {
+      "source": "final-spin1-chain64",
+      "reference": "spin1-mps64-refined",
+      "beta": 0.5,
+      "reference_status": "inconclusive",
+      "reference_row_converged": true,
+      "quantities": {
+        "energy_per_site": {
+          "sse_value": -0.6548095703124985,
+          "sse_stderr": 0.0023775734382432976,
+          "reference_value": -0.6521833588196064,
+          "difference": -0.0026262114928921054,
+          "difference_over_sse_stderr": -1.1045763931618102
+        },
+        "heat_capacity_per_site": {
+          "sse_value": 0.2564277400971211,
+          "sse_stderr": 0.01220037740186412,
+          "reference_value": 0.2768883612506201,
+          "difference": -0.020460621153499003,
+          "difference_over_sse_stderr": -1.6770482157685371
+        }
+      }
+    },
+    {
+      "source": "final-spin1-chain64",
+      "reference": "spin1-mps64-refined",
+      "beta": 1.0,
+      "reference_status": "inconclusive",
+      "reference_row_converged": false,
+      "quantities": {
+        "energy_per_site": {
+          "sse_value": -1.0545244140624994,
+          "sse_stderr": 0.0017350007589211364,
+          "reference_value": -1.052675244629285,
+          "difference": -0.0018491694332143371,
+          "difference_over_sse_stderr": -1.065803241702438
+        },
+        "heat_capacity_per_site": {
+          "sse_value": 0.5211203681028977,
+          "sse_stderr": 0.028388976403944843,
+          "reference_value": 0.5282663154450233,
+          "difference": -0.0071459473421255915,
+          "difference_over_sse_stderr": -0.2517155687632546
+        }
+      }
+    }
+  ],
+  "missing_cases": [],
+  "scope": "finite systems; SSE statistical errors exclude MPS step/bond bias and finite-size effects; retain all initial and refined attempts"
+}

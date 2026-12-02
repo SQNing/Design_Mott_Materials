@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_time_averaged_moment_is_stable_under_a_worldline_cut_change _______
+
+    def test_time_averaged_moment_is_stable_under_a_worldline_cut_change():
+        from quantum.sse_multilevel import _measurement
+        plan={'moment_values':np.array([[-1e16,0.,1e16],[1.,2.,3.]]),
+              'moment_offsets':np.zeros(2),'order_phases':np.ones(2,complex),
+              'beta':.7,'correlation_pairs':[]}
+        states=[(2,0),(0,2),(1,1)];matrix=np.zeros((9,9));matrix[np.ix_([2,4,6],[2,4,6])]=1.
+        kernel={'sites':[0,1],'matrix':matrix,'dimensions':[3,3],'charges':[[0,1,2],[0,1,2]]}
+        values=[]
+        for cut in range(3):
+            path=states[cut:]+states[:cut]
+            codes=np.array([list(path[i])+list(path[(i+1)%3]) for i in range(3)])
+            values.append(_measurement(np.array(path[0]),codes,[0,0,0],[kernel],plan))
+>       assert all(row[2]==2. for row in values),values
+E       AssertionError: [[3, 9, np.float64(1.0), np.float64(6.666666666666666e+31), np.float64(6.666666666666663e+63), np.float64(666666666666...333333333), np.float64(6.666666666666666e+31), np.float64(6.666666666666663e+63), np.float64(6666666666666667.0), ...]]
+E       assert False
+E        +  where False = all(<generator object test_time_averaged_moment_is_stable_under_a_worldline_cut_change.<locals>.<genexpr> at 0x10761a8e0>)
+
+scripts/quantum/tests/test_multilevel_sse.py:262: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_multilevel_sse.py::test_time_averaged_moment_is_stable_under_a_worldline_cut_change
+1 failed, 22 deselected in 0.17s

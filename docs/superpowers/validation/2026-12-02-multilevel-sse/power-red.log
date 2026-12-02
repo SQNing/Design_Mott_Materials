@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_averaged_power_keeps_representable_subnormal_moment ___________
+
+    def test_averaged_power_keeps_representable_subnormal_moment():
+        from quantum.sse_multilevel import _measurement
+        count=4096;scale=1e-80
+        plan={'moment_values':np.full((1,3),scale),'moment_offsets':np.zeros(1),
+              'order_phases':np.ones(1,complex),'beta':1.,'correlation_pairs':[]}
+        kernel={'sites':[0],'matrix':np.eye(3),'dimensions':[3],'charges':[[0,1,2]]}
+        row=_measurement(np.array([0]),np.zeros((count,4),int),np.zeros(count,int),[kernel],plan)
+>       assert row[4]==scale**4 and row[8]==scale**4
+E       assert (0.0 == (1e-80 ** 4))
+
+scripts/quantum/tests/test_multilevel_sse.py:273: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_multilevel_sse.py::test_averaged_power_keeps_representable_subnormal_moment
+1 failed, 23 deselected in 0.22s

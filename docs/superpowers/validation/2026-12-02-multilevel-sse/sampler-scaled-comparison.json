@@ -1,0 +1,20 @@
+{
+  "spin1": {
+    "expansion_order_columns_identical": true,
+    "run_diagnostics_identical": true,
+    "maximum_sample_difference": 1.7763568394002505e-15,
+    "maximum_scaled_sample_difference": 1.9737298215558337e-16
+  },
+  "spin3half": {
+    "expansion_order_columns_identical": true,
+    "run_diagnostics_identical": true,
+    "maximum_sample_difference": 1.7763568394002505e-15,
+    "maximum_scaled_sample_difference": 1.9737298215558337e-16
+  },
+  "su3": {
+    "expansion_order_columns_identical": true,
+    "run_diagnostics_identical": true,
+    "maximum_sample_difference": 7.105427357601002e-15,
+    "maximum_scaled_sample_difference": 1.9737298215558337e-16
+  }
+}

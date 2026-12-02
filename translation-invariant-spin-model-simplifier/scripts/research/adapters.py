@@ -80,6 +80,10 @@ def capability_for(model, task, settings):
     from common.canonical_hamiltonian import pair_coefficient_representation
     settings = settings if isinstance(settings, dict) else {}
     backend = str(settings.get("backend", "python"))
+    if 'sse_charges' in settings and not (task in {'quantum_thermodynamics','quantum_finite_size'} and
+            (task=='quantum_finite_size' or backend in {'sse','qmc','quantum-sse-python'} or
+             settings.get('quantum_method') in {'sse','qmc','directed_loop'})):
+        return {'status':'unsupported','blocker':'sse_charges requires an explicit SSE thermal or finite-size task'}
     if settings.get('eigenstate_transitions') is not None and task!='quantum_low_energy':
         return {'status':'unsupported','blocker':'eigenstate_transitions requires quantum_low_energy ED'}
     if settings.get("eigenstate_analysis") is not None and settings["eigenstate_analysis"] is not False:

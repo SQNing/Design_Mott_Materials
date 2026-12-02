@@ -2,7 +2,8 @@
 
 本轮先完成相互作用原子 Hamiltonian 的全谱和态分析，再完成晶格 ED 分块、
 DMRG/VMC 几何与扇区修正、一般局域混合对称、跨 sector 态性质、通用有限温与
-MPS 纯化及 GSWT 零模处理。每个计算阶段均已独立复核，
+MPS 纯化及 GSWT 零模处理。后续补齐虚电荷物理算符、守恒荷 MPS 和多能级 SSE。
+每个计算阶段均已独立复核，
 并合并到各仓库的本地 `main`；数值验证全部在 `studio2` 运行，没有推送远端。
 
 ## 原子 ED 与晶格 ED
@@ -81,7 +82,10 @@ VMC 接通 NetKet，当前试探态是复多值 RBM。它有三个独立的误�
 维数的完整 onsite/pair 矩阵，不从局域维数猜测自旋。
 
 `quantum_thermodynamics` 的 `quantum_method: "auto"` 在小空间用全谱热迹，
-符合完整矩阵、顶点和符号检查的较大二能级模型可用 SSE，其余使用复振幅随机热态
+符合完整矩阵、顶点和符号检查的较大模型可用 SSE：原有二能级 XXZ/横场 Ising，
+以及具有已验证非简并可加整数荷、可实规范化为非负顶点的多能级模型。后者包括
+适用的自旋1、自旋3/2交换与三色置换模型；荷标签不会自动当成物理自旋。
+其它模型使用复振幅随机热态
 TPQ；若完整向量预算不足，则可转到 ITensorMPS 纯化。后端包括仓库内 SSE、
 NumPy/SciPy 热迹和 ITensorMPS/ITensors；TeNPy、QuSpin 不是产品求解依赖，
 QuSpin 在本轮用作独立 benchmark。
@@ -134,12 +138,19 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 | 守恒荷全 Gibbs MPS，XX128，beta=0.5,1,2 | 有限自由费米子热迹 | 每站点 E/C/logZ 最大误差4.11e-7 / 3.53e-6 / 1.44e-6，细化通过 |
 | 固定 Sz=0 三能级热迹，N=128 | 独立多项式计数 | 每站点热力学量误差≤1.27e-13；精确canonical初态bond129 |
 | 局域维数 2x3x2，带有序三体矩阵 | SciPy `expm` | E/C/基底概率最大误差 6.67e-16 |
-| 四站点 SSE，两个温度 | QuSpin 全谱热迹 | E/C 最大偏差 1.52 个标准误差 |
+| 二能级四站点 SSE，两个温度 | QuSpin 全谱热迹 | E/C 最大偏差 1.52 个标准误差 |
+| 多能级 SSE：S=1 N6、S=3/2 N4 | 独立 QuSpin 完整谱热迹 | 首轮最大3.16个标准误差；S=1独立种子加长最大1.12个标准误差，全部原始记录保留 |
+| 自旋1周期链N64，SSE与守恒荷MPS | MPS bond128/256、步长0.025/0.0125 | T=2的MPS通过精化检查，E/C差1.10/1.68个SSE标准误差；T=1未收敛，整次MPS保持inconclusive |
+| 自旋1 SSE，16x16周期方格，T/J=2 | 完整顶点/trace、独立链分块诊断 | E/N=-1.397960±0.001445；最终补偿测量复跑约552秒、135MB RSS |
+| 三色置换 SSE，N256，T=1 | 多值世界线与独立链诊断 | E/N=-0.817832±0.000862；约291秒、137MB RSS |
 | 方格 / 简单立方 S=1/2 AF Heisenberg，GSWT | 解析谐波色散、独立 BZ 积分及横向谱权重 | 色散最大误差 6.22e-15 / 1.03e-14；同网格零点能误差 ≤1.67e-16；谱权重误差 ≤3.89e-16 |
 
-TPQ 案例使用 96 个随机相位向量、最多 100 个 Lanczos 向量；SSE 每个温度使用
+TPQ 案例使用 96 个随机相位向量、最多 100 个 Lanczos 向量；原二能级 SSE 每个温度使用
 4 条链、2000 次预热及 12000 次生产扫描。这些误差条仅描述相应统计估计；单个种子
 的对照不证明所有输入的误差覆盖率。有限尺寸结果也不是热力学极限或临界指数认证。
+新增多能级规模案例使用4条链、1000预热及8000生产扫描，独立加长为2000/32000。
+256站点案例验证规模和统计诊断，没有对应全谱精确参考；不声称任意同规模模型
+都同样容易。测量保留大项抵消下的小贡献，并检查同一世界线改变切口后结果不变。
 
 实际的 `wannier90_hr.dat -> dft2model -> effective_model -> spinforge` 交接测试
 覆盖 ED 与通用有限温，并检查磁矩单位和同站点 Casimir。原子 CLI 也使用仓库中的
@@ -158,6 +169,7 @@ SrMnO3 输入验证 N=2/3/4 的 45/120/210 个态。
 | 跨 sector 态性质 / `4b59139` | [130 项 + 3 live 验收](superpowers/validation/2026-12-02-cross-sector/README.md) | [跃迁 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/cross_sector_benchmark.py) |
 | 有限温 MPS / `4a16c81` | [48 项 + 4 live 控制](superpowers/validation/2026-12-02-thermal-mps/README.md) | [纯化 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/thermal_mps_benchmark.py) |
 | 守恒荷 MPS / F2 | [47 项冻结验收 + noise专项16项（有重叠）](superpowers/validation/2026-12-02-charge-mps/README.md) | [规模 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/charge_mps_scaling.py) |
+| 多能级 SSE / F3 | [最终24项多能级、38项入口及30项实际后端回归（有重叠）](superpowers/validation/2026-12-02-multilevel-sse/README.md) | [SSE/MPS/QuSpin benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py) |
 | GSWT 零模 / 本次 phase | [回归、装配误差与文献模型](superpowers/validation/2026-12-02-gswt/README.md) | [GSWT benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/gswt_goldstone_benchmark.py) |
 
 这些测试集合有重叠，不能相加当成全仓库唯一测试数。DMRG 与 VMC 各跳过一个可选大

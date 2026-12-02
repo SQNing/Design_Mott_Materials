@@ -5,7 +5,7 @@ The public research task `quantum_thermodynamics` accepts
 The computation samples stochastic-series-expansion operator strings and
 periodic imaginary-time worldlines; it does not substitute ED results.
 
-Example settings for an exported retained binary model:
+Example settings for an exported retained model with supported vertices:
 
 ```json
 {
@@ -28,11 +28,13 @@ Temperatures use the model energy units with Boltzmann's constant set to one.
 The finite graph preserves periodic-image multiplicities. There is no ED
 Hilbert-dimension restriction. `max_memory_mb` bounds operator compilation,
 operator strings, samples, chain diagnostics and serialized retained blocks.
+It also preflights local-charge metadata, input decoding and model-hash copies.
 
 ## Verified classes
 
 The compiler checks the complete supplied onsite and pair matrices. Local
-dimension two names a computational basis, not a physical spin. General real
+dimension names a computational basis, not a physical spin. For dimension two,
+general real
 pair diagonals plus exchange between `01` and `10`, with real diagonal onsite
 matrices, use heat-bath directed loops including bounce. A site-sign gauge is
 solved on the actual finite periodic graph. An inconsistent exchange cycle
@@ -46,13 +48,51 @@ offdiagonal entries are unsupported. Unsupported weak terms are retained and
 rejected, never silently discarded. Finite-image terms on identical supports
 are summed before these checks.
 
-Ordinary bilinear spin models require an explicit `spin: 0.5`. Their complete
+For higher local dimensions, or when `sse_charges` is supplied, multivalued
+directed worms use a **nondegenerate additive integer charge**. The full finite
+Hamiltonian must conserve this charge, and each local state at a site must have
+a different label. The compiler checks forbidden transitions including exact
+cancellation between supplied terms. It then solves local real basis phases
+of +1/-1 and verifies that every transformed offdiagonal Hamiltonian entry is
+nonpositive. Failure of this restricted gauge search is not a proof that no
+other representation can remove a sign problem.
+
+The default candidate charge is the basis digit 0,1,...,d-1. This candidate is
+verified against the complete Hamiltonian and is never interpreted as physical
+spin. For a reordered three-level basis, for example, add:
+
+```json
+"sse_charges": [{"name": "Q", "local_values": [0, -1, 1]}]
+```
+
+Exactly one definition is supported; `values_by_site` and `values_by_basis`
+are alternative layouts. Labels must be integers (rescale half-integers
+explicitly), distinct on each site, and must **omit `total`**. These labels
+guide the updates; the simulation still samples the full Gibbs ensemble.
+This is different from a fixed-charge MPS request. There is no local-dimension,
+site-count or width cutoff apart from validated input and memory resources.
+
+This route covers, for example, suitable spin-one / spin-three-halves exchange
+and multicolor permutation matrices, including transitions beyond adjacent
+digits. Complex matrices, degenerate charge labels, and arbitrary uncharged
+multilevel vertices require another solver. Merely finding nonnegative matrix
+entries does not validate a worm construction. Explicit SSE requests refuse
+unsupported models; generic `quantum_method: "auto"` can use TPQ or MPS instead.
+For that generic route put explicit labels in `sse_settings.sse_charges`.
+
+Ordinary bilinear spin models require an explicit positive integer or
+half-integer `spin`. Their complete
 exchange tensors are represented by spin matrices in the global Cartesian
 frame and pass the same vertex/sign checks. This route measures physical
 spin z in hbar units. Retained models require an explicit observable ID and
 component from `local-observables/v1`; the selected matrices must be diagonal
-in the supplied basis. Without a selection only energy and heat capacity are
+in the supplied basis and may depend nonlinearly on the local digit. Bond-dressed
+response operators are not yet supported by this estimator and are explicitly
+refused; exact/TPQ/MPS static measurements support them. Without a selection only energy and heat capacity are
 reported. No magnetic moment is inferred from the local dimension.
+Local values, update increments and imaginary-time moment sums retain floating
+point compensation, so cancelling large moments do not lose small contributions
+when the periodic trace is read from a different cut.
 
 ## Estimators and evidence
 
@@ -89,6 +129,13 @@ capacity and susceptibility fields. Entropy is explicitly unavailable.
 These diagnostics are evidence, not a proof of equilibration or a claim
 about the thermodynamic limit. Local heat-bath directed loops may have many
 bounces; slow runs require more sampling or a more efficient future update.
+Multilevel scattering tables are memoized within the memory budget; reaching
+that budget disables further caching without changing or truncating the Markov
+chain. Each closed update verifies linked digits and the periodic trace.
+
+Multilevel implementation checks, independent QuSpin/MPS comparisons and
+measured scaling results are recorded in the
+[F3 benchmark audit](../../docs/superpowers/validation/2026-12-02-multilevel-sse/README.md).
 
 References for the SSE weights, linked-vertex construction and Kubo estimator:
 [Sandvik lecture notes](https://www.cond-mat.de/events/correl19/manuscripts/sandvik.pdf),

@@ -17,7 +17,7 @@ def uses_generic_thermal(request,*,retained=False):
     """New default; preserve explicit legacy FTLM/TPQ integration requests."""
     if retained or any(k in request for k in ("quantum_method","thermal_method","basis_samples",
             "return_probabilities","random_samples","krylov_steps","thermal_exact_threshold",
-            "charge_sectors","conserved_charges")):
+            "charge_sectors","conserved_charges","sse_settings")):
         return True
     if request.get("method") in {"ftlm","tpq","both"}:
         return False
@@ -138,9 +138,9 @@ def prepare_thermal(model,request):
     sse_controls=request.get("sse_settings",{})
     from quantum.sse_driver import compile_sse
     allowed_sse_controls={"burn_in","sweeps","measurement_interval","chains","loop_updates",
-        "expansion_tail_tolerance","rhat_limit","min_effective_samples"}
+        "expansion_tail_tolerance","rhat_limit","min_effective_samples","sse_charges"}
     if not isinstance(sse_controls,dict) or set(sse_controls)-allowed_sse_controls:
-        raise ValueError("sse_settings may only contain SSE sampling controls")
+        raise ValueError("sse_settings may only contain SSE sampling controls and vertex charge definitions")
     if method=='mps' or charge_requested:
         return _prepare_model_mps(model,request,spaces,d,shape,n,selection)
     if method=="auto" and "betas" not in request:

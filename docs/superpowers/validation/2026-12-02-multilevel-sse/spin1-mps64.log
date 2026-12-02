@@ -1,0 +1,2 @@
+{"case": "spin1", "method": "mps", "site_count": 64, "shape": [64, 1, 1], "wall_seconds": 464.2995333755389, "self_peak_rss_bytes_macos": 75563008, "child_peak_rss_bytes_macos": 4178853888}
+STATUS inconclusive

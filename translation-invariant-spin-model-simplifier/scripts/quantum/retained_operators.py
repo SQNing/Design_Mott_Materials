@@ -10,6 +10,7 @@ import math
 import numpy as np
 
 from common.canonical_hamiltonian import pair_coefficient_representation
+from common.accurate_sums import matrix_fsum
 from research.contracts import restore_complex
 
 
@@ -110,12 +111,16 @@ def compile_retained_operators(model, shape, *, boundary="periodic", max_memory_
             estimated += matrix.nbytes
             if estimated > memory:
                 raise ValueError("retained-local operator workspace exceeds max_memory_mb before allocation")
-            local_terms[support] = local_terms[support] + matrix
+            local_terms[support].append(matrix)
         else:
-            local_terms[support] = matrix
+            local_terms[support] = [matrix]
         mapping.append({"term_ref": ref, "operator_family": family, "instances": cell_count})
         onsite_count += arity == 1
         pair_count += arity == 2
+    # Preserve weak represented terms behind cancelling strong terms. Charge
+    # certification downstream must see the complete supplied Hamiltonian.
+    local_terms={support:(matrices[0] if len(matrices)==1 else matrix_fsum(matrices))
+                 for support,matrices in local_terms.items()}
     expanded = []
     for cell in itertools.product(*(range(n) for n in shape)):
         for members, matrix in local_terms.items():
