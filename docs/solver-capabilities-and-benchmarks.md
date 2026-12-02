@@ -159,6 +159,7 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 | S=1 MPS N16，同参数运行开销 | 实/复路径及独立近简并截断对照 | 319.012→196.407秒，Julia峰值3.57→2.63GiB；两轮均inconclusive，C/N差3.42e-6；共享主机下的实测，不称受控加速 |
 | 自旋1 SSE，32x32周期方格，T/J=2 | 完整顶点/trace、独立链分块诊断 | E/N=-1.398903±0.000762；4 worker 539.494秒，无完整谱参考 |
 | 自旋1 SSE，64x64周期方格，4096站点，T/J=2 | 完整顶点/trace、独立链分块诊断及完成态恢复 | E/N=-1.398071388±0.000277721，C/N=0.644719229±0.018258232；8worker 2116.491秒；4worker恢复2.126秒，完整grid完全相同；无完整谱参考 |
+| 自旋1 SSE，30x30方格，T/J=2，显式交错Sz | [Harada等，JPSJ67,1130(1998)，TableI](https://arxiv.org/abs/cond-mat/9712292) | 均匀磁化率0.104132±0.000221，结构因子4.73526±0.02461；与文献相差+0.60/-1.65个合并标准误，采样诊断通过；保留原文边界约定未明确的限制 |
 | 三色置换 SSE，N256，T=1 | 多值世界线与独立链诊断 | E/N=-0.817832±0.000862；约291秒、137MB RSS |
 | 方格 / 简单立方 S=1/2 AF Heisenberg，GSWT | 解析谐波色散、独立 BZ 积分及横向谱权重 | 色散最大误差 6.22e-15 / 1.03e-14；同网格零点能误差 ≤1.67e-16；谱权重误差 ≤3.89e-16 |
 | 六站点 TFIM，完整双站点修正探针，ED/MPS | 独立全空间 Lehmann 谱及有限环自由费米子能量 | ED谱密度最大误差4.17e-14；MPS等时权重3.11e-15、时间关联最大相对误差2.16e-5 |
@@ -194,7 +195,8 @@ SrMnO3 输入验证 N=2/3/4 的 45/120/210 个态。
 | 守恒荷 MPS / F2 | [47 项冻结验收 + noise专项16项（有重叠）](superpowers/validation/2026-12-02-charge-mps/README.md) | [规模 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/charge_mps_scaling.py) |
 | 多能级 SSE / F3 | [最终24项多能级、38项入口及30项实际后端回归（有重叠）](superpowers/validation/2026-12-02-multilevel-sse/README.md) | [SSE/MPS/QuSpin benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py) |
 | SSE 运行能力 / F4a | [77项相关回归、最终24项专项及独立复审（有重叠）](superpowers/validation/2026-12-02-sse-runtime/README.md) | [串并行和续算 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/sse_runtime_scaling.py) |
-| SSE规模与参考精度 / F4c | [4096站点及恢复、N64加长参考、源码审计与独立复审](superpowers/validation/2026-12-03-sse-scale/README.md) | [实际计算命令](superpowers/validation/2026-12-03-sse-scale/commands.md)；文献对照另待完成 |
+| SSE规模与参考精度 / F4c | [4096站点及恢复、N64加长参考、源码审计与独立复审](superpowers/validation/2026-12-03-sse-scale/README.md) | [实际计算命令](superpowers/validation/2026-12-03-sse-scale/commands.md) |
+| SSE文献对照 / F4d | [900站点固定样本与论文表格对照](superpowers/validation/2026-12-03-sse-scale/harada30-comparison.json) | [归一化、误差及限制](superpowers/validation/2026-12-03-sse-scale/README.md#文献的同尺寸同温度对照) |
 | MPS 运行能力 / F4b | [49项相关回归、重启专项、严格控制与独立复审](superpowers/validation/2026-12-02-mps-runtime/README.md) | [旧新、保存及恢复 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/mps_runtime_scaling.py) |
 | 修正算符动力学 / F5 | [104项相关测试、最终相位专项及独立复审](superpowers/validation/2026-12-02-dressed-response/README.md) | [TFIM修正响应 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/dressed_response_benchmark.py) |
 | GSWT 零模 / 本次 phase | [回归、装配误差与文献模型](superpowers/validation/2026-12-02-gswt/README.md) | [GSWT benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/gswt_goldstone_benchmark.py) |

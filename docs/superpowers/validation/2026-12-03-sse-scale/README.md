@@ -14,7 +14,7 @@ benchmark CLI新增 `--sse-memory-mb`（默认仍4096MiB）和 `--order-momentum
 | --- | --- | --- | --- |
 | N64加长SSE参考 | sse-reference-r1 | sse64-reference-r1.json / sse64-reference-r1-checkpoints | 完成，ok |
 | 4096站点方格 | sse-reference-r1 | sse4096-runtime.json / sse4096-runtime-checkpoints | 完成，ok；4worker恢复完全一致 |
-| 文献L30方格 | sse-reference-r2 | harada30.json / harada30-checkpoints | 运行中 |
+| 文献L30方格 | sse-reference-r2 | harada30.json / harada30-checkpoints | 完成，ok；文献差0.60/1.65个合并标准误 |
 | 独立N64 MPS精化 | candidate-mps-r1 | mps64-runtime.json / mps64-runtime-checkpoints | 运行中，见上一phase |
 
 r1源自已验收的combined2f82f04，仅增加SSE预算CLI；r2再增加动量CLI及相应错误提示。
@@ -80,6 +80,29 @@ v3的TableI，打印页3、第一列J/(kBT)=0.50、L=30一行。它给出均匀�
 N、beta或3。单分量约定由论文高温数据及式(9)识别；原文未明确写出微观求和定义
 或空间边界。我们使用周期边界，并保留这个未核实条件。原文按L≥7xi_L判断尺寸
 收敛，本次不独立验证其相关长度或热力学极限。
+
+固定的8×64000生产扫描全部完成，未按文献吻合程度选择种子或追加样本。
+采样状态ok，所有trace和诊断通过，最大split-Rhat1.0001020，最小每链有效样本
+约7135。每链64个分块、每块1000个样本。墙钟4088.023秒，累计CPU32587.247秒；
+主进程峰值298,745,856字节，最大单子进程峰值311,738,368字节，不代表同时总RSS。
+
+| 观测量 | spinforge值及标准误 | 文献值及标准误 | 本次减文献 / 合并标准误 |
+| --- | --- | --- | ---: |
+| 均匀磁化率每站点 | 0.104132234 ± 0.000221187 | 0.104000 ± 0.000008 | +0.59745 |
+| 交错单分量结构因子 | 4.735259397 ± 0.024613995 | 4.776 ± 0.001 | -1.65382 |
+
+合并标准误为双方标准误的平方和开根；表中偏差是实际结果，不是预设验收阈值。
+本次精度明显低于论文统计精度，结构因子也不是在一个合并标准误内吻合；不把
+这些有限样本比较或采样状态ok当作确定性精确解。原始结果、日志和后处理分别为
+`harada30.json`、`harada30.log`、`harada30-comparison.json`。实际每站点能量
+-1.398127739 ± 0.000192642、热容0.649893394 ± 0.006224008；论文此表没有对应
+能量/热容列，本次没有为它们声称直接表格对照。
+
+`harada30-source-audit.json`确认计算启动记录的88个哈希与冻结r2和已集成main
+`28b687e`全部相同，没有任何CLI例外。`sse-scale-and-literature-summary.json`
+同时列出不同有限几何，只有同一N64模型的独立seed结果进入同模型误差比较。
+独立审查在studio2复算归一化与误差、核对输入/采样/88个源码哈希后给出Ready，
+见 `review/literature-ready.md`。F4d至此完成；N64 MPS第三轮仍单独进行。
 
 ## 审查与复现工具
 

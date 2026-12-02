@@ -1,0 +1,386 @@
+{
+  "reference": {
+    "scope": "Postprocessing reference only; never supplied to a production solver.",
+    "citation": "K. Harada, M. Troyer and N. Kawashima, J. Phys. Soc. Jpn. 67, 1130 (1998)",
+    "doi": "https://doi.org/10.1143/JPSJ.67.1130",
+    "source": "https://arxiv.org/pdf/cond-mat/9712292v3",
+    "location": "Table I, printed page 3, first-column J/(k_B T)=0.50 row",
+    "model": "Nearest-neighbour isotropic antiferromagnetic spin-1 Heisenberg square lattice, J=1",
+    "linear_size": 30,
+    "site_count": 900,
+    "beta_J": 0.5,
+    "temperature_over_J": 2.0,
+    "references": {
+      "uniform_susceptibility_per_site": {
+        "value": 0.104,
+        "stderr": 8e-06
+      },
+      "staggered_structure_factor": {
+        "value": 4.776,
+        "stderr": 0.001
+      }
+    },
+    "comparison_convention": {
+      "order_momentum_reciprocal_lattice_units": [
+        0.5,
+        0.5,
+        0.0
+      ],
+      "structure_factor_from_output": "site_count * order_parameter_squared; multiply its stderr by the same factor",
+      "susceptibility_from_output": "uniform_susceptibility_per_site, with no extra N, beta or factor 3",
+      "units": "J=k_B=hbar=g*mu_B=1",
+      "component_definition": "Single-component convention identified from the paper's high-temperature table and Eq. (9); a microscopic summation definition is not explicitly written there."
+    },
+    "limitations": [
+      "Our finite input is spatially periodic. The paper's spatial boundary condition was not explicitly located.",
+      "The paper applies L >= 7 xi_L as its size-convergence criterion; this audit measures only susceptibility and structure factor, not xi_L or a thermodynamic-limit error bound.",
+      "Paper values and parenthesized errors are a numerical comparison, not solver input, a deterministic oracle, or a target used to choose a random seed."
+    ]
+  },
+  "result_path": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/harada30.json",
+  "result_sha256": "8d4cb87e56ce2eaea666d55376db52e8dd691672a62a7ac036c67ddc2fde7642",
+  "reference_sha256": "70ba9c32701e1dbd092d00994321df85d5261db1215424bf3fc464d2c0d6516d",
+  "sampler_status": "ok",
+  "diagnostics": {
+    "passed": true,
+    "failures": [],
+    "estimators": [
+      {
+        "column": 0,
+        "tau_int_samples": [
+          0.6615801252351163,
+          0.6593120639112915,
+          0.6602562408033015,
+          0.6787170740283135,
+          0.6692610306871538,
+          0.6691590239524903,
+          0.6780418821221943,
+          0.6763928863558355
+        ],
+        "effective_samples": [
+          48369.046740374266,
+          48535.43830240835,
+          48466.03185615809,
+          47147.77515478428,
+          47813.92989091935,
+          47821.21865589901,
+          47194.72475629916,
+          47309.78200022864
+        ],
+        "split_rhat": 1.0000072106135955,
+        "frozen_splits": [],
+        "analytically_constant": false
+      },
+      {
+        "column": 1,
+        "tau_int_samples": [
+          0.6613628423451738,
+          0.6595453786481109,
+          0.6605619636394435,
+          0.678920304816472,
+          0.6705848827037786,
+          0.6712852559638987,
+          0.6797487257064605,
+          0.6768584687717989
+        ],
+        "effective_samples": [
+          48384.9378149654,
+          48518.26884996347,
+          48443.60069370669,
+          47133.66174642596,
+          47719.536818332286,
+          47669.749507683126,
+          47076.21918193743,
+          47277.23959495692
+        ],
+        "split_rhat": 1.0000071661995134,
+        "frozen_splits": [],
+        "analytically_constant": false
+      },
+      {
+        "column": 2,
+        "tau_int_samples": [
+          0.9334407847385564,
+          0.9063060825129259,
+          0.958236275782059,
+          0.9202645929885533,
+          0.9738810403044649,
+          0.9587056124392015,
+          0.941650816080869,
+          0.9217184799054499
+        ],
+        "effective_samples": [
+          34281.7675456111,
+          35308.159812050704,
+          33394.68647634258,
+          34772.60805621154,
+          32858.22259153523,
+          33378.338026606005,
+          33982.872901000956,
+          34717.758944447516
+        ],
+        "split_rhat": 1.0000082169202797,
+        "frozen_splits": [],
+        "analytically_constant": false
+      },
+      {
+        "column": 3,
+        "tau_int_samples": [
+          0.6170065540763765,
+          0.6021802343764577,
+          0.5941347864922697,
+          0.5845694603172633,
+          0.5939873836425769,
+          0.6075215747158413,
+          0.6064821872060915,
+          0.6364742378296395
+        ],
+        "effective_samples": [
+          51863.30645693411,
+          53140.23638310743,
+          53859.832360474575,
+          54741.14228039324,
+          53873.19812040911,
+          52673.026492873934,
+          52763.29738127319,
+          50276.97603145598
+        ],
+        "split_rhat": 0.9999972076123005,
+        "frozen_splits": [],
+        "analytically_constant": false
+      },
+      {
+        "column": 4,
+        "tau_int_samples": [
+          0.5821733673107643,
+          0.5789342638075154,
+          0.5740642599613885,
+          0.5689688245042164,
+          0.5754842383314307,
+          0.5889415890502183,
+          0.6007666136090488,
+          0.5787399060733212
+        ],
+        "effective_samples": [
+          54966.4443562881,
+          55273.97841258086,
+          55742.88843927039,
+          56242.09732033018,
+          55605.34566990292,
+          54334.76017818025,
+          53265.276856453485,
+          55292.54102609936
+        ],
+        "split_rhat": 0.9999966146944921,
+        "frozen_splits": [],
+        "analytically_constant": false
+      },
+      {
+        "column": 5,
+        "tau_int_samples": [
+          0.6074176373180593,
+          0.5882669909821803,
+          0.5853887359025773,
+          0.573515466513753,
+          0.5769017807789112,
+          0.5968678087481372,
+          0.5835186442666089,
+          0.6325351051270547
+        ],
+        "effective_samples": [
+          52682.0395622526,
+          54397.06883191299,
+          54664.529802851495,
+          55796.22846881434,
+          55468.714200872804,
+          53613.211386146606,
+          54839.72160001667,
+          50590.07751604916
+        ],
+        "split_rhat": 0.9999969167762008,
+        "frozen_splits": [],
+        "analytically_constant": false
+      },
+      {
+        "column": 6,
+        "tau_int_samples": [
+          0.6170065540763765,
+          0.6021802343764577,
+          0.5941347864922697,
+          0.5845694603172633,
+          0.5939873836425769,
+          0.6075215747158413,
+          0.6064821872060915,
+          0.6364742378296395
+        ],
+        "effective_samples": [
+          51863.30645693411,
+          53140.23638310743,
+          53859.832360474575,
+          54741.14228039324,
+          53873.19812040911,
+          52673.026492873934,
+          52763.29738127319,
+          50276.97603145598
+        ],
+        "split_rhat": 0.9999972076123005,
+        "frozen_splits": [],
+        "analytically_constant": false
+      },
+      {
+        "column": 7,
+        "tau_int_samples": [
+          3.9786477168167567,
+          4.356832177926903,
+          4.254759533941905,
+          4.45609509559898,
+          4.027241351945257,
+          4.485065442630929,
+          4.247562472312507,
+          4.461373280836014
+        ],
+        "effective_samples": [
+          8042.933749762247,
+          7344.78600349175,
+          7520.989081691528,
+          7181.1752921531,
+          7945.885831884203,
+          7134.78998452002,
+          7533.73263103019,
+          7172.679349082294
+        ],
+        "split_rhat": 1.0001020234701132,
+        "frozen_splits": [],
+        "analytically_constant": false
+      },
+      {
+        "column": 8,
+        "tau_int_samples": [
+          3.5598518621741526,
+          3.780443423086468,
+          3.860539997862765,
+          3.688710612900878,
+          3.55105272595212,
+          4.090211989250095,
+          3.726113234938227,
+          3.961360802760521
+        ],
+        "effective_samples": [
+          8989.138098700614,
+          8464.615501076389,
+          8288.995844549087,
+          8675.118044794124,
+          9011.412240132271,
+          7823.55537661678,
+          8588.037448768115,
+          8078.032169576783
+        ],
+        "split_rhat": 1.0000906732728507,
+        "frozen_splits": [],
+        "analytically_constant": false
+      },
+      {
+        "column": 9,
+        "tau_int_samples": [
+          1.1889664184290458,
+          1.18820751211415,
+          1.150185884209426,
+          1.1112837838026934,
+          1.1750909579731479,
+          1.1023761091380568,
+          1.1456890576702057,
+          1.1715416665237943
+        ],
+        "effective_samples": [
+          26914.132732428952,
+          26931.32274771024,
+          27821.589918046186,
+          28795.525019270455,
+          27231.934500793966,
+          29028.205287413806,
+          27930.789585328672,
+          27314.43610960129
+        ],
+        "split_rhat": 1.0000331279203099,
+        "frozen_splits": [],
+        "analytically_constant": false
+      }
+    ],
+    "block_size_samples": 1000,
+    "blocks_per_chain": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+    ],
+    "split_rhat_limit": 1.05,
+    "min_effective_per_chain": 50.0,
+    "scope": "diagnostic evidence from independent chains, not proof of equilibration"
+  },
+  "request": {
+    "supercell_shape": [
+      30,
+      30,
+      1
+    ],
+    "temperatures": [
+      2.0
+    ],
+    "quantum_method": "sse",
+    "observable_id": "moment",
+    "component": "z",
+    "burn_in": 10000,
+    "sweeps": 64000,
+    "chains": 8,
+    "seed": 41035,
+    "max_memory_mb": 16384.0,
+    "correlation_pairs": [
+      [
+        0,
+        1
+      ]
+    ],
+    "workers": 8,
+    "order_momentum": [
+      0.5,
+      0.5,
+      0.0
+    ],
+    "checkpoint_dir": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/harada30-checkpoints",
+    "resume": false,
+    "checkpoint_interval": 1000
+  },
+  "comparisons": {
+    "uniform_susceptibility_per_site": {
+      "actual": {
+        "value": 0.10413223418998718,
+        "stderr": 0.000221187219907754
+      },
+      "paper": {
+        "value": 0.104,
+        "stderr": 8e-06
+      },
+      "difference": 0.0001322341899871876,
+      "combined_stderr": 0.00022133184644447602,
+      "difference_over_combined_stderr": 0.5974476430365853
+    },
+    "staggered_structure_factor": {
+      "actual": {
+        "value": 4.735259397108717,
+        "stderr": 0.024613994592828363
+      },
+      "paper": {
+        "value": 4.776,
+        "stderr": 0.001
+      },
+      "difference": -0.04074060289128312,
+      "combined_stderr": 0.024634299864534078,
+      "difference_over_combined_stderr": -1.6538161472142032
+    }
+  },
+  "scope": "Postprocessing only. Literature and spinforge statistical errors are combined in quadrature; this does not bound finite-size or unstated-boundary differences, prove equilibration, or choose an acceptance status/seed by agreement."
+}

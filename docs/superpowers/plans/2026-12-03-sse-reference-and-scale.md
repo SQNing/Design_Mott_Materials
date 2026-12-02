@@ -69,3 +69,16 @@ are complete and independently Ready (F4c). Integrate that completed portion
 into local main now, including the predeclared paper input and explicit pending
 status. The paper run and the independent long MPS refinement remain separate
 follow-up acceptance tasks; neither is declared converged by this merge.
+
+The paper run subsequently completed with statusok after the predeclared
+8x64000 production sweeps (wall4088.023s). Uniform susceptibility is
+0.1041322342±0.0002211872, compared with0.104000±0.000008 in TableI;
+the single-component staggered structure factor is4.735259397±0.024613995,
+compared with4.776±0.001. Signed differences over combined standard errors
+are+0.59745 and-1.65382. All traces and sampling diagnostics pass. These are
+reported discrepancies, not a new acceptance threshold, seed-selection rule
+or claim of paper-level precision. Both source conventions/finite-size caveats
+remain. All88 recorded hashes match frozenr2 and integrated main28b687e.
+This literature acceptance is F4d; the N64 bond1024 run remains independent.
+Independent review is Ready after separate studio2 postprocessing and all88
+hash checks. Integrate the completed F4d evidence into local main, without a push.
