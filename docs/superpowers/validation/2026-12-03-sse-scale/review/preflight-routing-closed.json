@@ -1,0 +1,12 @@
+[
+  {
+    "method": "mps",
+    "backend_reached": false,
+    "exit_code": 2
+  },
+  {
+    "method": "quspin",
+    "backend_reached": false,
+    "exit_code": 2
+  }
+]

@@ -1,0 +1,89 @@
+{
+  "scope": "Compile only; the solver callback stops before sampling or checkpoint I/O.",
+  "benchmark_args": [
+    "spin1",
+    "--method",
+    "sse",
+    "--shape",
+    "64",
+    "64",
+    "1",
+    "--betas",
+    ".5",
+    "--chains",
+    "8",
+    "--workers",
+    "8",
+    "--burn-in",
+    "1000",
+    "--sweeps",
+    "8000",
+    "--seed",
+    "41034",
+    "--sse-memory-mb",
+    "32768",
+    "--checkpoint-dir",
+    "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse4096-runtime-checkpoints",
+    "--checkpoint-interval",
+    "500"
+  ],
+  "source_root": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r1/translation-invariant-spin-model-simplifier",
+  "benchmark_sha256": "70ac1d46a38f8239c666f026a2511bcb6fb94d521ee188906e0ad8fd65d131ef",
+  "status": "prepared",
+  "request": {
+    "supercell_shape": [
+      64,
+      64,
+      1
+    ],
+    "temperatures": [
+      2.0
+    ],
+    "quantum_method": "sse",
+    "observable_id": "moment",
+    "component": "z",
+    "burn_in": 1000,
+    "sweeps": 8000,
+    "chains": 8,
+    "seed": 41034,
+    "max_memory_mb": 32768.0,
+    "correlation_pairs": [
+      [
+        0,
+        1
+      ]
+    ],
+    "workers": 8,
+    "checkpoint_dir": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse4096-runtime-checkpoints",
+    "resume": false,
+    "checkpoint_interval": 500
+  },
+  "plan": {
+    "site_count": 4096,
+    "local_dimension": 3,
+    "supercell_shape": [
+      64,
+      64,
+      1
+    ],
+    "algorithm": "multilevel_directed_loop",
+    "string_length": 16241,
+    "estimated_workspace_bytes": 32958339912,
+    "scattering_cache_budget_bytes": 2717908992,
+    "sampling": {
+      "seed": 41034,
+      "burn_in": 1000,
+      "sweeps": 8000,
+      "measurement_interval": 1,
+      "chains": 8
+    },
+    "runtime": {
+      "workers": 8,
+      "requested_workers": 8,
+      "checkpoint_dir": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse4096-runtime-checkpoints",
+      "resume": false,
+      "checkpoint_interval": 500
+    }
+  },
+  "kernel_count": 8192
+}

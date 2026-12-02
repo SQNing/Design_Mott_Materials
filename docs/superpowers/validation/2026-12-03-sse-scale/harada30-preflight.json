@@ -1,0 +1,98 @@
+{
+  "scope": "Compile only; the solver callback stops before sampling or checkpoint I/O.",
+  "benchmark_args": [
+    "spin1",
+    "--method",
+    "sse",
+    "--shape",
+    "30",
+    "30",
+    "1",
+    "--betas",
+    ".5",
+    "--chains",
+    "8",
+    "--workers",
+    "8",
+    "--burn-in",
+    "10000",
+    "--sweeps",
+    "64000",
+    "--seed",
+    "41035",
+    "--sse-memory-mb",
+    "16384",
+    "--order-momentum",
+    ".5",
+    ".5",
+    "0",
+    "--checkpoint-dir",
+    "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/harada30-checkpoints",
+    "--checkpoint-interval",
+    "1000"
+  ],
+  "source_root": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r2/translation-invariant-spin-model-simplifier",
+  "benchmark_sha256": "d613359c14a109068616ae67679e6a03db3d555f7a5f3913a6c0c87febd97cb1",
+  "status": "prepared",
+  "request": {
+    "supercell_shape": [
+      30,
+      30,
+      1
+    ],
+    "temperatures": [
+      2.0
+    ],
+    "quantum_method": "sse",
+    "observable_id": "moment",
+    "component": "z",
+    "burn_in": 10000,
+    "sweeps": 64000,
+    "chains": 8,
+    "seed": 41035,
+    "max_memory_mb": 16384.0,
+    "correlation_pairs": [
+      [
+        0,
+        1
+      ]
+    ],
+    "workers": 8,
+    "order_momentum": [
+      0.5,
+      0.5,
+      0.0
+    ],
+    "checkpoint_dir": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/harada30-checkpoints",
+    "resume": false,
+    "checkpoint_interval": 1000
+  },
+  "plan": {
+    "site_count": 900,
+    "local_dimension": 3,
+    "supercell_shape": [
+      30,
+      30,
+      1
+    ],
+    "algorithm": "multilevel_directed_loop",
+    "string_length": 3793,
+    "estimated_workspace_bytes": 13046909328,
+    "scattering_cache_budget_bytes": 597196800,
+    "sampling": {
+      "seed": 41035,
+      "burn_in": 10000,
+      "sweeps": 64000,
+      "measurement_interval": 1,
+      "chains": 8
+    },
+    "runtime": {
+      "workers": 8,
+      "requested_workers": 8,
+      "checkpoint_dir": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/harada30-checkpoints",
+      "resume": false,
+      "checkpoint_interval": 1000
+    }
+  },
+  "kernel_count": 1800
+}

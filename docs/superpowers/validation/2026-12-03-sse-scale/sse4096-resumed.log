@@ -1,0 +1,20 @@
+{"case": "spin1", "method": "sse", "site_count": 4096, "shape": [64, 64, 1], "wall_seconds": 2.1264559580013156, "self_peak_rss_bytes_macos": 253558784, "child_peak_rss_bytes_macos": 117358592}
+STATUS ok
+        2.26 real         2.87 user         0.35 sys
+           253558784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               72438  page reclaims
+                 195  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1517  voluntary context switches
+                 241  involuntary context switches
+         30222374594  instructions retired
+          7169946375  cycles elapsed
+           159531848  peak memory footprint

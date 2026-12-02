@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/combined-2f82f04/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py", line 135, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/combined-2f82f04/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py", line 116, in main
+    result=solve_sse(model,request)
+  File "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/combined-2f82f04/translation-invariant-spin-model-simplifier/scripts/quantum/sse_driver.py", line 304, in solve_sse
+    plan = compile_sse(model,request)
+  File "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/combined-2f82f04/translation-invariant-spin-model-simplifier/scripts/quantum/sse_driver.py", line 256, in compile_sse
+    if estimated > memory: raise ValueError("SSE workspace and result memory exceed max_memory_mb")
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: SSE workspace and result memory exceed max_memory_mb
+        0.66 real         0.56 user         0.09 sys
+           117604352  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16403  page reclaims
+                  39  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  19  voluntary context switches
+                  12  involuntary context switches
+          6728183531  instructions retired
+          2357414389  cycles elapsed
+            93061840  peak memory footprint

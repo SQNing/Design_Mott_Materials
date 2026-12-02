@@ -1,0 +1,58 @@
+[
+  {
+    "flags": [
+      "--method",
+      "mps"
+    ],
+    "exit_code": 2,
+    "output_created": false,
+    "stderr": "usage: preflight_sse_scale_r2.py [--method {sse}]\npreflight_sse_scale_r2.py: error: argument --method: invalid choice: 'mps' (choose from 'sse')\n"
+  },
+  {
+    "flags": [
+      "--method=quspin"
+    ],
+    "exit_code": 2,
+    "output_created": false,
+    "stderr": "usage: preflight_sse_scale_r2.py [--method {sse}]\npreflight_sse_scale_r2.py: error: argument --method: invalid choice: 'quspin' (choose from 'sse')\n"
+  },
+  {
+    "flags": [
+      "--meth",
+      "mps"
+    ],
+    "exit_code": 2,
+    "output_created": false,
+    "stderr": "usage: preflight_sse_scale_r2.py [--method {sse}]\npreflight_sse_scale_r2.py: error: argument --method: invalid choice: 'mps' (choose from 'sse')\n"
+  },
+  {
+    "flags": [
+      "--me=quspin"
+    ],
+    "exit_code": 2,
+    "output_created": false,
+    "stderr": "usage: preflight_sse_scale_r2.py [--method {sse}]\npreflight_sse_scale_r2.py: error: argument --method: invalid choice: 'quspin' (choose from 'sse')\n"
+  },
+  {
+    "flags": [
+      "--method",
+      "sse",
+      "--method",
+      "mps"
+    ],
+    "exit_code": 2,
+    "output_created": false,
+    "stderr": "usage: preflight_sse_scale_r2.py [--method {sse}]\npreflight_sse_scale_r2.py: error: argument --method: invalid choice: 'mps' (choose from 'sse')\n"
+  },
+  {
+    "flags": [
+      "--method",
+      "mps",
+      "--method",
+      "sse"
+    ],
+    "exit_code": 2,
+    "output_created": false,
+    "stderr": "usage: preflight_sse_scale_r2.py [--method {sse}]\npreflight_sse_scale_r2.py: error: argument --method: invalid choice: 'mps' (choose from 'sse')\n"
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "method": "mps",
+    "flags": [
+      "--sse-memory-mb",
+      "16384"
+    ],
+    "returncode": 1,
+    "output_created": false,
+    "stderr": "Traceback (most recent call last):\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r2/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 140, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r2/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 49, in main\n    raise ValueError('SSE settings require --method sse')\nValueError: SSE settings require --method sse\n"
+  },
+  {
+    "method": "quspin",
+    "flags": [
+      "--sse-memory-mb",
+      "16384"
+    ],
+    "returncode": 1,
+    "output_created": false,
+    "stderr": "Traceback (most recent call last):\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r2/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 140, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r2/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 49, in main\n    raise ValueError('SSE settings require --method sse')\nValueError: SSE settings require --method sse\n"
+  },
+  {
+    "method": "sse",
+    "flags": [
+      "--mps-memory-mb",
+      "16384"
+    ],
+    "returncode": 1,
+    "output_created": false,
+    "stderr": "Traceback (most recent call last):\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r2/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 140, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r2/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 51, in main\n    raise ValueError('MPS runtime flags require --method mps')\nValueError: MPS runtime flags require --method mps\n"
+  },
+  {
+    "method": "mps",
+    "flags": [
+      "--order-momentum",
+      ".5",
+      ".5",
+      "0"
+    ],
+    "returncode": 1,
+    "output_created": false,
+    "stderr": "Traceback (most recent call last):\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r2/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 140, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r2/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 49, in main\n    raise ValueError('SSE settings require --method sse')\nValueError: SSE settings require --method sse\n"
+  },
+  {
+    "method": "quspin",
+    "flags": [
+      "--order-momentum",
+      ".5",
+      ".5",
+      "0"
+    ],
+    "returncode": 1,
+    "output_created": false,
+    "stderr": "Traceback (most recent call last):\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r2/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 140, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r2/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 49, in main\n    raise ValueError('SSE settings require --method sse')\nValueError: SSE settings require --method sse\n"
+  }
+]

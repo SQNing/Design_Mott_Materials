@@ -29,10 +29,12 @@ def main():
     parser.add_argument('--burn-in',type=int,default=1000)
     parser.add_argument('--chains',type=int,default=4)
     parser.add_argument('--workers',type=int,default=1)
+    parser.add_argument('--sse-memory-mb',type=float)
     parser.add_argument('--checkpoint-dir',type=Path)
     parser.add_argument('--checkpoint-interval',type=int,default=100)
     parser.add_argument('--resume',action='store_true')
     parser.add_argument('--seed',type=int,default=41031)
+    parser.add_argument('--order-momentum',nargs=3,type=float)
     parser.add_argument('--maxdim',type=int,default=48)
     parser.add_argument('--beta-step',type=float,default=.1)
     parser.add_argument('--mps-memory-mb',type=float)
@@ -43,8 +45,8 @@ def main():
     parser.add_argument('--mps-resume',action='store_true')
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args();n=math.prod(args.shape);d=4 if args.case=='spin3half' else 3
-    if args.method!='sse' and (args.workers!=1 or args.checkpoint_dir or args.resume or args.checkpoint_interval!=100):
-        raise ValueError('SSE runtime flags require --method sse')
+    if args.method!='sse' and (args.workers!=1 or args.checkpoint_dir or args.resume or args.checkpoint_interval!=100 or args.sse_memory_mb is not None or args.order_momentum is not None):
+        raise ValueError('SSE settings require --method sse')
     if args.method!='mps' and (args.mps_checkpoint_dir or args.mps_resume or args.mps_checkpoint_interval!=10 or args.mps_memory_mb is not None):
         raise ValueError('MPS runtime flags require --method mps')
     if args.mps_resume and not args.mps_checkpoint_dir:raise ValueError('--mps-resume requires --mps-checkpoint-dir')
@@ -108,7 +110,10 @@ def main():
         request={'supercell_shape':args.shape,'temperatures':[1/b for b in args.betas],
                  'quantum_method':'sse','observable_id':'moment','component':'z',
                  'burn_in':args.burn_in,'sweeps':args.sweeps,'chains':args.chains,
-                 'seed':args.seed,'max_memory_mb':4096,'correlation_pairs':[[0,1]],'workers':args.workers}
+                 'seed':args.seed,'max_memory_mb':4096 if args.sse_memory_mb is None else args.sse_memory_mb,
+                 'correlation_pairs':[[0,1]],'workers':args.workers}
+        if args.order_momentum is not None:
+            request['order_momentum']=args.order_momentum
         if args.checkpoint_dir:
             request.update(checkpoint_dir=str(args.checkpoint_dir),resume=args.resume,
                            checkpoint_interval=args.checkpoint_interval)

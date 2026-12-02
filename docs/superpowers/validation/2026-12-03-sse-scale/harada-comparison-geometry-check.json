@@ -1,0 +1,6 @@
+{
+  "scope": "Actual N64 result must not be compared to the L30 square reference.",
+  "returncode": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/compare_harada.py\", line 60, in <module>\n    main()\n    ~~~~^^\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/compare_harada.py\", line 22, in main\n    raise ValueError('finite geometry does not match the selected paper row')\nValueError: finite geometry does not match the selected paper row\n",
+  "output_created": false
+}

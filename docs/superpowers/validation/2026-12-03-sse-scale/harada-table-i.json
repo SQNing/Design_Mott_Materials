@@ -1,0 +1,28 @@
+{
+  "scope": "Postprocessing reference only; never supplied to a production solver.",
+  "citation": "K. Harada, M. Troyer and N. Kawashima, J. Phys. Soc. Jpn. 67, 1130 (1998)",
+  "doi": "https://doi.org/10.1143/JPSJ.67.1130",
+  "source": "https://arxiv.org/pdf/cond-mat/9712292v3",
+  "location": "Table I, printed page 3, first-column J/(k_B T)=0.50 row",
+  "model": "Nearest-neighbour isotropic antiferromagnetic spin-1 Heisenberg square lattice, J=1",
+  "linear_size": 30,
+  "site_count": 900,
+  "beta_J": 0.5,
+  "temperature_over_J": 2.0,
+  "references": {
+    "uniform_susceptibility_per_site": {"value": 0.104000, "stderr": 0.000008},
+    "staggered_structure_factor": {"value": 4.776, "stderr": 0.001}
+  },
+  "comparison_convention": {
+    "order_momentum_reciprocal_lattice_units": [0.5, 0.5, 0.0],
+    "structure_factor_from_output": "site_count * order_parameter_squared; multiply its stderr by the same factor",
+    "susceptibility_from_output": "uniform_susceptibility_per_site, with no extra N, beta or factor 3",
+    "units": "J=k_B=hbar=g*mu_B=1",
+    "component_definition": "Single-component convention identified from the paper's high-temperature table and Eq. (9); a microscopic summation definition is not explicitly written there."
+  },
+  "limitations": [
+    "Our finite input is spatially periodic. The paper's spatial boundary condition was not explicitly located.",
+    "The paper applies L >= 7 xi_L as its size-convergence criterion; this audit measures only susceptibility and structure factor, not xi_L or a thermodynamic-limit error bound.",
+    "Paper values and parenthesized errors are a numerical comparison, not solver input, a deterministic oracle, or a target used to choose a random seed."
+  ]
+}

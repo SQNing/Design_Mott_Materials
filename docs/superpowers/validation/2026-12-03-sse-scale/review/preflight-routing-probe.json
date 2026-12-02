@@ -1,0 +1,12 @@
+[
+  {
+    "method": "mps",
+    "backend_reached": true,
+    "error": "non-SSE backend called by compile-only wrapper"
+  },
+  {
+    "method": "quspin",
+    "backend_reached": true,
+    "error": "non-SSE backend called by compile-only wrapper"
+  }
+]

@@ -3,8 +3,8 @@
 本轮先完成相互作用原子 Hamiltonian 的全谱和态分析，再完成晶格 ED 分块、
 DMRG/VMC 几何与扇区修正、一般局域混合对称、跨 sector 态性质、通用有限温与
 MPS 纯化及 GSWT 零模处理。后续补齐虚电荷物理算符、守恒荷 MPS 和多能级 SSE。
-每个计算阶段均已独立复核，
-并合并到各仓库的本地 `main`；数值验证全部在 `studio2` 运行，没有推送远端。
+已完成的计算阶段均经过独立复核，并合并到各仓库的本地 `main`；数值验证全部
+在 `studio2` 运行。最近的运行能力、修正响应及规模扩展只合并本地，没有新推送。
 
 ## 原子 ED 与晶格 ED
 
@@ -151,12 +151,14 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 | 局域维数 2x3x2，带有序三体矩阵 | SciPy `expm` | E/C/基底概率最大误差 6.67e-16 |
 | 二能级四站点 SSE，两个温度 | QuSpin 全谱热迹 | E/C 最大偏差 1.52 个标准误差 |
 | 多能级 SSE：S=1 N6、S=3/2 N4 | 独立 QuSpin 完整谱热迹 | 首轮最大3.16个标准误差；S=1独立种子加长最大1.12个标准误差，全部原始记录保留 |
-| 自旋1周期链N64，SSE与守恒荷MPS | MPS bond128/256、步长0.025/0.0125 | T=2的MPS通过精化检查，E/C差1.10/1.68个SSE标准误差；T=1未收敛，整次MPS保持inconclusive |
+| 自旋1周期链N64，首轮SSE与守恒荷MPS | MPS bond128/256、步长0.025/0.0125 | T=2的MPS通过精化检查，E/C差1.10/1.68个原SSE标准误差；T=1未收敛，整次MPS保持inconclusive |
+| 同一N64周期链，独立种子加长SSE参考 | 原参考及独立链诊断 | T=2/1的E/N=-0.652707672±0.000431908 / -1.052604828±0.000316200；最大split-Rhat1.0000194；新bond512/1024 MPS仍待完整精化 |
 | 自旋1 SSE，16x16周期方格，T/J=2 | 完整顶点/trace、独立链分块诊断 | E/N=-1.397960±0.001445；最终补偿测量复跑约552秒、135MB RSS |
 | 同一256站点 SSE，串行/4 worker/完成态恢复 | 完整 scientific grid 逐项比较 | 科学结果完全相同；545.479/134.873/0.854秒，单次并行加速4.044倍 |
 | S=1 MPS N4，旧/新/检查点/恢复，允许完整Schmidt秩 | 独立81维完整谱Gibbs热迹，严格旧新对照 | 四轮均ok；E/C/S每站点误差≤8.60e-6/4.40e-6/5.38e-6；旧新差≤9.24e-14，恢复grid完全相同 |
 | S=1 MPS N16，同参数运行开销 | 实/复路径及独立近简并截断对照 | 319.012→196.407秒，Julia峰值3.57→2.63GiB；两轮均inconclusive，C/N差3.42e-6；共享主机下的实测，不称受控加速 |
 | 自旋1 SSE，32x32周期方格，T/J=2 | 完整顶点/trace、独立链分块诊断 | E/N=-1.398903±0.000762；4 worker 539.494秒，无完整谱参考 |
+| 自旋1 SSE，64x64周期方格，4096站点，T/J=2 | 完整顶点/trace、独立链分块诊断及完成态恢复 | E/N=-1.398071388±0.000277721，C/N=0.644719229±0.018258232；8worker 2116.491秒；4worker恢复2.126秒，完整grid完全相同；无完整谱参考 |
 | 三色置换 SSE，N256，T=1 | 多值世界线与独立链诊断 | E/N=-0.817832±0.000862；约291秒、137MB RSS |
 | 方格 / 简单立方 S=1/2 AF Heisenberg，GSWT | 解析谐波色散、独立 BZ 积分及横向谱权重 | 色散最大误差 6.22e-15 / 1.03e-14；同网格零点能误差 ≤1.67e-16；谱权重误差 ≤3.89e-16 |
 | 六站点 TFIM，完整双站点修正探针，ED/MPS | 独立全空间 Lehmann 谱及有限环自由费米子能量 | ED谱密度最大误差4.17e-14；MPS等时权重3.11e-15、时间关联最大相对误差2.16e-5 |
@@ -165,7 +167,11 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 TPQ 案例使用 96 个随机相位向量、最多 100 个 Lanczos 向量；原二能级 SSE 每个温度使用
 4 条链、2000 次预热及 12000 次生产扫描。这些误差条仅描述相应统计估计；单个种子
 的对照不证明所有输入的误差覆盖率。有限尺寸结果也不是热力学极限或临界指数认证。
-新增多能级规模案例使用4条链、1000预热及8000生产扫描，独立加长为2000/32000。
+首轮多能级规模案例使用4条链、1000预热及8000生产扫描，独立加长为2000/32000。
+后续N64参考预先固定8条链、4000预热及128000生产扫描；4096站点方格使用8条链、
+1000预热及8000生产扫描。4096站点采样诊断均通过，最大split-Rhat1.0003314；
+实际内存记录区分主进程与最大单个worker，不把单worker峰值冒称为同时总RSS。
+各次原始运行均保留，没有按与参考的吻合程度选择seed，也没有放宽收敛判据。
 256站点案例验证规模和统计诊断，没有对应全谱精确参考；不声称任意同规模模型
 都同样容易。测量保留大项抵消下的小贡献，并检查同一世界线改变切口后结果不变。
 
@@ -188,6 +194,7 @@ SrMnO3 输入验证 N=2/3/4 的 45/120/210 个态。
 | 守恒荷 MPS / F2 | [47 项冻结验收 + noise专项16项（有重叠）](superpowers/validation/2026-12-02-charge-mps/README.md) | [规模 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/charge_mps_scaling.py) |
 | 多能级 SSE / F3 | [最终24项多能级、38项入口及30项实际后端回归（有重叠）](superpowers/validation/2026-12-02-multilevel-sse/README.md) | [SSE/MPS/QuSpin benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py) |
 | SSE 运行能力 / F4a | [77项相关回归、最终24项专项及独立复审（有重叠）](superpowers/validation/2026-12-02-sse-runtime/README.md) | [串并行和续算 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/sse_runtime_scaling.py) |
+| SSE规模与参考精度 / F4c | [4096站点及恢复、N64加长参考、源码审计与独立复审](superpowers/validation/2026-12-03-sse-scale/README.md) | [实际计算命令](superpowers/validation/2026-12-03-sse-scale/commands.md)；文献对照另待完成 |
 | MPS 运行能力 / F4b | [49项相关回归、重启专项、严格控制与独立复审](superpowers/validation/2026-12-02-mps-runtime/README.md) | [旧新、保存及恢复 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/mps_runtime_scaling.py) |
 | 修正算符动力学 / F5 | [104项相关测试、最终相位专项及独立复审](superpowers/validation/2026-12-02-dressed-response/README.md) | [TFIM修正响应 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/dressed_response_benchmark.py) |
 | GSWT 零模 / 本次 phase | [回归、装配误差与文献模型](superpowers/validation/2026-12-02-gswt/README.md) | [GSWT benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/gswt_goldstone_benchmark.py) |

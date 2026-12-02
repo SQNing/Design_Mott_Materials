@@ -1,0 +1,35 @@
+{
+  "scope": "Completed-checkpoint restoration of the 4096-site run using four workers instead of eight. Full scientific grid (including resampling and diagnostics) compares exactly; host load is not controlled.",
+  "original": {
+    "path": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse4096-runtime.json",
+    "sha256": "9907a72d2f07c598ea7b9bb89870b86c8e7795322f11410a4d90fe0e6696e5d1",
+    "wall_seconds": 2116.491378666833,
+    "execution": {
+      "workers": 8,
+      "requested_workers": 8,
+      "checkpoint_dir": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse4096-runtime-checkpoints",
+      "resume": false,
+      "checkpoint_interval": 500,
+      "start_method": "spawn",
+      "checkpoint_identity": "77c3ffce111269d3d1aa722fb278764341c5cc3d61da502f078c13cb5de46529",
+      "checkpoint_scope": "closed sweep, RNG, samples and accumulated diagnostics"
+    }
+  },
+  "resumed": {
+    "path": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse4096-resumed.json",
+    "sha256": "3a391cd66ed2e8fdad5669bbfc3962771b11d8e3b8665ccc539f6cb252182ae4",
+    "wall_seconds": 2.1264559580013156,
+    "execution": {
+      "workers": 4,
+      "requested_workers": 4,
+      "checkpoint_dir": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse4096-runtime-checkpoints",
+      "resume": true,
+      "checkpoint_interval": 500,
+      "start_method": "spawn",
+      "checkpoint_identity": "77c3ffce111269d3d1aa722fb278764341c5cc3d61da502f078c13cb5de46529",
+      "checkpoint_scope": "closed sweep, RNG, samples and accumulated diagnostics"
+    }
+  },
+  "full_grid_identical": true,
+  "status": "ok"
+}

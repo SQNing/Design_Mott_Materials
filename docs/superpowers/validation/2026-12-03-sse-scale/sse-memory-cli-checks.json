@@ -1,0 +1,23 @@
+[
+  {
+    "method": "mps",
+    "flag": "--sse-memory-mb",
+    "returncode": 1,
+    "output_created": false,
+    "stderr": "Traceback (most recent call last):\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r1/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 137, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r1/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 48, in main\n    raise ValueError('SSE runtime flags require --method sse')\nValueError: SSE runtime flags require --method sse\n"
+  },
+  {
+    "method": "sse",
+    "flag": "--mps-memory-mb",
+    "returncode": 1,
+    "output_created": false,
+    "stderr": "Traceback (most recent call last):\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r1/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 137, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r1/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 50, in main\n    raise ValueError('MPS runtime flags require --method mps')\nValueError: MPS runtime flags require --method mps\n"
+  },
+  {
+    "method": "quspin",
+    "flag": "--sse-memory-mb",
+    "returncode": 1,
+    "output_created": false,
+    "stderr": "Traceback (most recent call last):\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r1/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 137, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse-reference-r1/translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py\", line 48, in main\n    raise ValueError('SSE runtime flags require --method sse')\nValueError: SSE runtime flags require --method sse\n"
+  }
+]

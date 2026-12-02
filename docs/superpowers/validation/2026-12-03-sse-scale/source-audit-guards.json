@@ -1,0 +1,27 @@
+{
+  "auditor_sha256": "b358c647ecea3d161f5674854897f78166699ac74615de6a89ab27ea2236f389",
+  "checks": [
+    {
+      "case": "unreviewed_cli",
+      "exit_code": 1,
+      "expected_error": "benchmark source difference requires independent review",
+      "stderr_last_line": "ValueError: /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/source-audit-guard-cases/unreviewed_cli-record.json: benchmark source difference requires independent review",
+      "output_written": false
+    },
+    {
+      "case": "numerical_change",
+      "exit_code": 1,
+      "expected_error": "numerical sources differ from candidate",
+      "stderr_last_line": "ValueError: /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/source-audit-guard-cases/numerical_change-record.json: numerical sources differ from candidate: [{'path': 'quantum/sse_driver.py', 'recorded': '3109a27c4493715402f2ef012d59cc8ecd09c0f1f0bd39aaa4d8d1a1cddada32', 'candidate': '0000000000000000000000000000000000000000000000000000000000000000'}]",
+      "output_written": false
+    },
+    {
+      "case": "changed_frozen_record",
+      "exit_code": 1,
+      "expected_error": "frozen sources differ",
+      "stderr_last_line": "ValueError: /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/source-audit-guard-cases/changed_frozen_record-record.json: frozen sources differ: ['quantum/sse_driver.py']",
+      "output_written": false
+    }
+  ],
+  "status": "all_expected_rejections"
+}

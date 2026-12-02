@@ -1,0 +1,5 @@
+usage: preflight_r2.py [--method {sse}]
+preflight_r2.py: error: argument --method: invalid choice: 'mps' (choose from 'sse')
+usage: preflight_r2.py [--method {sse}]
+preflight_r2.py: error: argument --method: invalid choice: 'quspin' (choose from 'sse')
+[{"method": "mps", "backend_reached": false, "exit_code": 2}, {"method": "quspin", "backend_reached": false, "exit_code": 2}]

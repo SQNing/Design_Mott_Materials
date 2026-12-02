@@ -1,0 +1,261 @@
+{
+  "records": [
+    {
+      "path": "/Users/zhanghuanli/.codex-validation/multilevel-sse-yCW5QbsU/final-spin1-chain64.json",
+      "sha256": "f8a7edf478bc9ba1c5321bc395d5529488b703eb0f47506219fb964b4b06fb93",
+      "case": "spin1",
+      "shape": [
+        64,
+        1,
+        1
+      ],
+      "site_count": 64,
+      "local_dimension": 3,
+      "model_hash": "83f6ba17bb9f4248ea8256fb8a48e4f821822f86124b916b0fa489fd0cbdc491",
+      "status": "ok",
+      "request": {
+        "supercell_shape": [
+          64,
+          1,
+          1
+        ],
+        "temperatures": [
+          2.0,
+          1.0
+        ],
+        "quantum_method": "sse",
+        "observable_id": "moment",
+        "component": "z",
+        "burn_in": 1000,
+        "sweeps": 8000,
+        "chains": 4,
+        "seed": 41031,
+        "max_memory_mb": 4096,
+        "correlation_pairs": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "wall_seconds": 150.43601604178548,
+      "self_peak_rss_bytes_macos": 132349952,
+      "child_peak_rss_bytes_macos": 0,
+      "total_cpu_seconds": null,
+      "resource_scope": "one case per process; SSE self RSS includes Python; MPS child RSS includes Julia/JIT; concurrent case timings are not speedup evidence",
+      "compilation": {
+        "algorithm": "multilevel_directed_loop",
+        "estimated_workspace_bytes": 80309184,
+        "string_length": 358,
+        "expansion_tail_bound": 4.940411874836801e-13
+      },
+      "grid": [
+        {
+          "temperature": 2.0,
+          "energy_per_site": {
+            "value": -0.6548095703124985,
+            "stderr": 0.0023775734382432976
+          },
+          "heat_capacity_per_site": {
+            "value": 0.2564277400971211,
+            "stderr": 0.01220037740186412
+          },
+          "diagnostics_passed": true,
+          "diagnostic_failures": [],
+          "max_split_rhat": 1.0001475360083225,
+          "min_effective_samples_per_chain": 3178.301589070024,
+          "block_size_samples": 125,
+          "blocks_per_chain": [
+            64,
+            64,
+            64,
+            64
+          ],
+          "trace_verified": true,
+          "maximum_expansion_order": 116,
+          "maximum_cache_entries": 52
+        },
+        {
+          "temperature": 1.0,
+          "energy_per_site": {
+            "value": -1.0545244140624994,
+            "stderr": 0.0017350007589211364
+          },
+          "heat_capacity_per_site": {
+            "value": 0.5211203681028977,
+            "stderr": 0.028388976403944843
+          },
+          "diagnostics_passed": true,
+          "diagnostic_failures": [],
+          "max_split_rhat": 1.0004154453301197,
+          "min_effective_samples_per_chain": 1787.8196054825667,
+          "block_size_samples": 125,
+          "blocks_per_chain": [
+            64,
+            64,
+            64,
+            64
+          ],
+          "trace_verified": true,
+          "maximum_expansion_order": 247,
+          "maximum_cache_entries": 52
+        }
+      ]
+    },
+    {
+      "path": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse64-reference-r1.json",
+      "sha256": "42855ecd56cfc2c4583732ce6abe4beeae707860081c318b1be195184ba973d8",
+      "case": "spin1",
+      "shape": [
+        64,
+        1,
+        1
+      ],
+      "site_count": 64,
+      "local_dimension": 3,
+      "model_hash": "83f6ba17bb9f4248ea8256fb8a48e4f821822f86124b916b0fa489fd0cbdc491",
+      "status": "ok",
+      "request": {
+        "supercell_shape": [
+          64,
+          1,
+          1
+        ],
+        "temperatures": [
+          2.0,
+          1.0
+        ],
+        "quantum_method": "sse",
+        "observable_id": "moment",
+        "component": "z",
+        "burn_in": 4000,
+        "sweeps": 128000,
+        "chains": 8,
+        "seed": 41033,
+        "max_memory_mb": 16384.0,
+        "correlation_pairs": [
+          [
+            0,
+            1
+          ]
+        ],
+        "workers": 8,
+        "checkpoint_dir": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse64-reference-r1-checkpoints",
+        "resume": false,
+        "checkpoint_interval": 1000
+      },
+      "wall_seconds": 631.0768184158951,
+      "self_peak_rss_bytes_macos": 583172096,
+      "child_peak_rss_bytes_macos": 1185841152,
+      "total_cpu_seconds": 5034.912611000001,
+      "resource_scope": "one case per coordinator; self RSS includes Python; child RSS is the largest child high-water mark, not simultaneous aggregate; MPS child includes Julia/JIT; CPU seconds sum coordinator and waited-for children; compare serial/parallel only in sequential benchmark jobs",
+      "compilation": {
+        "algorithm": "multilevel_directed_loop",
+        "estimated_workspace_bytes": 12244994496,
+        "string_length": 358,
+        "expansion_tail_bound": 4.940411874836801e-13
+      },
+      "grid": [
+        {
+          "temperature": 2.0,
+          "energy_per_site": {
+            "value": -0.6527076721191414,
+            "stderr": 0.00043190815360494273
+          },
+          "heat_capacity_per_site": {
+            "value": 0.2807767391557654,
+            "stderr": 0.002355688018992232
+          },
+          "diagnostics_passed": true,
+          "diagnostic_failures": [],
+          "max_split_rhat": 1.000007127609618,
+          "min_effective_samples_per_chain": 53761.44644556558,
+          "block_size_samples": 2000,
+          "blocks_per_chain": [
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64
+          ],
+          "trace_verified": true,
+          "maximum_expansion_order": 133,
+          "maximum_cache_entries": 52
+        },
+        {
+          "temperature": 1.0,
+          "energy_per_site": {
+            "value": -1.0526048278808597,
+            "stderr": 0.0003162003165359871
+          },
+          "heat_capacity_per_site": {
+            "value": 0.5340660874820982,
+            "stderr": 0.005060351647923239
+          },
+          "diagnostics_passed": true,
+          "diagnostic_failures": [],
+          "max_split_rhat": 1.0000193923261569,
+          "min_effective_samples_per_chain": 30253.92448198852,
+          "block_size_samples": 2000,
+          "blocks_per_chain": [
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64
+          ],
+          "trace_verified": true,
+          "maximum_expansion_order": 250,
+          "maximum_cache_entries": 52
+        }
+      ]
+    }
+  ],
+  "independent_seed_comparisons": [
+    {
+      "old": "/Users/zhanghuanli/.codex-validation/multilevel-sse-yCW5QbsU/final-spin1-chain64.json",
+      "new": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse64-reference-r1.json",
+      "temperature": 2.0,
+      "quantities": {
+        "energy_per_site": {
+          "new_minus_old": 0.0021018981933571546,
+          "combined_stderr": 0.002416485072867301,
+          "difference_over_combined_stderr": 0.8698163365284641,
+          "old_stderr_over_new": 5.504812582024126
+        },
+        "heat_capacity_per_site": {
+          "new_minus_old": 0.024348999058644294,
+          "combined_stderr": 0.012425718280676585,
+          "difference_over_combined_stderr": 1.9595647115635784,
+          "old_stderr_over_new": 5.1791142560055405
+        }
+      }
+    },
+    {
+      "old": "/Users/zhanghuanli/.codex-validation/multilevel-sse-yCW5QbsU/final-spin1-chain64.json",
+      "new": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/sse64-reference-r1.json",
+      "temperature": 1.0,
+      "quantities": {
+        "energy_per_site": {
+          "new_minus_old": 0.0019195861816396764,
+          "combined_stderr": 0.001763578825466664,
+          "difference_over_combined_stderr": 1.0884606652791553,
+          "old_stderr_over_new": 5.487030430355923
+        },
+        "heat_capacity_per_site": {
+          "new_minus_old": 0.012945719379200415,
+          "combined_stderr": 0.02883645505370548,
+          "difference_over_combined_stderr": 0.44893588185822764,
+          "old_stderr_over_new": 5.610079768981201
+        }
+      }
+    }
+  ],
+  "scope": "Finite-system SSE diagnostics and block-jackknife errors. Comparisons require the same finite model and different seeds; quadrature assumes independent statistical errors. Diagnostics are empirical checks, not an equilibration proof or a thermodynamic-limit error bound. No acceptance decision or solver parameter is selected by agreement with these comparisons."
+}
