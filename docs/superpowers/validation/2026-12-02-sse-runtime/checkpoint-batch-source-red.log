@@ -1,0 +1,106 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____________ test_partial_finite_size_job_resumes_unstarted_sizes _____________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-128/test_partial_finite_size_job_r0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x104d5a8b0>
+
+    def test_partial_finite_size_job_resumes_unstarted_sizes(tmp_path,monkeypatch):
+        import quantum.sse_driver as driver
+        from quantum.tests.helpers import chain_model
+        from common.canonical_hamiltonian import compile_canonical_hamiltonian
+        model=compile_canonical_hamiltonian(chain_model())
+        settings={'spin':1.,'supercell_shapes':[[4,1,1],[6,1,1]],'temperatures':[1.],
+            'burn_in':10,'sweeps':120,'chains':2,'seed':9}
+        expected=driver.solve_sse_finite_size(model,settings)
+        original=driver.solve_sse
+        def interrupted(model,request):
+            if request['supercell_shape']==[6,1,1]:raise RuntimeError('before second size')
+            return original(model,request)
+        monkeypatch.setattr(driver,'solve_sse',interrupted)
+        settings['checkpoint_dir']=str(tmp_path/'batch')
+        with pytest.raises(RuntimeError,match='before second size'):
+            driver.solve_sse_finite_size(model,settings)
+        monkeypatch.setattr(driver,'solve_sse',original)
+>       resumed=driver.solve_sse_finite_size(model,{**settings,'resume':True})
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/quantum/tests/test_sse_runtime.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/sse_driver.py:398: in solve_sse_finite_size
+    sizes=[solve_sse(model,sub) for sub in requests]
+           ^^^^^^^^^^^^^^^^^^^^
+scripts/quantum/sse_driver.py:304: in solve_sse
+    with SSERuntime(plan) as runtime:
+         ^^^^^^^^^^^^^^^^
+scripts/quantum/sse_runtime.py:172: in __enter__
+    self.lock.__enter__()
+/opt/homebrew/anaconda3/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = '/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-128/test_partial_finite_size_job_r0/batch/size-6x1x1'
+identity = 'a2a4724f95a54f1b1b6fca7ff8afe5d78349411185eb9fd42be352f6d58be1b3'
+resume = True
+
+    @contextmanager
+    def _directory_lock(directory,identity,resume):
+        if directory is None:
+            yield
+            return
+        import fcntl
+        root=Path(directory)
+>       if resume and not root.is_dir():raise ValueError('resume checkpoint_dir does not exist')
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: resume checkpoint_dir does not exist
+
+scripts/quantum/sse_runtime.py:113: ValueError
+___ test_checkpoint_identity_covers_numerical_dependencies[mc_statistics.py] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x117d73230>
+source = 'mc_statistics.py'
+
+    @pytest.mark.parametrize('source',['mc_statistics.py','accurate_sums.py'])
+    def test_checkpoint_identity_covers_numerical_dependencies(monkeypatch,source):
+        from quantum.sse_driver import compile_sse
+        from quantum.sse_runtime import _identity
+        model,request=problem();plan=compile_sse(model,request);before=_identity(plan)
+        original=Path.read_bytes
+        def changed(path):return original(path)+(b'\n' if path.name==source else b'')
+        monkeypatch.setattr(Path,'read_bytes',changed)
+>       assert _identity(plan)!=before
+E       AssertionError: assert 'fe698aed9903473281f2f03642b204d5c9b6779862a96edcd3c4b10711aeb520' != 'fe698aed9903473281f2f03642b204d5c9b6779862a96edcd3c4b10711aeb520'
+E        +  where 'fe698aed9903473281f2f03642b204d5c9b6779862a96edcd3c4b10711aeb520' = <function _identity at 0x117df62a0>({'algorithm': 'multilevel_directed_loop', 'charge_certificate': {'method': 'exact forbidden-transition sums and neighb...': 'complete finite onsite/pair Hamiltonian', ...}, 'constant_offset': 7.000000000000003, 'correlation_pairs': [], ...})
+
+scripts/quantum/tests/test_sse_runtime.py:233: AssertionError
+___ test_checkpoint_identity_covers_numerical_dependencies[accurate_sums.py] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x117d6f1d0>
+source = 'accurate_sums.py'
+
+    @pytest.mark.parametrize('source',['mc_statistics.py','accurate_sums.py'])
+    def test_checkpoint_identity_covers_numerical_dependencies(monkeypatch,source):
+        from quantum.sse_driver import compile_sse
+        from quantum.sse_runtime import _identity
+        model,request=problem();plan=compile_sse(model,request);before=_identity(plan)
+        original=Path.read_bytes
+        def changed(path):return original(path)+(b'\n' if path.name==source else b'')
+        monkeypatch.setattr(Path,'read_bytes',changed)
+>       assert _identity(plan)!=before
+E       AssertionError: assert 'fe698aed9903473281f2f03642b204d5c9b6779862a96edcd3c4b10711aeb520' != 'fe698aed9903473281f2f03642b204d5c9b6779862a96edcd3c4b10711aeb520'
+E        +  where 'fe698aed9903473281f2f03642b204d5c9b6779862a96edcd3c4b10711aeb520' = <function _identity at 0x117df62a0>({'algorithm': 'multilevel_directed_loop', 'charge_certificate': {'method': 'exact forbidden-transition sums and neighb...': 'complete finite onsite/pair Hamiltonian', ...}, 'constant_offset': 7.000000000000003, 'correlation_pairs': [], ...})
+
+scripts/quantum/tests/test_sse_runtime.py:233: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_sse_runtime.py::test_checkpoint_identity_covers_numerical_dependencies[mc_statistics.py]
+scripts/quantum/tests/test_sse_runtime.py::test_checkpoint_identity_covers_numerical_dependencies[accurate_sums.py]
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_partial_finite_size_job_resumes_unstarted_sizes
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_checkpoint_identity_covers_numerical_dependencies[mc_statistics.py]
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_checkpoint_identity_covers_numerical_dependencies[accurate_sums.py]
+3 failed, 21 deselected, 2 warnings in 0.87s

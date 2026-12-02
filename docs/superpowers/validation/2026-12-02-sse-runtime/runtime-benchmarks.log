@@ -1,0 +1,9 @@
+START square256-serial
+DONE square256-serial ok 545.4790427498519
+START square256-parallel
+DONE square256-parallel ok 134.8732166243717
+START square256-resumed
+DONE square256-resumed ok 0.8539336659014225
+START square1024-parallel
+DONE square1024-parallel ok 539.4941275408491
+{"scientific_records_identical": true, "serial_over_parallel_wall_time": 4.044383728676368, "cases": {"square256-serial": {"site_count": 256, "wall_seconds": 545.4790427498519, "self_peak_rss_bytes_macos": 154255360, "child_peak_rss_bytes_macos": 0, "total_cpu_seconds": 544.810698, "status": "ok"}, "square256-parallel": {"site_count": 256, "wall_seconds": 134.8732166243717, "self_peak_rss_bytes_macos": 134807552, "child_peak_rss_bytes_macos": 92504064, "total_cpu_seconds": 536.655562, "status": "ok"}, "square256-resumed": {"site_count": 256, "wall_seconds": 0.8539336659014225, "self_peak_rss_bytes_macos": 140017664, "child_peak_rss_bytes_macos": 71008256, "total_cpu_seconds": 1.1470069999999999, "status": "ok"}, "square1024-parallel": {"site_count": 1024, "wall_seconds": 539.4941275408491, "self_peak_rss_bytes_macos": 154484736, "child_peak_rss_bytes_macos": 99532800, "total_cpu_seconds": 2129.652884, "status": "ok"}}, "scope": "sequential cases on one host, identical sampling controls; child RSS is not aggregate; N1024 is a scale/statistical check, not an exact-spectrum comparison"}

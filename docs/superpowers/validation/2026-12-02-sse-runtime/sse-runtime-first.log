@@ -1,0 +1,16 @@
+..........                                                               [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_sse_runtime.py::test_spawn_workers_preserve_every_statistic[binary]
+scripts/quantum/tests/test_sse_runtime.py::test_spawn_workers_preserve_every_statistic[ising]
+scripts/quantum/tests/test_sse_runtime.py::test_spawn_workers_preserve_every_statistic[multilevel]
+scripts/quantum/tests/test_sse_runtime.py::test_interrupted_closed_sweep_resumes_exactly[binary]
+scripts/quantum/tests/test_sse_runtime.py::test_interrupted_closed_sweep_resumes_exactly[ising]
+scripts/quantum/tests/test_sse_runtime.py::test_interrupted_closed_sweep_resumes_exactly[multilevel]
+scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_changes_workers_but_refuses_changed_physics
+scripts/quantum/tests/test_sse_runtime.py::test_runtime_preflight_rejects_invalid_controls_and_parallel_workspace
+scripts/quantum/tests/test_sse_runtime.py::test_generic_thermal_route_accepts_runtime_controls
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+10 passed, 9 warnings in 1.90s

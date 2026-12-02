@@ -1,0 +1,55 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_runtime_settings_are_not_ignored_by_other_routes _____________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-123/test_runtime_settings_are_not_0')
+
+    def test_runtime_settings_are_not_ignored_by_other_routes(tmp_path):
+        from quantum.thermal_driver import prepare_thermal
+        from quantum.mpo_compiler import validate_spin_variational_request
+        from research.adapters import capability_for
+        model,request=problem()
+>       with pytest.raises(ValueError,match='SSE.*runtime|runtime.*SSE'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_sse_runtime.py:105: Failed
+_____________ test_finite_sizes_have_distinct_restart_directories ______________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-123/test_finite_sizes_have_distinc0')
+
+    def test_finite_sizes_have_distinct_restart_directories(tmp_path):
+        from quantum.sse_driver import prepare_sse_finite_size
+        from quantum.tests.helpers import chain_model
+        from common.canonical_hamiltonian import compile_canonical_hamiltonian
+        requests=prepare_sse_finite_size(compile_canonical_hamiltonian(chain_model()),{
+            'spin':1.,'supercell_shapes':[[4,1,1],[6,1,1]],'temperatures':[1.],
+            'checkpoint_dir':str(tmp_path/'sizes'),'burn_in':10,'sweeps':100,'chains':2})
+        paths=[r['checkpoint_dir'] for r in requests]
+>       assert len(set(paths))==2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = len({'/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-123/test_finite_sizes_have_distinc0/sizes'})
+E        +    where {'/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-123/test_finite_sizes_have_distinc0/sizes'} = set(['/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-123/test_finite_sizes_have_dis...ar/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-123/test_finite_sizes_have_distinc0/sizes'])
+
+scripts/quantum/tests/test_sse_runtime.py:122: AssertionError
+___________ test_directory_and_worker_lock_reject_concurrent_writers ___________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-123/test_directory_and_worker_lock0')
+
+    def test_directory_and_worker_lock_reject_concurrent_writers(tmp_path):
+        from quantum.sse_driver import compile_sse
+>       from quantum.sse_runtime import SSERuntime,_chain_lock,_run_chain
+E       ImportError: cannot import name '_chain_lock' from 'quantum.sse_runtime' (/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/work-clean/translation-invariant-spin-model-simplifier/scripts/quantum/sse_runtime.py)
+
+scripts/quantum/tests/test_sse_runtime.py:128: ImportError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_sse_runtime.py::test_runtime_settings_are_not_ignored_by_other_routes
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_runtime_settings_are_not_ignored_by_other_routes
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_finite_sizes_have_distinct_restart_directories
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_directory_and_worker_lock_reject_concurrent_writers
+3 failed, 10 deselected, 1 warning in 0.62s

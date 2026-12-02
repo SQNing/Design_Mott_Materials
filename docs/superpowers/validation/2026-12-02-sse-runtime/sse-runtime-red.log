@@ -1,0 +1,241 @@
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+_____________ test_spawn_workers_preserve_every_statistic[binary] ______________
+
+kind = 'binary'
+
+    @pytest.mark.parametrize('kind',['binary','ising','multilevel'])
+    def test_spawn_workers_preserve_every_statistic(kind):
+>       from quantum.sse_driver import solve_sse
+
+scripts/quantum/tests/test_sse_runtime.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/sse_driver.py:12: in <module>
+    from common.physical_observables import validate_physical_observables
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Explicit physical local matrices and backend-independent measurement plans."""
+    from copy import deepcopy
+    import itertools
+    import math
+    
+    import numpy as np
+    
+>   from research.contracts import restore_complex, json_safe
+E   ModuleNotFoundError: No module named 'research.contracts'
+
+scripts/common/physical_observables.py:8: ModuleNotFoundError
+______________ test_spawn_workers_preserve_every_statistic[ising] ______________
+
+kind = 'ising'
+
+    @pytest.mark.parametrize('kind',['binary','ising','multilevel'])
+    def test_spawn_workers_preserve_every_statistic(kind):
+>       from quantum.sse_driver import solve_sse
+
+scripts/quantum/tests/test_sse_runtime.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/sse_driver.py:12: in <module>
+    from common.physical_observables import validate_physical_observables
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Explicit physical local matrices and backend-independent measurement plans."""
+    from copy import deepcopy
+    import itertools
+    import math
+    
+    import numpy as np
+    
+>   from research.contracts import restore_complex, json_safe
+E   ModuleNotFoundError: No module named 'research.contracts'
+
+scripts/common/physical_observables.py:8: ModuleNotFoundError
+___________ test_spawn_workers_preserve_every_statistic[multilevel] ____________
+
+kind = 'multilevel'
+
+    @pytest.mark.parametrize('kind',['binary','ising','multilevel'])
+    def test_spawn_workers_preserve_every_statistic(kind):
+>       from quantum.sse_driver import solve_sse
+
+scripts/quantum/tests/test_sse_runtime.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/sse_driver.py:12: in <module>
+    from common.physical_observables import validate_physical_observables
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Explicit physical local matrices and backend-independent measurement plans."""
+    from copy import deepcopy
+    import itertools
+    import math
+    
+    import numpy as np
+    
+>   from research.contracts import restore_complex, json_safe
+E   ModuleNotFoundError: No module named 'research.contracts'
+
+scripts/common/physical_observables.py:8: ModuleNotFoundError
+____________ test_interrupted_closed_sweep_resumes_exactly[binary] _____________
+
+kind = 'binary'
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-120/test_interrupted_closed_sweep_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x13877e9e0>
+
+    @pytest.mark.parametrize('kind',['binary','ising','multilevel'])
+    def test_interrupted_closed_sweep_resumes_exactly(kind,tmp_path,monkeypatch):
+>       from quantum.sse_driver import compile_sse
+
+scripts/quantum/tests/test_sse_runtime.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/sse_driver.py:12: in <module>
+    from common.physical_observables import validate_physical_observables
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Explicit physical local matrices and backend-independent measurement plans."""
+    from copy import deepcopy
+    import itertools
+    import math
+    
+    import numpy as np
+    
+>   from research.contracts import restore_complex, json_safe
+E   ModuleNotFoundError: No module named 'research.contracts'
+
+scripts/common/physical_observables.py:8: ModuleNotFoundError
+_____________ test_interrupted_closed_sweep_resumes_exactly[ising] _____________
+
+kind = 'ising'
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-120/test_interrupted_closed_sweep_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x13877e780>
+
+    @pytest.mark.parametrize('kind',['binary','ising','multilevel'])
+    def test_interrupted_closed_sweep_resumes_exactly(kind,tmp_path,monkeypatch):
+>       from quantum.sse_driver import compile_sse
+
+scripts/quantum/tests/test_sse_runtime.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/sse_driver.py:12: in <module>
+    from common.physical_observables import validate_physical_observables
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Explicit physical local matrices and backend-independent measurement plans."""
+    from copy import deepcopy
+    import itertools
+    import math
+    
+    import numpy as np
+    
+>   from research.contracts import restore_complex, json_safe
+E   ModuleNotFoundError: No module named 'research.contracts'
+
+scripts/common/physical_observables.py:8: ModuleNotFoundError
+__________ test_interrupted_closed_sweep_resumes_exactly[multilevel] ___________
+
+kind = 'multilevel'
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-120/test_interrupted_closed_sweep_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x138850830>
+
+    @pytest.mark.parametrize('kind',['binary','ising','multilevel'])
+    def test_interrupted_closed_sweep_resumes_exactly(kind,tmp_path,monkeypatch):
+>       from quantum.sse_driver import compile_sse
+
+scripts/quantum/tests/test_sse_runtime.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/sse_driver.py:12: in <module>
+    from common.physical_observables import validate_physical_observables
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Explicit physical local matrices and backend-independent measurement plans."""
+    from copy import deepcopy
+    import itertools
+    import math
+    
+    import numpy as np
+    
+>   from research.contracts import restore_complex, json_safe
+E   ModuleNotFoundError: No module named 'research.contracts'
+
+scripts/common/physical_observables.py:8: ModuleNotFoundError
+______ test_completed_resume_changes_workers_but_refuses_changed_physics _______
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-120/test_completed_resume_changes_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x13886f240>
+
+    def test_completed_resume_changes_workers_but_refuses_changed_physics(tmp_path,monkeypatch):
+>       import quantum.sse_runtime as runtime
+E       ModuleNotFoundError: No module named 'quantum.sse_runtime'
+
+scripts/quantum/tests/test_sse_runtime.py:57: ModuleNotFoundError
+____________ test_corrupt_checkpoint_is_an_error_not_a_fresh_chain _____________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-120/test_corrupt_checkpoint_is_an_0')
+
+    def test_corrupt_checkpoint_is_an_error_not_a_fresh_chain(tmp_path):
+>       from quantum.sse_runtime import ChainCheckpoint
+E       ModuleNotFoundError: No module named 'quantum.sse_runtime'
+
+scripts/quantum/tests/test_sse_runtime.py:73: ModuleNotFoundError
+____ test_runtime_preflight_rejects_invalid_controls_and_parallel_workspace ____
+
+    def test_runtime_preflight_rejects_invalid_controls_and_parallel_workspace():
+>       from quantum.sse_driver import compile_sse
+
+scripts/quantum/tests/test_sse_runtime.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/sse_driver.py:12: in <module>
+    from common.physical_observables import validate_physical_observables
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Explicit physical local matrices and backend-independent measurement plans."""
+    from copy import deepcopy
+    import itertools
+    import math
+    
+    import numpy as np
+    
+>   from research.contracts import restore_complex, json_safe
+E   ModuleNotFoundError: No module named 'research.contracts'
+
+scripts/common/physical_observables.py:8: ModuleNotFoundError
+_____________ test_generic_thermal_route_accepts_runtime_controls ______________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-120/test_generic_thermal_route_acc0')
+
+    def test_generic_thermal_route_accepts_runtime_controls(tmp_path):
+>       from quantum.thermal_driver import prepare_thermal
+
+scripts/quantum/tests/test_sse_runtime.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/thermal_driver.py:4: in <module>
+    from quantum.retained_operators import compile_retained_operators,integer,positive,retained_layout
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Complete finite-cluster local operators, independent of the solver method.
+    
+    No exponential Hilbert allocation or ED dimension limit is used here. Operator
+    matrices retain the supplied tensor-factor order, including reversed bonds.
+    """
+    from dataclasses import dataclass
+    import itertools
+    import math
+    
+    import numpy as np
+    
+    from common.canonical_hamiltonian import pair_coefficient_representation
+    from common.accurate_sums import matrix_fsum
+>   from research.contracts import restore_complex
+E   ModuleNotFoundError: No module named 'research.contracts'
+
+scripts/quantum/retained_operators.py:14: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_spawn_workers_preserve_every_statistic[binary]
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_spawn_workers_preserve_every_statistic[ising]
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_spawn_workers_preserve_every_statistic[multilevel]
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_interrupted_closed_sweep_resumes_exactly[binary]
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_interrupted_closed_sweep_resumes_exactly[ising]
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_interrupted_closed_sweep_resumes_exactly[multilevel]
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_changes_workers_but_refuses_changed_physics
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_corrupt_checkpoint_is_an_error_not_a_fresh_chain
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_runtime_preflight_rejects_invalid_controls_and_parallel_workspace
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_generic_thermal_route_accepts_runtime_controls
+10 failed in 1.24s

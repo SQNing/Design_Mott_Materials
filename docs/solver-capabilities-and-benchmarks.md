@@ -96,6 +96,10 @@ QuSpin 在本轮用作独立 benchmark。
 测量物理基底，样本共享时间步和截断偏差。
 SSE 当前不输出完整基底概率、熵或自由能；要求这些量应选择 exact/TPQ/MPS。
 
+SSE 已支持独立链多进程和逐 sweep 检查点；恢复会验证源码、模型、采样设置、
+内容摘要和完整世界线。改变 worker 数不改变随机流和科学结果；中断的多尺寸任务
+可从已完成尺寸继续。实际工作区随并发副本增长，未增加站点数硬上限。
+
 这实现了“完整有限 Hamiltonian 可以交给统一入口”，但不是普适高效地消除符号
 问题：TPQ 不要求正 Monte Carlo 权重，却仍保存随 Hilbert 维数增长的向量/Krylov
 基底。无限维局域空间需先作物理截断。矩阵接口的费米子符号必须已经包含在矩阵或
@@ -142,6 +146,8 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 | 多能级 SSE：S=1 N6、S=3/2 N4 | 独立 QuSpin 完整谱热迹 | 首轮最大3.16个标准误差；S=1独立种子加长最大1.12个标准误差，全部原始记录保留 |
 | 自旋1周期链N64，SSE与守恒荷MPS | MPS bond128/256、步长0.025/0.0125 | T=2的MPS通过精化检查，E/C差1.10/1.68个SSE标准误差；T=1未收敛，整次MPS保持inconclusive |
 | 自旋1 SSE，16x16周期方格，T/J=2 | 完整顶点/trace、独立链分块诊断 | E/N=-1.397960±0.001445；最终补偿测量复跑约552秒、135MB RSS |
+| 同一256站点 SSE，串行/4 worker/完成态恢复 | 完整 scientific grid 逐项比较 | 科学结果完全相同；545.479/134.873/0.854秒，单次并行加速4.044倍 |
+| 自旋1 SSE，32x32周期方格，T/J=2 | 完整顶点/trace、独立链分块诊断 | E/N=-1.398903±0.000762；4 worker 539.494秒，无完整谱参考 |
 | 三色置换 SSE，N256，T=1 | 多值世界线与独立链诊断 | E/N=-0.817832±0.000862；约291秒、137MB RSS |
 | 方格 / 简单立方 S=1/2 AF Heisenberg，GSWT | 解析谐波色散、独立 BZ 积分及横向谱权重 | 色散最大误差 6.22e-15 / 1.03e-14；同网格零点能误差 ≤1.67e-16；谱权重误差 ≤3.89e-16 |
 
@@ -170,6 +176,7 @@ SrMnO3 输入验证 N=2/3/4 的 45/120/210 个态。
 | 有限温 MPS / `4a16c81` | [48 项 + 4 live 控制](superpowers/validation/2026-12-02-thermal-mps/README.md) | [纯化 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/thermal_mps_benchmark.py) |
 | 守恒荷 MPS / F2 | [47 项冻结验收 + noise专项16项（有重叠）](superpowers/validation/2026-12-02-charge-mps/README.md) | [规模 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/charge_mps_scaling.py) |
 | 多能级 SSE / F3 | [最终24项多能级、38项入口及30项实际后端回归（有重叠）](superpowers/validation/2026-12-02-multilevel-sse/README.md) | [SSE/MPS/QuSpin benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py) |
+| SSE 运行能力 / F4a | [77项相关回归、最终24项专项及独立复审（有重叠）](superpowers/validation/2026-12-02-sse-runtime/README.md) | [串并行和续算 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/sse_runtime_scaling.py) |
 | GSWT 零模 / 本次 phase | [回归、装配误差与文献模型](superpowers/validation/2026-12-02-gswt/README.md) | [GSWT benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/gswt_goldstone_benchmark.py) |
 
 这些测试集合有重叠，不能相加当成全仓库唯一测试数。DMRG 与 VMC 各跳过一个可选大

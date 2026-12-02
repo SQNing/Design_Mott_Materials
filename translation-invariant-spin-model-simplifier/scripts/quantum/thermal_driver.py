@@ -139,9 +139,13 @@ def prepare_thermal(model,request):
     from quantum.sse_driver import compile_sse
     allowed_sse_controls={"burn_in","sweeps","measurement_interval","chains","loop_updates",
         "expansion_tail_tolerance","rhat_limit","min_effective_samples","sse_charges"}
+    from quantum.sse_runtime import RUNTIME_SETTINGS
+    allowed_sse_controls |= RUNTIME_SETTINGS
     if not isinstance(sse_controls,dict) or set(sse_controls)-allowed_sse_controls:
         raise ValueError("sse_settings may only contain SSE sampling controls and vertex charge definitions")
+    explicit_sse_runtime=bool(set(sse_controls)&RUNTIME_SETTINGS)
     if method=='mps' or charge_requested:
+        if explicit_sse_runtime:raise ValueError('SSE runtime controls require selecting the SSE backend')
         return _prepare_model_mps(model,request,spaces,d,shape,n,selection)
     if method=="auto" and "betas" not in request:
         sse_request={k:request[k] for k in ("supercell_shape","boundary","temperatures","spin","max_memory_mb","seed") if k in request}
@@ -161,6 +165,7 @@ def prepare_thermal(model,request):
     if method=="auto" and generic_method!="exact" and selection["sse_eligible"] and sse_can_measure:
         selection.update(selected="sse",reason="complete Hamiltonian passed supported-vertex and sign checks")
         return {"method":"sse","sse_request":sse_request,"selection":selection}
+    if explicit_sse_runtime:raise ValueError('SSE runtime controls require selecting the SSE backend; '+str(selection.get('sse_rejection','auto selected a different trace method')))
     if method=='auto' and generic_method is None:
         return _prepare_model_mps(model,request,spaces,d,shape,n,selection)
     # Full-model generic vector route: complete arbitrary local matrices, no sign restriction.

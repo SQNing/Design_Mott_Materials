@@ -30,6 +30,53 @@ Hilbert-dimension restriction. `max_memory_mb` bounds operator compilation,
 operator strings, samples, chain diagnostics and serialized retained blocks.
 It also preflights local-charge metadata, input decoding and model-hash copies.
 
+## Parallel execution and checkpoints
+
+`workers` selects the number of spawn processes (default 1), capped at the
+number of independent chains. Chain seeds and output order do not depend on
+worker scheduling. The memory preflight includes concurrent parent/worker
+plans, samples and communication buffers; interpreter/library baseline RSS is
+reported separately by benchmarks. Parallel execution does not change sample
+counts, equilibration checks or error estimation.
+
+To save progress, add settings such as:
+
+```json
+{
+  "workers": 4,
+  "checkpoint_dir": "/absolute/path/to/new-sse-run",
+  "checkpoint_interval": 100,
+  "resume": false
+}
+```
+
+These are added to the normal SSE physics/sampling settings. Checkpoints are
+saved after complete closed-worldline sweeps, every `checkpoint_interval`
+sweeps and at each chain's completion. They include the RNG, operator string,
+local states, recorded samples and accumulated diagnostics. Atomic replacement
+preserves the last completed checkpoint if a write is interrupted. There is no
+automatic walltime cutoff and no checkpoint I/O unless a directory is supplied.
+
+Run the same request with `resume: true` to continue. A completed chain is
+loaded without further sweeps. Worker count and checkpoint interval may change;
+the compiled model, sampling target, source files and Python/NumPy versions
+must match. Changing temperatures or increasing sweeps requires a new directory
+in this version. Incompatible, corrupt or over-budget checkpoints are errors,
+not instructions to silently restart. Array headers are checked before loading
+data; a content checksum and full vertex/periodic-trace validation apply even
+to already completed chains. Counts, cache keys and RNG state are validated too.
+Checkpoints contain no Python pickle objects. Directory and individual
+chain locks prevent concurrent writes, including a worker surviving its parent.
+Resume is supported on platforms providing POSIX file locks.
+
+`quantum_finite_size` binds the complete size list in a parent manifest and uses
+a distinct `size-LxLyLz` subdirectory per requested shape. Resume can initialize
+sizes from that same list that had not started when the job was interrupted.
+For the generic thermal `auto` route, put these controls in `sse_settings`;
+they are rejected if auto selects another backend, so checkpoint/parallel
+requests are not silently ignored. The explicit SSE public route takes them
+directly. Output `execution` records the effective workers and checkpoint identity.
+
 ## Verified classes
 
 The compiler checks the complete supplied onsite and pair matrices. Local

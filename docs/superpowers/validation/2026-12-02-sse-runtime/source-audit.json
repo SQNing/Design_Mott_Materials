@@ -1,0 +1,410 @@
+{
+  "base_commit": "9d46118a436b3dbc09438c10f5940eef1eb50670",
+  "files": {
+    "translation-invariant-spin-model-simplifier/scripts/quantum/product_sectors.py": {
+      "benchmark_sha256": "48ea7626631c17a510fd267a094e9f90cc099537bc605b4138c0fe755560320e",
+      "local_sha256": "48ea7626631c17a510fd267a094e9f90cc099537bc605b4138c0fe755560320e",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/mpo_compiler.py": {
+      "benchmark_sha256": "73b2a671ac9458d1dfac67fe8d1c0ad15188e8b0ff708622976a0c0eda6836bc",
+      "local_sha256": "73b2a671ac9458d1dfac67fe8d1c0ad15188e8b0ff708622976a0c0eda6836bc",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/thermal_mps.py": {
+      "benchmark_sha256": "728f1475b6e1f7847a410ba02092429283e8e98f1086998ac2e75c57050a29ff",
+      "local_sha256": "728f1475b6e1f7847a410ba02092429283e8e98f1086998ac2e75c57050a29ff",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/netket_sampling.py": {
+      "benchmark_sha256": "48ee1f6bf310f29f6a606a787a4441ad81cde213185aa0ce7319eca980eb1773",
+      "local_sha256": "48ee1f6bf310f29f6a606a787a4441ad81cde213185aa0ce7319eca980eb1773",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/discrete_sectors.py": {
+      "benchmark_sha256": "456962b757c618d0996d21c13b74a9def1c231bc6ac41c218fe728baa0c8f17d",
+      "local_sha256": "456962b757c618d0996d21c13b74a9def1c231bc6ac41c218fe728baa0c8f17d",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/ed_solver.py": {
+      "benchmark_sha256": "e847e5cf6fe3dcb32c28900261a283350bca658b8b8d5198c737e6914958fda9",
+      "local_sha256": "e847e5cf6fe3dcb32c28900261a283350bca658b8b8d5198c737e6914958fda9",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/eigenstate_analysis.py": {
+      "benchmark_sha256": "bec4dd8dd81144138c73111a616386b35ebea573736d8a335e475b5c575ac1f7",
+      "local_sha256": "bec4dd8dd81144138c73111a616386b35ebea573736d8a335e475b5c575ac1f7",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/finite_groups.py": {
+      "benchmark_sha256": "4beee36d36a2925ae66b1acc25815cd2b64ada41549deca97b030470eca2427a",
+      "local_sha256": "4beee36d36a2925ae66b1acc25815cd2b64ada41549deca97b030470eca2427a",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/thermal_driver.py": {
+      "benchmark_sha256": "1ce3643680693c1480cc7f542a06f81ac01791389d68a5e2f87cc6e06db46002",
+      "local_sha256": "1ce3643680693c1480cc7f542a06f81ac01791389d68a5e2f87cc6e06db46002",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/ed_sectors.py": {
+      "benchmark_sha256": "9d52c934b4ef511fb94654284cc2ee7724768b9e03a595562a43eaf272958517",
+      "local_sha256": "9d52c934b4ef511fb94654284cc2ee7724768b9e03a595562a43eaf272958517",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/ed_observables.py": {
+      "benchmark_sha256": "7d5e4d653f17be941483dc31e86bf270b0c21082f9816b92892b2b0891c14b92",
+      "local_sha256": "7d5e4d653f17be941483dc31e86bf270b0c21082f9816b92892b2b0891c14b92",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/sse_qmc.py": {
+      "benchmark_sha256": "77477070cdf06133a9bdc135f5af1f1288e8228dbee1986b7f08bce63bb98919",
+      "local_sha256": "77477070cdf06133a9bdc135f5af1f1288e8228dbee1986b7f08bce63bb98919",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/__init__.py": {
+      "benchmark_sha256": "2b28d6d92570ea5a4880421caa7cf1400b778a441e86fd279fed956a133e9081",
+      "local_sha256": "2b28d6d92570ea5a4880421caa7cf1400b778a441e86fd279fed956a133e9081",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/vmc_driver.py": {
+      "benchmark_sha256": "b2ebb5cf47fc2ca09980041e1d6dbf6540c41a5a5ff17cd0190a78baf331c302",
+      "local_sha256": "b2ebb5cf47fc2ca09980041e1d6dbf6540c41a5a5ff17cd0190a78baf331c302",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/sector_properties.py": {
+      "benchmark_sha256": "6968bb93ea9a82016a459e147847e682ec33a20a96ef884c1753e779eb05f244",
+      "local_sha256": "6968bb93ea9a82016a459e147847e682ec33a20a96ef884c1753e779eb05f244",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/mixed_symmetry.py": {
+      "benchmark_sha256": "f0e0a21419166fc053c40d90a81f98416e88cb3b54afa02a07cf6b884340f48f",
+      "local_sha256": "f0e0a21419166fc053c40d90a81f98416e88cb3b54afa02a07cf6b884340f48f",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/sse_driver.py": {
+      "benchmark_sha256": "3109a27c4493715402f2ef012d59cc8ecd09c0f1f0bd39aaa4d8d1a1cddada32",
+      "local_sha256": "3109a27c4493715402f2ef012d59cc8ecd09c0f1f0bd39aaa4d8d1a1cddada32",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/thermal_trace.py": {
+      "benchmark_sha256": "18651c82dd7fe6827e2f3938597d61dc4b4c7abc0cd74d87cd6c6a0eddaf0c42",
+      "local_sha256": "18651c82dd7fe6827e2f3938597d61dc4b4c7abc0cd74d87cd6c6a0eddaf0c42",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/retained_operators.py": {
+      "benchmark_sha256": "c4ada3c5c397e63cb3dc34025b5db8fe003f4ed26300fd0adb43151e94850644",
+      "local_sha256": "c4ada3c5c397e63cb3dc34025b5db8fe003f4ed26300fd0adb43151e94850644",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/ftlm.py": {
+      "benchmark_sha256": "dde40e85174d7b7d8fe677d2e2af5d6045fc5f7bfcbc79841e45d3a70ca7cdda",
+      "local_sha256": "dde40e85174d7b7d8fe677d2e2af5d6045fc5f7bfcbc79841e45d3a70ca7cdda",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/retained_ed.py": {
+      "benchmark_sha256": "814e022eddd85d1b44f7a1c4bf81c6519ddfe125a14ee25fb91d3b7630be8f38",
+      "local_sha256": "814e022eddd85d1b44f7a1c4bf81c6519ddfe125a14ee25fb91d3b7630be8f38",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/thermal_hamiltonian.py": {
+      "benchmark_sha256": "378703733abd7d6b51aceeb5417c3cb3c5ee78f264a92b5075fd203d9a315246",
+      "local_sha256": "378703733abd7d6b51aceeb5417c3cb3c5ee78f264a92b5075fd203d9a315246",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/mps_charges.py": {
+      "benchmark_sha256": "1abb3b23e00e5e1c820dc31afcc2451dadc976d1ee2ed1913a0607413c6473a5",
+      "local_sha256": "1abb3b23e00e5e1c820dc31afcc2451dadc976d1ee2ed1913a0607413c6473a5",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/run_vmc_netket.py": {
+      "benchmark_sha256": "76f21f5a6ee37dc1cbeda609c0b808081835ffa56b7de37997d8ac2bb75d7e3f",
+      "local_sha256": "76f21f5a6ee37dc1cbeda609c0b808081835ffa56b7de37997d8ac2bb75d7e3f",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/dynamical_response.py": {
+      "benchmark_sha256": "76e0a29ab8eac17c7ee379f8de4be6966d3fa9992f6bea5114265d65e5a1ae25",
+      "local_sha256": "76e0a29ab8eac17c7ee379f8de4be6966d3fa9992f6bea5114265d65e5a1ae25",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/sse_multilevel.py": {
+      "benchmark_sha256": "e6aa0bb36f78446d11b82b9404f29ef9754d48c81a6f30a2d6396cd38d5941c9",
+      "local_sha256": "e6aa0bb36f78446d11b82b9404f29ef9754d48c81a6f30a2d6396cd38d5941c9",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/sse_runtime.py": {
+      "benchmark_sha256": "2059718664b609922c8eca45507d167624da94757ddd86e857a56ff89ad558d6",
+      "local_sha256": "2059718664b609922c8eca45507d167624da94757ddd86e857a56ff89ad558d6",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/eigenstate_operators.py": {
+      "benchmark_sha256": "6b03523e67c12b4a615875e41b16ea24ad5af8d7e2fe6640af618ea8aaf5eeb2",
+      "local_sha256": "6b03523e67c12b4a615875e41b16ea24ad5af8d7e2fe6640af618ea8aaf5eeb2",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/dmrg_driver.py": {
+      "benchmark_sha256": "74a42901a8d7d1ab6a057a93eb0e93b9ea33387d9f81a8a8f14a580315bcaa26",
+      "local_sha256": "74a42901a8d7d1ab6a057a93eb0e93b9ea33387d9f81a8a8f14a580315bcaa26",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/thermal_cli.py": {
+      "benchmark_sha256": "9c0b7836b549888a720ec4fa76fe0fec55a411b8d5d9352d28df8fdacbe17d9a",
+      "local_sha256": "9c0b7836b549888a720ec4fa76fe0fec55a411b8d5d9352d28df8fdacbe17d9a",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/spin_only_onsite_adapter.py": {
+      "benchmark_sha256": "97961195d3ff4cbb152a01023db8601801e1ac8ba632393fc7d71e506f538096",
+      "local_sha256": "97961195d3ff4cbb152a01023db8601801e1ac8ba632393fc7d71e506f538096",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/hamiltonian_symmetry_gate.py": {
+      "benchmark_sha256": "01986c91974bffd188867f83d7d74676cf922188ec7b515f237f70e9cc36059d",
+      "local_sha256": "01986c91974bffd188867f83d7d74676cf922188ec7b515f237f70e9cc36059d",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/classical_contract_resolution.py": {
+      "benchmark_sha256": "5ef81e1838b6b348e8d858632a68f245fa314ce9b2becd7eb86dcb54cdfcb8d1",
+      "local_sha256": "5ef81e1838b6b348e8d858632a68f245fa314ce9b2becd7eb86dcb54cdfcb8d1",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/classical_reference_payloads.py": {
+      "benchmark_sha256": "1927ed64972d049ee9663b83f66b3b606c69565bfbf8b78eea74a45ba5b529a2",
+      "local_sha256": "1927ed64972d049ee9663b83f66b3b606c69565bfbf8b78eea74a45ba5b529a2",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/rotating_frame_consistency.py": {
+      "benchmark_sha256": "9f3b435cffe0f21e79a133cfcaf33f2ab5f7f5a9474d9aaef0a1ea060cc31a6b",
+      "local_sha256": "9f3b435cffe0f21e79a133cfcaf33f2ab5f7f5a9474d9aaef0a1ea060cc31a6b",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/infer_many_body_hr_pair_identity_from_structure.py": {
+      "benchmark_sha256": "c975623c59ba407bb78f26604c458c901eabd4813e0537fbaa353da7ef2cddad",
+      "local_sha256": "c975623c59ba407bb78f26604c458c901eabd4813e0537fbaa353da7ef2cddad",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/accurate_sums.py": {
+      "benchmark_sha256": "ea03ba5aae21eb3376edba752887e7a718fd6bb2b3c13bff599547ea6da22a23",
+      "local_sha256": "ea03ba5aae21eb3376edba752887e7a718fd6bb2b3c13bff599547ea6da22a23",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/document_reader_downstream_orchestration.py": {
+      "benchmark_sha256": "ee8e54d12d7284df94371d2ace49cd9efbc14a0a3fce24416c6525d2d31f8515",
+      "local_sha256": "ee8e54d12d7284df94371d2ace49cd9efbc14a0a3fce24416c6525d2d31f8515",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/mc_statistics.py": {
+      "benchmark_sha256": "151728e1e436e6529343445ae0e7b42db5355a0389bc6c9d3ceb736412a37028",
+      "local_sha256": "151728e1e436e6529343445ae0e7b42db5355a0389bc6c9d3ceb736412a37028",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/pseudospin_orbital_onsite_adapter.py": {
+      "benchmark_sha256": "e0ff4dc87c3e2f2c93f763233d8ab8215a7371206eb6730386a0f54c16a7acf2",
+      "local_sha256": "e0ff4dc87c3e2f2c93f763233d8ab8215a7371206eb6730386a0f54c16a7acf2",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/orbital_representation.py": {
+      "benchmark_sha256": "30cd4f708410a308811a9fd72ffcfe7f607dc72e7b7d4df123b3f2a9d439739d",
+      "local_sha256": "30cd4f708410a308811a9fd72ffcfe7f607dc72e7b7d4df123b3f2a9d439739d",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/onsite_terms.py": {
+      "benchmark_sha256": "3ef3525b42cd960756ef2b9e1bbbb81663d601a7c639e0d3445a544e600a27ba",
+      "local_sha256": "3ef3525b42cd960756ef2b9e1bbbb81663d601a7c639e0d3445a544e600a27ba",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/quantum_method_routing.py": {
+      "benchmark_sha256": "388834f5bbd251dccfbcd2347feeb213d863ec40a84c27be222d504735ed8f65",
+      "local_sha256": "388834f5bbd251dccfbcd2347feeb213d863ec40a84c27be222d504735ed8f65",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/sunny_bond_adapter.py": {
+      "benchmark_sha256": "9fbc0b44fd9f697eba38ee2b5ea99076efbe3465af3fdba96594af6b6bacf71d",
+      "local_sha256": "9fbc0b44fd9f697eba38ee2b5ea99076efbe3465af3fdba96594af6b6bacf71d",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/bond_orbits.py": {
+      "benchmark_sha256": "c0a218c73973a9b01f0eb024737289a92ac41e83290314153ca5acab9a38eab0",
+      "local_sha256": "c0a218c73973a9b01f0eb024737289a92ac41e83290314153ca5acab9a38eab0",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/operator_family_symmetry.py": {
+      "benchmark_sha256": "c760637505f4baeb46de96d057b650e20977e0eae03cb998a73855b3e20190cb",
+      "local_sha256": "c760637505f4baeb46de96d057b650e20977e0eae03cb998a73855b3e20190cb",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/cpn_pair_model.py": {
+      "benchmark_sha256": "310ad9fcfcfc99f9522ebe23a3b27675ec887c55f1ae6e09a33adc23f55fb8a0",
+      "local_sha256": "310ad9fcfcfc99f9522ebe23a3b27675ec887c55f1ae6e09a33adc23f55fb8a0",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/cpn_magnetic_supercell.py": {
+      "benchmark_sha256": "36b0e1ec450382adf0562604b8c249acc4299c3aa76aa24f5cb11085574b6adf",
+      "local_sha256": "36b0e1ec450382adf0562604b8c249acc4299c3aa76aa24f5cb11085574b6adf",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/term_attachment_builder.py": {
+      "benchmark_sha256": "c276767635a2b2e11c135416e164912c3dadb119fe8b9bff14ea91eba01390bc",
+      "local_sha256": "c276767635a2b2e11c135416e164912c3dadb119fe8b9bff14ea91eba01390bc",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/realize_pseudospin_bond_blocks.py": {
+      "benchmark_sha256": "0f622ae846f3a25c7b29020073145b1fb0bbffbfc580bc554cb95357f93fbfe1",
+      "local_sha256": "0f622ae846f3a25c7b29020073145b1fb0bbffbfc580bc554cb95357f93fbfe1",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/hamiltonian_symmetry_action.py": {
+      "benchmark_sha256": "3e1f2db92ecac3477aa75b8860ff373fb068b5d8a91ac6b82379473db2ae83f3",
+      "local_sha256": "3e1f2db92ecac3477aa75b8860ff373fb068b5d8a91ac6b82379473db2ae83f3",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/rotating_frame_realization.py": {
+      "benchmark_sha256": "e40108dbc3340faf3d884512faddf9b4f5e456179be3ccf526fa2a0677b616a9",
+      "local_sha256": "e40108dbc3340faf3d884512faddf9b4f5e456179be3ccf526fa2a0677b616a9",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/quadratic_phase_dressing.py": {
+      "benchmark_sha256": "51708db425df57f9fbd195a6e62e4d15a8a088da4291e3f18f52ef7687016fac",
+      "local_sha256": "51708db425df57f9fbd195a6e62e4d15a8a088da4291e3f18f52ef7687016fac",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/classical_bond_label_resolution.py": {
+      "benchmark_sha256": "638e13d40193e7299126b93d9fa2a8eab545aecf3ad6c27e2eebb8ade64cc7f4",
+      "local_sha256": "638e13d40193e7299126b93d9fa2a8eab545aecf3ad6c27e2eebb8ade64cc7f4",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/lswt_failure_analysis.py": {
+      "benchmark_sha256": "641d05807d0fa1e0bcca39cf1f95ba2d402b453cb050a9bd295465b1db54931d",
+      "local_sha256": "641d05807d0fa1e0bcca39cf1f95ba2d402b453cb050a9bd295465b1db54931d",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/classical_solver_bond_label_routing.py": {
+      "benchmark_sha256": "d9aae640b8fda613bf43704899dc5a5bb90a34e4128a9808be90528e9ea47446",
+      "local_sha256": "d9aae640b8fda613bf43704899dc5a5bb90a34e4128a9808be90528e9ea47446",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/__init__.py": {
+      "benchmark_sha256": "17d1c9e1abd6a9647df5042154541a6188b594cc8d2202462ba706ee5e4681dd",
+      "local_sha256": "17d1c9e1abd6a9647df5042154541a6188b594cc8d2202462ba706ee5e4681dd",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/fei2_official_sunny_reproduction.py": {
+      "benchmark_sha256": "32fe7e394d79f46984cdc91ebb6fc61f6f83d8949dc4d1c000f99465d1714bd9",
+      "local_sha256": "32fe7e394d79f46984cdc91ebb6fc61f6f83d8949dc4d1c000f99465d1714bd9",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/physical_observables.py": {
+      "benchmark_sha256": "08fcbc29fd81cf9ac34b3659adab671854628f51e8bea70953e7a88865c1e9ca",
+      "local_sha256": "08fcbc29fd81cf9ac34b3659adab671854628f51e8bea70953e7a88865c1e9ca",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/rotating_frame_metadata.py": {
+      "benchmark_sha256": "f4b121ab2bce4d4e473eb37221c2ba400ae79b54f53f7e74b353756d7d2523f0",
+      "local_sha256": "f4b121ab2bce4d4e473eb37221c2ba400ae79b54f53f7e74b353756d7d2523f0",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/finite_size_scaling.py": {
+      "benchmark_sha256": "6d3759a426c5335ac0daec2ff6876b4ee7abaed63d823ca262eefb1006a92b3e",
+      "local_sha256": "6d3759a426c5335ac0daec2ff6876b4ee7abaed63d823ca262eefb1006a92b3e",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/many_body_hr_orbital_to_atom_mapping.py": {
+      "benchmark_sha256": "dbfac235434132e2d3170baf8ce335ac6d569ba7354abfecb51b268067f821e0",
+      "local_sha256": "dbfac235434132e2d3170baf8ce335ac6d569ba7354abfecb51b268067f821e0",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/lattice_term_contract.py": {
+      "benchmark_sha256": "f4851f684164469dec26fef6313c2e055ff714cb54690b21b1d612e30de1fb22",
+      "local_sha256": "f4851f684164469dec26fef6313c2e055ff714cb54690b21b1d612e30de1fb22",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/cpn_local_observables.py": {
+      "benchmark_sha256": "3ff21dedbfc4a51977e15a1e2440dd96c128bb07a82e0894579d9aecf7e0f856",
+      "local_sha256": "3ff21dedbfc4a51977e15a1e2440dd96c128bb07a82e0894579d9aecf7e0f856",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/model_analysis.py": {
+      "benchmark_sha256": "1bfeb2bb342a0603253faec2792958cc2d16d6cacdaebf859bb8b608df6274e5",
+      "local_sha256": "1bfeb2bb342a0603253faec2792958cc2d16d6cacdaebf859bb8b608df6274e5",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/downstream_stage_routing.py": {
+      "benchmark_sha256": "b2d504112022493b101115847bac576ba640cfd755ab39f41791f08c310a38b0",
+      "local_sha256": "b2d504112022493b101115847bac576ba640cfd755ab39f41791f08c310a38b0",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/downstream_stage_execution.py": {
+      "benchmark_sha256": "048d3f29159ce3c69cb1ecfaedd7babb7c53a3c96f12edfdd9934d9a7e8d975a",
+      "local_sha256": "048d3f29159ce3c69cb1ecfaedd7babb7c53a3c96f12edfdd9934d9a7e8d975a",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/canonical_hamiltonian.py": {
+      "benchmark_sha256": "0cd9deba8324fb1be987fccfee0e48b643f9fea31cd661932d602cbb11d1e1d4",
+      "local_sha256": "0cd9deba8324fb1be987fccfee0e48b643f9fea31cd661932d602cbb11d1e1d4",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/julia_environment.py": {
+      "benchmark_sha256": "7badb6c0fe815a09947adb87cdb129b9b9b87f8cf90b096f091f9c673caa2038",
+      "local_sha256": "7badb6c0fe815a09947adb87cdb129b9b9b87f8cf90b096f091f9c673caa2038",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/canonicalize_pseudospin_bond_orbits.py": {
+      "benchmark_sha256": "c88d901c4bd7e1e681b24b20623e7607fdfacdad99116ab2ea89eeab5abea723",
+      "local_sha256": "c88d901c4bd7e1e681b24b20623e7607fdfacdad99116ab2ea89eeab5abea723",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/lattice_geometry.py": {
+      "benchmark_sha256": "3ba9a8ffadd74cbf07e108ee6c141b7f36de89f07c1ef5e0aba2e89f38bb3acd",
+      "local_sha256": "3ba9a8ffadd74cbf07e108ee6c141b7f36de89f07c1ef5e0aba2e89f38bb3acd",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/solver_capability_registry.py": {
+      "benchmark_sha256": "11041fba3fc50064c127eb8f8060655a1eb0b1421bdf7678827d156ca05917e5",
+      "local_sha256": "11041fba3fc50064c127eb8f8060655a1eb0b1421bdf7678827d156ca05917e5",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/bravais_kpaths.py": {
+      "benchmark_sha256": "2a7f54d6bb67679962f0cfaef432da46c6d24617ca1d052b1bb68ecf23203183",
+      "local_sha256": "2a7f54d6bb67679962f0cfaef432da46c6d24617ca1d052b1bb68ecf23203183",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/classical_state_result.py": {
+      "benchmark_sha256": "87e7552505ea6403cd76e41f3a4966a650c42775040e5c7ee7095b99e9d1488e",
+      "local_sha256": "87e7552505ea6403cd76e41f3a4966a650c42775040e5c7ee7095b99e9d1488e",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/lattice_structure_builder.py": {
+      "benchmark_sha256": "98173238cc6ec0142ca903c531540f1739e01b95115b14b9488e0ab4c89216d2",
+      "local_sha256": "98173238cc6ec0142ca903c531540f1739e01b95115b14b9488e0ab4c89216d2",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/many_body_hr_pair_identity_sidecar.py": {
+      "benchmark_sha256": "813689224f73b534f4388e4f1f9fa233f302c4886104cd877b736db8830b08ee",
+      "local_sha256": "813689224f73b534f4388e4f1f9fa233f302c4886104cd877b736db8830b08ee",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/cpn_classical_state.py": {
+      "benchmark_sha256": "c59e93a7897f0069759964d2f7bd402f6a79093ad98dd8a8e11fd1cb75150d64",
+      "local_sha256": "c59e93a7897f0069759964d2f7bd402f6a79093ad98dd8a8e11fd1cb75150d64",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/symmetry_explanations.py": {
+      "benchmark_sha256": "f0b715d8d86aa6b0dd2297efe45bdda4f07cedb8fcd7dc6d51e4301e6a8922dd",
+      "local_sha256": "f0b715d8d86aa6b0dd2297efe45bdda4f07cedb8fcd7dc6d51e4301e6a8922dd",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/pseudospin_orbital_conventions.py": {
+      "benchmark_sha256": "d8d037057ac0b9c1ad179c046d9dd9eb4309d855b507360ce7ac5b66d4127603",
+      "local_sha256": "d8d037057ac0b9c1ad179c046d9dd9eb4309d855b507360ce7ac5b66d4127603",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/common/classical_output_compatibility.py": {
+      "benchmark_sha256": "a9f170cd9939a8bfbbfb86464afae91f12a640754525c10bd6697e3bdf996e3d",
+      "local_sha256": "a9f170cd9939a8bfbbfb86464afae91f12a640754525c10bd6697e3bdf996e3d",
+      "matches": true
+    },
+    "translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py": {
+      "benchmark_sha256": "2102549738dee798d1cc5ea4abecfd2fd5912ae4834eded10e98bcdc4ba226db",
+      "local_sha256": "2102549738dee798d1cc5ea4abecfd2fd5912ae4834eded10e98bcdc4ba226db",
+      "matches": true
+    }
+  }
+}

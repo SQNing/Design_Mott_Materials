@@ -35,10 +35,11 @@ def _gated_result(gate,task,calculation):
 
 def _run_workflow(model, request):
     """Validate the full Hamiltonian before selecting a compatible calculation."""
-    if 'sse_charges' in request and not (request.get('task') in {'quantum_thermodynamics','quantum_finite_size'} and
+    from quantum.sse_runtime import RUNTIME_SETTINGS
+    if set(request)&({'sse_charges'}|RUNTIME_SETTINGS) and not (request.get('task') in {'quantum_thermodynamics','quantum_finite_size'} and
             (request.get('task')=='quantum_finite_size' or request.get('backend') in {'sse','qmc','quantum-sse-python'} or
              request.get('quantum_method') in {'sse','qmc','directed_loop'})):
-        raise ValueError('sse_charges requires an explicit SSE thermal or finite-size task')
+        raise ValueError('sse_charges and SSE runtime controls require an explicit SSE thermal or finite-size task')
     if request.get('eigenstate_transitions') is not None and request.get('task')!='quantum_low_energy':
         raise ValueError('eigenstate_transitions requires quantum_low_energy ED')
     if request.get("task") == "dipolar_ewald":

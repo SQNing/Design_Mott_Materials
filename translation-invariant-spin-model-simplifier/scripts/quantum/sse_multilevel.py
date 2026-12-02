@@ -241,7 +241,7 @@ def constant_columns(plan):
     return constant
 
 
-def sample_multilevel_chain(plan,beta,*,burn_in,sweeps,interval,seed):
+def sample_multilevel_chain(plan,beta,*,burn_in,sweeps,interval,seed,checkpoint=None):
     rng=np.random.default_rng(seed);n=plan['site_count'];d=plan['local_dimension']
     kernels=plan['kernels'];capacity=plan['string_length'];nbonds=len(kernels)
     if any(k['dimensions']!=[d]*len(k['sites']) for k in kernels):
@@ -258,7 +258,18 @@ def sample_multilevel_chain(plan,beta,*,burn_in,sweeps,interval,seed):
     cache={};max_entries=int(plan.get('scattering_cache_budget_bytes',0))//4096
     samples=[];order=0;max_order=0;visits=0;bounces=0;offdiagonal=0;digit_visits=np.zeros(d,np.int64)
     measured_plan={**plan,'beta':beta}
-    for sweep in range(burn_in+sweeps):
+    start=0
+    saved=checkpoint.load() if checkpoint else None
+    if saved is not None:
+        from quantum.sse_runtime import validate_chain_state
+        validate_chain_state(saved,plan,burn_in,sweeps,interval,9+len(plan.get('correlation_pairs',[])))
+        spins,string,outputs=saved['spins'],saved['string'],saved['outputs']
+        samples=saved['samples'].tolist();rng.bit_generator.state=saved['rng'];start=saved['next_sweep']
+        order=saved['expansion_order'];max_order=saved['max_order'];visits=saved['visits']
+        bounces=saved['bounces'];offdiagonal=saved['offdiagonal'];digit_visits=saved['digit_visits']
+        for kind,intermediate in saved['cache_keys']:
+            cache[(kind,tuple(intermediate))]=scattering_options(kernels[ids.index(kind)],intermediate)
+    for sweep in range(start,burn_in+sweeps):
         state=spins.copy()
         for position in range(capacity):
             bond=int(string[position])
@@ -320,6 +331,13 @@ def sample_multilevel_chain(plan,beta,*,burn_in,sweeps,interval,seed):
         if sweep>=burn_in and (sweep-burn_in)%interval==0:
             samples.append(_measurement(spins,codes,bond_ids,kernels,measured_plan))
             digit_visits+=np.bincount(spins,minlength=d)
+        if checkpoint and ((sweep+1)%checkpoint.interval==0 or sweep+1==burn_in+sweeps):
+            checkpoint.save({'next_sweep':sweep+1,'rng':rng.bit_generator.state,
+                'spins':spins,'string':string,'outputs':outputs,
+                'samples':np.asarray(samples,float).reshape(-1,9+len(plan.get('correlation_pairs',[]))),
+                'expansion_order':order,'max_order':max_order,'visits':visits,'bounces':bounces,
+                'offdiagonal':offdiagonal,'digit_visits':digit_visits,
+                'cache_keys':[[key[0],list(key[1])] for key in cache]})
     return np.asarray(samples,float),{'seed':seed,'maximum_expansion_order':max_order,'string_length':capacity,
         'offdiagonal_visits':offdiagonal,'loop_vertex_visits':visits,'loop_bounces':bounces,'clusters':0,
         'trace_verified':True,'local_digit_visits':digit_visits.tolist(),'scattering_cache_entries':len(cache),

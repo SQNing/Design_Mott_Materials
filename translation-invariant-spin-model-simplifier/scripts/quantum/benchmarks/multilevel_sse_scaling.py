@@ -28,6 +28,10 @@ def main():
     parser.add_argument('--sweeps',type=int,default=8000)
     parser.add_argument('--burn-in',type=int,default=1000)
     parser.add_argument('--chains',type=int,default=4)
+    parser.add_argument('--workers',type=int,default=1)
+    parser.add_argument('--checkpoint-dir',type=Path)
+    parser.add_argument('--checkpoint-interval',type=int,default=100)
+    parser.add_argument('--resume',action='store_true')
     parser.add_argument('--seed',type=int,default=41031)
     parser.add_argument('--maxdim',type=int,default=48)
     parser.add_argument('--beta-step',type=float,default=.1)
@@ -91,16 +95,22 @@ def main():
         request={'supercell_shape':args.shape,'temperatures':[1/b for b in args.betas],
                  'quantum_method':'sse','observable_id':'moment','component':'z',
                  'burn_in':args.burn_in,'sweeps':args.sweeps,'chains':args.chains,
-                 'seed':args.seed,'max_memory_mb':4096,'correlation_pairs':[[0,1]]}
+                 'seed':args.seed,'max_memory_mb':4096,'correlation_pairs':[[0,1]],'workers':args.workers}
+        if args.checkpoint_dir:
+            request.update(checkpoint_dir=str(args.checkpoint_dir),resume=args.resume,
+                           checkpoint_interval=args.checkpoint_interval)
+        elif args.resume:raise ValueError('--resume requires --checkpoint-dir')
         result=solve_sse(model,request)
     record={'case':args.case,'method':args.method,'site_count':n,'shape':args.shape,
             'local_dimension':d,'hilbert_dimension_expression':f'{d}**{n}','request':request,
             'wall_seconds':time.perf_counter()-started,
             'self_peak_rss_bytes_macos':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
             'child_peak_rss_bytes_macos':resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
+            'total_cpu_seconds':sum(r.ru_utime+r.ru_stime for r in
+                [resource.getrusage(resource.RUSAGE_SELF),resource.getrusage(resource.RUSAGE_CHILDREN)]),
             'result':result,'source_hashes_at_start':hashes,
             'environment':{'host':os.uname().nodename,'python':sys.version,'numpy':np.__version__},
-            'resource_scope':'one case per process; SSE self RSS includes Python; MPS child RSS includes Julia/JIT; concurrent case timings are not speedup evidence'}
+            'resource_scope':'one case per coordinator; self RSS includes Python; child RSS is the largest child high-water mark, not simultaneous aggregate; MPS child includes Julia/JIT; CPU seconds sum coordinator and waited-for children; compare serial/parallel only in sequential benchmark jobs'}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(record,indent=2,allow_nan=False)+'\n')
     print(json.dumps({k:record[k] for k in ['case','method','site_count','shape','wall_seconds',

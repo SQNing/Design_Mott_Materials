@@ -161,7 +161,7 @@ def _measurement(spins, positions, codes, bond_ids, kernels, plan):
     return [n, n*n, mean, square, fourth, absolute, kubo, order2, order4, *correlations]
 
 
-def sample_sse_chain(plan, beta, *, burn_in, sweeps, interval, seed):
+def sample_sse_chain(plan, beta, *, burn_in, sweeps, interval, seed, checkpoint=None):
     """One independent chain; returns sufficient-statistic samples and diagnostics."""
     rng = np.random.default_rng(seed)
     kernels = [{**record, "matrix": np.asarray(record["matrix"], float)} for record in plan["kernels"]]
@@ -173,7 +173,16 @@ def sample_sse_chain(plan, beta, *, burn_in, sweeps, interval, seed):
     samples = []
     expansion_order = visits = bounces = offdiagonal = max_order = clusters = 0
     measured_plan = {**plan, "beta": beta}
-    for sweep in range(burn_in + sweeps):
+    start=0
+    saved=checkpoint.load() if checkpoint else None
+    if saved is not None:
+        from quantum.sse_runtime import validate_chain_state
+        validate_chain_state(saved,plan,burn_in,sweeps,interval,9+len(plan.get('correlation_pairs',[])))
+        spins,string,outputs=saved['spins'],saved['string'],saved['outputs']
+        samples=saved['samples'].tolist();rng.bit_generator.state=saved['rng'];start=saved['next_sweep']
+        expansion_order=saved['expansion_order'];visits=saved['visits'];bounces=saved['bounces']
+        offdiagonal=saved['offdiagonal'];max_order=saved['max_order'];clusters=saved['clusters']
+    for sweep in range(start,burn_in + sweeps):
         state = spins.copy()
         for position in range(capacity):
             bond = int(string[position])
@@ -228,6 +237,12 @@ def sample_sse_chain(plan, beta, *, burn_in, sweeps, interval, seed):
         max_order = max(max_order, expansion_order)
         if sweep >= burn_in and (sweep-burn_in) % interval == 0:
             samples.append(_measurement(spins, positions, codes, bond_ids, kernels, measured_plan))
+        if checkpoint and ((sweep+1)%checkpoint.interval==0 or sweep+1==burn_in+sweeps):
+            checkpoint.save({'next_sweep':sweep+1,'rng':rng.bit_generator.state,
+                'spins':spins,'string':string,'outputs':outputs,
+                'samples':np.asarray(samples,float).reshape(-1,9+len(plan.get('correlation_pairs',[]))),
+                'expansion_order':expansion_order,'visits':visits,'bounces':bounces,
+                'offdiagonal':offdiagonal,'max_order':max_order,'clusters':clusters})
     return np.asarray(samples, float), {"seed": seed, "maximum_expansion_order": max_order,
         "string_length": capacity, "offdiagonal_visits": offdiagonal, "loop_vertex_visits": visits,
         "loop_bounces": bounces, "clusters": clusters, "trace_verified": True}

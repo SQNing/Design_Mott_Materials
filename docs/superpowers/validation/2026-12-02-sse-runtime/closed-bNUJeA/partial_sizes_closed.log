@@ -1,0 +1,3 @@
+INTERRUPT RuntimeError interruption before second size starts
+RESUME_RETURNED inconclusive
+DIRS ['size-2x1x1', '.lock', 'size-4x1x1', 'manifest.json']

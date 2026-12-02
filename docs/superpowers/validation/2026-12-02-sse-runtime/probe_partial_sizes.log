@@ -1,0 +1,3 @@
+INTERRUPT RuntimeError interruption before second size starts
+RESUME_FAILED ValueError resume checkpoint_dir does not exist
+DIRS ['size-2x1x1']

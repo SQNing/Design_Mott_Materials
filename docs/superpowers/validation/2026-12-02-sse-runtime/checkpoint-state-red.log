@@ -1,0 +1,300 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_______ test_completed_resume_verifies_worldline_and_diagnostics[kernel] _______
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-127/test_completed_resume_verifies0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x102b4e650>
+damage = 'kernel'
+
+    @pytest.mark.parametrize('damage',['kernel','output','trace','counter','digits','cache'])
+    def test_completed_resume_verifies_worldline_and_diagnostics(tmp_path,monkeypatch,damage):
+        from quantum.sse_driver import solve_sse
+        from quantum.sse_runtime import ChainCheckpoint
+        model,request=problem();request.update(temperatures=[1.],checkpoint_dir=str(tmp_path/'completed'))
+        solve_sse(model,request)
+        original=ChainCheckpoint.load
+        def damaged(self):
+            state=original(self)
+            if damage=='kernel':
+                state['string'][0]=21
+                state['expansion_order']=int(np.count_nonzero(state['string']>=0))
+            elif damage=='output':state['outputs'][0]=9
+            elif damage=='trace':
+                state['spins'][:]=[0,1,0,0];state['string'][:]=-1
+                state['string'][0]=0;state['outputs'][:]=0;state['outputs'][0]=3
+                state['expansion_order']=1
+            elif damage=='counter':state['bounces']=state['visits']+1
+            elif damage=='digits':state['digit_visits'][0]+=1
+            else:state['cache_keys']=[[999,[0,0,0,0]]]
+            return state
+        monkeypatch.setattr(ChainCheckpoint,'load',damaged)
+>       with pytest.raises(ValueError,match='checkpoint'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_sse_runtime.py:198: Failed
+_______ test_completed_resume_verifies_worldline_and_diagnostics[output] _______
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-127/test_completed_resume_verifies1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x102d2d0f0>
+damage = 'output'
+
+    @pytest.mark.parametrize('damage',['kernel','output','trace','counter','digits','cache'])
+    def test_completed_resume_verifies_worldline_and_diagnostics(tmp_path,monkeypatch,damage):
+        from quantum.sse_driver import solve_sse
+        from quantum.sse_runtime import ChainCheckpoint
+        model,request=problem();request.update(temperatures=[1.],checkpoint_dir=str(tmp_path/'completed'))
+        solve_sse(model,request)
+        original=ChainCheckpoint.load
+        def damaged(self):
+            state=original(self)
+            if damage=='kernel':
+                state['string'][0]=21
+                state['expansion_order']=int(np.count_nonzero(state['string']>=0))
+            elif damage=='output':state['outputs'][0]=9
+            elif damage=='trace':
+                state['spins'][:]=[0,1,0,0];state['string'][:]=-1
+                state['string'][0]=0;state['outputs'][:]=0;state['outputs'][0]=3
+                state['expansion_order']=1
+            elif damage=='counter':state['bounces']=state['visits']+1
+            elif damage=='digits':state['digit_visits'][0]+=1
+            else:state['cache_keys']=[[999,[0,0,0,0]]]
+            return state
+        monkeypatch.setattr(ChainCheckpoint,'load',damaged)
+>       with pytest.raises(ValueError,match='checkpoint'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_sse_runtime.py:198: Failed
+_______ test_completed_resume_verifies_worldline_and_diagnostics[trace] ________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-127/test_completed_resume_verifies2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cfa2d50>
+damage = 'trace'
+
+    @pytest.mark.parametrize('damage',['kernel','output','trace','counter','digits','cache'])
+    def test_completed_resume_verifies_worldline_and_diagnostics(tmp_path,monkeypatch,damage):
+        from quantum.sse_driver import solve_sse
+        from quantum.sse_runtime import ChainCheckpoint
+        model,request=problem();request.update(temperatures=[1.],checkpoint_dir=str(tmp_path/'completed'))
+        solve_sse(model,request)
+        original=ChainCheckpoint.load
+        def damaged(self):
+            state=original(self)
+            if damage=='kernel':
+                state['string'][0]=21
+                state['expansion_order']=int(np.count_nonzero(state['string']>=0))
+            elif damage=='output':state['outputs'][0]=9
+            elif damage=='trace':
+                state['spins'][:]=[0,1,0,0];state['string'][:]=-1
+                state['string'][0]=0;state['outputs'][:]=0;state['outputs'][0]=3
+                state['expansion_order']=1
+            elif damage=='counter':state['bounces']=state['visits']+1
+            elif damage=='digits':state['digit_visits'][0]+=1
+            else:state['cache_keys']=[[999,[0,0,0,0]]]
+            return state
+        monkeypatch.setattr(ChainCheckpoint,'load',damaged)
+>       with pytest.raises(ValueError,match='checkpoint'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_sse_runtime.py:198: Failed
+______ test_completed_resume_verifies_worldline_and_diagnostics[counter] _______
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-127/test_completed_resume_verifies3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d1d9d00>
+damage = 'counter'
+
+    @pytest.mark.parametrize('damage',['kernel','output','trace','counter','digits','cache'])
+    def test_completed_resume_verifies_worldline_and_diagnostics(tmp_path,monkeypatch,damage):
+        from quantum.sse_driver import solve_sse
+        from quantum.sse_runtime import ChainCheckpoint
+        model,request=problem();request.update(temperatures=[1.],checkpoint_dir=str(tmp_path/'completed'))
+        solve_sse(model,request)
+        original=ChainCheckpoint.load
+        def damaged(self):
+            state=original(self)
+            if damage=='kernel':
+                state['string'][0]=21
+                state['expansion_order']=int(np.count_nonzero(state['string']>=0))
+            elif damage=='output':state['outputs'][0]=9
+            elif damage=='trace':
+                state['spins'][:]=[0,1,0,0];state['string'][:]=-1
+                state['string'][0]=0;state['outputs'][:]=0;state['outputs'][0]=3
+                state['expansion_order']=1
+            elif damage=='counter':state['bounces']=state['visits']+1
+            elif damage=='digits':state['digit_visits'][0]+=1
+            else:state['cache_keys']=[[999,[0,0,0,0]]]
+            return state
+        monkeypatch.setattr(ChainCheckpoint,'load',damaged)
+>       with pytest.raises(ValueError,match='checkpoint'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_sse_runtime.py:198: Failed
+_______ test_completed_resume_verifies_worldline_and_diagnostics[digits] _______
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-127/test_completed_resume_verifies4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d1da690>
+damage = 'digits'
+
+    @pytest.mark.parametrize('damage',['kernel','output','trace','counter','digits','cache'])
+    def test_completed_resume_verifies_worldline_and_diagnostics(tmp_path,monkeypatch,damage):
+        from quantum.sse_driver import solve_sse
+        from quantum.sse_runtime import ChainCheckpoint
+        model,request=problem();request.update(temperatures=[1.],checkpoint_dir=str(tmp_path/'completed'))
+        solve_sse(model,request)
+        original=ChainCheckpoint.load
+        def damaged(self):
+            state=original(self)
+            if damage=='kernel':
+                state['string'][0]=21
+                state['expansion_order']=int(np.count_nonzero(state['string']>=0))
+            elif damage=='output':state['outputs'][0]=9
+            elif damage=='trace':
+                state['spins'][:]=[0,1,0,0];state['string'][:]=-1
+                state['string'][0]=0;state['outputs'][:]=0;state['outputs'][0]=3
+                state['expansion_order']=1
+            elif damage=='counter':state['bounces']=state['visits']+1
+            elif damage=='digits':state['digit_visits'][0]+=1
+            else:state['cache_keys']=[[999,[0,0,0,0]]]
+            return state
+        monkeypatch.setattr(ChainCheckpoint,'load',damaged)
+>       with pytest.raises(ValueError,match='checkpoint'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_sse_runtime.py:198: Failed
+_______ test_completed_resume_verifies_worldline_and_diagnostics[cache] ________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-127/test_completed_resume_verifies5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d1d2650>
+damage = 'cache'
+
+    @pytest.mark.parametrize('damage',['kernel','output','trace','counter','digits','cache'])
+    def test_completed_resume_verifies_worldline_and_diagnostics(tmp_path,monkeypatch,damage):
+        from quantum.sse_driver import solve_sse
+        from quantum.sse_runtime import ChainCheckpoint
+        model,request=problem();request.update(temperatures=[1.],checkpoint_dir=str(tmp_path/'completed'))
+        solve_sse(model,request)
+        original=ChainCheckpoint.load
+        def damaged(self):
+            state=original(self)
+            if damage=='kernel':
+                state['string'][0]=21
+                state['expansion_order']=int(np.count_nonzero(state['string']>=0))
+            elif damage=='output':state['outputs'][0]=9
+            elif damage=='trace':
+                state['spins'][:]=[0,1,0,0];state['string'][:]=-1
+                state['string'][0]=0;state['outputs'][:]=0;state['outputs'][0]=3
+                state['expansion_order']=1
+            elif damage=='counter':state['bounces']=state['visits']+1
+            elif damage=='digits':state['digit_visits'][0]+=1
+            else:state['cache_keys']=[[999,[0,0,0,0]]]
+            return state
+        monkeypatch.setattr(ChainCheckpoint,'load',damaged)
+        with pytest.raises(ValueError,match='checkpoint'):
+>           solve_sse(model,{**request,'resume':True})
+
+scripts/quantum/tests/test_sse_runtime.py:199: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/quantum/sse_driver.py:305: in solve_sse
+    return _solve_sse_plan(plan,runtime)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/quantum/sse_driver.py:313: in _solve_sse_plan
+    for samples,run in runtime.chains(ti):
+                       ^^^^^^^^^^^^^^^^^^
+scripts/quantum/sse_runtime.py:146: in _run_chain
+    return sampler(plan,1/plan['temperatures'][ti],burn_in=sampling['burn_in'],sweeps=sampling['sweeps'],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+plan = {'algorithm': 'multilevel_directed_loop', 'charge_certificate': {'method': 'exact forbidden-transition sums and neighb...': 'complete finite onsite/pair Hamiltonian', ...}, 'constant_offset': 7.000000000000003, 'correlation_pairs': [], ...}
+beta = 1.0
+
+    def sample_multilevel_chain(plan,beta,*,burn_in,sweeps,interval,seed,checkpoint=None):
+        rng=np.random.default_rng(seed);n=plan['site_count'];d=plan['local_dimension']
+        kernels=plan['kernels'];capacity=plan['string_length'];nbonds=len(kernels)
+        if any(k['dimensions']!=[d]*len(k['sites']) for k in kernels):
+            raise ValueError('this SSE sampler requires one uniform explicit local dimension')
+        spins=rng.integers(d,size=n,dtype=np.int64)
+        string=np.full(capacity,-1,np.int64);outputs=np.zeros(capacity,np.int64)
+        # Reuse identical local scattering tables across translated bonds. Cache
+        # exhaustion only disables memoization; it never truncates the Markov chain.
+        signatures={};ids=[]
+        for k in kernels:
+            key=(tuple(k['dimensions']),tuple(tuple(row) for row in k['charges']),np.asarray(k['matrix']).tobytes())
+            if key not in signatures:signatures[key]=len(signatures)
+            ids.append(signatures[key])
+        cache={};max_entries=int(plan.get('scattering_cache_budget_bytes',0))//4096
+        samples=[];order=0;max_order=0;visits=0;bounces=0;offdiagonal=0;digit_visits=np.zeros(d,np.int64)
+        measured_plan={**plan,'beta':beta}
+        start=0
+        saved=checkpoint.load() if checkpoint else None
+        if saved is not None:
+            from quantum.sse_runtime import validate_chain_state
+            validate_chain_state(saved,n,capacity,d,burn_in,sweeps,interval,9+len(plan.get('correlation_pairs',[])))
+            spins,string,outputs=saved['spins'],saved['string'],saved['outputs']
+            samples=saved['samples'].tolist();rng.bit_generator.state=saved['rng'];start=saved['next_sweep']
+            order=saved['expansion_order'];max_order=saved['max_order'];visits=saved['visits']
+            bounces=saved['bounces'];offdiagonal=saved['offdiagonal'];digit_visits=saved['digit_visits']
+            for kind,intermediate in saved['cache_keys']:
+>               cache[(kind,tuple(intermediate))]=scattering_options(kernels[ids.index(kind)],intermediate)
+                                                                             ^^^^^^^^^^^^^^^
+E               ValueError: list.index(x): x not in list
+
+scripts/quantum/sse_multilevel.py:271: ValueError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-127/test_completed_resume_verifies5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d1d2650>
+damage = 'cache'
+
+    @pytest.mark.parametrize('damage',['kernel','output','trace','counter','digits','cache'])
+    def test_completed_resume_verifies_worldline_and_diagnostics(tmp_path,monkeypatch,damage):
+        from quantum.sse_driver import solve_sse
+        from quantum.sse_runtime import ChainCheckpoint
+        model,request=problem();request.update(temperatures=[1.],checkpoint_dir=str(tmp_path/'completed'))
+        solve_sse(model,request)
+        original=ChainCheckpoint.load
+        def damaged(self):
+            state=original(self)
+            if damage=='kernel':
+                state['string'][0]=21
+                state['expansion_order']=int(np.count_nonzero(state['string']>=0))
+            elif damage=='output':state['outputs'][0]=9
+            elif damage=='trace':
+                state['spins'][:]=[0,1,0,0];state['string'][:]=-1
+                state['string'][0]=0;state['outputs'][:]=0;state['outputs'][0]=3
+                state['expansion_order']=1
+            elif damage=='counter':state['bounces']=state['visits']+1
+            elif damage=='digits':state['digit_visits'][0]+=1
+            else:state['cache_keys']=[[999,[0,0,0,0]]]
+            return state
+        monkeypatch.setattr(ChainCheckpoint,'load',damaged)
+>       with pytest.raises(ValueError,match='checkpoint'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'checkpoint'
+E         Actual message: 'list.index(x): x not in list'
+
+scripts/quantum/tests/test_sse_runtime.py:198: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_verifies_worldline_and_diagnostics[kernel]
+scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_verifies_worldline_and_diagnostics[output]
+scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_verifies_worldline_and_diagnostics[trace]
+scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_verifies_worldline_and_diagnostics[counter]
+scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_verifies_worldline_and_diagnostics[digits]
+scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_verifies_worldline_and_diagnostics[cache]
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_verifies_worldline_and_diagnostics[kernel]
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_verifies_worldline_and_diagnostics[output]
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_verifies_worldline_and_diagnostics[trace]
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_verifies_worldline_and_diagnostics[counter]
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_verifies_worldline_and_diagnostics[digits]
+FAILED scripts/quantum/tests/test_sse_runtime.py::test_completed_resume_verifies_worldline_and_diagnostics[cache]
+6 failed, 15 deselected, 6 warnings in 1.07s

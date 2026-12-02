@@ -1,0 +1,6 @@
+STATISTICS_SOURCE_CHANGE_REJECTABLE True
+REWRITTEN_CONTENT_REJECTED invalid SSE checkpoint /Users/zhanghuanli/.codex-validation/review-sse-runtime-q73Cz7/closed-bNUJeA/integrity-rewritten.npz: checkpoint content checksum mismatch
+RESUMED_SIZE_GRIDS_EQUAL_UNINTERRUPTED True
+CHANGED_SIZE_LIST_REJECTED incompatible checkpoint identity: model, sampling, source or environment changed
+INITIALIZATION_INTERRUPT interrupted before second child manifest creation
+UNSTARTED_CHILD_INITIALIZED_ON_RESUME True

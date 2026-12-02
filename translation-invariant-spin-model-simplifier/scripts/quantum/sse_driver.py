@@ -4,6 +4,7 @@ import hashlib
 import itertools
 import json
 import math
+from pathlib import Path
 
 import numpy as np
 from scipy.stats import poisson
@@ -13,11 +14,12 @@ from common.physical_observables import validate_physical_observables
 from quantum.retained_operators import compile_retained_operators, integer, positive
 from quantum.sse_qmc import sample_sse_chain
 from research.contracts import json_safe, restore_complex
+from quantum.sse_runtime import RUNTIME_SETTINGS,runtime_options,SSERuntime
 
 _SETTINGS = {"supercell_shape","boundary","backend","quantum_method","temperatures",
     "max_memory_mb","seed","burn_in","sweeps","measurement_interval","chains","loop_updates",
     "observable_id","component","order_momentum","correlation_pairs","spin",
-    "expansion_tail_tolerance","rhat_limit","min_effective_samples","sse_charges"}
+    "expansion_tail_tolerance","rhat_limit","min_effective_samples","sse_charges"}|RUNTIME_SETTINGS
 
 
 def _input_workspace(model,memory):
@@ -88,6 +90,7 @@ def compile_sse(model, request):
         raise ValueError("SSE requires distinct positive temperatures")
     sampling = {key:integer(request.get(key,default),key,minimum) for key,default,minimum in
         (("seed",0,0),("burn_in",1000,0),("sweeps",4000,4),("measurement_interval",1,1),("chains",4,2))}
+    runtime=runtime_options(request,sampling['chains'])
     samples = math.ceil(sampling["sweeps"]/sampling["measurement_interval"])
     if samples < 4: raise ValueError("SSE requires at least four samples per chain")
     memory = positive(request.get("max_memory_mb",512),"max_memory_mb")*1024**2
@@ -247,6 +250,9 @@ def compile_sse(model, request):
     cache_budget=min(int(memory)//8,4096*len(kernels)*d**4) if multilevel else 0
     estimated+=extra.get('estimated_workspace_bytes',0)+cache_budget+256*n*d
     estimated += 128*samples*(9+len(pairs))*sampling["chains"] + 2048*len(temperature)*sampling["chains"]*64*(9+len(pairs))
+    # Parent/worker plans, sample buffers and IPC can coexist. This deliberately
+    # overcounts shared logical data; the interpreter baseline is separate.
+    if runtime['workers']>1:estimated*=runtime['workers']+1
     if estimated > memory: raise ValueError("SSE workspace and result memory exceed max_memory_mb")
     rhat = positive(request.get("rhat_limit",1.05),"rhat_limit")
     effective = positive(request.get("min_effective_samples",50),"min_effective_samples")
@@ -259,7 +265,7 @@ def compile_sse(model, request):
         "loop_updates":integer(request.get("loop_updates",n),"loop_updates",1),
         "moment_offsets":offsets,"moment_slopes":slopes,"order_phases":phases,"order_momentum":q.tolist(),
         "correlation_pairs":pairs,"physical_definition":definition,"measured_site_count":len(selected),
-        "sampling":sampling,"temperatures":temperature,"rhat_limit":rhat,"min_effective":effective,
+        "sampling":sampling,"runtime":runtime,"temperatures":temperature,"rhat_limit":rhat,"min_effective":effective,
         "model_hash":hashlib.sha256(json.dumps(json_safe(model),sort_keys=True).encode()).hexdigest(),
         "units":model.get("units") or {"energy":"input coefficient units; absolute unit unspecified"},
         "term_mapping":operators.term_mapping}
@@ -296,18 +302,16 @@ def _estimator(means,plan,beta):
 
 def solve_sse(model,request):
     plan = compile_sse(model,request)
-    sampler=sample_sse_chain
-    if plan['algorithm']=='multilevel_directed_loop':
-        from quantum.sse_multilevel import sample_multilevel_chain
-        sampler=sample_multilevel_chain
+    with SSERuntime(plan) as runtime:
+        return _solve_sse_plan(plan,runtime)
+
+
+def _solve_sse_plan(plan,runtime):
     sampling = plan["sampling"]
     grid=[]
     for ti,temperature in enumerate(plan["temperatures"]):
         chains, runs = [],[]
-        for ci in range(sampling["chains"]):
-            seed = int(np.random.SeedSequence([sampling["seed"],ti,ci]).generate_state(1)[0])
-            samples,run = sampler(plan,1/temperature,burn_in=sampling["burn_in"],
-                sweeps=sampling["sweeps"],interval=sampling["measurement_interval"],seed=seed)
+        for samples,run in runtime.chains(ti):
             chains.append(samples); runs.append(run)
         blocks,diagnostics = independent_blocks(chains,constant_columns=_constant_columns(plan),
             rhat_limit=plan["rhat_limit"],min_effective=plan["min_effective"])
@@ -334,7 +338,7 @@ def solve_sse(model,request):
         grid.append(row)
     passed=all(row["diagnostics"]["passed"] for row in grid)
     return {"status":"ok" if passed else "inconclusive","method":"quantum-sse-"+plan["algorithm"],
-        "grid":grid,"site_count":plan["site_count"],"local_dimension":plan['local_dimension'],"supercell_shape":plan["supercell_shape"],
+        "grid":grid,"execution":runtime.report(),"site_count":plan["site_count"],"local_dimension":plan['local_dimension'],"supercell_shape":plan["supercell_shape"],
         "physical_definition":plan["physical_definition"],"order_momentum":plan["order_momentum"],
         "model_hash":plan["model_hash"],"units":plan["units"],"sampling":{**sampling,"equilibration_verified":passed},
         "comparison_provenance":{"model_hash":plan["model_hash"],"ensemble":"quantum_sse",
@@ -358,6 +362,7 @@ def solve_sse(model,request):
 
 def prepare_sse_finite_size(model,request):
     """Validate every requested finite graph before launching a worker."""
+    runtime=runtime_options(request,integer(request.get('chains',4),'chains',2))
     shapes=request.get("supercell_shapes")
     if not isinstance(shapes,list) or len(shapes)<2:
         raise ValueError("quantum_finite_size requires at least two supercell_shapes")
@@ -373,11 +378,14 @@ def prepare_sse_finite_size(model,request):
             samples_per_chain=math.ceil(integer(request.get("sweeps",4000),"sweeps",4)/integer(request.get("measurement_interval",1),"measurement_interval",1)),
             order_momentum=request.get("order_momentum",[0,0,0]))
     base={k:v for k,v in request.items() if k not in {"supercell_shapes","scaling"}}
+    if runtime['checkpoint_dir']:base['checkpoint_dir']=runtime['checkpoint_dir']
     seed=integer(base.get("seed",0),"seed")
     requests=[];estimate=0
     for index,shape in enumerate(shapes):
         size_seed=int(np.random.SeedSequence([seed,index,88169]).generate_state(1)[0])
         sub={**base,"supercell_shape":list(shape),"seed":size_seed}
+        if base.get('checkpoint_dir'):
+            sub['checkpoint_dir']=str(Path(base['checkpoint_dir'])/('size-'+'x'.join(map(str,shape))))
         plan=compile_sse(model,sub)
         if not plan["physical_definition"]: raise ValueError("quantum finite-size analysis requires a supplied order observable")
         estimate+=plan["estimated_workspace_bytes"]
@@ -389,7 +397,12 @@ def prepare_sse_finite_size(model,request):
 
 def solve_sse_finite_size(model,request):
     requests=prepare_sse_finite_size(model,request)
-    sizes=[solve_sse(model,sub) for sub in requests]
+    from quantum.sse_runtime import finite_size_checkpoints
+    plans=(compile_sse(model,sub) for sub in requests) if request.get('checkpoint_dir') else []
+    directory=(str(Path(request['checkpoint_dir']).expanduser().resolve())
+               if request.get('checkpoint_dir') else None)
+    with finite_size_checkpoints(plans,directory,request.get('resume',False)) as initialized:
+        sizes=[solve_sse(model,{**sub,'resume':True} if initialized else sub) for sub in requests]
     result={"status":"ok" if all(s["status"]=="ok" for s in sizes) else "inconclusive",
         "method":"quantum-sse-finite-size-comparison","sizes":sizes,
         "sampling":{"equilibration_verified":all(s["sampling"]["equilibration_verified"] for s in sizes)},
