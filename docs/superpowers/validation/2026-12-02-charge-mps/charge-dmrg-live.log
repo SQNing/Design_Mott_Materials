@@ -1,0 +1,39 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_retained_charge_dmrg_energy_density_and_correlations_live ________
+
+    def test_retained_charge_dmrg_energy_density_and_correlations_live():
+        from quantum.dmrg_driver import solve_quantum_dmrg
+        from quantum.retained_operators import compile_retained_operators
+        from quantum.thermal_hamiltonian import local_hamiltonian
+        from research.contracts import restore_complex
+        model=spin_one_chain()
+        compiled=compile_retained_operators(model,[4,1,1])
+        descriptor=local_hamiltonian([3]*4,compiled.terms)
+        h=descriptor.operator@np.eye(81)+descriptor.energy_offset*np.eye(81)
+        digits=np.array(list(itertools.product(range(3),repeat=4)))
+        selected=np.flatnonzero(digits.sum(axis=1)==4)
+        energy,vectors=np.linalg.eigh(h[np.ix_(selected,selected)])
+        vector=np.zeros(81,complex);vector[selected]=vectors[:,0]
+        result=solve_quantum_dmrg(model,{'supercell_shape':[4,1,1],
+            'charge_sectors':[{'name':'Sz','local_values':[-1,0,1],'total':0}],
+            'mps_order':[2,0,3,1],'dmrg_sweeps':8,'dmrg_maxdim':32,
+            'observables':['physical_observables','physical_correlations','local_density_matrices']})
+>       assert result['status']=='ok',result
+E       AssertionError: {'backend': {'mode': 'DMRG', 'name': 'ITensor.jl'}, 'error': {'code': 'dmrg-subprocess-failed', 'message': 'ined]
+E           [...hBv/spinforge/translation-invariant-spin-model-simplifier/scripts/quantum/run_dmrg_itensor.jl:313'}, 'status': 'error'}
+E       assert 'error' == 'ok'
+E         
+E         - ok
+E         + error
+
+scripts/quantum/tests/test_charge_mps.py:168: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_charge_mps.py::test_retained_charge_dmrg_energy_density_and_correlations_live
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_charge_mps.py::test_retained_charge_dmrg_energy_density_and_correlations_live
+1 failed, 11 deselected, 1 warning in 105.05s (0:01:45)

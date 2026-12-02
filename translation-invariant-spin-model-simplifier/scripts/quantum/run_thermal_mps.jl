@@ -1,6 +1,7 @@
 # Complete-matrix thermal purification. Physical-major, ancilla-minor sites.
 using ITensors, ITensorMPS, JSON3, LinearAlgebra, Random
 include("local_matrix_products.jl")
+include("charge_mps.jl")
 const THERMAL_OPERATORS = Dict{String,Matrix{ComplexF64}}()
 function ITensors.op(::OpName{name}, ::SiteType"ThermalPurified", s::Index) where {name}
     key=String(name)
@@ -30,8 +31,7 @@ function build_mpo(terms,sites,dims)
         end
     end
     if count==0
-        THERMAL_OPERATORS["Zero"]=zeros(ComplexF64,dims[1]^2,dims[1]^2)
-        os+=1.,"Zero",1
+        return zero_mpo(sites)
     end
     result=MPO(os,sites;cutoff=0.)
     empty!(THERMAL_OPERATORS)
@@ -52,13 +52,28 @@ function bell_product(sites,dims)
     return psi
 end
 
-function make_gate(term,sites,dims,delta)
+function make_gate(term,sites,dims,delta,charge)
     indices=Int.(term.sites).+1
     h=decode_matrix(term.matrix)
-    spectrum=eigen(Hermitian(h));anchor=minimum(spectrum.values)
+    groups=Dict{Tuple,Vector{Int}}()
+    for row in 1:size(h,1)
+        digit=row-1;labels=zeros(Int,isnothing(charge) ? 0 : length(charge.names))
+        for i in reverse(indices)
+            local_digit=mod(digit,dims[i])+1;digit=div(digit,dims[i])
+            !isnothing(charge) && (labels .+= Int.(charge.site_charges[i][local_digit]))
+        end
+        push!(get!(groups,Tuple(labels),Int[]),row)
+    end
+    blocks=[(rows,eigen(Hermitian(h[rows,rows]))) for rows in values(groups)]
+    anchor=minimum(minimum(spectrum.values) for (_,spectrum) in blocks)
     # Each half sweep evolves beta/4. Local anchors prevent exponential
     # overflow; their exact scalar factors enter log normalization below.
-    matrix=spectrum.vectors*Diagonal(exp.(-delta/4*(spectrum.values.-anchor)))*spectrum.vectors'
+    # Exponentiate each exact charge block separately. A dense degenerate
+    # eigensolver can otherwise introduce forbidden roundoff matrix elements.
+    matrix=zeros(ComplexF64,size(h))
+    for (rows,spectrum) in blocks
+        matrix[rows,rows]=spectrum.vectors*Diagonal(exp.(-delta/4*(spectrum.values.-anchor)))*spectrum.vectors'
+    end
     tensor_indices=vcat([prime(sites[i]) for i in indices],[dag(sites[i]) for i in indices])
     tensor=ITensor(ComplexF64,tensor_indices...)
     physical_dims=dims[indices];shape=Tuple(vcat(physical_dims,physical_dims))
@@ -69,6 +84,7 @@ function make_gate(term,sites,dims,delta)
             row=(row-1)*physical_dims[k]+digits[k]
             col=(col-1)*physical_dims[k]+digits[count+k]
         end
+        iszero(matrix[row,col]) && continue
         for ancilla in CartesianIndices(Tuple(physical_dims))
             values=vcat([(digits[k]-1)*physical_dims[k]+ancilla[k] for k in 1:count],
                 [(digits[count+k]-1)*physical_dims[k]+ancilla[k] for k in 1:count])
@@ -115,14 +131,16 @@ end
 function one_run(payload,sites,H,observables,step_factor,chi,cutoff;measure_samples=false)
     parameters=payload.parameters;dims=Int.(payload.local_dimensions)
     betas=sort(unique(Float64.(parameters.betas)))
-    psi=bell_product(sites,dims);lognorm=0.;previous=0.
+    charge=get(payload,:charge_symmetry,nothing)
+    psi=(!isnothing(charge) && charge.ensemble=="fixed_charge") ? canonical_bell(charge,sites,dims) : bell_product(sites,dims)
+    lognorm=0.;previous=0.
     maxdiscard=0.;cumulative=0.;norm_consistency=0.;maxbond=maxlinkdim(psi)
     rows=Dict{Float64,Any}();steps_done=0
     for beta in betas
         if beta>previous
             coarse_steps=max(1,ceil(Int,(beta-previous)/Float64(parameters.beta_step)))
             steps=coarse_steps*step_factor;delta=(beta-previous)/steps
-            gates=[make_gate(term,sites,dims,delta) for term in payload.terms]
+            gates=[make_gate(term,sites,dims,delta,charge) for term in payload.terms]
             sequence=vcat(gates,reverse(gates))
             for _ in 1:steps
                 for gate in sequence
@@ -147,7 +165,7 @@ function one_run(payload,sites,H,observables,step_factor,chi,cutoff;measure_samp
             "observables"=>Dict(name=>complex_record(inner(psi',operator,psi)) for (name,operator) in observables),
             "maximum_relative_discarded_norm"=>maxdiscard,"cumulative_relative_discarded_norm"=>cumulative,
             "maximum_norm_consistency_error"=>norm_consistency,"maximum_bond_dimension"=>maxbond,
-            "moment_roundoff_bound"=>beta^2*roundoff)
+            "moment_roundoff_bound"=>beta^2*roundoff,"tensor_storage"=>tensor_storage(psi,H))
         if measure_samples && Int(parameters.basis_samples)>0
             draws=[]
             orthogonalize!(psi,1)
@@ -168,7 +186,9 @@ end
 
 function calculate(payload)
     Random.seed!(Int(payload.parameters.seed));dims=Int.(payload.local_dimensions)
-    sites=[Index(d*d,"Site,ThermalPurified,n=$(i)") for (i,d) in enumerate(dims)]
+    charge=get(payload,:charge_symmetry,nothing)
+    sites=isnothing(charge) ? [Index(d*d,"Site,ThermalPurified,n=$(i)") for (i,d) in enumerate(dims)] :
+        charge_sites(charge,dims,"ThermalPurified";purified=true)
     H=build_mpo(payload.terms,sites,dims)
     observables=Dict(String(name)=>build_mpo(record.terms,sites,dims) for (name,record) in pairs(payload.observables))
     parameters=payload.parameters;chi=Int(parameters.maxdim);cutoff=Float64(parameters.cutoff)

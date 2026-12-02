@@ -54,8 +54,11 @@ DMRG 接通 ITensorMPS/ITensors，支持有限周期 1D、2D、3D 胞及自定�
 键维数，能接受几何输入不保证它能经济地收敛。扫描收敛也不是全局基态证明。
 
 普通自旋 DMRG/VMC 默认使用完整空间；只有用户明确指定 `sz_total`，并通过守恒
-检查后，才约束磁化。不能预设零磁化就是基态。任意 charge/irrep 限制及开边界尚未
-接通这两个规范模型入口。默认无执行时间截止；用户自己设置的预算仍生效。
+检查后，才约束磁化。不能预设零磁化就是基态。retained-local DMRG 现可通过显式
+`charge_sectors` 使用一般整数守恒荷的 ITensor 块稀疏张量；每个局域能级的荷必须
+明确给出，完整 Hamiltonian 必须通过守恒检查。VMC 的一般 charge/irrep 及这些规范
+模型入口的开边界尚未接通。默认无执行时间截止；用户自己设置的预算仍生效。
+设置、测量规则和后端限制见[守恒荷 MPS](../translation-invariant-spin-model-simplifier/reference/charge-conserving-mps.md)。
 
 VMC 接通 NetKet，当前试探态是复多值 RBM。它有三个独立的误差来源：
 
@@ -96,8 +99,12 @@ matvec 中；局域张量接口不自动补 Jordan–Wigner 串。显式选择�
 只有 `auto` 允许其他方法接手。
 
 TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限制。诊断未通过会返回
-`inconclusive`，不会把结果标成精确。规范模型的有限温 charge/irrep 路由尚未实现；
-可以将预先限制的矩阵交给低层 API，但结果仅是该空间的系综。有限温 MPS 已连接完整 onsite/pair 矩阵、虚时间/键维数分别细化，以及基底 Born 抽样。
+`inconclusive`，不会把结果标成精确。有限温 MPS 现区分两种守恒荷使用方式：
+`conserved_charges` 保留全部物理总荷的 Gibbs 热迹；含显式 total 的 `charge_sectors`
+求固定物理总荷的热迹，并从完整 canonical Bell 初态开始。初态与配分函数使用
+目标 sector 的确切状态数。exact/TPQ 规范模型入口的 charge/irrep 路由仍未连接，
+可将预先限制的矩阵交给低层 API。有限温 MPS 已连接完整 onsite/pair 矩阵、
+虚时间/键维数分别细化，以及基底 Born 抽样。
 它保留有限纠缠与时间步误差，检查未通过会标为 inconclusive。温度沿用模型能量单位，k_B=1，不会自动把 meV 当作 Kelvin。
 
 完整的 Python/JSON 例子见
@@ -123,6 +130,9 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 | 六个复旋转三能级站点，TPQ 热迹 | QuSpin 全谱热迹 | 4 个温度共 12 项 E/C/S 偏差均小于 1 个标准误差，最大 0.998 |
 | MPS 纯化 TFIM4 / XX6 / AKLT4 | QuSpin 有限温全谱热迹 | E/C/S 每站点最大误差 5.62e-5 |
 | MPS 纯化开链 XX，N=20/40，beta=0..4 | 有限自由费米子解析热迹 | N40 每站点 E/C/S 最大误差 1.06e-6 / 3.25e-6 / 7.12e-6 |
+| 守恒荷 DMRG 周期 AKLT，N=128/256 | 精确零能基态 | 总能量处于约1e-14舍入误差内，最终bond4；显式noise后关闭，完整诊断通过 |
+| 守恒荷全 Gibbs MPS，XX128，beta=0.5,1,2 | 有限自由费米子热迹 | 每站点 E/C/logZ 最大误差4.11e-7 / 3.53e-6 / 1.44e-6，细化通过 |
+| 固定 Sz=0 三能级热迹，N=128 | 独立多项式计数 | 每站点热力学量误差≤1.27e-13；精确canonical初态bond129 |
 | 局域维数 2x3x2，带有序三体矩阵 | SciPy `expm` | E/C/基底概率最大误差 6.67e-16 |
 | 四站点 SSE，两个温度 | QuSpin 全谱热迹 | E/C 最大偏差 1.52 个标准误差 |
 | 方格 / 简单立方 S=1/2 AF Heisenberg，GSWT | 解析谐波色散、独立 BZ 积分及横向谱权重 | 色散最大误差 6.22e-15 / 1.03e-14；同网格零点能误差 ≤1.67e-16；谱权重误差 ≤3.89e-16 |
@@ -147,6 +157,7 @@ SrMnO3 输入验证 N=2/3/4 的 45/120/210 个态。
 | 一般混合对称 / `37b3665` | [131 项相关验收](superpowers/validation/2026-12-02-mixed-symmetry/README.md) | [混合对称 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/mixed_symmetry_benchmark.py) |
 | 跨 sector 态性质 / `4b59139` | [130 项 + 3 live 验收](superpowers/validation/2026-12-02-cross-sector/README.md) | [跃迁 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/cross_sector_benchmark.py) |
 | 有限温 MPS / `4a16c81` | [48 项 + 4 live 控制](superpowers/validation/2026-12-02-thermal-mps/README.md) | [纯化 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/thermal_mps_benchmark.py) |
+| 守恒荷 MPS / F2 | [47 项冻结验收 + noise专项16项（有重叠）](superpowers/validation/2026-12-02-charge-mps/README.md) | [规模 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/charge_mps_scaling.py) |
 | GSWT 零模 / 本次 phase | [回归、装配误差与文献模型](superpowers/validation/2026-12-02-gswt/README.md) | [GSWT benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/gswt_goldstone_benchmark.py) |
 
 这些测试集合有重叠，不能相加当成全仓库唯一测试数。DMRG 与 VMC 各跳过一个可选大

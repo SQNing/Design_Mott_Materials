@@ -1,0 +1,52 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_____ test_general_charge_count_seed_and_normalization_without_full_basis ______
+
+    def test_general_charge_count_seed_and_normalization_without_full_basis():
+>       from quantum.mps_charges import prepare_mps_charges
+E       ModuleNotFoundError: No module named 'quantum.mps_charges'
+
+scripts/quantum/tests/test_charge_mps.py:12: ModuleNotFoundError
+_______ test_canonical_bell_state_has_only_the_requested_physical_charge _______
+
+    def test_canonical_bell_state_has_only_the_requested_physical_charge():
+>       from quantum.mps_charges import prepare_mps_charges
+E       ModuleNotFoundError: No module named 'quantum.mps_charges'
+
+scripts/quantum/tests/test_charge_mps.py:23: ModuleNotFoundError
+_____________ test_full_gibbs_charges_do_not_silently_fix_a_total ______________
+
+    def test_full_gibbs_charges_do_not_silently_fix_a_total():
+>       from quantum.mps_charges import prepare_mps_charges
+E       ModuleNotFoundError: No module named 'quantum.mps_charges'
+
+scripts/quantum/tests/test_charge_mps.py:50: ModuleNotFoundError
+_ test_complete_hamiltonian_charge_certificate_handles_cancelled_onsite_parts __
+
+    def test_complete_hamiltonian_charge_certificate_handles_cancelled_onsite_parts():
+>       from quantum.mps_charges import prepare_mps_charges
+E       ModuleNotFoundError: No module named 'quantum.mps_charges'
+
+scripts/quantum/tests/test_charge_mps.py:61: ModuleNotFoundError
+_____ test_neutral_part_is_taken_after_forming_the_full_observable_product _____
+
+    def test_neutral_part_is_taken_after_forming_the_full_observable_product():
+>       from quantum.mps_charges import prepare_mps_charges,neutral_matrix
+E       ModuleNotFoundError: No module named 'quantum.mps_charges'
+
+scripts/quantum/tests/test_charge_mps.py:76: ModuleNotFoundError
+________________ test_charge_inputs_and_workspace_are_explicit _________________
+
+    def test_charge_inputs_and_workspace_are_explicit():
+>       from quantum.mps_charges import prepare_mps_charges
+E       ModuleNotFoundError: No module named 'quantum.mps_charges'
+
+scripts/quantum/tests/test_charge_mps.py:86: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_charge_mps.py::test_general_charge_count_seed_and_normalization_without_full_basis
+FAILED scripts/quantum/tests/test_charge_mps.py::test_canonical_bell_state_has_only_the_requested_physical_charge
+FAILED scripts/quantum/tests/test_charge_mps.py::test_full_gibbs_charges_do_not_silently_fix_a_total
+FAILED scripts/quantum/tests/test_charge_mps.py::test_complete_hamiltonian_charge_certificate_handles_cancelled_onsite_parts
+FAILED scripts/quantum/tests/test_charge_mps.py::test_neutral_part_is_taken_after_forming_the_full_observable_product
+FAILED scripts/quantum/tests/test_charge_mps.py::test_charge_inputs_and_workspace_are_explicit
+6 failed in 0.06s

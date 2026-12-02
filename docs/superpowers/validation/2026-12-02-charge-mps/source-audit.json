@@ -1,0 +1,22 @@
+{
+  "base_commit": "b1fdd30",
+  "remote_snapshot": "/Users/zhanghuanli/.codex-validation/charge-mps-eE4x0hBv/frozen-noise-spinforge",
+  "sha256": {
+    "mps_charges.py": "84d0f3f2773c45952f6ae64ea7ff994cb987742db18c2bc2eefddf61852f0d35",
+    "charge_mps.jl": "f3d0dfa0356c5a4130023de33c3a80be100be94657b151c4b27d514b54d47ae5",
+    "mpo_compiler.py": "82c96453589cde870c12a2b0b72ef165b841f8306d9298dee35cf98ebe936892",
+    "thermal_mps.py": "728f1475b6e1f7847a410ba02092429283e8e98f1086998ac2e75c57050a29ff",
+    "thermal_driver.py": "f58ab0f47cf7a1d322887da6558489346a5eebcef272031ac901c8dcc384d7e8",
+    "dmrg_driver.py": "74a42901a8d7d1ab6a057a93eb0e93b9ea33387d9f81a8a8f14a580315bcaa26",
+    "run_dmrg_itensor.jl": "dd916a17615597065cfd9040ef833969f6e493d2f96ce1e0ee674178b13e62c7",
+    "run_thermal_mps.jl": "91162bc6a94f70c3ad96d9010d279957204f023517f8429dc0a2347cfc361bba",
+    "local_matrix_products.jl": "f8ba82db7f7bee45120153ead443d9980ac8f0fe133bd97a3aeaf7b3939dd7c6",
+    "tests/test_charge_mps.py": "1db8ab749b57026140aa51723172c00915a667c2a90a708371c2f46baf38959c",
+    "benchmarks/charge_mps_scaling.py": "94fa284c5bc6c16777c7a01e1f4efe5414d4bff718948f2480755dce5e09f20d"
+  },
+  "verified_tests": {
+    "first_frozen_snapshot": "18 + 15 + 14 passed, see candidate-source-audit.json",
+    "final_noise_subset": "16 passed, 2 deselected; added noisy QN DMRG live and compiler coverage",
+    "change_since_full_suite": "remove the front-end rejection of explicit QN DMRG noise; backend algorithm unchanged; update comments/benchmark argument and affected test settings"
+  }
+}

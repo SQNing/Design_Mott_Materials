@@ -10,6 +10,7 @@ using LinearAlgebra
 using Printf
 using Random
 include("local_matrix_products.jl")
+include("charge_mps.jl")
 
 # ---------------------------------------------------------------------------
 # Generic spin-S site type with optional Sz conservation (QN("Sz", 2m)).
@@ -98,19 +99,21 @@ function retained_opsum(payload, d)
         end
     end
     if count == 0
-        RETAINED_OPERATORS["Zero"] = zeros(ComplexF64, d, d)
-        os += 1.0, "Zero", 1
+        return nothing
     end
     return os
 end
 
-function local_density_matrices(psi, d, nsite)
+function local_density_matrices(psi, d, nsite, charge=nothing)
     matrices = [zeros(ComplexF64, d, d) for _ in 1:nsite]
     for a in 1:d, b in 1:d
         # rho_ab = < |b><a| > in exactly the input retained basis.
-        values = expect(psi, "E_$(b)_$(a)")
-        for i in 1:nsite
-            matrices[i][a,b] = values[i]
+        allowed = isnothing(charge) ? collect(1:nsite) :
+            [i for i in 1:nsite if charge.site_charges[i][a]==charge.site_charges[i][b]]
+        isempty(allowed) && continue
+        values = expect(psi, "E_$(b)_$(a)"; sites=allowed)
+        for (k,i) in enumerate(allowed)
+            matrices[i][a,b] = values[k]
         end
     end
     return [Dict("real" => [[real(m[a,b]) for b in 1:d] for a in 1:d],
@@ -152,15 +155,15 @@ function main()
     dim = payload.local_dim
     retained = get(payload, :format, "") == "spinforge-local-operators/v1"
     conserve = get(payload, :conserve_sz, false)
+    charge = get(payload, :charge_symmetry, nothing)
 
     params = payload.parameters
     nsweeps = Int(get(params, :nsweeps, 12))
     maxdim_final = Int(get(params, :maxdim, 200))
     cutoff = Float64(get(params, :cutoff, 1e-12))
-    # Noise defaults to 0: ITensor's noisy eigensolver produces non
-    # block-diagonal effective operators for QN-conserving MPS (eigen
-    # failure, verified 2026-11-22); plain sweeps converge to machine
-    # precision on the validated systems without it.
+    # Optional density-matrix noise helps escape a restricted variational
+    # subspace. Complete charge-homogeneous retained operators support it;
+    # the schedule below turns it off for the final three sweeps.
     noise = Float64(get(params, :noise, 0.0))
     e_tol = Float64(get(params, :energy_tol, 1e-10))
     var_tol = Float64(get(params, :variance_tol, 1e-8))
@@ -168,7 +171,8 @@ function main()
     want_obs = get(params, :observables, true)
     Random.seed!(Int(get(params, :seed, 0)))
 
-    sites = retained ? siteinds("Retained", nsite; dim=dim) :
+    sites = !isnothing(charge) ? charge_sites(charge,fill(dim,nsite),"Retained") :
+            retained ? siteinds("Retained", nsite; dim=dim) :
                        siteinds("SpinS", nsite; dim=dim, conserve_qns=conserve)
     os = retained ? retained_opsum(payload, dim) : OpSum()
     if !retained
@@ -183,9 +187,14 @@ function main()
     end
     # Hamiltonian construction never truncates weak couplings. State/MPS
     # truncation remains an explicit variational control during sweeps.
-    H = MPO(os, sites; cutoff=0.0)
+    H = isnothing(os) ? zero_mpo(sites) : MPO(os, sites; cutoff=0.0)
 
-    if conserve
+    if !isnothing(charge)
+        # Spread weight over several compatible bond sectors before sweeping.
+        # A single product can otherwise retain long charge-domain excitations.
+        initial_bond = Int(min(4,maxdim_final,parse(BigInt,String(charge.sector_dimension))))
+        psi = random_mps(ComplexF64,sites,Int.(charge.initial_digits).+1;linkdims=initial_bond)
+    elseif conserve
         # The Python compiler validates the requested total Sz and converts
         # it to digits in this descending-m basis. No implicit Neel sector.
         states = [Int(digit)+1 for digit in payload.initial_spin_digits]
@@ -248,7 +257,7 @@ function main()
     if want_obs
         entropies = [bond_entropy!(copy(psi), b, nsite) for b in 1:(nsite - 1)]
         if retained
-            densities = local_density_matrices(psi, dim, nsite)
+            densities = local_density_matrices(psi, dim, nsite, charge)
         else
             sz = correlation_matrix(psi, "Sz", "Sz")
             pm = correlation_matrix(psi, "S+", "S-")
@@ -265,7 +274,8 @@ function main()
         for query in physical_plan.queries
             measurement = (operator_matrices=Dict("Physical" => query.matrix),
                            terms=[(operator_ref="Physical", sites=query.sites)])
-            observable = MPO(retained_opsum(measurement, dim), sites; cutoff=0.0)
+            measured_os = retained_opsum(measurement, dim)
+            observable = isnothing(measured_os) ? zero_mpo(sites) : MPO(measured_os, sites; cutoff=0.0)
             value = inner(psi', observable, psi)
             push!(physical_values, Dict("real" => real(value), "imag" => imag(value)))
         end
@@ -277,6 +287,7 @@ function main()
         "energy" => _json_safe(energy),
         "energy_per_site" => _json_safe(energy / nsite),
         "converged" => converged,
+        "tensor_storage" => tensor_storage(psi,H),
         "diagnostics" => Dict(
             "sweep_energies" => _json_safe(energies),
             "sweep_maxlinkdim" => maxdims,

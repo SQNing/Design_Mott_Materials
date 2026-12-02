@@ -94,7 +94,10 @@ h = local_hamiltonian([2, 3, 2], [((2, 0, 1), three_body_matrix)])
 该 API 不需要晶格平移对称性。费米子模型可传完整 Fock 空间矩阵或已经包含费米
 符号的 matvec；局域张量接口不自动补充 Jordan–Wigner 串。可以传预先选择的对称
 子空间矩阵，但得到的是该输入子空间中的系综，不能冒称全空间配分函数。规范模型
-入口当前不实现有限温 charge/irrep 请求，会明确拒绝而非忽略。
+的 exact/TPQ 入口当前不实现有限温 charge/irrep 请求，会明确拒绝而非忽略。
+MPS 入口已支持显式整数 `conserved_charges` 的全 Gibbs 热迹，以及 `charge_sectors`
+的固定物理总荷热迹；后者使用精确计数和 canonical Bell 初态。详见
+[守恒荷 MPS](charge-conserving-mps.md)，两种系综不能混用。
 
 SciPy `LinearOperator` 需要显式 `hermitian=True`。这是调用方的声明，不是随机
 探测得到的 Hermiticity 证明；内部 matvec 的工作内存仍由调用方负责。为了保留小

@@ -1,0 +1,931 @@
+{
+  "case": "xx-thermal",
+  "site_count": 32,
+  "charge_enabled": true,
+  "hilbert_dimension_expression": "2**32",
+  "request": {
+    "betas": [
+      0.5,
+      1.0
+    ],
+    "mps_maxdim": 24,
+    "mps_beta_step": 0.1,
+    "mps_convergence_tolerance": 0.0001,
+    "max_memory_mb": 65536,
+    "seed": 31,
+    "conserved_charges": [
+      {
+        "name": "N",
+        "local_values": [
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "wall_seconds_including_backend_startup": 97.78106058295816,
+  "max_child_rss_bytes_macos": 1473839104,
+  "comparison": [
+    {
+      "beta": 0.5,
+      "reference": {
+        "energy": -1.9084709626603726,
+        "log_partition_function": 22.661431690656165,
+        "heat_capacity": 0.9257871623085931
+      },
+      "errors_per_site": {
+        "energy": -2.3829972155969825e-07,
+        "log_partition_function": 1.7236613270021905e-07,
+        "heat_capacity": -1.543824979417796e-07
+      }
+    },
+    {
+      "beta": 1.0,
+      "reference": {
+        "energy": -3.6558697511163385,
+        "log_partition_function": 24.062001194063527,
+        "heat_capacity": 3.250458138781795
+      },
+      "errors_per_site": {
+        "energy": -1.762876171984562e-07,
+        "log_partition_function": 5.545114035720999e-07,
+        "heat_capacity": -8.990395919949989e-07
+      }
+    }
+  ],
+  "result": {
+    "schema_version": "thermodynamics/v1",
+    "status": "ok",
+    "method": "mps-purification",
+    "converged": true,
+    "site_count": 32,
+    "local_dimensions": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "mps_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "energy_offset": 0.0,
+    "grid": [
+      {
+        "beta": 0.5,
+        "temperature": 2.0,
+        "energy": {
+          "value": -1.9084785882514625,
+          "refinement_difference": 3.6474996162327855e-05
+        },
+        "energy_centered": {
+          "value": -1.9084785882514625,
+          "refinement_difference": 3.6474996162327855e-05
+        },
+        "heat_capacity": {
+          "value": 0.925782222068659,
+          "refinement_difference": 1.3331070843558557e-05
+        },
+        "entropy": {
+          "value": 21.70719791224668,
+          "refinement_difference": 1.6430543752221638e-06
+        },
+        "log_partition_function_centered": {
+          "value": 22.661437206372412,
+          "refinement_difference": 1.8017949496851315e-05
+        },
+        "log_partition_function": {
+          "value": 22.661437206372412,
+          "refinement_difference": 1.8017949496851315e-05
+        },
+        "free_energy": {
+          "value": -45.322874412744824,
+          "refinement_difference": 3.603589899370263e-05
+        },
+        "observables": {},
+        "converged": true,
+        "diagnostics": {
+          "time_step_differences": {
+            "energy_centered": 1.1398436300727455e-06,
+            "heat_capacity": 2.582676382999194e-07,
+            "entropy": 6.860893297933046e-09,
+            "log_partition_function_centered": 5.630609217766036e-07
+          },
+          "bond_refinement_differences": {
+            "energy_centered": 1.1550101826351966e-07,
+            "heat_capacity": 4.165959638612049e-07,
+            "entropy": 5.134544922569262e-08,
+            "log_partition_function_centered": 6.405059926883894e-09
+          },
+          "maximum_relative_discarded_norm": 3.33023758090598e-12,
+          "cumulative_relative_discarded_norm": [
+            1.2656460288903685e-10,
+            3.8937634151300556e-10,
+            2.8824481994409916e-11
+          ],
+          "maximum_norm_consistency_error": 1.3640779373884902e-15,
+          "maximum_bond_dimensions": [
+            10,
+            6,
+            10
+          ],
+          "tensor_storage": [
+            {
+              "state_nonzero_blocks": [
+                4,
+                12,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                12,
+                4
+              ],
+              "definition": "Julia summarysize of stored tensors, including index/storage metadata; excludes solver temporaries and process runtime",
+              "state_tensor_bytes": 222496,
+              "hamiltonian_tensor_bytes": 235296,
+              "has_qns": true,
+              "maximum_bond_dimension": 10,
+              "total_backend_charge": "QN(\"q1\",0)"
+            },
+            {
+              "state_nonzero_blocks": [
+                4,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                4
+              ],
+              "definition": "Julia summarysize of stored tensors, including index/storage metadata; excludes solver temporaries and process runtime",
+              "state_tensor_bytes": 163472,
+              "hamiltonian_tensor_bytes": 235296,
+              "has_qns": true,
+              "maximum_bond_dimension": 6,
+              "total_backend_charge": "QN(\"q1\",0)"
+            },
+            {
+              "state_nonzero_blocks": [
+                4,
+                12,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                12,
+                4
+              ],
+              "definition": "Julia summarysize of stored tensors, including index/storage metadata; excludes solver temporaries and process runtime",
+              "state_tensor_bytes": 222496,
+              "hamiltonian_tensor_bytes": 235296,
+              "has_qns": true,
+              "maximum_bond_dimension": 10,
+              "total_backend_charge": "QN(\"q1\",0)"
+            }
+          ],
+          "moment_roundoff_bound_per_site": 1.2199063869985383e-15,
+          "definition": "time comparison holds bond controls fixed; bond comparison holds the fine time step fixed; extensive differences are per site"
+        },
+        "energy_per_site": {
+          "value": -0.059639955882858205,
+          "refinement_difference": 1.1398436300727455e-06
+        },
+        "heat_capacity_per_site": {
+          "value": 0.028930694439645594,
+          "refinement_difference": 4.165959638612049e-07
+        },
+        "entropy_per_site": {
+          "value": 0.6783499347577088,
+          "refinement_difference": 5.134544922569262e-08
+        },
+        "free_energy_per_site": {
+          "value": -1.4163398253982757,
+          "refinement_difference": 1.1261218435532072e-06
+        }
+      },
+      {
+        "beta": 1.0,
+        "temperature": 1.0,
+        "energy": {
+          "value": -3.655875392320089,
+          "refinement_difference": 7.682834887345891e-05
+        },
+        "energy_centered": {
+          "value": -3.655875392320089,
+          "refinement_difference": 7.682834887345891e-05
+        },
+        "heat_capacity": {
+          "value": 3.250429369514851,
+          "refinement_difference": 5.260139108997919e-05
+        },
+        "entropy": {
+          "value": 20.406143546108353,
+          "refinement_difference": 2.030717347878408e-05
+        },
+        "log_partition_function_centered": {
+          "value": 24.06201893842844,
+          "refinement_difference": 7.298527777876984e-05
+        },
+        "log_partition_function": {
+          "value": 24.06201893842844,
+          "refinement_difference": 7.298527777876984e-05
+        },
+        "free_energy": {
+          "value": -24.06201893842844,
+          "refinement_difference": 7.298527777876984e-05
+        },
+        "observables": {},
+        "converged": true,
+        "diagnostics": {
+          "time_step_differences": {
+            "energy_centered": 2.400885902295591e-06,
+            "heat_capacity": 3.184086578289502e-07,
+            "entropy": 1.200959717229111e-07,
+            "log_partition_function_centered": 2.2807899305865575e-06
+          },
+          "bond_refinement_differences": {
+            "energy_centered": 8.947657555435917e-07,
+            "heat_capacity": 1.6437934715618496e-06,
+            "entropy": 6.345991712120025e-07,
+            "log_partition_function_centered": 2.601665842760781e-07
+          },
+          "maximum_relative_discarded_norm": 3.33023758090598e-12,
+          "cumulative_relative_discarded_norm": [
+            2.1579741342287856e-10,
+            6.342903607574473e-10,
+            4.8958695870748565e-11
+          ],
+          "maximum_norm_consistency_error": 1.3640779373884902e-15,
+          "maximum_bond_dimensions": [
+            12,
+            12,
+            12
+          ],
+          "tensor_storage": [
+            {
+              "state_nonzero_blocks": [
+                4,
+                12,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                12,
+                4
+              ],
+              "definition": "Julia summarysize of stored tensors, including index/storage metadata; excludes solver temporaries and process runtime",
+              "state_tensor_bytes": 240672,
+              "hamiltonian_tensor_bytes": 235296,
+              "has_qns": true,
+              "maximum_bond_dimension": 12,
+              "total_backend_charge": "QN(\"q1\",0)"
+            },
+            {
+              "state_nonzero_blocks": [
+                4,
+                12,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                12,
+                4
+              ],
+              "definition": "Julia summarysize of stored tensors, including index/storage metadata; excludes solver temporaries and process runtime",
+              "state_tensor_bytes": 240672,
+              "hamiltonian_tensor_bytes": 235296,
+              "has_qns": true,
+              "maximum_bond_dimension": 12,
+              "total_backend_charge": "QN(\"q1\",0)"
+            },
+            {
+              "state_nonzero_blocks": [
+                4,
+                12,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                12,
+                4
+              ],
+              "definition": "Julia summarysize of stored tensors, including index/storage metadata; excludes solver temporaries and process runtime",
+              "state_tensor_bytes": 240672,
+              "hamiltonian_tensor_bytes": 235296,
+              "has_qns": true,
+              "maximum_bond_dimension": 12,
+              "total_backend_charge": "QN(\"q1\",0)"
+            }
+          ],
+          "moment_roundoff_bound_per_site": 1.3314656720364656e-14,
+          "definition": "time comparison holds bond controls fixed; bond comparison holds the fine time step fixed; extensive differences are per site"
+        },
+        "energy_per_site": {
+          "value": -0.11424610601000278,
+          "refinement_difference": 2.400885902295591e-06
+        },
+        "heat_capacity_per_site": {
+          "value": 0.1015759177973391,
+          "refinement_difference": 1.6437934715618496e-06
+        },
+        "entropy_per_site": {
+          "value": 0.637691985815886,
+          "refinement_difference": 6.345991712120025e-07
+        },
+        "free_energy_per_site": {
+          "value": -0.7519380918258888,
+          "refinement_difference": 2.2807899305865575e-06
+        }
+      }
+    ],
+    "parameters": {
+      "betas": [
+        0.5,
+        1.0
+      ],
+      "beta_step": 0.1,
+      "maxdim": 24,
+      "refined_maxdim": 48,
+      "cutoff": 1e-12,
+      "convergence_tolerance": 0.0001,
+      "truncation_tolerance": 1e-08,
+      "basis_samples": 0,
+      "seed": 31
+    },
+    "ensemble": "full_gibbs",
+    "charge_symmetry": {
+      "names": [
+        "N"
+      ],
+      "backend_names": [
+        "q1"
+      ],
+      "site_charges": [
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "totals": null,
+      "original_totals": null,
+      "normalization": [
+        {
+          "name": "N",
+          "site_origins": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "divisor": 1
+        }
+      ],
+      "ensemble": "full_gibbs",
+      "certificate": {
+        "status": "conserved",
+        "scope": "complete finite onsite/pair Hamiltonian",
+        "method": "exact forbidden-transition sums and neighbour functions",
+        "removed_term_entries": 0,
+        "projection_scope": "removed terms sum to the zero operator on the full tensor space"
+      },
+      "sector_dimension": null,
+      "log_sector_dimension": null,
+      "estimated_workspace_bytes": 782336
+    },
+    "backend": {
+      "name": "ITensorMPS/ITensors",
+      "mode": "finite-temperature purification",
+      "versions": {
+        "ITensorMPS": "0.3.45",
+        "Julia": "1.12.5",
+        "ITensors": "0.9.32"
+      }
+    },
+    "estimated_workspace_bytes": 66481152,
+    "convergence": {
+      "verified": true,
+      "kind": "time-step and bond/cutoff refinement",
+      "criteria": {
+        "refinement_tolerance": 0.0001,
+        "truncation_tolerance": 1e-08
+      },
+      "runs": [
+        {
+          "cutoff": 1e-12,
+          "steps": 10,
+          "beta_step_factor": 1,
+          "maxdim": 24
+        },
+        {
+          "cutoff": 1e-12,
+          "steps": 20,
+          "beta_step_factor": 2,
+          "maxdim": 24
+        },
+        {
+          "cutoff": 1e-13,
+          "steps": 20,
+          "beta_step_factor": 2,
+          "maxdim": 48
+        }
+      ]
+    },
+    "limitations": [
+      "Finite onsite/pair tensor Hamiltonian; local dimension is explicit and does not imply physical spin.",
+      "Second-order imaginary-time product formula; three numerical runs compare time step and bond/cutoff separately.",
+      "Refinement differences are empirical diagnostics, not rigorous error bars or thermodynamic-limit certification.",
+      "No sign-positive weight assumption; entanglement and fused physical/ancilla local dimensions control cost.",
+      "Fermionic statistics must already be represented by supplied tensor operators; no implicit Jordan-Wigner strings."
+    ],
+    "input_payload_path": "/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/tmpv42ashfo.json"
+  },
+  "environment": {
+    "host": "zhanghuanlideMac-Studio.local",
+    "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:30:20) [Clang 20.1.8 ]"
+  },
+  "resource_scope": "one case per process; child peak includes Julia runtime/JIT; tensor summary excludes solver temporaries"
+}

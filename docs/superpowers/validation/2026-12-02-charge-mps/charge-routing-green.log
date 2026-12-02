@@ -1,0 +1,11 @@
+.........................................s....sssssss............        [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_charge_mps.py: 7 warnings
+scripts/quantum/tests/test_thermal_mps.py: 6 warnings
+scripts/quantum/tests/test_thermal_driver.py: 10 warnings
+scripts/quantum/tests/test_retained_dmrg.py: 12 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+57 passed, 8 skipped, 10 deselected, 35 warnings in 2.50s

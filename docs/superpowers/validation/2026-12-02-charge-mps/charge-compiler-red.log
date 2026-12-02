@@ -1,0 +1,70 @@
+......FF                                                                 [100%]
+=================================== FAILURES ===================================
+_____ test_retained_dmrg_compiles_explicit_qn_sector_and_neutral_products ______
+
+    def test_retained_dmrg_compiles_explicit_qn_sector_and_neutral_products():
+        from quantum.mpo_compiler import compile_retained_opsum
+        from common.physical_observables import query_matrix
+        model=spin_one_chain()
+>       spec=compile_retained_opsum(model,{'supercell_shape':[4,1,1],
+            'charge_sectors':[{'name':'Sz','local_values':[-1,0,1],'total':0}],
+            'observables':['physical_observables','physical_correlations'],
+            'mps_order':[2,0,3,1],'dmrg_maxdim':16})
+
+scripts/quantum/tests/test_charge_mps.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = {'lattice_structure': {'basis_sites': [{'position': [0.0, 0.0, 0.0], 'site_ref': 'site:0'}], 'bond_orbits': [{'directe...], [...], [...]]], ...}], 'schema_version': 'local-observables/v1'}, 'schema_version': 'canonical-hamiltonian/v1', ...}
+request = {'charge_sectors': [{'local_values': [-1, 0, 1], 'name': 'Sz', 'total': 0}], 'dmrg_maxdim': 16, 'mps_order': [2, 0, 3, 1], 'observables': ['physical_observables', 'physical_correlations'], ...}
+
+    def compile_retained_opsum(model, request):
+        """Validate and compile complete retained operators for an MPS solver."""
+        unknown = set(request) - _RETAINED_DMRG_SETTINGS
+        if unknown:
+>           raise ValueError("unsupported retained-local DMRG settings: " + ",".join(sorted(unknown)))
+E           ValueError: unsupported retained-local DMRG settings: charge_sectors
+
+scripts/quantum/mpo_compiler.py:211: ValueError
+____ test_purification_compiler_preserves_full_and_fixed_ensemble_semantics ____
+
+    def test_purification_compiler_preserves_full_and_fixed_ensemble_semantics():
+        from quantum.thermal_mps import prepare_local_purification
+        dimensions=[2,3,2]
+        definitions=[{'name':'N','values_by_site':[[0,1],[0,1,2],[0,1]]}]
+        terms=[((i,),np.diag(np.arange(d)*.1)) for i,d in enumerate(dimensions)]
+>       full=prepare_local_purification(dimensions,terms,{'betas':[0.,1.],
+            'conserved_charges':definitions,'mps_maxdim':8})
+
+scripts/quantum/tests/test_charge_mps.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+local_dimensions = [2, 3, 2]
+terms = [((0,), array([[0. , 0. ],
+       [0. , 0.1]])), ((1,), array([[0. , 0. , 0. ],
+       [0. , 0.1, 0. ],
+       [0. , 0. , 0.2]])), ((2,), array([[0. , 0. ],
+       [0. , 0.1]]))]
+request = {'betas': [0.0, 1.0], 'conserved_charges': [{'name': 'N', 'values_by_site': [[0, 1], [0, 1, 2], [0, 1]]}], 'mps_maxdim': 8}
+
+    def prepare_local_purification(local_dimensions,terms,request,*,observables=None,energy_offset=0.):
+        """Prepare a finite tensor model; terms use explicit major-factor site order.
+    
+        This low-level entry also accepts mixed local dimensions and open edges.
+        Fermionic signs/strings must already be represented by the supplied operators.
+        """
+        unknown=set(request)-_LOCAL_SETTINGS
+>       if unknown:raise ValueError('unsupported purification settings: '+','.join(sorted(unknown)))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: unsupported purification settings: conserved_charges
+
+scripts/quantum/thermal_mps.py:37: ValueError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_charge_mps.py::test_retained_dmrg_compiles_explicit_qn_sector_and_neutral_products
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_charge_mps.py::test_retained_dmrg_compiles_explicit_qn_sector_and_neutral_products
+FAILED scripts/quantum/tests/test_charge_mps.py::test_purification_compiler_preserves_full_and_fixed_ensemble_semantics
+2 failed, 6 passed, 1 warning in 0.38s

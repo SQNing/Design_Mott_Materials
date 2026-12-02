@@ -1,0 +1,15 @@
+..................                                                       [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_charge_mps.py::test_retained_dmrg_compiles_explicit_qn_sector_and_neutral_products
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_retained_charge_dmrg_energy_density_and_correlations_live
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+18 passed, 8 warnings in 400.36s (0:06:40)

@@ -1,0 +1,56 @@
+.........F..                                                             [100%]
+=================================== FAILURES ===================================
+________ test_retained_charge_dmrg_energy_density_and_correlations_live ________
+
+    def test_retained_charge_dmrg_energy_density_and_correlations_live():
+        from quantum.dmrg_driver import solve_quantum_dmrg
+        from quantum.retained_operators import compile_retained_operators
+        from quantum.thermal_hamiltonian import local_hamiltonian
+        from research.contracts import restore_complex
+        model=spin_one_chain()
+        compiled=compile_retained_operators(model,[4,1,1])
+        descriptor=local_hamiltonian([3]*4,compiled.terms)
+        h=descriptor.operator@np.eye(81)+descriptor.energy_offset*np.eye(81)
+        digits=np.array(list(itertools.product(range(3),repeat=4)))
+        selected=np.flatnonzero(digits.sum(axis=1)==4)
+        energy,vectors=np.linalg.eigh(h[np.ix_(selected,selected)])
+        vector=np.zeros(81,complex);vector[selected]=vectors[:,0]
+        result=solve_quantum_dmrg(model,{'supercell_shape':[4,1,1],
+            'charge_sectors':[{'name':'Sz','local_values':[-1,0,1],'total':0}],
+            'mps_order':[2,0,3,1],'dmrg_sweeps':8,'dmrg_maxdim':32,
+            'observables':['physical_observables','physical_correlations','local_density_matrices']})
+        assert result['status']=='ok',result
+        assert result['energy']==pytest.approx(energy[0],abs=1e-9)
+        assert result['tensor_storage']['has_qns'] is True
+        for item in result['observables']['local_density_matrices']:
+            matrix=np.array(item['matrix']['real'])+1j*np.array(item['matrix']['imag'])
+            axis=item['site'];tensor=np.moveaxis(vector.reshape([3]*4),axis,0).reshape(3,-1)
+            np.testing.assert_allclose(matrix,tensor@tensor.conj().T,atol=2e-8)
+        spin=result['physical_observables']['operators'][0]
+        plus=np.sqrt(2.)*np.diag(np.ones(2),-1);x=(plus+plus.T)/2
+        correlation=np.asarray(restore_complex(spin['correlations']['tensor']))
+        expected=np.vdot(vector,np.kron(np.kron(x,x),np.eye(9))@vector)
+>       assert correlation[0,1,0,0]==pytest.approx(expected,abs=2e-8)
+E       assert np.complex128(-0j) == (-0.514827176...+0j) ± 2.0e-08
+E         
+E         comparison failed
+E         Obtained: -0j
+E         Expected: (-0.5148271763639449+0j) ± 2.0e-08
+
+scripts/quantum/tests/test_charge_mps.py:179: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_charge_mps.py::test_retained_dmrg_compiles_explicit_qn_sector_and_neutral_products
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_retained_charge_dmrg_energy_density_and_correlations_live
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_charge_mps.py::test_retained_charge_dmrg_energy_density_and_correlations_live
+1 failed, 11 passed, 8 warnings in 313.64s (0:05:13)

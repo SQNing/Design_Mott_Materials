@@ -17,7 +17,7 @@ from quantum.thermal_hamiltonian import _center_dense
 from quantum.thermal_trace import thermal_options
 
 MPS_SETTINGS={'mps_beta_step','mps_maxdim','mps_cutoff','mps_convergence_tolerance',
-    'mps_truncation_tolerance','mps_order','mps_timeout_seconds'}
+    'mps_truncation_tolerance','mps_order','mps_timeout_seconds','charge_sectors','conserved_charges'}
 _LOCAL_SETTINGS=MPS_SETTINGS|{'temperatures','betas','max_memory_mb','max_dimension','basis_samples','seed'}
 
 
@@ -27,7 +27,7 @@ def _dimensions(values):
     return [integer(v,'local dimension',1) for v in values]
 
 
-def prepare_local_purification(local_dimensions,terms,request,*,observables=None,energy_offset=0.):
+def prepare_local_purification(local_dimensions,terms,request,*,observables=None,energy_offset=0.,basis_count=None):
     """Prepare a finite tensor model; terms use explicit major-factor site order.
 
     This low-level entry also accepts mixed local dimensions and open edges.
@@ -56,7 +56,19 @@ def prepare_local_purification(local_dimensions,terms,request,*,observables=None
     if (not isinstance(order,(list,tuple)) or len(order)!=n or any(isinstance(i,bool) or not isinstance(i,int) for i in order)
         or sorted(order)!=list(range(n))):raise ValueError('mps_order must bijectively map all sites')
     inverse={site:i for i,site in enumerate(order)}
-    resident=1024*n;shifts=[float(energy_offset)]
+    charge=None
+    if 'charge_sectors' in request and 'conserved_charges' in request:
+        raise ValueError('choose fixed charge_sectors or full-Gibbs conserved_charges, not both')
+    if 'charge_sectors' in request or 'conserved_charges' in request:
+        from quantum.mps_charges import prepare_mps_charges
+        fixed='charge_sectors' in request
+        definitions=request['charge_sectors' if fixed else 'conserved_charges']
+        charge,terms=prepare_mps_charges(dims,terms,definitions,fixed=fixed,canonical=fixed,
+            order=order,memory_mb=memory,basis_count=basis_count,seed=request.get('seed',0))
+        initial=charge.get('canonical_bell')
+        if initial and initial['maximum_bond_dimension']>chi:
+            raise ValueError('mps_maxdim is smaller than the exact canonical Bell bond dimension; increase it to preserve the requested ensemble')
+    resident=1024*n+(charge['estimated_workspace_bytes'] if charge else 0);shifts=[float(energy_offset)]
     if not math.isfinite(shifts[0]):raise ValueError('energy_offset must be finite')
     crossing=np.zeros(n+1,dtype=object);gate_bytes=0
     def parse(records,*,hamiltonian):
@@ -76,6 +88,9 @@ def prepare_local_purification(local_dimensions,terms,request,*,observables=None
             else:
                 matrix=np.array(raw,complex,copy=True)
                 if not np.all(np.isfinite(matrix)):raise ValueError('observable entries must be finite')
+                if charge:
+                    from quantum.mps_charges import neutral_matrix
+                    matrix=neutral_matrix([inverse[i] for i in sites],matrix,charge)
                 origin=complex(matrix[0,0]);diagonal=matrix.diagonal().copy()
                 np.fill_diagonal(matrix,(diagonal.real-origin.real)+1j*(diagonal.imag-origin.imag))
                 observable_offsets.append(origin)
@@ -120,9 +135,12 @@ def prepare_local_purification(local_dimensions,terms,request,*,observables=None
     check_memory(estimate,memory,'purification MPO/MPS, gates, refinements and output')
     offset=math.fsum(shifts)
     if not math.isfinite(offset):raise ValueError('total scalar energy offset is nonfinite')
+    log_dimension=(charge['log_sector_dimension'] if charge and charge['ensemble']=='fixed_charge'
+                   else sum(math.log(d) for d in dims))
     return {'format':'spinforge-purification/v1','site_count':n,'local_dimensions':ordered_dims,
         'input_local_dimensions':dims,'terms':compiled,'observables':measured,'energy_offset':offset,
-        'mps_order':list(order),'estimated_workspace_bytes':int(estimate),'log_hilbert_dimension':sum(math.log(d) for d in dims),
+        'mps_order':list(order),'estimated_workspace_bytes':int(estimate),'log_hilbert_dimension':log_dimension,
+        'charge_symmetry':charge,
         'parameters':{'betas':temperature['betas'].tolist(),'beta_step':step,'maxdim':chi,
             'refined_maxdim':refined,'cutoff':cutoff,'convergence_tolerance':tolerance,
             'truncation_tolerance':truncation,'basis_samples':temperature['basis_samples'],'seed':temperature['seed']}}
@@ -146,6 +164,7 @@ def _summary(spec,raw):
             'cumulative_relative_discarded_norm':[r['cumulative_relative_discarded_norm'] for r in rows],
             'maximum_norm_consistency_error':max(r['maximum_norm_consistency_error'] for r in rows),
             'maximum_bond_dimensions':[r['maximum_bond_dimension'] for r in rows],
+            'tensor_storage':[r.get('tensor_storage') for r in rows],
             'moment_roundoff_bound_per_site':max(r['moment_roundoff_bound'] for r in rows)/n,
             'definition':'time comparison holds bond controls fixed; bond comparison holds the fine time step fixed; extensive differences are per site'}
         converged=(max(time_differences.values(),default=0)<=parameters['convergence_tolerance'] and
@@ -176,13 +195,18 @@ def _summary(spec,raw):
             samples=bond['basis_samples'];order=spec['mps_order']
             states=[[sample[order.index(i)] for i in range(n)] for sample in samples]
             row['basis_samples']={'states':states,'count':len(states),
-                'distribution':'purification_approximate_gibbs_diagonal','site_order':'input site order',
+                'distribution':('purification_approximate_fixed_charge_gibbs_diagonal' if spec.get('charge_symmetry') and
+                    spec['charge_symmetry']['ensemble']=='fixed_charge' else 'purification_approximate_gibbs_diagonal'),
+                'site_order':'input site order',
                 'limitation':'Born samples share the MPS approximation and time-step bias; refinement differences are not sampling standard errors'}
         grids.append(row)
     return {'schema_version':'thermodynamics/v1','status':'ok' if all_converged else 'inconclusive',
         'method':'mps-purification','converged':bool(all_converged),'site_count':n,
         'local_dimensions':spec['input_local_dimensions'],'mps_order':spec['mps_order'],
         'energy_offset':spec['energy_offset'],'grid':grids,'parameters':parameters,
+        'ensemble':spec['charge_symmetry']['ensemble'] if spec.get('charge_symmetry') else 'full_gibbs',
+        'charge_symmetry':({k:v for k,v in spec['charge_symmetry'].items() if k not in {'canonical_bell','initial_digits'}}
+                           if spec.get('charge_symmetry') else None),
         'backend':{'name':'ITensorMPS/ITensors','mode':'finite-temperature purification','versions':raw.get('versions')},
         'estimated_workspace_bytes':spec['estimated_workspace_bytes'],
         'convergence':{'verified':bool(all_converged),'kind':'time-step and bond/cutoff refinement',

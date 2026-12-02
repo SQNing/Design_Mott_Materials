@@ -1,0 +1,22 @@
+{
+  "base_commit": "b1fdd30",
+  "remote_snapshot": "/Users/zhanghuanli/.codex-validation/charge-mps-eE4x0hBv/frozen-spinforge",
+  "sha256": {
+    "mps_charges.py": "84d0f3f2773c45952f6ae64ea7ff994cb987742db18c2bc2eefddf61852f0d35",
+    "charge_mps.jl": "f3d0dfa0356c5a4130023de33c3a80be100be94657b151c4b27d514b54d47ae5",
+    "mpo_compiler.py": "b1891958fddccc071665b8b4161239a32dfdec74af525bf714d578c4101472af",
+    "thermal_mps.py": "728f1475b6e1f7847a410ba02092429283e8e98f1086998ac2e75c57050a29ff",
+    "thermal_driver.py": "f58ab0f47cf7a1d322887da6558489346a5eebcef272031ac901c8dcc384d7e8",
+    "dmrg_driver.py": "e5ecbf73d195be9c825498809fd95dca04b47b7cc470b81d33a6e9420d2ca480",
+    "run_dmrg_itensor.jl": "a7699e62cf74f9c7d75a14e44283c75801fbf0571a587a649dcc2c361acd9f09",
+    "run_thermal_mps.jl": "91162bc6a94f70c3ad96d9010d279957204f023517f8429dc0a2347cfc361bba",
+    "local_matrix_products.jl": "f8ba82db7f7bee45120153ead443d9980ac8f0fe133bd97a3aeaf7b3939dd7c6",
+    "tests/test_charge_mps.py": "fcaf53b4f2f562ebd8590197c1d8b8c8cb74ed3c8657c4715bb276f36130a118",
+    "benchmarks/charge_mps_scaling.py": "293b1ae2aeab61cd70c88e13b9f62b016da5810adda4b708f73a51266428d9a2"
+  },
+  "verified_tests": {
+    "test_charge_mps.py": "18 passed",
+    "test_retained_dmrg.py": "15 passed",
+    "test_thermal_mps.py": "14 passed"
+  }
+}

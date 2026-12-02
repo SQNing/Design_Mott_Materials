@@ -14,6 +14,7 @@ tensor-factor/site ordering; it never assigns a spin to retained levels.
 
 import math
 import itertools
+from dataclasses import replace
 from types import SimpleNamespace
 
 import numpy as np
@@ -28,6 +29,8 @@ _SPINS = ("Sx", "Sy", "Sz")
 
 def validate_spin_variational_request(request):
     """Reject physical restrictions that the spin MPS/VMC routes cannot apply."""
+    if 'conserved_charges' in request:
+        raise ValueError('conserved_charges is a thermal MPS control; spin DMRG/VMC supports explicit sz_total only')
     if request.get("boundary","periodic")!="periodic":
         raise ValueError("MPS/VMC spin compilation currently supports periodic boundary only")
     for key in ("momentum","compare_sectors","charge_sectors","symmetry_sector","symmetry_sectors"):
@@ -156,6 +159,7 @@ _RETAINED_DMRG_SETTINGS = {
     "observable_momenta",
     "dynamics",
     "mps_order",
+    "charge_sectors",
 }
 
 
@@ -232,8 +236,19 @@ def compile_retained_opsum(model, request):
         boundary=request.get("boundary", "periodic"), max_memory_mb=memory / 1024 ** 2)
     system = SimpleNamespace(shape=operators.shape, basis_count=operators.basis_count,
         site_count=operators.site_count, cells=list(itertools.product(*(range(n) for n in operators.shape))))
-    order, geometry = mps_site_order(system,request)
+    order, geometry = mps_site_order(system,{k:v for k,v in request.items() if k != 'charge_sectors'})
+    charge = None
+    if 'charge_sectors' in request:
+        if request.get('dynamics'):
+            raise ValueError('charge-conserving MPS dynamics needs explicit target charge channels; only static measurements are connected')
+        from quantum.mps_charges import prepare_mps_charges
+        charge, terms = prepare_mps_charges([operators.local_dimension]*operators.site_count,
+            operators.terms,request['charge_sectors'],fixed=True,order=order.tolist(),
+            basis_count=operators.basis_count,seed=request.get('seed',0),
+            memory_mb=(memory-operators.estimated_operator_bytes)/1024**2)
+        operators = replace(operators,terms=terms)
     spec = retained_operator_spec(operators, order, geometry)
+    spec['charge_symmetry'] = charge
     # An exact block decomposition uses at most d^2 product strings per pair.
     # Bound MPO channels by the number crossing each MPS cut, before constructing
     # either the MPO or the MPS. Actual SVD-compressed MPOs can be smaller.
@@ -252,6 +267,8 @@ def compile_retained_opsum(model, request):
                  64 * n * (d * d * width * width + d * maxdim * maxdim) +
                  64 * maxdim * maxdim * d * d * width+
                  64 * d * maxdim * maxdim * width * width)
+    if charge:
+        estimated += charge['estimated_workspace_bytes']
     if requested:
         estimated+=4096*n
         if requested is True or "local_density_matrices" in requested:
@@ -269,6 +286,12 @@ def compile_retained_opsum(model, request):
         mps_of = np.argsort(order)
         for query in physical["queries"]:
             query["sites"] = [int(mps_of[i]) for i in query["sites"]]
+            if charge:
+                from quantum.mps_charges import neutral_matrix
+                from common.physical_observables import query_matrix
+                query['matrix'] = pack_matrix(neutral_matrix(query['sites'],query_matrix(query),charge))
+        if charge:
+            physical['charge_selection_rule'] = 'only the total-charge-neutral part of each complete query contributes in the specified sector'
     spec["physical_measurement"] = physical
     from quantum.dynamical_response import prepare_dynamics
     dynamics = prepare_dynamics(model, request, backend="mps", remaining_memory_mb=(memory-estimated)/1024**2)

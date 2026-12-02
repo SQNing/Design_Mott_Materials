@@ -1,0 +1,19 @@
+{"case": "aklt-dmrg", "site_count": 256, "charge_enabled": true, "hilbert_dimension_expression": "3**256", "wall_seconds_including_backend_startup": 257.7795764999464, "max_child_rss_bytes_macos": 2883911680, "comparison": {"reference_energy": 0.0, "energy_error_per_site": -5.67826220623633e-17}, "resource_scope": "one case per process; child peak includes Julia runtime/JIT; tensor summary excludes solver temporaries"}
+      258.18 real       252.34 user         5.54 sys
+          2883911680  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              231962  page reclaims
+                  39  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  17  voluntary context switches
+               27614  involuntary context switches
+          5033671652  instructions retired
+          1999028903  cycles elapsed
+            74433448  peak memory footprint

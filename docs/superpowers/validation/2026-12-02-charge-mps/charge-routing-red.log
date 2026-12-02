@@ -1,0 +1,124 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble[legacy0-charge_sectors] _
+
+field = 'charge_sectors', legacy = {'method': 'ftlm'}
+
+    @pytest.mark.parametrize('field',['charge_sectors','conserved_charges'])
+    @pytest.mark.parametrize('legacy',[{'method':'ftlm'},{'samples':4}])
+    def test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble(field,legacy):
+        from quantum.tests.helpers import chain_model
+        from common.canonical_hamiltonian import compile_canonical_hamiltonian
+        from research.adapters import capability_for
+        from three_dimensional.workflow import run_three_dimensional_workflow
+        from quantum.thermal_driver import uses_generic_thermal
+        record={'name':'N','local_values':[0,1]}
+        if field=='charge_sectors':record['total']=0
+        request={'spin':.5,'supercell_shape':[2,1,1],'temperatures':[1.],field:[record],**legacy}
+>       assert uses_generic_thermal(request)
+E       AssertionError: assert False
+E        +  where False = <function uses_generic_thermal at 0x117281fe0>({'charge_sectors': [{'local_values': [0, 1], 'name': 'N', 'total': 0}], 'method': 'ftlm', 'spin': 0.5, 'supercell_shape': [2, 1, 1], ...})
+
+scripts/quantum/tests/test_charge_mps.py:162: AssertionError
+_ test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble[legacy0-conserved_charges] _
+
+field = 'conserved_charges', legacy = {'method': 'ftlm'}
+
+    @pytest.mark.parametrize('field',['charge_sectors','conserved_charges'])
+    @pytest.mark.parametrize('legacy',[{'method':'ftlm'},{'samples':4}])
+    def test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble(field,legacy):
+        from quantum.tests.helpers import chain_model
+        from common.canonical_hamiltonian import compile_canonical_hamiltonian
+        from research.adapters import capability_for
+        from three_dimensional.workflow import run_three_dimensional_workflow
+        from quantum.thermal_driver import uses_generic_thermal
+        record={'name':'N','local_values':[0,1]}
+        if field=='charge_sectors':record['total']=0
+        request={'spin':.5,'supercell_shape':[2,1,1],'temperatures':[1.],field:[record],**legacy}
+>       assert uses_generic_thermal(request)
+E       AssertionError: assert False
+E        +  where False = <function uses_generic_thermal at 0x117281fe0>({'conserved_charges': [{'local_values': [0, 1], 'name': 'N'}], 'method': 'ftlm', 'spin': 0.5, 'supercell_shape': [2, 1, 1], ...})
+
+scripts/quantum/tests/test_charge_mps.py:162: AssertionError
+_ test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble[legacy1-charge_sectors] _
+
+field = 'charge_sectors', legacy = {'samples': 4}
+
+    @pytest.mark.parametrize('field',['charge_sectors','conserved_charges'])
+    @pytest.mark.parametrize('legacy',[{'method':'ftlm'},{'samples':4}])
+    def test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble(field,legacy):
+        from quantum.tests.helpers import chain_model
+        from common.canonical_hamiltonian import compile_canonical_hamiltonian
+        from research.adapters import capability_for
+        from three_dimensional.workflow import run_three_dimensional_workflow
+        from quantum.thermal_driver import uses_generic_thermal
+        record={'name':'N','local_values':[0,1]}
+        if field=='charge_sectors':record['total']=0
+        request={'spin':.5,'supercell_shape':[2,1,1],'temperatures':[1.],field:[record],**legacy}
+>       assert uses_generic_thermal(request)
+E       AssertionError: assert False
+E        +  where False = <function uses_generic_thermal at 0x117281fe0>({'charge_sectors': [{'local_values': [0, 1], 'name': 'N', 'total': 0}], 'samples': 4, 'spin': 0.5, 'supercell_shape': [2, 1, 1], ...})
+
+scripts/quantum/tests/test_charge_mps.py:162: AssertionError
+_ test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble[legacy1-conserved_charges] _
+
+field = 'conserved_charges', legacy = {'samples': 4}
+
+    @pytest.mark.parametrize('field',['charge_sectors','conserved_charges'])
+    @pytest.mark.parametrize('legacy',[{'method':'ftlm'},{'samples':4}])
+    def test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble(field,legacy):
+        from quantum.tests.helpers import chain_model
+        from common.canonical_hamiltonian import compile_canonical_hamiltonian
+        from research.adapters import capability_for
+        from three_dimensional.workflow import run_three_dimensional_workflow
+        from quantum.thermal_driver import uses_generic_thermal
+        record={'name':'N','local_values':[0,1]}
+        if field=='charge_sectors':record['total']=0
+        request={'spin':.5,'supercell_shape':[2,1,1],'temperatures':[1.],field:[record],**legacy}
+>       assert uses_generic_thermal(request)
+E       AssertionError: assert False
+E        +  where False = <function uses_generic_thermal at 0x117281fe0>({'conserved_charges': [{'local_values': [0, 1], 'name': 'N'}], 'samples': 4, 'spin': 0.5, 'supercell_shape': [2, 1, 1], ...})
+
+scripts/quantum/tests/test_charge_mps.py:162: AssertionError
+_ test_spin_variational_rejects_thermal_only_charge_controls[quantum_ground_state_dmrg] _
+
+task = 'quantum_ground_state_dmrg'
+
+    @pytest.mark.parametrize('task',['quantum_ground_state_dmrg','quantum_ground_state_vmc'])
+    def test_spin_variational_rejects_thermal_only_charge_controls(task):
+        from quantum.tests.helpers import kitaev_chain_model
+        from common.canonical_hamiltonian import compile_canonical_hamiltonian
+        from research.adapters import capability_for
+        from quantum.mpo_compiler import validate_spin_variational_request
+        request={'spin':.5,'supercell_shape':[4,1,1],
+            'conserved_charges':[{'name':'N','local_values':[0,1]}]}
+>       with pytest.raises(ValueError,match='conserved_charges'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_charge_mps.py:178: Failed
+_ test_spin_variational_rejects_thermal_only_charge_controls[quantum_ground_state_vmc] _
+
+task = 'quantum_ground_state_vmc'
+
+    @pytest.mark.parametrize('task',['quantum_ground_state_dmrg','quantum_ground_state_vmc'])
+    def test_spin_variational_rejects_thermal_only_charge_controls(task):
+        from quantum.tests.helpers import kitaev_chain_model
+        from common.canonical_hamiltonian import compile_canonical_hamiltonian
+        from research.adapters import capability_for
+        from quantum.mpo_compiler import validate_spin_variational_request
+        request={'spin':.5,'supercell_shape':[4,1,1],
+            'conserved_charges':[{'name':'N','local_values':[0,1]}]}
+>       with pytest.raises(ValueError,match='conserved_charges'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+scripts/quantum/tests/test_charge_mps.py:178: Failed
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_charge_mps.py::test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble[legacy0-charge_sectors]
+FAILED scripts/quantum/tests/test_charge_mps.py::test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble[legacy0-conserved_charges]
+FAILED scripts/quantum/tests/test_charge_mps.py::test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble[legacy1-charge_sectors]
+FAILED scripts/quantum/tests/test_charge_mps.py::test_legacy_spin_thermal_cannot_silently_ignore_charge_ensemble[legacy1-conserved_charges]
+FAILED scripts/quantum/tests/test_charge_mps.py::test_spin_variational_rejects_thermal_only_charge_controls[quantum_ground_state_dmrg]
+FAILED scripts/quantum/tests/test_charge_mps.py::test_spin_variational_rejects_thermal_only_charge_controls[quantum_ground_state_vmc]
+6 failed, 12 deselected in 0.46s

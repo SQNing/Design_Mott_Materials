@@ -1,0 +1,19 @@
+{"case": "xx-dmrg", "site_count": 64, "charge_enabled": true, "hilbert_dimension_expression": "2**64", "wall_seconds_including_backend_startup": 428.29183487500995, "max_child_rss_bytes_macos": 3562569728, "comparison": {"reference_energy": -20.380016247096115, "energy_error_per_site": 5.369018674095116e-09}, "resource_scope": "one case per process; child peak includes Julia runtime/JIT; tensor summary excludes solver temporaries"}
+      428.60 real       422.30 user         6.14 sys
+          3562569728  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1922274  page reclaims
+                  39  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+               14534  involuntary context switches
+          3336356586  instructions retired
+          1293523754  cycles elapsed
+            60818392  peak memory footprint

@@ -80,7 +80,8 @@ def solve_quantum_dmrg(system, request):
         "nsweeps": int(request.get("dmrg_sweeps", 12)),
         "maxdim": int(request.get("dmrg_maxdim", 200)),
         "cutoff": float(request.get("dmrg_cutoff", 1e-12)),
-        # Noise >0 breaks QN block structure in ITensor's eigensolver.
+        # Optional density-matrix perturbation expands the optimization space;
+        # the backend turns it off for the final three sweeps.
         "noise": float(request.get("dmrg_noise", 0.0)),
         # Extensive criteria are enforced per site (see run_dmrg_itensor.jl).
         "energy_tol": float(request.get("dmrg_energy_tol", 1e-10)),
@@ -166,6 +167,8 @@ def solve_quantum_dmrg(system, request):
         "site_count": n,
         "geometry": spec["geometry"],
         "conserve_sz": spec["conserve_sz"],
+        "charge_symmetry": spec.get("charge_symmetry"),
+        "tensor_storage": result.get("tensor_storage"),
         "has_u1_symmetry":spec.get("has_u1_symmetry"),"sz_total":spec.get("sz_total"),
         "mps_order":spec["mps_order"],
         "estimated_workspace_bytes":spec["estimated_workspace_bytes"],

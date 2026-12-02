@@ -11,7 +11,7 @@ through ssh studio2. Preserve files, artifacts and local phase branches. Each
 phase gets relevant verification, a scoped benchmark, independent review and an
 authorized merge to local main. No Wannier localization or imposed job walltime.
 
-## F1: second-order effective physical operators (verified)
+## F1: second-order effective physical operators (complete)
 
 - Extend dft2model's direct projection with the same canonical Schrieffer-Wolff
   convention as its second-order Hamiltonian. Retain charged-state admixture,
@@ -41,12 +41,13 @@ authorized merge to local main. No Wannier localization or imposed job walltime.
   Hubbard local moment/charge correction, and actual exported-model handoff.
   This is implementation verification, not a new materials/parameter campaign.
 
-Producer merged to local main as `91e296b`. Consumer independent review is
-ready; final frozen live suite has 40 passed, final static suite 104 passed,
-and shared support consumers 104 passed (overlapping sets). Consumer integration
-is the final F1 action. Evidence is in the companion virtual-charge directories.
+Producer merged to local main as `91e296b`; consumer merged as `b1fdd30` after
+independent review. Final frozen live suite has 40 passed, final static suite
+104 passed, and shared support consumers 104 passed (overlapping sets).
+Evidence is in the companion virtual-charge directories. Both commits remain
+local; no further git push was requested for these new phases.
 
-## F2: conserved-charge MPS (pending)
+## F2: conserved-charge MPS (complete)
 
 - Generalize the present spin-Sz-only DMRG option to explicitly supplied local
   integer charges, with complete-matrix conservation certification. Use ITensor
@@ -80,6 +81,14 @@ factors may have a neutral product. Do not apply this static rule to cross-charg
 dynamics. Record actual tensor storage and process peak memory separately from
 conservative preflight estimates.
 
+Verification: frozen backend suites 18+15+14 passed; the final explicit-noise
+subset has 16 passed, 2 deselected (overlapping coverage). Independent review
+closed two routing findings and independently compared complete AKLT QN/dense
+MPOs. Scaling controls reached AKLT256 with its exact zero ground energy and
+bond4, full Gibbs XX128 and canonical spin-one N128 with independent thermal
+references. XX64 finite-bond controls retain their actual inconclusive flags.
+Evidence and source hashes: `../validation/2026-12-02-charge-mps/README.md`.
+
 ## F3: multilevel sign-free SSE and scale study (pending)
 
 - Compile full finite onsite/pair matrices for explicit local dimensions into
@@ -94,6 +103,22 @@ conservative preflight estimates.
   comparisons to exact traces, conserved observables, autocorrelation/chain
   diagnostics and larger size/temperature scans. Record wall time, peak/resource
   memory scope, sampling/truncation errors and observed usable sizes.
+
+Implementation design to verify in F3: use multivalued directed worms for a
+certified nondegenerate additive local integer charge. A changed entrance leg
+defines an intermediate vertex; heat-bath exits are all single-leg replacements
+that restore a positive legal vertex. Forward/reverse scattering then shares the
+same intermediate vertex and denominator. Propagate the actual new digit along
+the linked worldline, not XOR bit flips; verify every final link and trace.
+Use an explicitly supplied charge when needed; an ordinal digit label may be
+tried only as a fully checked algebraic symmetry, never called a physical spin.
+Local real sign gauges can be solved as binary linear constraints on each
+local-basis phase and checked against every matrix element. Unsupported charge
+or sign/vertex classes must still use the established TPQ/MPS alternative, not
+be coerced into an invalid loop rule. Existing binary transverse-field cluster
+updates remain a separate supported path. Arbitrary uncharged multilevel
+vertices need a different worm source/termination construction and are not
+made correct by merely replacing XOR with a larger local digit.
 
 ## Completion audit
 

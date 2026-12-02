@@ -1,0 +1,133 @@
+.........FF.                                                             [100%]
+=================================== FAILURES ===================================
+________ test_retained_charge_dmrg_energy_density_and_correlations_live ________
+
+    def test_retained_charge_dmrg_energy_density_and_correlations_live():
+        from quantum.dmrg_driver import solve_quantum_dmrg
+        from quantum.retained_operators import compile_retained_operators
+        from quantum.thermal_hamiltonian import local_hamiltonian
+        from research.contracts import restore_complex
+        model=spin_one_chain()
+        compiled=compile_retained_operators(model,[4,1,1])
+>       h=local_hamiltonian([3]*4,compiled.terms).operator.toarray()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_CustomLinearOperator' object has no attribute 'toarray'
+
+scripts/quantum/tests/test_charge_mps.py:158: AttributeError
+_______ test_charged_mixed_level_gibbs_and_canonical_purifications_live ________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-104/test_charged_mixed_level_gibbs0')
+
+    
+    def test_charged_mixed_level_gibbs_and_canonical_purifications_live(tmp_path):
+        """Independent dense traces exercise exchanged charges and reordering."""
+        import json,os,subprocess
+        from scipy.linalg import expm
+        from quantum.dmrg_driver import _julia_command
+        from quantum.thermal_mps import prepare_local_purification,_summary
+        dims=[2,3,2];basis=list(itertools.product(*(range(d) for d in dims)));lookup={s:i for i,s in enumerate(basis)}
+        rng=np.random.default_rng(23)
+        terms=[];h=np.zeros((12,12),complex)
+        for sites in [(2,1),(0,1)]:
+            local=list(itertools.product(*(range(dims[i]) for i in sites)))
+            matrix=.08*(rng.normal(size=(6,6))+1j*rng.normal(size=(6,6)));matrix+=matrix.conj().T
+            for r,a in enumerate(local):
+                for c,b in enumerate(local):
+                    if sum(a)!=sum(b):matrix[r,c]=0.
+            terms.append((sites,matrix))
+            for col,state in enumerate(basis):
+                b=local.index(tuple(state[i] for i in sites))
+                for a,out in enumerate(local):
+                    dest=list(state)
+                    for i,digit in zip(sites,out):dest[i]=digit
+                    h[lookup[tuple(dest)],col]+=matrix[a,b]
+        definition={'name':'N','values_by_site':[list(range(d)) for d in dims]}
+        settings={'betas':[0.,.4],'mps_order':[2,0,1],'mps_maxdim':16,'mps_beta_step':.04,
+            'mps_convergence_tolerance':1e-5,'basis_samples':24,'seed':17}
+        x=np.array([[0.,1.],[1.,0.]])
+        observables={'xx':[((0,2),np.kron(x,x))],'x':[((0,),x)]}
+        specs=[prepare_local_purification(dims,terms,{**settings,**controls},observables=observables)
+            for controls in ({},{'conserved_charges':[definition]},{'charge_sectors':[{**definition,'total':2}]})]
+        path=tmp_path/'batch.json';path.write_text(json.dumps({'batch':specs}))
+        prefix,extra,ok,detail=_julia_command();assert ok,detail
+        script=Path(__file__).resolve().parents[1]/'run_thermal_mps.jl'
+>       completed=subprocess.run(prefix+[str(script),str(path)],env={**os.environ,**extra},capture_output=True,text=True)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: purification: beta step /1, maxdim=16, cutoff=1.0e-12
+E         purification: beta step /2, maxdim=16, cutoff=1.0e-12
+E         purification: beta step /2, maxdim=32, cutoff=1.0e-13
+E         ERROR: LoadError: ArgumentError: collection must be non-empty
+E         Stacktrace:
+E           [1] first
+E             @ ./abstractarray.jl:473 [inlined]
+E           [2] flux(T::NDTensors.BlockSparseTensor{ComplexF64, 2, Tuple{Index{Vector{Pair{QN, Int64}}}, Index{Vector{Pair{QN, Int64}}}}, NDTensors.BlockSparse{ComplexF64, Vector{ComplexF64}, 2}})
+E             @ ITensors ~/.julia/packages/ITensors/rRwEF/src/qn/flux.jl:58
+E           [3] flux(::ITensor)
+E             @ ITensors ~/.julia/packages/ITensors/rRwEF/src/qn/flux.jl:8
+E           [4] (::ITensorMPS.var"#calcQN#652"{Vector{Index}, Dict{Pair{String, Int64}, ITensor}})(term::Vector{Op})
+E             @ ITensorMPS ~/.julia/packages/ITensorMPS/fZDBz/src/opsum_to_mpo/opsum_to_mpo_qn.jl:31
+E           [5] qn_svdMPO(ValType::Type{Float64}, os::Sum{Scaled{ComplexF64, Prod{Op}}}, sites::Vector{Index}; mindim::Int64, maxdim::Int64, cutoff::Float64)
+E             @ ITensorMPS ~/.julia/packages/ITensorMPS/fZDBz/src/opsum_to_mpo/opsum_to_mpo_qn.jl:5
+E           [6] qn_svdMPO
+E             @ ~/.julia/packages/ITensorMPS/fZDBz/src/opsum_to_mpo/opsum_to_mpo_qn.jl:5 [inlined]
+E           [7] #qn_svdMPO#666
+E             @ ~/.julia/packages/ITensorMPS/fZDBz/src/opsum_to_mpo/opsum_to_mpo_qn.jl:261 [inlined]
+E           [8] qn_svdMPO
+E             @ ~/.julia/packages/ITensorMPS/fZDBz/src/opsum_to_mpo/opsum_to_mpo_qn.jl:258 [inlined]
+E           [9] MPO(os::Sum{Scaled{ComplexF64, Prod{Op}}}, sites::Vector{Index}; splitblocks::Bool, kwargs::@Kwargs{cutoff::Float64})
+E             @ ITensorMPS ~/.julia/packages/ITensorMPS/fZDBz/src/opsum_to_mpo/opsum_to_mpo_generic.jl:304
+E          [10] build_mpo(terms::JSON3.Array{JSON3.Object, Base.CodeUnits{UInt8, String}, SubArray{UInt64, 1, Vector{UInt64}, Tuple{UnitRange{Int64}}, true}}, sites::Vector{Index}, dims::Vector{Int64})
+E             @ Main ~/.codex-validation/charge-mps-eE4x0hBv/spinforge/translation-invariant-spin-model-simplifier/scripts/quantum/run_thermal_mps.jl:37
+E          [11] (::var"#calculate##2#calculate##3"{Vector{Index}, Vector{Int64}})(::Pair{Symbol, Any})
+E             @ Main ./none:-1
+E          [12] grow_to!(dest::Dict{String, MPO}, itr::Base.Generator{JSON3.Object{Base.CodeUnits{UInt8, String}, SubArray{UInt64, 1, Vector{UInt64}, Tuple{UnitRange{Int64}}, true}}, var"#calculate##2#calculate##3"{Vector{Index}, Vector{Int64}}}, st::Tuple{Int64, Int64})
+E             @ Base ./abstractdict.jl:613
+E          [13] grow_to!(dest::Dict{Any, Any}, itr::Base.Generator{JSON3.Object{Base.CodeUnits{UInt8, String}, SubArray{UInt64, 1, Vector{UInt64}, Tuple{UnitRange{Int64}}, true}}, var"#calculate##2#calculate##3"{Vector{Index}, Vector{Int64}}})
+E             @ Base ./abstractdict.jl:610
+E          [14] dict_with_eltype
+E             @ ./abstractdict.jl:649 [inlined]
+E          [15] Dict(kv::Base.Generator{JSON3.Object{Base.CodeUnits{UInt8, String}, SubArray{UInt64, 1, Vector{UInt64}, Tuple{UnitRange{Int64}}, true}}, var"#calculate##2#calculate##3"{Vector{Index}, Vector{Int64}}})
+E             @ Base ./dict.jl:117
+E          [16] calculate(payload::JSON3.Object{Base.CodeUnits{UInt8, String}, SubArray{UInt64, 1, Vector{UInt64}, Tuple{UnitRange{Int64}}, true}})
+E             @ Main ~/.codex-validation/charge-mps-eE4x0hBv/spinforge/translation-invariant-spin-model-simplifier/scripts/quantum/run_thermal_mps.jl:194
+E          [17] #42
+E             @ ./none:-1 [inlined]
+E          [18] iterate
+E             @ ./generator.jl:48 [inlined]
+E          [19] collect_to!(dest::Vector{Dict{String, Any}}, itr::Base.Generator{JSON3.Array{JSON3.Object, Base.CodeUnits{UInt8, String}, SubArray{UInt64, 1, Vector{UInt64}, Tuple{UnitRange{Int64}}, true}}, var"#42#43"}, offs::Int64, st::Tuple{Int64, Int64})
+E             @ Base ./array.jl:848
+E          [20] collect_to_with_first!
+E             @ ./array.jl:826 [inlined]
+E          [21] collect(itr::Base.Generator{JSON3.Array{JSON3.Object, Base.CodeUnits{UInt8, String}, SubArray{UInt64, 1, Vector{UInt64}, Tuple{UnitRange{Int64}}, true}}, var"#42#43"})
+E             @ Base ./array.jl:800
+E          [22] top-level scope
+E             @ ~/.codex-validation/charge-mps-eE4x0hBv/spinforge/translation-invariant-spin-model-simplifier/scripts/quantum/run_thermal_mps.jl:207
+E          [23] include(mod::Module, _path::String)
+E             @ Base ./Base.jl:306
+E          [24] exec_options(opts::Base.JLOptions)
+E             @ Base ./client.jl:317
+E          [25] _start()
+E             @ Base ./client.jl:550
+E         in expression starting at /Users/zhanghuanli/.codex-validation/charge-mps-eE4x0hBv/spinforge/translation-invariant-spin-model-simplifier/scripts/quantum/run_thermal_mps.jl:207
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/zhanghuanli/soft/julia-1.12.5/bin/julia', '--project=/Users/zhanghuanli/.julia-env-dmrg...on/charge-mps-eE4x0hBv/spinforge/translation-invariant-spin-model-simplifier/scripts/quantum/run_thermal_mps.jl:207\n').returncode
+
+scripts/quantum/tests/test_charge_mps.py:214: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_charge_mps.py::test_retained_dmrg_compiles_explicit_qn_sector_and_neutral_products
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_public_charge_auto_routes_to_mps_and_rejects_ignored_controls
+scripts/quantum/tests/test_charge_mps.py::test_retained_charge_dmrg_energy_density_and_correlations_live
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_charge_mps.py::test_retained_charge_dmrg_energy_density_and_correlations_live
+FAILED scripts/quantum/tests/test_charge_mps.py::test_charged_mixed_level_gibbs_and_canonical_purifications_live
+2 failed, 10 passed, 8 warnings in 148.73s (0:02:28)

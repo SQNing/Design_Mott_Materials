@@ -16,7 +16,8 @@ _SETTINGS=_GENERIC|MPS_SETTINGS|{"supercell_shape","boundary","backend","quantum
 def uses_generic_thermal(request,*,retained=False):
     """New default; preserve explicit legacy FTLM/TPQ integration requests."""
     if retained or any(k in request for k in ("quantum_method","thermal_method","basis_samples",
-            "return_probabilities","random_samples","krylov_steps","thermal_exact_threshold")):
+            "return_probabilities","random_samples","krylov_steps","thermal_exact_threshold",
+            "charge_sectors","conserved_charges")):
         return True
     if request.get("method") in {"ftlm","tpq","both"}:
         return False
@@ -87,7 +88,8 @@ def prepare_thermal(model,request):
         raise ValueError("generic quantum_method must be auto, exact, tpq or mps; use explicit SSE route for sse")
     if method in {'exact','tpq'} and set(request)&MPS_SETTINGS:
         raise ValueError('MPS controls require quantum_method mps or auto')
-    if method=='mps':
+    charge_requested=bool(set(request)&{'charge_sectors','conserved_charges'})
+    if method=='mps' or charge_requested:
         unused=set(request)&{'random_samples','krylov_steps','krylov_tolerance','thermal_exact_threshold','sse_settings'}
         if unused:raise ValueError('explicit MPS does not use these TPQ/SSE controls: '+','.join(sorted(unused)))
     options_request={k:v for k,v in request.items() if k in _GENERIC}
@@ -139,7 +141,7 @@ def prepare_thermal(model,request):
         "expansion_tail_tolerance","rhat_limit","min_effective_samples"}
     if not isinstance(sse_controls,dict) or set(sse_controls)-allowed_sse_controls:
         raise ValueError("sse_settings may only contain SSE sampling controls")
-    if method=='mps':
+    if method=='mps' or charge_requested:
         return _prepare_model_mps(model,request,spaces,d,shape,n,selection)
     if method=="auto" and "betas" not in request:
         sse_request={k:request[k] for k in ("supercell_shape","boundary","temperatures","spin","max_memory_mb","seed") if k in request}
@@ -252,13 +254,14 @@ def _prepare_model_mps(model,request,spaces,d,shape,n,selection):
         check_memory(128*d**4*max(1,len(geometry.source))+1024*n,memory,'MPS physical spin matrices')
         terms=spin_local_terms(geometry,request['spin']);physical=None
         mapping=[{'term_ref':t['term_ref'],'instances':math.prod(shape)} for t in model['terms']]
-    order,kind=mps_site_order(geometry,request)
+    order,kind=mps_site_order(geometry,{k:v for k,v in request.items() if k not in {'charge_sectors','conserved_charges'}})
     settings={k:v for k,v in request.items() if k in _LOCAL_SETTINGS};settings['mps_order']=order.tolist()
     queries={f'query:{i}':[(q['sites'],query_matrix(q))] for i,q in enumerate(physical['queries'])} if physical else {}
-    spec=prepare_local_purification([d]*n,terms,settings,observables=queries)
+    spec=prepare_local_purification([d]*n,terms,settings,observables=queries,basis_count=geometry.basis_count)
     extra=physical['estimated_workspace_bytes'] if physical else 0
     spec['estimated_workspace_bytes']+=extra
     check_memory(spec['estimated_workspace_bytes'],memory,'MPS and physical measurement plan')
-    selection.update(selected='mps',reason='complete local-matrix purification; Hilbert vectors are not allocated')
+    selection.update(selected='mps',reason=('explicit charge/ensemble controls require block-sparse purification'
+        if spec.get('charge_symmetry') else 'complete local-matrix purification; Hilbert vectors are not allocated'))
     return {'method':'mps','spec':spec,'physical_plan':physical,'selection':selection,'geometry':kind,
         'site_count':n,'shape':shape,'term_mapping':mapping,'units':model.get('units',{'energy':'input coefficient units'})}
