@@ -55,8 +55,15 @@ when their cross-covariance is unavailable.
 
 Corrected operators currently work for static classical states, ED including
 selected sectors, DMRG/VMC, and exact/TPQ/MPS finite-temperature measurements.
-The dynamics, harmonic spectral-weight and existing SSE response paths reject
-them explicitly until their bond response vertices are connected. Eigenstate
-analysis includes their full action but needs a conservation certificate before
+Zero-temperature ED and MPS response use the complete corrected Fourier operator;
+the phase belongs to the logical anchor, even when a correction acts on its
+neighbor. Normalization counts measured logical sites, not correction terms.
+The GSWT response includes the linear contribution at both endpoints after
+contracting the other endpoint with its reference ray. It excludes quadratic
+and higher-boson continua, so its sum rule covers only that same linear channel.
+Existing SSE response estimators still reject corrected operators explicitly.
+See [the dynamical response contract](quantum-dynamical-response.md) for numerical
+checks, workspace budgets and the remaining sector/geometry restrictions.
+Eigenstate analysis includes their full action but needs a conservation certificate before
 calling a value a quantum number; a large unresolved corrected charge is
 reported as unverified rather than receiving the old onsite certificate.

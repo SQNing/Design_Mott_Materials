@@ -1,0 +1,181 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_dressed_harmonic_weights_match_finite_one_excitation_projection[1] ____
+
+magnetic_cells = 1
+
+    @pytest.mark.parametrize('magnetic_cells',[1,2,3])
+    def test_dressed_harmonic_weights_match_finite_one_excitation_projection(magnetic_cells):
+        from lswt.general_spectral_weights import general_spectral_weights
+        from quantum.tests.test_retained_ed import encoded
+        x=np.array([[0.,1.],[1.,0.]]);y=np.array([[0.,-1j],[1j,0.]]);z=np.diag([1.,-1.])
+        bare=.4*x+.2*y
+        left=.13*np.kron(x,z)+.07*np.kron(z,y)+.03*np.kron(x,x)
+        right=-.11*np.kron(y,z)+.05*np.kron(z,x)
+        pair=np.zeros((4,4));pair[1,2]=pair[2,1]=-.3
+        payload={'payload_kind':'python_glswt_local_rays','local_dimension':2,'positions':[[0.,0.,0.]],
+            'supercell_shape':[magnetic_cells,1,1],
+            'initial_local_rays':[{'cell':[i,0,0],'site':0,'vector':[1.,0.]} for i in range(magnetic_cells)],
+            'onsite_terms':[{'site':0,'matrix':[[0.,0.],[0.,3.]]}],
+            'pair_couplings':[{'source':0,'target':0,'R':[1,0,0],'pair_matrix':pair.tolist()}]}
+        block={'schema_version':'local-observables/v1','operators':[{'observable_id':'M','site':0,
+            'components':['x'],'units':'u','coordinate_frame':'input','matrices':[encoded(bare)],
+            'bond_corrections':[{'source':0,'target':0,'translation':[1,0,0],'anchor':anchor,
+                'order':2,'matrices':[encoded(matrix)]} for anchor,matrix in [('source',left),('target',right)]]}]}
+        length=12;q_values=[1/length,2/length,5/length,10/length]
+>       result=general_spectral_weights(payload,block,[[q,0,0] for q in q_values],{'spectral_weights':{'observable_id':'M'}})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/quantum/tests/test_dressed_response.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/lswt/general_spectral_weights.py:212: in general_spectral_weights
+    first, matrices, component = spectral_selection(operator_block, request["spectral_weights"], d, len(positions))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+block = {'operators': [{'bond_corrections': [{'anchor': 'source', 'matrices': [[...]], 'order': 2, 'source': 0, ...}, {'anchor...inate_frame': 'input', 'matrices': [[[{...}, {...}], [{...}, {...}]]], ...}], 'schema_version': 'local-observables/v1'}
+setting = {'observable_id': 'M'}, dimension = 2, site_count = 1
+
+    def spectral_selection(block, setting, dimension, site_count):
+        """Select supplied operators; a retained dimension never implies spin."""
+        from research.contracts import restore_complex
+        if setting is True:
+            setting = {}
+        if not isinstance(setting, dict) or set(setting) - {"observable_id", "component"}:
+            raise ValueError("spectral_weights must be true or an object with observable_id/component")
+        if not block or block.get("schema_version") != "local-observables/v1":
+            raise ValueError("spectral weights require explicit physical observable matrices")
+        records = restore_complex(block.get("operators", []))
+        ids = {record["observable_id"] for record in records}
+        identifier = setting.get("observable_id")
+        if identifier is None and len(ids) == 1:
+            identifier = next(iter(ids))
+        if identifier not in ids:
+            raise ValueError("spectral weights require an unambiguous supplied observable_id")
+        records = [record for record in records if record["observable_id"] == identifier]
+        if any(record.get("bond_corrections") for record in records):
+>           raise ValueError("harmonic spectral weights for bond-corrected observables require a bond-vertex expansion; use static physical measurements")
+E           ValueError: harmonic spectral weights for bond-corrected observables require a bond-vertex expansion; use static physical measurements
+
+scripts/lswt/general_spectral_weights.py:171: ValueError
+___ test_dressed_harmonic_weights_match_finite_one_excitation_projection[2] ____
+
+magnetic_cells = 2
+
+    @pytest.mark.parametrize('magnetic_cells',[1,2,3])
+    def test_dressed_harmonic_weights_match_finite_one_excitation_projection(magnetic_cells):
+        from lswt.general_spectral_weights import general_spectral_weights
+        from quantum.tests.test_retained_ed import encoded
+        x=np.array([[0.,1.],[1.,0.]]);y=np.array([[0.,-1j],[1j,0.]]);z=np.diag([1.,-1.])
+        bare=.4*x+.2*y
+        left=.13*np.kron(x,z)+.07*np.kron(z,y)+.03*np.kron(x,x)
+        right=-.11*np.kron(y,z)+.05*np.kron(z,x)
+        pair=np.zeros((4,4));pair[1,2]=pair[2,1]=-.3
+        payload={'payload_kind':'python_glswt_local_rays','local_dimension':2,'positions':[[0.,0.,0.]],
+            'supercell_shape':[magnetic_cells,1,1],
+            'initial_local_rays':[{'cell':[i,0,0],'site':0,'vector':[1.,0.]} for i in range(magnetic_cells)],
+            'onsite_terms':[{'site':0,'matrix':[[0.,0.],[0.,3.]]}],
+            'pair_couplings':[{'source':0,'target':0,'R':[1,0,0],'pair_matrix':pair.tolist()}]}
+        block={'schema_version':'local-observables/v1','operators':[{'observable_id':'M','site':0,
+            'components':['x'],'units':'u','coordinate_frame':'input','matrices':[encoded(bare)],
+            'bond_corrections':[{'source':0,'target':0,'translation':[1,0,0],'anchor':anchor,
+                'order':2,'matrices':[encoded(matrix)]} for anchor,matrix in [('source',left),('target',right)]]}]}
+        length=12;q_values=[1/length,2/length,5/length,10/length]
+>       result=general_spectral_weights(payload,block,[[q,0,0] for q in q_values],{'spectral_weights':{'observable_id':'M'}})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/quantum/tests/test_dressed_response.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/lswt/general_spectral_weights.py:212: in general_spectral_weights
+    first, matrices, component = spectral_selection(operator_block, request["spectral_weights"], d, len(positions))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+block = {'operators': [{'bond_corrections': [{'anchor': 'source', 'matrices': [[...]], 'order': 2, 'source': 0, ...}, {'anchor...inate_frame': 'input', 'matrices': [[[{...}, {...}], [{...}, {...}]]], ...}], 'schema_version': 'local-observables/v1'}
+setting = {'observable_id': 'M'}, dimension = 2, site_count = 1
+
+    def spectral_selection(block, setting, dimension, site_count):
+        """Select supplied operators; a retained dimension never implies spin."""
+        from research.contracts import restore_complex
+        if setting is True:
+            setting = {}
+        if not isinstance(setting, dict) or set(setting) - {"observable_id", "component"}:
+            raise ValueError("spectral_weights must be true or an object with observable_id/component")
+        if not block or block.get("schema_version") != "local-observables/v1":
+            raise ValueError("spectral weights require explicit physical observable matrices")
+        records = restore_complex(block.get("operators", []))
+        ids = {record["observable_id"] for record in records}
+        identifier = setting.get("observable_id")
+        if identifier is None and len(ids) == 1:
+            identifier = next(iter(ids))
+        if identifier not in ids:
+            raise ValueError("spectral weights require an unambiguous supplied observable_id")
+        records = [record for record in records if record["observable_id"] == identifier]
+        if any(record.get("bond_corrections") for record in records):
+>           raise ValueError("harmonic spectral weights for bond-corrected observables require a bond-vertex expansion; use static physical measurements")
+E           ValueError: harmonic spectral weights for bond-corrected observables require a bond-vertex expansion; use static physical measurements
+
+scripts/lswt/general_spectral_weights.py:171: ValueError
+___ test_dressed_harmonic_weights_match_finite_one_excitation_projection[3] ____
+
+magnetic_cells = 3
+
+    @pytest.mark.parametrize('magnetic_cells',[1,2,3])
+    def test_dressed_harmonic_weights_match_finite_one_excitation_projection(magnetic_cells):
+        from lswt.general_spectral_weights import general_spectral_weights
+        from quantum.tests.test_retained_ed import encoded
+        x=np.array([[0.,1.],[1.,0.]]);y=np.array([[0.,-1j],[1j,0.]]);z=np.diag([1.,-1.])
+        bare=.4*x+.2*y
+        left=.13*np.kron(x,z)+.07*np.kron(z,y)+.03*np.kron(x,x)
+        right=-.11*np.kron(y,z)+.05*np.kron(z,x)
+        pair=np.zeros((4,4));pair[1,2]=pair[2,1]=-.3
+        payload={'payload_kind':'python_glswt_local_rays','local_dimension':2,'positions':[[0.,0.,0.]],
+            'supercell_shape':[magnetic_cells,1,1],
+            'initial_local_rays':[{'cell':[i,0,0],'site':0,'vector':[1.,0.]} for i in range(magnetic_cells)],
+            'onsite_terms':[{'site':0,'matrix':[[0.,0.],[0.,3.]]}],
+            'pair_couplings':[{'source':0,'target':0,'R':[1,0,0],'pair_matrix':pair.tolist()}]}
+        block={'schema_version':'local-observables/v1','operators':[{'observable_id':'M','site':0,
+            'components':['x'],'units':'u','coordinate_frame':'input','matrices':[encoded(bare)],
+            'bond_corrections':[{'source':0,'target':0,'translation':[1,0,0],'anchor':anchor,
+                'order':2,'matrices':[encoded(matrix)]} for anchor,matrix in [('source',left),('target',right)]]}]}
+        length=12;q_values=[1/length,2/length,5/length,10/length]
+>       result=general_spectral_weights(payload,block,[[q,0,0] for q in q_values],{'spectral_weights':{'observable_id':'M'}})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/quantum/tests/test_dressed_response.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/lswt/general_spectral_weights.py:212: in general_spectral_weights
+    first, matrices, component = spectral_selection(operator_block, request["spectral_weights"], d, len(positions))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+block = {'operators': [{'bond_corrections': [{'anchor': 'source', 'matrices': [[...]], 'order': 2, 'source': 0, ...}, {'anchor...inate_frame': 'input', 'matrices': [[[{...}, {...}], [{...}, {...}]]], ...}], 'schema_version': 'local-observables/v1'}
+setting = {'observable_id': 'M'}, dimension = 2, site_count = 1
+
+    def spectral_selection(block, setting, dimension, site_count):
+        """Select supplied operators; a retained dimension never implies spin."""
+        from research.contracts import restore_complex
+        if setting is True:
+            setting = {}
+        if not isinstance(setting, dict) or set(setting) - {"observable_id", "component"}:
+            raise ValueError("spectral_weights must be true or an object with observable_id/component")
+        if not block or block.get("schema_version") != "local-observables/v1":
+            raise ValueError("spectral weights require explicit physical observable matrices")
+        records = restore_complex(block.get("operators", []))
+        ids = {record["observable_id"] for record in records}
+        identifier = setting.get("observable_id")
+        if identifier is None and len(ids) == 1:
+            identifier = next(iter(ids))
+        if identifier not in ids:
+            raise ValueError("spectral weights require an unambiguous supplied observable_id")
+        records = [record for record in records if record["observable_id"] == identifier]
+        if any(record.get("bond_corrections") for record in records):
+>           raise ValueError("harmonic spectral weights for bond-corrected observables require a bond-vertex expansion; use static physical measurements")
+E           ValueError: harmonic spectral weights for bond-corrected observables require a bond-vertex expansion; use static physical measurements
+
+scripts/lswt/general_spectral_weights.py:171: ValueError
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_dressed_response.py::test_dressed_harmonic_weights_match_finite_one_excitation_projection[1]
+FAILED scripts/quantum/tests/test_dressed_response.py::test_dressed_harmonic_weights_match_finite_one_excitation_projection[2]
+FAILED scripts/quantum/tests/test_dressed_response.py::test_dressed_harmonic_weights_match_finite_one_excitation_projection[3]
+3 failed, 5 deselected in 0.14s

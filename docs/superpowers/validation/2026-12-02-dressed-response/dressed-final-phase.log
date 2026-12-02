@@ -1,0 +1,15 @@
+........................                                                 [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_dressed_response.py::test_dressed_fourier_action_preserves_anchors_and_all_pair_terms
+scripts/quantum/tests/test_dressed_response.py::test_public_dressed_ed_response_matches_independent_lehmann
+scripts/quantum/tests/test_dressed_response.py::test_dressed_dynamic_workspace_rejects_before_pair_expansion
+scripts/quantum/tests/test_dressed_response.py::test_connected_dressed_response_keeps_weak_weight_under_large_identity
+scripts/quantum/tests/test_dressed_response.py::test_connected_dressed_response_keeps_weak_weight_under_large_identity
+scripts/quantum/tests/test_dressed_response.py::test_reassembled_identity_does_not_create_weak_inelastic_weight[0.0-0.0-ed]
+scripts/quantum/tests/test_dressed_response.py::test_reassembled_identity_does_not_create_weak_inelastic_weight[1.0-0.25-ed]
+scripts/quantum/tests/test_dressed_response.py::test_reassembled_identity_does_not_create_weak_inelastic_weight[1.0-0.13-ed]
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+24 passed, 5 deselected, 8 warnings in 0.89s

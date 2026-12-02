@@ -1,0 +1,87 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_reassembled_identity_does_not_create_weak_inelastic_weight[ed] ______
+
+backend = 'ed'
+
+    @pytest.mark.parametrize('backend',['ed','gswt'])
+    def test_reassembled_identity_does_not_create_weak_inelastic_weight(backend):
+        from quantum.tests.test_retained_ed import pair_model,encoded
+        from quantum.dynamical_response import prepare_dynamics,ed_dynamical_response
+        from lswt.general_spectral_weights import general_spectral_weights
+        x=np.array([[0.,1.],[1.,0.]]);epsilon=1e-4;theta=.31;n=4
+        u=np.array([[np.cos(theta),-np.sin(theta)],[np.sin(theta),np.cos(theta)]])
+        h=u@np.diag([0.,3.])@u.T
+        block={'schema_version':'local-observables/v1','operators':[{'observable_id':'M','site':0,
+            'basis_ref':'basis:retained_local','components':['x'],'units':'u','coordinate_frame':'input',
+            'matrices':[encoded(np.diag([1e16,0.])+epsilon*x)],'bond_corrections':[
+                {'source':0,'target':0,'translation':[1,0,0],'anchor':'source','order':2,
+                 'matrices':[encoded(np.kron(np.eye(2),np.diag([0.,1e16])))]}]}]}
+        expected=epsilon**2*np.cos(2*theta)**2
+        if backend=='ed':
+            raw=pair_model(2,[(0,h)],[]);raw['physical_observables']=block
+            psi=u[:,0]
+            for _ in range(n-1):psi=np.kron(psi,u[:,0])
+            psi/=np.linalg.norm(psi)
+            dynamics=response_request(observable_id='M',component='x',momenta=[[0.,0.,0.]],lanczos_steps=16)
+            plan=prepare_dynamics(canonical(raw),{'supercell_shape':[n,1,1],'dynamics':dynamics},backend='ed',dimension=2**n)
+            result=ed_dynamical_response(plan,sum(embed(h,[i],n) for i in range(n)),psi,0.,True)
+            actual=result['q_points'][0]['pole_weight_sum']
+>           assert result['q_points'][0]['identity_offset']==2e16
+E           AssertionError: assert {'im': 0.0, 'kind': 'complex', 're': 0.0} == 2e+16
+
+scripts/quantum/tests/test_dressed_response.py:96: AssertionError
+____ test_reassembled_identity_does_not_create_weak_inelastic_weight[gswt] _____
+
+backend = 'gswt'
+
+    @pytest.mark.parametrize('backend',['ed','gswt'])
+    def test_reassembled_identity_does_not_create_weak_inelastic_weight(backend):
+        from quantum.tests.test_retained_ed import pair_model,encoded
+        from quantum.dynamical_response import prepare_dynamics,ed_dynamical_response
+        from lswt.general_spectral_weights import general_spectral_weights
+        x=np.array([[0.,1.],[1.,0.]]);epsilon=1e-4;theta=.31;n=4
+        u=np.array([[np.cos(theta),-np.sin(theta)],[np.sin(theta),np.cos(theta)]])
+        h=u@np.diag([0.,3.])@u.T
+        block={'schema_version':'local-observables/v1','operators':[{'observable_id':'M','site':0,
+            'basis_ref':'basis:retained_local','components':['x'],'units':'u','coordinate_frame':'input',
+            'matrices':[encoded(np.diag([1e16,0.])+epsilon*x)],'bond_corrections':[
+                {'source':0,'target':0,'translation':[1,0,0],'anchor':'source','order':2,
+                 'matrices':[encoded(np.kron(np.eye(2),np.diag([0.,1e16])))]}]}]}
+        expected=epsilon**2*np.cos(2*theta)**2
+        if backend=='ed':
+            raw=pair_model(2,[(0,h)],[]);raw['physical_observables']=block
+            psi=u[:,0]
+            for _ in range(n-1):psi=np.kron(psi,u[:,0])
+            psi/=np.linalg.norm(psi)
+            dynamics=response_request(observable_id='M',component='x',momenta=[[0.,0.,0.]],lanczos_steps=16)
+            plan=prepare_dynamics(canonical(raw),{'supercell_shape':[n,1,1],'dynamics':dynamics},backend='ed',dimension=2**n)
+            result=ed_dynamical_response(plan,sum(embed(h,[i],n) for i in range(n)),psi,0.,True)
+            actual=result['q_points'][0]['pole_weight_sum']
+            assert result['q_points'][0]['identity_offset']==2e16
+        else:
+            def serial(matrix):return [[{'real':float(z.real),'imag':float(z.imag)} for z in row] for row in np.asarray(matrix,complex)]
+            payload={'payload_kind':'python_glswt_local_rays','local_dimension':2,'positions':[[0.,0.,0.]],
+                'supercell_shape':[1,1,1],'initial_local_rays':[{'cell':[0,0,0],'site':0,'vector':u[:,0].tolist()}],
+                'onsite_terms':[{'site':0,'matrix':serial(h)}],'pair_couplings':[]}
+            result=general_spectral_weights(payload,block,[[0.,0.,0.]],{'spectral_weights':{'observable_id':'M'}})
+            actual=sum(b['weight'] for b in result['q_points'][0]['bands'])
+        assert result['status']=='ok',result
+>       assert actual==pytest.approx(expected,rel=1e-12,abs=1e-22)
+E       assert 0.25 == 6.62398142219...e-09 ± 6.6e-21
+E         
+E         comparison failed
+E         Obtained: 0.25
+E         Expected: 6.623981422193881e-09 ± 6.6e-21
+
+scripts/quantum/tests/test_dressed_response.py:105: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_dressed_response.py::test_reassembled_identity_does_not_create_weak_inelastic_weight[ed]
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_dressed_response.py::test_reassembled_identity_does_not_create_weak_inelastic_weight[ed]
+FAILED scripts/quantum/tests/test_dressed_response.py::test_reassembled_identity_does_not_create_weak_inelastic_weight[gswt]
+2 failed, 17 deselected, 1 warning in 0.25s

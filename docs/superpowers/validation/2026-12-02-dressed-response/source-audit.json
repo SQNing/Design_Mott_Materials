@@ -1,0 +1,14 @@
+{
+  "base_commit": "d25ec1463643a20b669280642504551be499687b",
+  "branch": "codex/dressed-physical-response",
+  "reviewed_source_sha256": {
+    "scripts/common/accurate_sums.py": "d6c78610e5b0300f8125c2d255e8f504291a7037d85600698c14efa11550c43d",
+    "scripts/quantum/dynamical_response.py": "5547910c76b8275e51ed4863e9ce7811612602f208c7feaab8db040a8993e411",
+    "scripts/lswt/general_spectral_weights.py": "1db19901075d8e44912b2f542332284bc13c1b8d7afa6cd7c3a10e421cb86ebf",
+    "scripts/quantum/mpo_compiler.py": "ec95dbd446ebf523450f9f3b199a965615979c410ca615c21eec1fe0e71219af",
+    "scripts/quantum/mps_dynamics.jl": "1fc8da96ca8e2425e10632b1300fdc3a54108a3159e92d70e478118ac5a86720"
+  },
+  "final_snapshot": "studio2:/Users/zhanghuanli/.codex-validation/dressed-response-GKzNcf/candidate-r2",
+  "main_affected_snapshot": "studio2:/Users/zhanghuanli/.codex-validation/dressed-response-GKzNcf/work",
+  "source_scope": "Main affected Julia runs and TFIM benchmark precede the integer-coordinate parity and GSWT JSON-type fixes only. Final targeted tests, harmonic benchmark and independent review use the final sources. See README."
+}

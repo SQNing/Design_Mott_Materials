@@ -1,0 +1,45 @@
+....F
+=================================== FAILURES ===================================
+____________ test_dressed_mps_time_correlations_match_full_ed_live _____________
+
+    def test_dressed_mps_time_correlations_match_full_ed_live():
+        from quantum.dmrg_driver import solve_quantum_dmrg
+        from research.contracts import restore_complex
+        raw,bare,left,right=corrected_model();n=4
+        h=sum(embed(bare[0],[i],n)+embed(np.kron(bare[1],bare[1]),[i,(i+1)%n],n) for i in range(n))
+        energies,states=np.linalg.eigh(h);ground=states[:,0]
+        dynamics=response_request(time_step=.02,time_steps=50,maxdim=16,cutoff=1e-13,
+            convergence_tolerance=.005,broadening={'kind':'lorentzian','gamma':8.})
+        result=solve_quantum_dmrg(canonical(raw),{'supercell_shape':[n,1,1],'dmrg_sweeps':10,'dmrg_maxdim':16,
+            'observables':False,'mps_order':[2,0,3,1],'seed':13,'dynamics':dynamics})
+        assert result['status']=='ok',result
+        assert result['energy']==pytest.approx(energies[0],abs=1e-9)
+        response=result['observables']['dynamic']['response']
+        for point in response['q_points']:
+            acted=exact_operator(bare,left,right,n,point['q'][0])@ground;seed=acted-np.vdot(ground,acted)*ground
+            weights=abs(states.conj().T@seed)**2
+            expected=np.sum(weights[:,None]*np.exp(-1j*(energies-energies[0])[:,None]*np.asarray(point['times'])),axis=0)
+            np.testing.assert_allclose(restore_complex(point['correlation']),expected,atol=3e-4*weights.sum())
+>           assert point['sum_rule']['equal_time_connected']==pytest.approx(weights.sum(),abs=1e-9)
+E           assert 0.5957589222138041 == 0.5957589236400421 ± 1.0e-09
+E             
+E             comparison failed
+E             Obtained: 0.5957589222138041
+E             Expected: 0.5957589236400421 ± 1.0e-09
+
+scripts/quantum/tests/test_dressed_response.py:91: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_dressed_response.py::test_dressed_fourier_action_preserves_anchors_and_all_pair_terms
+scripts/quantum/tests/test_dressed_response.py::test_public_dressed_ed_response_matches_independent_lehmann
+scripts/quantum/tests/test_dressed_response.py::test_dressed_dynamic_workspace_rejects_before_pair_expansion
+scripts/quantum/tests/test_dressed_response.py::test_connected_dressed_response_keeps_weak_weight_under_large_identity
+scripts/quantum/tests/test_dressed_response.py::test_connected_dressed_response_keeps_weak_weight_under_large_identity
+scripts/quantum/tests/test_dressed_response.py::test_dressed_mps_time_correlations_match_full_ed_live
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_dressed_response.py::test_dressed_mps_time_correlations_match_full_ed_live
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 4 passed, 6 warnings in 79.92s (0:01:19)

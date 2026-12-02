@@ -1,0 +1,10 @@
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_dressed_response.py::test_reassembled_identity_does_not_create_weak_inelastic_weight[ed]
+scripts/quantum/tests/test_dressed_response.py::test_reassembled_identity_does_not_create_weak_inelastic_weight[mps]
+scripts/quantum/tests/test_dressed_response.py::test_zero_corrected_fourier_mpo_returns_zero_response_live
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 17 deselected, 3 warnings in 159.19s (0:02:39)

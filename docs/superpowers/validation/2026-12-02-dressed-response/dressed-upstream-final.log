@@ -1,0 +1,14 @@
+..                                                                       [100%]
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_physical_observables.py::test_actual_hr_export_physical_moment_reaches_ed[0]
+scripts/quantum/tests/test_physical_observables.py::test_actual_hr_export_physical_moment_reaches_ed[2]
+  /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/upstream-dft2model/src/dft2mott_model/analysis.py:97: RuntimeWarning: invalid value encountered in divide
+    x /= np.linalg.norm(x)
+
+scripts/quantum/tests/test_physical_observables.py::test_actual_hr_export_physical_moment_reaches_ed[0]
+scripts/quantum/tests/test_physical_observables.py::test_actual_hr_export_physical_moment_reaches_ed[2]
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2 passed, 4 warnings in 1.41s

@@ -1,4 +1,4 @@
-"""Connected zero-temperature response of explicit local observable matrices."""
+"""Connected zero-temperature response of explicit finite-support observables."""
 import itertools
 import math
 
@@ -91,6 +91,22 @@ def prepare_dynamics(model, request, *, backend, dimension=None, remaining_memor
                         {"time_step", "time_steps", "maxdim", "cutoff", "truncation_tolerance"})
     if set(setting) - allowed:
         raise ValueError("unsupported dynamics settings: " + ",".join(sorted(set(setting) - allowed)))
+    d, shape, basis_count, n = retained_layout(model, request.get("supercell_shape"))
+    budget = positive(request.get("max_memory_mb", 512) if remaining_memory_mb is None else remaining_memory_mb,
+                      "dynamics remaining memory")
+    raw_block=model.get('physical_observables')
+    raw_records=raw_block.get('operators',[]) if isinstance(raw_block,dict) else []
+    operator_bytes=0
+    for record in raw_records:
+        if (not isinstance(record,dict) or not isinstance(record.get('components'),list) or
+                not isinstance(record.get('bond_corrections',[]),list)):
+            raise ValueError('dynamics requires explicit physical observable records')
+        corrections=len(record.get('bond_corrections',[]))
+        # Decode validation copies, then expand only the selected component.
+        # Allow scalar offsets and stripped identity factors for every anchor.
+        operator_bytes+=256*len(record['components'])*(d*d+corrections*d**4)+2048
+        operator_bytes+=math.prod(shape)*(2+2*corrections)*(2048+256*(d**4 if corrections else d*d))
+    if operator_bytes>budget*1024**2:raise ValueError('dynamics workspace exceeds max_memory_mb')
     block = validate_physical_observables(model)
     if block is None:
         raise ValueError("dynamics requires explicit physical observable matrices")
@@ -99,8 +115,6 @@ def prepare_dynamics(model, request, *, backend, dimension=None, remaining_memor
     if identifier not in identifiers:
         raise ValueError("dynamics requires an unambiguous supplied observable_id")
     records = [record for record in block["operators"] if record["observable_id"] == identifier]
-    if any(record.get("bond_corrections") for record in records):
-        raise ValueError("dynamics of bond-corrected physical observables is not connected; use static physical measurements")
     first = records[0]
     component = setting.get("component", first["components"][0] if len(first["components"]) == 1 else None)
     if component not in first["components"]:
@@ -116,7 +130,6 @@ def prepare_dynamics(model, request, *, backend, dimension=None, remaining_memor
     if not isinstance(broadening, dict) or set(broadening) != {"kind", "gamma"} or broadening["kind"] != "lorentzian":
         raise ValueError("dynamics broadening requires kind=lorentzian and gamma")
     gamma = positive(broadening["gamma"], "dynamics gamma")
-    d, shape, basis_count, n = retained_layout(model, request.get("supercell_shape"))
     tolerance = positive(setting.get("convergence_tolerance", 1e-6), "dynamics convergence_tolerance")
     params = {"convergence_tolerance": tolerance}
     if backend == "ed":
@@ -147,36 +160,64 @@ def prepare_dynamics(model, request, *, backend, dimension=None, remaining_memor
         # times and numerical arrays. Complex JSON dictionaries dominate size.
         estimated = 2048 * len(momenta) * (params["time_steps"] + 1)
     # JSON spectra/poles plus each q's local operator coefficients and matrices.
-    estimated += 512 * len(momenta) * (len(grid) + n * d*d + (params.get("lanczos_steps", 0)))
-    budget = request.get("max_memory_mb", 512) if remaining_memory_mb is None else remaining_memory_mb
-    if estimated > positive(budget, "dynamics remaining memory") * 1024**2:
+    estimated += (1+len(momenta))*operator_bytes + 512 * len(momenta) * (len(grid) + n * d*d + (params.get("lanczos_steps", 0)))
+    if estimated > budget * 1024**2:
         raise ValueError("dynamics workspace exceeds max_memory_mb")
-    local = []
+    from common.physical_observables import physical_local_terms
+    from common.accurate_sums import local_operator_sum
+    local = [];identities=[]
     for ci, cell in enumerate(itertools.product(*(range(x) for x in shape))):
         for record in records:
             site = record["site"]
             position = np.asarray(model["lattice_structure"]["basis_sites"][site].get("position"), float)
             if position.shape != (3,) or not np.isfinite(position).all():
                 raise ValueError("dynamics requires explicit finite fractional basis positions")
-            local.append({"site": ci*basis_count+site, "position": (position+cell).tolist(),
-                          "matrix": pack_matrix(np.asarray(record["matrices"][axis], complex))})
+            terms,scalar=local_operator_sum(physical_local_terms(record,cell,shape,basis_count)[axis],d)
+            anchor={'site':ci*basis_count+site,'position':(position+cell).tolist(),
+                    'cell':list(cell),'basis_position':position.tolist()}
+            if scalar:identities.append({**anchor,'value':json_safe(scalar)})
+            for support,matrix in terms:
+                local.append({**anchor,'sites':list(support),'matrix':pack_matrix(matrix)})
     return {"observable_id": identifier, "component": component, "operator_units": first["units"],
         "coordinate_frame": first["coordinate_frame"], "momenta": momenta.tolist(), "frequency_grid": grid.tolist(),
-        "broadening": {"kind": "lorentzian", "gamma": gamma}, "local_operators": local,
-        "measured_sites": len(local), "site_count": n, "local_dimension": d,
+        "broadening": {"kind": "lorentzian", "gamma": gamma}, "local_operators": local,'identity_terms':identities,
+        "measured_sites": math.prod(shape)*len(records), "site_count": n, "local_dimension": d,
+        'operator_scope':'complete supplied onsite and anchored pair corrections; scalar identity separated before connected subtraction',
         "supercell_shape": list(shape), "parameters": params, "estimated_workspace_bytes": estimated}
 
 
-def apply_fourier_observable(plan, q, psi):
+def fourier_decomposition(plan,q):
+    from common.accurate_sums import complex_fsum,complex_local_operator_sum,reciprocal_phase
+    def phase(record):
+        return reciprocal_phase(q,record.get('basis_position',record['position']),cell=record.get('cell'))/np.sqrt(plan['measured_sites'])
+    weighted=[]
+    for record in plan['local_operators']:
+        weighted.append((tuple(record['sites']),phase(record)*unpack_matrix(record['matrix'])))
+    # Different logical anchors can combine into a scalar only after Fourier
+    # assembly. Remove it before any state contraction or connected subtraction.
+    terms,scalar=complex_local_operator_sum(weighted,plan['local_dimension'])
+    offsets=[phase(r)*complex(restore_complex(r['value'])) for r in plan.get('identity_terms',[])]
+    return terms,complex_fsum([scalar,*offsets])
+
+
+def fourier_identity(plan,q):
+    return fourier_decomposition(plan,q)[1]
+
+
+def fourier_terms(plan,q):
+    return fourier_decomposition(plan,q)[0]
+
+
+def apply_fourier_observable(plan, q, psi, *, centered=False):
     d, n = plan["local_dimension"], plan["site_count"]
     tensor = np.asarray(psi).reshape((d,)*n)
     output = np.zeros_like(tensor, dtype=complex)
-    for record in plan["local_operators"]:
-        site = record["site"]
-        coefficient = np.exp(-2j*np.pi*np.dot(q, record["position"])) / np.sqrt(plan["measured_sites"])
-        local = np.moveaxis(tensor, site, 0)
-        acted = (unpack_matrix(record["matrix"]) @ local.reshape(d, -1)).reshape(local.shape)
-        output += coefficient * np.moveaxis(acted, 0, site)
+    for sites,matrix in fourier_terms(plan,q):
+        axes=tuple(range(len(sites)))
+        local = np.moveaxis(tensor,sites,axes)
+        acted = (matrix @ local.reshape(d**len(sites), -1)).reshape(local.shape)
+        output += np.moveaxis(acted,axes,sites)
+    if not centered:output+=fourier_identity(plan,q)*tensor
     return output.ravel()
 
 
@@ -191,7 +232,7 @@ def response_metadata(plan, backend, energy, ground_converged):
         "provenance": {"supercell_shape": plan["supercell_shape"], "site_count": plan["site_count"],
             "boundary": "periodic", "ground_energy": energy, "ground_converged": ground_converged,
             "state": "one returned pure variational/eigenstate; no ground-space ensemble"},
-        "parameters": plan["parameters"], "limitations": ["Finite cluster at zero temperature; no thermodynamic limit.",
+        "parameters": plan["parameters"],'operator_scope':plan.get('operator_scope'), "limitations": ["Finite cluster at zero temperature; no thermodynamic limit.",
             "Elastic expectation is subtracted; ground-space transitions can remain at zero energy.",
             "Lorentzian weight outside the requested frequency window is not discarded or renormalized."]}
 
@@ -201,7 +242,7 @@ def ed_dynamical_response(plan, hamiltonian, psi, energy, ground_converged):
     points = []
     grid, gamma, params = np.asarray(plan["frequency_grid"]), plan["broadening"]["gamma"], plan["parameters"]
     for q in plan["momenta"]:
-        applied = apply_fourier_observable(plan, q, psi)
+        applied = apply_fourier_observable(plan, q, psi,centered=True)
         mean = np.vdot(psi, applied)
         seed = applied - mean * psi
         # A numerically constant observable should not spuriously report a
@@ -215,7 +256,8 @@ def ed_dynamical_response(plan, hamiltonian, psi, energy, ground_converged):
             "absolute_error": sum_error, "finite_grid_integral": float(_integral(point["spectral_density"], grid))}
         negative = min(point["poles"], default=0.)
         point["converged"] &= ground_converged and sum_error <= 1e-9 * max(1., equal_time) and negative >= -1e-8*max(1., abs(energy))
-        points.append({"q": q, "expectation": json_safe(mean), **point})
+        points.append({"q": q, "expectation": json_safe(mean+fourier_identity(plan,q)),
+                       'centered_expectation':json_safe(mean),'identity_offset':json_safe(fourier_identity(plan,q)), **point})
     result.update(q_points=points, status="ok" if all(p["converged"] for p in points) else "inconclusive")
     return result
 
@@ -254,9 +296,13 @@ def summarize_mps_dynamics(plan, raw, energy, ground_converged):
             diagnostics["seed_sum_rule_error"] <= 1e-9*max(1., weight) and
             abs(fine[0].real-weight) <= 1e-9*max(1., weight))
         spectrum_converged = bool(time_converged and grid_error+tail_bound <= params["convergence_tolerance"]*density_scale)
+        centered_mean=complex(data['expectation']['real'],data['expectation']['imag'])
+        # Restore the exactly separated identity for the mean, never the seed.
+        scalar=fourier_identity(plan,q)
         points.append({"q": q, "times": times.tolist(), "correlation": json_safe(fine),
             "spectral_density": spectrum.tolist(), "time_evolution_converged": time_converged,
-            "converged": spectrum_converged, "expectation": data["expectation"],
+            "converged": spectrum_converged, "expectation": json_safe(centered_mean+scalar),
+            'centered_expectation':json_safe(centered_mean),'identity_offset':json_safe(scalar),
             "sum_rule": {"equal_time_connected": weight, "correlation_at_zero": float(fine[0].real),
                          "finite_grid_integral": float(_integral(spectrum, grid)),
                          "scope": "C(0) is the full connected weight; finite time/frequency integral is not renormalized"},

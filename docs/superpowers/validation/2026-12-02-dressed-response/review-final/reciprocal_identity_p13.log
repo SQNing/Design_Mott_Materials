@@ -1,0 +1,4 @@
+ED [{"large": false, "identity_terms": [], "status": "ok", "pole_weight": 6.623981422193885e-09, "sum_rule": {"equal_time_connected": 6.623981422193877e-09, "pole_weight_sum": 6.623981422193885e-09, "absolute_error": 7.444625512977249e-24, "finite_grid_integral": 6.378269782146728e-09}}, {"large": true, "identity_terms": [], "status": "ok", "pole_weight": 6.623981422193885e-09, "sum_rule": {"equal_time_connected": 6.623981422193877e-09, "pole_weight_sum": 6.623981422193885e-09, "absolute_error": 7.444625512977249e-24, "finite_grid_integral": 6.378269782146728e-09}}]
+GSWT {"large": false, "status": "ok", "weight": 6.623981422193882e-09}
+GSWT {"large": true, "status": "ok", "weight": 6.623981422193882e-09}
+ANALYTIC_WEIGHT 6.623981422193881e-09

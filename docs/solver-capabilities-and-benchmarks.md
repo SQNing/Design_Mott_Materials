@@ -43,8 +43,10 @@ MPS 纯化及 GSWT 零模处理。后续补齐虚电荷物理算符、守恒荷 
 虚电荷算符修正通过 `dft2model` 的 `observable_order: 2` 开启，默认 0 保留原来的
 直接投影。修正使用与有效 Hamiltonian 相同的二阶变换，包含归一化及必要的中性
 激发贡献，输出显式双站点算符。spinforge 的静态经典、ED、DMRG/VMC 和通用有限温
-测量已消费这些修正；关联函数保留重叠项和四站点项。动力学、GSWT 谱权重和现有
-SSE 响应估计器对修正算符明确拒绝，尚未接通相应双站点响应顶角。
+测量已消费这些修正；关联函数保留重叠项和四站点项。零温 ED/MPS 动力学现在使用
+完整修正算符，GSWT 谱权重包含双站点修正在两个端点产生的线性单玻色子顶角。
+GSWT 的求和规则只覆盖这个线性通道，不包含双激发及更高连续谱。现有 SSE 响应
+估计器仍明确拒绝修正算符；charge/irrep 分块动力学尚需显式源、目标通道。
 大空间中修正后总荷的守恒性若未完成认证，不会标成好量子数。
 接口、Hubbard 二聚体精确对照及真实后端验收见
 [F1 算符修正记录](superpowers/validation/2026-12-02-virtual-charge/README.md)。
@@ -150,6 +152,8 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 | 自旋1 SSE，32x32周期方格，T/J=2 | 完整顶点/trace、独立链分块诊断 | E/N=-1.398903±0.000762；4 worker 539.494秒，无完整谱参考 |
 | 三色置换 SSE，N256，T=1 | 多值世界线与独立链诊断 | E/N=-0.817832±0.000862；约291秒、137MB RSS |
 | 方格 / 简单立方 S=1/2 AF Heisenberg，GSWT | 解析谐波色散、独立 BZ 积分及横向谱权重 | 色散最大误差 6.22e-15 / 1.03e-14；同网格零点能误差 ≤1.67e-16；谱权重误差 ≤3.89e-16 |
+| 六站点 TFIM，完整双站点修正探针，ED/MPS | 独立全空间 Lehmann 谱及有限环自由费米子能量 | ED谱密度最大误差4.17e-14；MPS等时权重3.11e-15、时间关联最大相对误差2.16e-5 |
+| 修正GSWT，三能级双子格、复基底、磁胞1/2/3及相位规则 | 72组独立有限单激发投影的0至3阶谱矩 | 最大差9.24e-14；只核验线性单玻色子通道 |
 
 TPQ 案例使用 96 个随机相位向量、最多 100 个 Lanczos 向量；原二能级 SSE 每个温度使用
 4 条链、2000 次预热及 12000 次生产扫描。这些误差条仅描述相应统计估计；单个种子
@@ -177,6 +181,7 @@ SrMnO3 输入验证 N=2/3/4 的 45/120/210 个态。
 | 守恒荷 MPS / F2 | [47 项冻结验收 + noise专项16项（有重叠）](superpowers/validation/2026-12-02-charge-mps/README.md) | [规模 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/charge_mps_scaling.py) |
 | 多能级 SSE / F3 | [最终24项多能级、38项入口及30项实际后端回归（有重叠）](superpowers/validation/2026-12-02-multilevel-sse/README.md) | [SSE/MPS/QuSpin benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/multilevel_sse_scaling.py) |
 | SSE 运行能力 / F4a | [77项相关回归、最终24项专项及独立复审（有重叠）](superpowers/validation/2026-12-02-sse-runtime/README.md) | [串并行和续算 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/sse_runtime_scaling.py) |
+| 修正算符动力学 / F5 | [104项相关测试、最终相位专项及独立复审](superpowers/validation/2026-12-02-dressed-response/README.md) | [TFIM修正响应 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/dressed_response_benchmark.py) |
 | GSWT 零模 / 本次 phase | [回归、装配误差与文献模型](superpowers/validation/2026-12-02-gswt/README.md) | [GSWT benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/gswt_goldstone_benchmark.py) |
 
 这些测试集合有重叠，不能相加当成全仓库唯一测试数。DMRG 与 VMC 各跳过一个可选大

@@ -302,16 +302,37 @@ def compile_retained_opsum(model, request):
         chi = max(maxdim, dynamics["parameters"]["maxdim"])
         if n//2 <= chi.bit_length():
             chi = min(chi, d**(n//2))
-        # Keep initial and evolving response MPSs, exact local-sum application
-        # (up to 3*chi before compression), and local-gate application workspaces.
-        estimated += dynamics["estimated_workspace_bytes"] + 512*n*d*(3*chi)**2
+        mps_of = np.argsort(order)
+        # Pair corrections can increase the response MPO width beyond the
+        # width-two onsite sum. Bound the exact O|psi> seed and its connected
+        # subtraction before constructing or applying that MPO.
+        widths=[2]*(n+1)
+        for local in dynamics['local_operators']:
+            mapped=[int(mps_of[i]) for i in local['sites']]
+            if len(mapped)==2:
+                a,b=sorted(mapped)
+                for cut in range(a+1,b+1):widths[cut]+=d*d
+        seed_bonds=[]
+        for cut,width_at_cut in enumerate(widths):
+            bound=chi*(width_at_cut+1);power=min(cut,n-cut)
+            seed_bonds.append(min(bound,d**power) if power<=bound.bit_length() else bound)
+        estimated += dynamics['estimated_workspace_bytes']+512*d*sum(seed_bonds[i]*seed_bonds[i+1] for i in range(n))
+        estimated += 256*d*d*sum(widths[i]*widths[i+1] for i in range(n))
+        estimated += 256*d*max(seed_bonds)**2
         estimated += 256*chi**2*d**2*width + 256*n*d*d*4
         estimated += 64*len(spec["terms"])*d**4
         if estimated > memory:
             raise ValueError("MPS dynamics workspace exceeds max_memory_mb")
-        mps_of = np.argsort(order)
+        from quantum.dynamical_response import fourier_terms,fourier_identity
+        from research.contracts import json_safe
+        dynamics['fourier_operators']=[{
+            'terms':[{'sites':[int(mps_of[i]) for i in sites],'matrix':pack_matrix(matrix)}
+                for sites,matrix in fourier_terms(dynamics,q)],
+            'identity_offset':json_safe(fourier_identity(dynamics,q))} for q in dynamics['momenta']]
+        dynamics['response_mpo_width_bound']=max(widths)
         for local in dynamics["local_operators"]:
             local["site"] = int(mps_of[local["site"]])
+            local['sites']=[int(mps_of[i]) for i in local['sites']]
     spec["dynamics"] = dynamics
     spec["estimated_workspace_bytes"] = estimated
     spec["units"] = model.get("units", {})

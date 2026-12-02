@@ -1,0 +1,29 @@
+Independent read-only F5 replay, 2026-12-02.
+Source was copied into this owned directory; shared worktrees and validation snapshots were not modified.
+The five production source hashes in source-hashes.txt exactly match the reviewed local worktree.
+Environment:
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts
+Interpreter:
+  /opt/homebrew/anaconda3/bin/python
+Run each probe from this directory, redirecting to its matching .log:
+  probe_phase_boundaries.py
+  probe_phase_assertions.py
+  probe_reassembled_identity.py
+  probe_reciprocal_identity.py
+  probe_reciprocal_identity_p13.py
+  probe_multibasis_one_boson.py
+  probe_multibasis_explicit_phase.py
+
+Observed:
+  Integer cell parity including np.int64 and >2**53: pass.
+  Positive and negative tiny q: pass.
+  Exact periodic phases with fractional basis positions .25 and .13: pass.
+  Reassembled 1e16 scalar identity at q=0 and q=1:
+    ED and GSWT reproduce analytic weak connected weight 6.623981422193881e-9.
+  72 complex-frame/multibasis/partial-site/magnetic-cell/explicit-phase cases:
+    largest spectral moment difference 9.237055564881302e-14.
+  Public GSWT output JSON serialization succeeds.
+
+This replay does not rerun Julia MPS, large benchmarks, or the full regression suite.
+Original failing evidence remains in the parent root and closed-k566lT.
+The intermediate phase-GuAJ6h preserves the >2**53 integer-parity failure.

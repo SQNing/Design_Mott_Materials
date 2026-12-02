@@ -1,0 +1,25 @@
+{"model": "square", "errors": {"maximum_frequency": 3.885780586188048e-15, "maximum_zero_point_same_mesh": 1.1102230246251565e-16, "maximum_transverse_weight": 1.942890293094024e-16, "maximum_weighted_first_moment": 2.5673907444456745e-16}, "zero_point_energy": [-0.1567277444580133, -0.15780033692033557, -0.15792919441009134]}
+{"model": "simple cubic", "errors": {"maximum_frequency": 1.021405182655144e-14, "maximum_zero_point_same_mesh": 1.1102230246251565e-16, "maximum_transverse_weight": 8.326672684688674e-17, "maximum_weighted_first_moment": 4.440892098500626e-16}, "zero_point_energy": [-0.14555406208797628, -0.14572640978512, -0.1457363555138127]}
+Traceback (most recent call last):
+  File "/Users/zhanghuanli/.codex-validation/dressed-response-GKzNcf/work/translation-invariant-spin-model-simplifier/scripts/validation/gswt_goldstone_benchmark.py", line 129, in <module>
+    args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + '\n')
+                           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.14/json/__init__.py", line 242, in dumps
+    **kw).encode(obj)
+          ~~~~~~^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.14/json/encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "/opt/homebrew/anaconda3/lib/python3.14/json/encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+  File "/opt/homebrew/anaconda3/lib/python3.14/json/encoder.py", line 182, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+                    f'is not JSON serializable')
+TypeError: Object of type int64 is not JSON serializable
+when serializing dict item 'estimated_workspace_bytes'
+when serializing dict item 'spectral_weights'
+when serializing dict item 'dynamic'
+when serializing dict item 'observables'
+when serializing dict item 'calculation'
+when serializing dict item 'weighted_result'
+when serializing list item 0
+when serializing dict item 'results'

@@ -1,0 +1,52 @@
+.................................................................F
+=================================== FAILURES ===================================
+___________ test_dressed_physical_observables_in_real_backends[vmc] ____________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-141/test_dressed_physical_observab1')
+backend = 'vmc'
+
+    @pytest.mark.parametrize('backend',['dmrg','vmc'])
+    def test_dressed_physical_observables_in_real_backends(tmp_path,backend):
+        from research.examples import request_for
+        from research.workflow import prepare_research_task,execute_research_action
+        raw,bare,left,right=corrected_model();n=4
+        # One component still has overlapping and four-site pair products.
+        record=raw['physical_observables']['operators'][0]
+        record['components']=record['components'][:1];record['matrices']=record['matrices'][:1]
+        for correction in record['bond_corrections']:correction['matrices']=correction['matrices'][:1]
+        x=np.array([[0.,1.],[1.,0.]])
+        h=sum(embed(bare[0],[i],n)+embed(np.kron(x,x),[i,(i+1)%n],n) for i in range(n))
+        _,vectors=np.linalg.eigh(h);psi=vectors[:,0]
+        operators=[embed(bare[0],[i],n)+embed(left[0],[i,(i+1)%n],n)
+            +embed(right[0],[(i-1)%n,i],n) for i in range(n)]
+        task='quantum_ground_state_'+backend;run=tmp_path/backend
+        request=request_for(raw,'Validate dressed measurements.',[task])
+        request['budget'].pop('max_wall_time_seconds',None)
+        assert prepare_research_task(request,run)['status']=='ready'
+        settings={'supercell_shape':[n,1,1],'max_memory_mb':2048,'seed':7,
+            'observables':['physical_observables','physical_correlations']}
+        settings.update({'dmrg_sweeps':8,'dmrg_maxdim':16} if backend=='dmrg' else
+            {'vmc_sampler':'full_sum','vmc_n_iter':600,'vmc_learning_rate':.03,'vmc_variance_tol':1e-5})
+        result=execute_research_action(run,{'action_id':'dressed','type':'calculate','task':task,
+            'reason':'Compare anchored pair corrections with an electronic-basis-independent dense oracle.',
+            'settings':settings},wait=True)
+>       assert result['scientific_status']=='usable_within_scope',result
+E       AssertionError: {'blocker': 'backend-not-connected: netket-unavailable (netket venv missing: /Users/zhanghuanli/.codex-validation/dres...-m pip install netket`))', 'diagnostics': [], 'execution_status': 'not_started', 'finished_at': 1796224216.898127, ...}
+E       assert 'unsupported' == 'usable_within_scope'
+E         
+E         - usable_within_scope
+E         + unsupported
+
+scripts/quantum/tests/test_dressed_observables.py:232: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_dressed_response.py: 13 warnings
+scripts/quantum/tests/test_dynamical_response.py: 15 warnings
+scripts/quantum/tests/test_dressed_observables.py: 21 warnings
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_dressed_observables.py::test_dressed_physical_observables_in_real_backends[vmc]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 65 passed, 49 warnings in 777.23s (0:12:57)
