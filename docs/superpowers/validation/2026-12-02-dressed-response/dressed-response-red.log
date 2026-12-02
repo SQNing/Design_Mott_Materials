@@ -1,0 +1,132 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_______ test_dressed_fourier_action_preserves_anchors_and_all_pair_terms _______
+
+    def test_dressed_fourier_action_preserves_anchors_and_all_pair_terms():
+        from quantum.dynamical_response import prepare_dynamics,apply_fourier_observable
+        raw,bare,left,right=corrected_model();n=4
+>       plan=prepare_dynamics(canonical(raw),{'supercell_shape':[n,1,1],'dynamics':response_request()},backend='ed',dimension=2**n)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/quantum/tests/test_dressed_response.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = {'lattice_structure': {'basis_sites': [{'position': [0.0, 0.0, 0.0], 'site_ref': 'site:0'}], 'bond_orbits': [{'directe...e_frame': 'input', ...}], 'schema_version': 'local-observables/v1'}, 'schema_version': 'canonical-hamiltonian/v1', ...}
+request = {'dynamics': {'broadening': {'gamma': 0.19, 'kind': 'lorentzian'}, 'component': 'b', 'frequency_grid': [-1.0, -0.96, -0.92, -0.88, -0.84, -0.8, ...], 'momenta': [[0.17, 0, 0], [0.5, 0, 0]], ...}, 'supercell_shape': [4, 1, 1]}
+
+    def prepare_dynamics(model, request, *, backend, dimension=None, remaining_memory_mb=None):
+        setting = request.get("dynamics")
+        if setting is None or setting is False:
+            return None
+        if not isinstance(setting, dict):
+            raise ValueError("dynamics must specify an observable, component, momenta, frequency_grid and broadening")
+        common = {"observable_id", "component", "momenta", "frequency_grid", "broadening", "convergence_tolerance"}
+        allowed = common | ({"lanczos_steps", "lanczos_tolerance"} if backend == "ed" else
+                            {"time_step", "time_steps", "maxdim", "cutoff", "truncation_tolerance"})
+        if set(setting) - allowed:
+            raise ValueError("unsupported dynamics settings: " + ",".join(sorted(set(setting) - allowed)))
+        block = validate_physical_observables(model)
+        if block is None:
+            raise ValueError("dynamics requires explicit physical observable matrices")
+        identifiers = {record["observable_id"] for record in block["operators"]}
+        identifier = setting.get("observable_id", next(iter(identifiers)) if len(identifiers) == 1 else None)
+        if identifier not in identifiers:
+            raise ValueError("dynamics requires an unambiguous supplied observable_id")
+        records = [record for record in block["operators"] if record["observable_id"] == identifier]
+        if any(record.get("bond_corrections") for record in records):
+>           raise ValueError("dynamics of bond-corrected physical observables is not connected; use static physical measurements")
+E           ValueError: dynamics of bond-corrected physical observables is not connected; use static physical measurements
+
+scripts/quantum/dynamical_response.py:103: ValueError
+_________ test_public_dressed_ed_response_matches_independent_lehmann __________
+
+tmp_path = PosixPath('/private/var/folders/zk/wk9v_gbd5pj8jddlbgh22jsh0000gn/T/pytest-of-zhanghuanli/pytest-135/test_public_dressed_ed_respons0')
+
+    def test_public_dressed_ed_response_matches_independent_lehmann(tmp_path):
+        from quantum.tests.test_retained_ed import run_ed
+        raw,bare,left,right=corrected_model();n=4;settings=response_request(lanczos_steps=16)
+        h=sum(embed(bare[0],[i],n)+embed(np.kron(bare[1],bare[1]),[i,(i+1)%n],n) for i in range(n))
+        energies,states=np.linalg.eigh(h);ground=states[:,0]
+        result,_=run_ed(tmp_path,raw,supercell_shape=[n,1,1],eigenvalues=1,observables=False,dynamics=settings)
+>       assert result['scientific_status']=='usable_within_scope',result
+E       AssertionError: {'blocker': 'dynamics of bond-corrected physical observables is not connected; use static physical measurements', 'diagnostics': [], 'execution_status': 'not_started', 'finished_at': 1796220151.691436, ...}
+E       assert 'unsupported' == 'usable_within_scope'
+E         
+E         - usable_within_scope
+E         + unsupported
+
+scripts/quantum/tests/test_dressed_response.py:37: AssertionError
+_________ test_dressed_dynamic_workspace_rejects_before_pair_expansion _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106c8b5c0>
+
+    def test_dressed_dynamic_workspace_rejects_before_pair_expansion(monkeypatch):
+        import common.physical_observables as physical
+        from quantum.dynamical_response import prepare_dynamics
+        raw,*_=corrected_model();model=canonical(raw)
+        def forbidden(*args,**kwargs):pytest.fail('pair matrices expanded before memory refusal')
+        monkeypatch.setattr(physical,'physical_local_terms',forbidden)
+        with pytest.raises(ValueError,match='workspace'):
+>           prepare_dynamics(model,{'supercell_shape':[16,1,1],'max_memory_mb':.005,'dynamics':response_request()},backend='ed',dimension=65536)
+
+scripts/quantum/tests/test_dressed_response.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = {'lattice_structure': {'basis_sites': [{'position': [0.0, 0.0, 0.0], 'site_ref': 'site:0'}], 'bond_orbits': [{'directe...e_frame': 'input', ...}], 'schema_version': 'local-observables/v1'}, 'schema_version': 'canonical-hamiltonian/v1', ...}
+request = {'dynamics': {'broadening': {'gamma': 0.19, 'kind': 'lorentzian'}, 'component': 'b', 'frequency_grid': [-1.0, -0.96, -...-0.84, -0.8, ...], 'momenta': [[0.17, 0, 0], [0.5, 0, 0]], ...}, 'max_memory_mb': 0.005, 'supercell_shape': [16, 1, 1]}
+
+    def prepare_dynamics(model, request, *, backend, dimension=None, remaining_memory_mb=None):
+        setting = request.get("dynamics")
+        if setting is None or setting is False:
+            return None
+        if not isinstance(setting, dict):
+            raise ValueError("dynamics must specify an observable, component, momenta, frequency_grid and broadening")
+        common = {"observable_id", "component", "momenta", "frequency_grid", "broadening", "convergence_tolerance"}
+        allowed = common | ({"lanczos_steps", "lanczos_tolerance"} if backend == "ed" else
+                            {"time_step", "time_steps", "maxdim", "cutoff", "truncation_tolerance"})
+        if set(setting) - allowed:
+            raise ValueError("unsupported dynamics settings: " + ",".join(sorted(set(setting) - allowed)))
+        block = validate_physical_observables(model)
+        if block is None:
+            raise ValueError("dynamics requires explicit physical observable matrices")
+        identifiers = {record["observable_id"] for record in block["operators"]}
+        identifier = setting.get("observable_id", next(iter(identifiers)) if len(identifiers) == 1 else None)
+        if identifier not in identifiers:
+            raise ValueError("dynamics requires an unambiguous supplied observable_id")
+        records = [record for record in block["operators"] if record["observable_id"] == identifier]
+        if any(record.get("bond_corrections") for record in records):
+>           raise ValueError("dynamics of bond-corrected physical observables is not connected; use static physical measurements")
+E           ValueError: dynamics of bond-corrected physical observables is not connected; use static physical measurements
+
+scripts/quantum/dynamical_response.py:103: ValueError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106c8b5c0>
+
+    def test_dressed_dynamic_workspace_rejects_before_pair_expansion(monkeypatch):
+        import common.physical_observables as physical
+        from quantum.dynamical_response import prepare_dynamics
+        raw,*_=corrected_model();model=canonical(raw)
+        def forbidden(*args,**kwargs):pytest.fail('pair matrices expanded before memory refusal')
+        monkeypatch.setattr(physical,'physical_local_terms',forbidden)
+>       with pytest.raises(ValueError,match='workspace'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'workspace'
+E         Actual message: 'dynamics of bond-corrected physical observables is not connected; use static physical measurements'
+
+scripts/quantum/tests/test_dressed_response.py:54: AssertionError
+=============================== warnings summary ===============================
+scripts/quantum/tests/test_dressed_response.py::test_dressed_fourier_action_preserves_anchors_and_all_pair_terms
+scripts/quantum/tests/test_dressed_response.py::test_public_dressed_ed_response_matches_independent_lehmann
+scripts/quantum/tests/test_dressed_response.py::test_dressed_dynamic_workspace_rejects_before_pair_expansion
+  /opt/homebrew/anaconda3/lib/python3.14/site-packages/spglib/spg.py:354: DeprecationWarning: Set OLD_ERROR_HANDLING to false and catch the errors directly.
+    _set_no_error()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED scripts/quantum/tests/test_dressed_response.py::test_dressed_fourier_action_preserves_anchors_and_all_pair_terms
+FAILED scripts/quantum/tests/test_dressed_response.py::test_public_dressed_ed_response_matches_independent_lehmann
+FAILED scripts/quantum/tests/test_dressed_response.py::test_dressed_dynamic_workspace_rejects_before_pair_expansion
+3 failed, 3 warnings in 0.30s

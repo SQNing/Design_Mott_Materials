@@ -30,16 +30,23 @@ function run_mps_dynamics(plan, payload, psi, H, sites, energy, d)
     results = []
     coarse_gates = local_evolution_gates(payload, sites, d, dt)
     fine_gates = local_evolution_gates(payload, sites, d, dt/2)
-    for q in plan.momenta
-        os = OpSum()
-        for (index, record) in enumerate(plan.local_operators)
-            name = "Response_$(index)"
-            RETAINED_OPERATORS[name] = decode_matrix(record.matrix)
-            coefficient = exp(-2im*pi*sum(Float64(q[k])*Float64(record.position[k]) for k in 1:3)) /
-                sqrt(Float64(plan.measured_sites))
-            os += coefficient, name, Int(record.site)+1
+    for (q_index,q) in enumerate(plan.momenta)
+        os = OpSum();products=0
+        # Python combines Fourier-weighted terms sharing a support with
+        # compensated sums; matrix tensor-factor order remains explicit.
+        for record in plan.fourier_operators[q_index].terms
+            indices=Int.(record.sites).+1
+            local_matrix_products(decode_matrix(record.matrix),fill(d,length(indices))) do factors
+                products+=1;product=Any[1.0]
+                for (k,factor) in enumerate(factors)
+                    name="Response_$(q_index)_$(products)_$(k)"
+                    RETAINED_OPERATORS[name]=factor
+                    append!(product,[name,indices[k]])
+                end
+                os+=Tuple(product)
+            end
         end
-        observable = MPO(os, sites; cutoff=0.0)
+        observable = products==0 ? zero_mpo(sites) : MPO(os, sites; cutoff=0.0)
         mean = inner(psi', observable, psi)
         second_moment = real(inner(observable, psi, observable, psi))
         applied = apply(observable, psi; cutoff=0.0)

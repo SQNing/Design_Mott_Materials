@@ -110,15 +110,9 @@ def test_eigenstate_charge_uses_bond_corrections_in_the_actual_state_action():
     assert op.conservation['status']=='not_verified'
 
 
-def test_unconnected_response_estimators_refuse_to_drop_pair_corrections():
-    from quantum.dynamical_response import prepare_dynamics
-    from lswt.general_spectral_weights import spectral_selection
+def test_sse_refuses_to_drop_pair_corrections_in_unsupported_estimators():
     from quantum.sse_driver import compile_sse
     raw,_,_,_=corrected_model();model=canonical(raw)
-    with pytest.raises(ValueError,match='bond-corrected'):
-        prepare_dynamics(model,{'dynamics':{'observable_id':'moment'}},backend='ed',dimension=16)
-    with pytest.raises(ValueError,match='bond-corrected'):
-        spectral_selection(model['physical_observables'],{'observable_id':'moment'},2,1)
     h=np.diag([.25,-.25,-.25,.25]);h[1,2]=h[2,1]=-.5
     supported=pair_model(2,[(0,np.zeros((2,2)))],[(0,0,[1,0,0],h)])
     supported['physical_observables']=raw['physical_observables']

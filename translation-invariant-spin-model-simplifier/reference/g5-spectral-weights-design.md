@@ -82,6 +82,18 @@ channel phases to vertices; the hole channel must preserve A-transpose(-q).
 The annihilation/creation vertex row c multiplies the particle-hole conjugate
 of positive modes at -q. The spectral tensor is their outer product.
 
+For supplied `bond_corrections`, the Fourier phase follows the logical source
+or target anchor, while the actual pair acts at both endpoints. Sum equivalent
+Fourier supports before contracting spectator reference rays. Fold endpoint
+images with their magnetic-cell Bloch phase, combine the resulting local
+matrices, and strip newly formed scalar identities before rotating frames.
+Integer cell shifts and fractional basis positions are kept separate during
+phase evaluation. Corrections can excite an endpoint that has no independent
+measured onsite record; only the logical anchors count toward `N_measured`.
+This produces the complete *linear* one-boson channel of the supplied operator.
+Pair operators can also create quadratic and higher-boson response, which this
+harmonic result and its equal-time sum rule both explicitly exclude.
+
 Independently form H's Hermitian square root R, the Hermitian K=R eta R and
 its matrix absolute value |K|. The creation covariance is
 `Cminus=(R^-1 |K| R^-1 - eta)/2`. Contract c Cminus c†, transpose component

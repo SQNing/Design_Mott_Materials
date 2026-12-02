@@ -42,6 +42,24 @@ only sites where the chosen operator was supplied. The connected seed is
 `<O(q)^dagger O(q)>-|<O(q)>|^2`. It describes one returned pure ground state;
 transitions within a degenerate ground space may remain at zero frequency.
 
+Each logical `O_r` includes its supplied onsite matrix and every ordered
+`bond_corrections` matrix. The Fourier phase follows the declared `anchor`,
+including its fractional basis position; both endpoints remain in the actual
+operator action. Corrections do not increase `N_measured`. Onsite/pair matrices
+are merged on their actual finite support with compensated sums. Exact identity
+factors and scalar offsets, including scalars formed only after different
+anchors are combined, are separated before connected subtraction. The returned
+`identity_offset` and `centered_expectation` preserve that distinction; the
+reported `expectation` includes both. Integer cells stay separate from fractional
+positions while phases are evaluated modulo one turn, without snapping a small
+nonzero momentum to zero.
+
+ED dynamics currently uses the full finite product space. Charge/irrep-restricted
+response still needs explicit source and target channels and is rejected by
+those routes; a charge-changing operator is never projected back into its source
+sector as a substitute. This response is at zero temperature; finite-temperature
+static measurements have a separate contract.
+
 ED applies the complete finite Hamiltonian to Krylov vectors, performs two
 passes of reorthogonalization, diagonalizes the tridiagonal projection and
 forms its positive-weight Lorentzian poles. The projected weight is compared
@@ -74,6 +92,22 @@ the broadened frequency response remains inconclusive. Product-formula and trunc
 are checked separately; the exponential bound does not certify those errors.
 The MPS workspace estimate includes initial/evolving states, exact operator
 application, gate workspaces, raw and summarized time data and the stored output.
+For corrected probes it additionally bounds the response MPO width across every
+MPS cut and the exact connected seed before constructing the MPO. All support
+indices are remapped under `mps_order`, preserving their matrix tensor-factor
+order. No new fixed site-count cap is imposed.
+
+## Harmonic corrected weights
+
+The GSWT `spectral_weights` route accepts the same anchored corrections. It
+assembles their Fourier supports before contracting spectator reference rays
+and rotating local frames. Translated endpoints retain their magnetic-cell
+image phase, including endpoints without their own measured onsite observable.
+It then keeps the linear creation/annihilation vertices at both endpoints.
+The result explicitly has `scope: connected_linear_one_boson_zero_temperature`;
+elastic order and quadratic/multiboson response are excluded from both the bands
+and the independent harmonic equal-time sum rule. The budget includes copied
+pair matrices per magnetic cell as well as the harmonic eigensystems and output.
 
 Before evolution, sum the spectral range of every local Hamiltonian term with
 its finite-cell multiplicity. This upper-bounds the full Hamiltonian bandwidth.

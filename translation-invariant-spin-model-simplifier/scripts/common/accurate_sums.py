@@ -3,6 +3,28 @@ import math
 import numpy as np
 
 
+def reciprocal_phase(q, position, *, cell=None, sign=-1):
+    """Evaluate Bloch phases without integer-period trigonometric roundoff.
+
+    Treat the represented inputs exactly while reducing turns modulo one.
+    Keep integer cell coordinates separate from fractional basis positions so
+    adding a cell cannot first round away part of the basis position. There is
+    no tolerance that snaps a small nonzero momentum to zero.
+    """
+    from fractions import Fraction
+    from numbers import Integral
+    def exact(value):return Fraction(int(value)) if isinstance(value,Integral) else Fraction(float(value))
+    coordinates=[position] if cell is None else [position,cell]
+    turns=sum((exact(k)*exact(r) for point in coordinates
+               for k,r in zip(q,point)),Fraction()) % 1
+    if turns>Fraction(1,2):turns-=1
+    cardinal={Fraction():1.+0j,Fraction(1,4):1j*sign,
+              Fraction(-1,4):-1j*sign,Fraction(1,2):-1.+0j}
+    if turns in cardinal:return cardinal[turns]
+    angle=sign*2*math.pi*float(turns)
+    return complex(math.cos(angle),math.sin(angle))
+
+
 def complex_fsum(values):
     values = list(values)
     return complex(math.fsum(float(np.real(v)) for v in values),
@@ -59,3 +81,19 @@ def local_operator_sum(terms, d):
         if not changed:
             break
     return terms, complex_fsum(scalars)
+
+
+def complex_local_operator_sum(terms, d):
+    """Reduce a Fourier operator, including newly formed complex identities.
+
+    Real and imaginary parts each use exact scalar subtraction and literal
+    identity-factor stripping. A complex Fourier coefficient need not preserve
+    Hermiticity, so reducing only the real diagonal would leave an imaginary
+    scalar in the connected response seed.
+    """
+    terms=list(terms);grouped={};offset=[]
+    for factor,part in ((1.,np.real),(1j,np.imag)):
+        reduced,scalar=local_operator_sum([(sites,part(matrix)) for sites,matrix in terms],d)
+        offset.append(factor*scalar)
+        for sites,matrix in reduced:grouped.setdefault(sites,[]).append(factor*matrix)
+    return [(sites,matrix_fsum(matrices)) for sites,matrices in grouped.items()],complex_fsum(offset)

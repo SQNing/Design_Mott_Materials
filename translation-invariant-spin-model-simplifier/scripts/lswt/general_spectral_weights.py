@@ -167,8 +167,6 @@ def spectral_selection(block, setting, dimension, site_count):
     if identifier not in ids:
         raise ValueError("spectral weights require an unambiguous supplied observable_id")
     records = [record for record in records if record["observable_id"] == identifier]
-    if any(record.get("bond_corrections") for record in records):
-        raise ValueError("harmonic spectral weights for bond-corrected observables require a bond-vertex expansion; use static physical measurements")
     first = records[0]
     components = first["components"]
     component = setting.get("component", "trace")
@@ -185,8 +183,99 @@ def spectral_selection(block, setting, dimension, site_count):
         if (matrices.shape != (len(components), dimension, dimension) or not np.isfinite(matrices).all()
                 or not np.allclose(matrices, matrices.conj().transpose(0, 2, 1), atol=1e-12, rtol=1e-12)):
             raise ValueError("spectral operators must be finite Hermitian local matrices")
-        sites[site] = matrices
+        corrections=record.get('bond_corrections',[])
+        if not isinstance(corrections,list):raise ValueError('spectral pair corrections must be a list')
+        parsed=[];seen=set()
+        for correction in corrections:
+            if not isinstance(correction,dict):raise ValueError('spectral pair correction must be an object')
+            endpoints=[correction.get(k) for k in ('source','target')]
+            if any(isinstance(i,bool) or not isinstance(i,int) or not 0<=i<site_count for i in endpoints):
+                raise ValueError('spectral pair correction site outside structure')
+            delta=correction.get('translation');anchor=correction.get('anchor')
+            if not isinstance(delta,list) or len(delta)!=3 or any(isinstance(v,bool) or not isinstance(v,int) for v in delta):
+                raise ValueError('spectral pair translation requires three integers')
+            if anchor not in ('source','target') or correction[anchor]!=site:
+                raise ValueError('spectral pair anchor must identify the measured site')
+            if correction.get('order')!=2 or isinstance(correction.get('order'),bool):
+                raise ValueError('spectral pair correction must have order 2')
+            if endpoints[0]==endpoints[1] and not any(delta):raise ValueError('spectral pair endpoints must be distinct')
+            key=(*endpoints,tuple(delta),anchor)
+            if key in seen:raise ValueError('duplicate spectral pair correction')
+            seen.add(key)
+            values=np.asarray(correction.get('matrices'),complex)
+            if values.shape!=(len(components),dimension**2,dimension**2) or not np.isfinite(values).all():
+                raise ValueError('spectral pair matrices have invalid shape or entries')
+            for matrix in values:
+                centered=matrix-matrix[0,0].real*np.eye(len(matrix));scale=np.max(abs(centered))
+                if np.max(abs(centered-centered.conj().T))>1e-12*scale:raise ValueError('spectral pair matrices must be Hermitian')
+            parsed.append({**correction,'matrices':values})
+        sites[site] = {'matrices':matrices,'bond_corrections':parsed}
     return first, sites, component
+
+
+def _linear_observable_terms(operators,terms,shape,dimension,positions):
+    """Keep unrotated finite supports until their full Fourier sum is formed."""
+    from common.accurate_sums import local_operator_sum
+    result=[]
+    def key(cell,site):return (*map(int,cell),site)
+    for cell,site in terms['mode_sites']:
+        if site not in operators:continue
+        record=operators[site]
+        for component,bare in enumerate(record['matrices']):
+            local=[((key(cell,site),),bare)]
+            for correction in record['bond_corrections']:
+                delta=np.asarray(correction['translation'])
+                source=np.asarray(cell)-(delta if correction['anchor']=='target' else 0)
+                support=(key(source,correction['source']),key(source+delta,correction['target']))
+                local.append((support,correction['matrices'][component]))
+            # Remove exact identity factors before folding support images.
+            reduced,_=local_operator_sum(local,dimension)
+            for support,matrix in reduced:
+                shift=np.floor_divide(np.asarray(support[0][:3]),shape)*shape
+                folded=tuple(key(np.asarray(endpoint[:3])-shift,endpoint[3]) for endpoint in support)
+                result.append({'support':folded,'cell':np.asarray(cell)-shift,'basis_position':positions[site],
+                               'component':component,'matrix':matrix})
+    return result
+
+
+def _linear_vertex(q,records,terms,shape,d,rules,phases,components,measured_sites):
+    from common.accurate_sums import complex_local_operator_sum,matrix_fsum,reciprocal_phase
+    from lswt.python_glswt_solver import _phase_factor_from_rule
+    lookup={key:i for i,key in enumerate(terms['mode_sites'])};m=len(lookup)*(d-1)
+    vertex=np.zeros((components,2*m),complex)
+    for component in range(components):
+        weighted=[(r['support'],reciprocal_phase(q,r['basis_position'],cell=r['cell'])*r['matrix']/np.sqrt(measured_sites))
+                  for r in records if r['component']==component]
+        reduced,_=complex_local_operator_sum(weighted,d)
+        endpoints={}
+        for support,matrix in reduced:
+            wrapped=[(tuple(np.mod(key[:3],shape)),key[3]) for key in support]
+            frames=[terms['frames'][key] for key in wrapped]
+            for which,key in enumerate(support):
+                if len(support)==1:local=matrix
+                else:
+                    tensor=matrix.reshape(d,d,d,d);spectator=frames[1-which][:,0]
+                    # Accumulate contraction terms before rotating the local
+                    # frame, preserving independently represented cancellation.
+                    local=matrix_fsum(spectator[b].conjugate()*spectator[e]*(
+                        tensor[:,b,:,e] if which==0 else tensor[b,:,e,:]) for b in range(d) for e in range(d))
+                endpoint=wrapped[which];shift=np.asarray(key[:3])-np.asarray(endpoint[0])
+                image=reciprocal_phase(q,shift,sign=1)
+                theta=phases.get(endpoint,0.)
+                other=phases.get(wrapped[1-which],0.) if len(support)==2 else theta
+                for channel,name in enumerate(('linear_annihilation','linear_creation')):
+                    phase=image*_phase_factor_from_rule(rules.get(name,'identity'),theta,other)
+                    endpoints.setdefault((endpoint,channel),[]).append(phase*local)
+        for (endpoint,channel),matrices in endpoints.items():
+            # Onsite pieces from different anchors/pair contractions can only
+            # now form a scalar. Never rotate that large scalar into a weak
+            # transition matrix element and subtract it afterward.
+            parts,_=complex_local_operator_sum([((0,),matrix) for matrix in matrices],d)
+            if not parts:continue
+            matrix=matrix_fsum(part for _,part in parts);frame=terms['frames'][endpoint]
+            rotated=frame.conj().T@matrix@frame;i=lookup[endpoint]
+            vertex[component,channel*m+i*(d-1):channel*m+(i+1)*(d-1)]=(rotated[0,1:] if channel==0 else rotated[1:,0])
+    return vertex
 
 
 def general_spectral_weights(payload, operator_block, q_points, request):
@@ -209,11 +298,21 @@ def general_spectral_weights(payload, operator_block, q_points, request):
     if positions.ndim != 2 or positions.shape[1] != 3 or not np.isfinite(positions).all():
         raise ValueError("spectral weights require explicit fractional basis positions")
     d = payload["local_dimension"]
-    first, matrices, component = spectral_selection(operator_block, request["spectral_weights"], d, len(positions))
     shape = np.asarray(payload["supercell_shape"])
+    raw_records=operator_block.get('operators',[]) if isinstance(operator_block,dict) else []
+    if any(not isinstance(r,dict) or not isinstance(r.get('components'),list) or
+           not isinstance(r.get('bond_corrections',[]),list) for r in raw_records):
+        raise ValueError('invalid spectral operator records')
+    components=max((len(r['components']) for r in raw_records),default=1)
     estimate = harmonic_workspace(shape, len(positions), d, request, q_count=len(q_points),
-        components=len(first["components"]), pair_count=len(payload.get("pair_couplings", [])),
+        components=components, pair_count=len(payload.get("pair_couplings", [])),
         onsite_count=len(payload.get("onsite_terms", [])))
+    estimate+=sum(256*len(r['components'])*(d*d+len(r.get('bond_corrections',[]))*d**4)+
+        math.prod(map(int,shape))*(4+8*len(r.get('bond_corrections',[])))*(2048+512*len(r['components'])*d**4) for r in raw_records)
+    from quantum.retained_operators import positive
+    if estimate>positive(request.get('max_memory_mb',512),'max_memory_mb')*1024**2:
+        raise ValueError('harmonic observable workspace exceeds max_memory_mb')
+    first, matrices, component = spectral_selection(operator_block, request["spectral_weights"], d, len(positions))
     terms = _quadratic_terms(payload)
     if terms["site_count"] != len(positions):
         raise ValueError("spectral reference must contain every declared basis site")
@@ -227,20 +326,9 @@ def general_spectral_weights(payload, operator_block, q_points, request):
     if (terms.get("quadratic_phase_dressing") or {}).get("application_kind") == "explicit-block-dressing":
         rules = resolve_quadratic_phase_dressing(payload)["channel_phase_rules"]
         phases, _ = _resolve_site_phase_map(payload, site_count=len(positions))
+    linear_terms=_linear_observable_terms(matrices,terms,shape,d,positions)
     def vertex(q):
-        c = np.zeros((len(first["components"]), 2 * m), dtype=complex)
-        for i, (cell, site) in enumerate(terms["mode_sites"]):
-            if site not in matrices:
-                continue
-            frame = terms["frames"][(cell, site)]
-            local = frame.conj().T @ matrices[site] @ frame
-            phase = np.exp(-2j * np.pi * np.dot(q, np.asarray(cell) + positions[site])) / np.sqrt(measured_sites)
-            channel_phase = phases.get((cell, site), 0.)
-            block = slice(i * (d - 1), (i + 1) * (d - 1))
-            c[:, block] = phase * local[:, 0, 1:] * _phase_factor_from_rule(rules.get("linear_annihilation", "identity"), channel_phase, channel_phase)
-            block = slice(m + i * (d - 1), m + (i + 1) * (d - 1))
-            c[:, block] = phase * local[:, 1:, 0] * _phase_factor_from_rule(rules.get("linear_creation", "identity"), channel_phase, channel_phase)
-        return c
+        return _linear_vertex(q,linear_terms,terms,shape,d,rules,phases,len(first['components']),measured_sites)
     def scalar(tensor):
         value = np.trace(tensor).real if component == "trace" else tensor[first["components"].index(component), first["components"].index(component)].real
         return float(max(0., value))
@@ -285,12 +373,14 @@ def general_spectral_weights(payload, operator_block, q_points, request):
         "frequency_convention": "creation by O(q); positive modes at mode_q=-q",
         "momentum_coordinates": "primitive-reciprocal-lattice-units",
         "scope": "connected_linear_one_boson_zero_temperature",
+        'operator_scope':'onsite plus both endpoint linear vertices of supplied anchored pair corrections',
         "broadening": {"kind": "none"}, "q_points": points,
         "sum_rule": {"kind": "static_structure_factor", "values": static_values,
             "tensors": static_tensors, "method": "independent_hermitian_square_root_vacuum_covariance",
             "scope": "same_linear_harmonic_channel; excludes elastic and multiboson weight"},
         "diagnostics": checks, "estimated_workspace_bytes": estimate,
         "limitations": ["Individual weights in a degenerate eigenspace depend on basis; group sums are invariant.",
+            "Pair observables also have quadratic/multiboson response; only their linear one-boson channel is included here.",
             "No cross-momentum eigenvector tracking; bands are frequency-sorted at mode_q.",
             "Paired singular modes have no finite normalized vacuum and are reported unsupported."]}
     return validate_spectral_weights_block(result)
