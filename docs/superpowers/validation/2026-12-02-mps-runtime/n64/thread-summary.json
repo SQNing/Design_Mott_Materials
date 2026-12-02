@@ -1,0 +1,50 @@
+{
+  "scope": "Four fixed nonadjacent gates on the same completed N64 chi512 state; excludes Julia startup, state loading/copy, warmups and energy measurements; shared host load; not an end-to-end speedup or thermodynamic convergence test.",
+  "timing": {
+    "blas-1": {
+      "seconds_median": 10.904682583,
+      "seconds_all": [
+        10.904682583,
+        10.84837375,
+        10.905043166
+      ]
+    },
+    "blas-2": {
+      "seconds_median": 8.344900083,
+      "seconds_all": [
+        8.4367745,
+        8.321903125,
+        8.344900083
+      ]
+    },
+    "blas-4": {
+      "seconds_median": 8.076894334,
+      "seconds_all": [
+        8.405544375,
+        8.030845959,
+        8.076894334
+      ]
+    },
+    "blas-8": {
+      "seconds_median": 7.636067166,
+      "seconds_all": [
+        7.629759958,
+        7.636067166,
+        7.842576666
+      ]
+    },
+    "blocks-8": {
+      "seconds_median": 10.680453208,
+      "seconds_all": [
+        10.66587525,
+        10.688485375,
+        10.680453208
+      ]
+    }
+  },
+  "max_energy_difference_per_site": 3.1086244689504383e-15,
+  "numerical_source_identity": "a7537cb1ca72163f05c7e922427550ee3fc6c4e42b2a31e2024a9cb2bf01ff75",
+  "executed_probe_path": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/thread_probe_mps64.jl",
+  "executed_probe_sha256": "6821761e5ac07724e8330d47e3e17bdcaac8821701c258c360bd9991e05352ce",
+  "provenance_note": "These trials ran before adding the in-script identity guard. The actual frozen snapshot identity was independently recomputed during review and in source-identity-checks.json. Final audit scripts add that guard before including numerical code; the timed gate operations and settings are unchanged."
+}

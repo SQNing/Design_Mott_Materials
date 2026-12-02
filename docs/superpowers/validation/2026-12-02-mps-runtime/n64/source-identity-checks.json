@@ -1,0 +1,30 @@
+{
+  "directory": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/source-identity-zg4_1tcf",
+  "checks": [
+    {
+      "case": "original",
+      "returncode": 0,
+      "stdout": "{\"source_identity_verified\": true, \"identity\": \"a7537cb1ca72163f05c7e922427550ee3fc6c4e42b2a31e2024a9cb2bf01ff75\", \"source_file_count\": 87, \"manifest_sha256\": \"eb6c3f977bf889d9a96e59177244bafecacff5f32b0216ebd078c96dd0c33559\"}\n",
+      "stderr": ""
+    },
+    {
+      "case": "altered-physics",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "audit source/physics/manifest identity mismatch\n"
+    },
+    {
+      "case": "altered-source",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "audit source/physics/manifest identity mismatch\n"
+    },
+    {
+      "case": "altered-manifest",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "audit source/physics/manifest identity mismatch\n"
+    }
+  ],
+  "status": "passed"
+}

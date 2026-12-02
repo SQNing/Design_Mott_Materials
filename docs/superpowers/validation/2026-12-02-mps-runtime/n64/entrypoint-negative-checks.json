@@ -1,0 +1,14 @@
+[
+  {
+    "script": "inspect_checkpoint.jl",
+    "returncode": 1,
+    "stderr": "audit source/physics/manifest identity mismatch\nERROR: LoadError: failed process: Process(`/opt/homebrew/anaconda3/bin/python /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-audit-tools-r2/validate_sources.py /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/candidate-mps-r1/translation-invariant-spin-model-simplifier /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/source-identity-zg4_1tcf/altered-input.json --manifest /Users/zhanghuanli/.julia-env-dmrg/Manifest.toml`, ProcessExited(1)) [1]\n\nStacktrace:\n [1] pipeline_error\n   @ ./process.jl:597 [inlined]\n [2] read(cmd::Cmd)\n   @ Base ./process.jl:481\n [3] read(cmd::Cmd, ::Type{String})\n   @ Base ./process.jl:490\n [4] top-level scope\n   @ ~/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-audit-tools-r2/inspect_checkpoint.jl:8\n [5] include(mod::Module, _path::String)\n   @ Base ./Base.jl:306\n [6] exec_options(opts::Base.JLOptions)\n   @ Base ./client.jl:317\n [7] _start()\n   @ Base ./client.jl:550\nin expression starting at /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-audit-tools-r2/inspect_checkpoint.jl:8\n",
+    "output_created": false
+  },
+  {
+    "script": "thread_probe.jl",
+    "returncode": 1,
+    "stderr": "audit source/physics/manifest identity mismatch\nERROR: LoadError: failed process: Process(`/opt/homebrew/anaconda3/bin/python /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-audit-tools-r2/validate_sources.py /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/candidate-mps-r1/translation-invariant-spin-model-simplifier /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/source-identity-zg4_1tcf/altered-input.json --manifest /Users/zhanghuanli/.julia-env-dmrg/Manifest.toml`, ProcessExited(1)) [1]\n\nStacktrace:\n [1] pipeline_error\n   @ ./process.jl:597 [inlined]\n [2] read(cmd::Cmd)\n   @ Base ./process.jl:481\n [3] read(cmd::Cmd, ::Type{String})\n   @ Base ./process.jl:490\n [4] top-level scope\n   @ ~/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-audit-tools-r2/thread_probe.jl:8\n [5] include(mod::Module, _path::String)\n   @ Base ./Base.jl:306\n [6] exec_options(opts::Base.JLOptions)\n   @ Base ./client.jl:317\n [7] _start()\n   @ Base ./client.jl:550\nin expression starting at /Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-audit-tools-r2/thread_probe.jl:8\n",
+    "output_created": false
+  }
+]

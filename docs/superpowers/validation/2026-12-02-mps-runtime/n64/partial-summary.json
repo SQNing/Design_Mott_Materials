@@ -1,0 +1,56 @@
+{
+  "status": "partial",
+  "scope": "Coarse and partially completed fine runs only; the independent bond refinement is still outstanding. These are not final convergence-certified thermodynamics.",
+  "runs": [
+    {
+      "run": 1,
+      "complete": true,
+      "steps_done": 40,
+      "maximum_relative_discarded_norm": 3.262365710909876e-09,
+      "region_fraction": {
+        "gate_build": 0.00030253391917095475,
+        "local_contraction": 0.03521834044911096,
+        "factorization": 0.3018259108000323,
+        "checkpoint": 0.00047627407256405665,
+        "measurement": 0.03876875206240092,
+        "site_moves": 0.6234081886967209
+      },
+      "grid": [
+        {
+          "beta": 0.5,
+          "energy_per_site": -0.6521826925348184,
+          "heat_capacity_per_site": 0.27688611726483003,
+          "entropy_per_site": 0.9406425147017298
+        },
+        {
+          "beta": 1.0,
+          "energy_per_site": -1.0528463297325779,
+          "heat_capacity_per_site": 0.5290641854478508,
+          "entropy_per_site": 0.6523902613635446
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "complete": false,
+      "steps_done": 50,
+      "maximum_relative_discarded_norm": 1.7124301976423343e-11,
+      "region_fraction": {
+        "gate_build": 5.613886690620357e-05,
+        "local_contraction": 0.03765229588272748,
+        "factorization": 0.35342181684204604,
+        "checkpoint": 0.0003948425648086942,
+        "measurement": 0.018235035414206086,
+        "site_moves": 0.5902398704293054
+      },
+      "grid": [
+        {
+          "beta": 0.5,
+          "energy_per_site": -0.6521661289792848,
+          "heat_capacity_per_site": 0.27687445700395585,
+          "entropy_per_site": 0.9406465989323374
+        }
+      ]
+    }
+  ]
+}

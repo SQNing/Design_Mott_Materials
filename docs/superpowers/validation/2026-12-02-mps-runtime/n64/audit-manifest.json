@@ -1,0 +1,28 @@
+{
+  "client_date": "2026-12-03",
+  "product_main": "e29136be4b5fac8face5810d6c9f9017d102dbbc",
+  "scope": "Independent checkpoint and threading audit; complete N64 thermodynamic refinement is still pending.",
+  "full_n64_benchmark_complete": false,
+  "source_identity": "a7537cb1ca72163f05c7e922427550ee3fc6c4e42b2a31e2024a9cb2bf01ff75",
+  "sha256": {
+    "README.md": "7fdd9f80c809d6a5fe4c97b768e9a2bc2fb93baaa004615c2a90b3cc53f4069e",
+    "compare.py": "f58516e22b51896d535a070565e4ed32d991f2a0626fdcc7f97c6725f05c4f98",
+    "inspect_checkpoint.jl": "ca5bf465837cedf7ded63e75f78815f3494e3c1144973fc9409df453252646d3",
+    "validate_sources.py": "407ce3565a643b83a6e65df6a32b0b635364a1b7acecaa02aee3ff9fe3ce5f83",
+    "thread_probe.jl": "e5237dc6ceace4080e3251cb6b3d948ed474772efb6517c3d25a5ce38d40e759",
+    "thread_probe.executed.jl": "6821761e5ac07724e8330d47e3e17bdcaac8821701c258c360bd9991e05352ce",
+    "input.json": "c3e41578a1e7f41cc11e28cb9712b1f2953423bb1d767aef1e9453a58451c47f",
+    "rows.json": "608149d6678731d9ec530730cc9dc30814d753bd85095824ba76c21578cdbbf5",
+    "rows-r2.json": "657e20b23dfb80e342a18443c00ab345aecd71a01fb27fa4cbb216cfc5b54d04",
+    "read.log": "4dcd2b1cb0a893932afaa068075925128e2d71bb787d6ef1c1821eb2bd0fbf74",
+    "read-r2.log": "29aebdae3c256805b60706efa7cf5e2e27a1adcc4b2b74136e0374ddf7ed824a",
+    "partial-summary.json": "df9c744e45aadb3c6a9b99ae958c83898983e616aae35b501274b2d78800b72e",
+    "mps64-prior-comparison.json": "c802d7186be6ded437e6871d2eb21229c1e049f4f4be3d3fa2e824e67a148bf2",
+    "source-identity-checks.json": "4800122b2b65105ffb1b3cf183157e63c1402ab8e7fac8776c08425d0a8a6ec6",
+    "entrypoint-negative-checks.json": "951347ed6c7ec60de8157d7fc41189259558597b567ed1fa2f99a160e7ed586f",
+    "review-identity.json": "9a44907d8d0fd1f6b3fbef05c9fbb54ded5aff60cdbb54c19aa8fd1978e605bd",
+    "thread-probe.json": "ebbf54cf5cc3b5b98b5103a573010405da9f07d2f02a44f8b8843fb96de98acc",
+    "thread-probe.log": "7d2f5eefb4373507d6fbee5d0db28a2f5387cbdef84a7e50ba339abcf81e9ea0",
+    "thread-summary.json": "09205dd908e1ab356a454b521e2227f49abf19777ca21007f60660118fc08de9"
+  }
+}
