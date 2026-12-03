@@ -157,3 +157,19 @@
 （构造 product MPS、应用 1/2 站点门、与 2×2/4×4 稠密矩阵元比较），把 API
 用法固定下来，再回到纯化实时演化；若该版本确实缺少所需入口，则改用
 `evolve_step!` 的既有路径 + 解析扣除总平移（无锚点 gate 方案）。
+
+### Phase 7 开局：VMC 环境与 J1–J2 基准（2026-12-04）
+
+- **NetKet 环境**：studio2 上按 Phase 4 验证环境重建了
+  `/Users/zhanghuanli/.codex-validation/vmc-env323`（NetKet 3.23.0 /
+  JAX 0.10.2 / Python 3.14），通过 `SPINFORGE_NETKET_PYTHON` 指向该解释器。
+  注意：NetKet 3.23 + JAX 0.12.1（3.14 默认安装）会在 QGT on-the-fly 的
+  `_chunk_utils` 处崩溃；3.13/3.9 组合则缺少 `HomogeneousHilbert(constraint=)`。
+- **采样数约束**：SR 的 QGT 分块默认 `chunk_size=128`，要求采样总数能被
+  128 整除；`n_samples=4096, n_chains=16` 满足，`n_chains=24` 会得到 4104
+  并报 `first dimension of x must be divisible by chunk_size`。
+- **参考值**：J1–J2 方格模型（J1=1, J2=0.5，4×4 周期，16 站点）精确 ED
+  `E/N = -0.528620209462171 meV`（`retained-local-arpack-arnoldi`，
+  dim 65536，converged）。
+- 首轮短跑（50 迭代，rbm_multival）得到 `E/N=-0.244`（远未收敛），
+  900 迭代 × 3 ansatz 的基准正在后台运行，结果用于 Phase 7 validation。
