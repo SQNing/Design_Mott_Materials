@@ -43,7 +43,7 @@ Sequential serial/four-worker/resumed 16x16 benchmarks finished in
 The measured serial/parallel ratio is 4.0444; the 1024-site run has no full
 spectrum oracle. Full records are in the SSE runtime validation directory.
 
-## F4b: restartable and measured MPS purification (runtime complete; N64 benchmark active)
+## F4b: restartable and measured MPS purification (complete, including N64 benchmark)
 
 Files: quantum/thermal_mps.py, run_thermal_mps.jl and a backend checkpoint helper.
 Persist each refinement run after complete imaginary-time steps, including MPS,
@@ -99,7 +99,16 @@ all four controls reportok. Combined F4b+F5 integration on frozen `2f82f04`
 passed 8 tests in 548.54 seconds, including real/full and complex/fixed restart
 and actual corrected-operator MPS dynamics. The two interruption tests excluded
 from this combined run had passed separately before integration.
-N64 chi512/1024 remains active on the frozen snapshot with unchanged tolerances.
+N64 chi512/1024 has now completed all 40/80/80 steps on the frozen snapshot.
+Both temperatures pass the unchanged 1e-4/site refinement and 1e-8 norm/truncation
+criteria; the largest refinement difference is 5.75877e-5/site. The original
+wall time is 45046.660 seconds, largest child RSS 19.037 GiB. Completed restore
+takes 72.745 seconds, performs zero new steps, restores 200 steps, and preserves
+the complete scientific grid. The four E/C differences from the predeclared
+independent SSE reference are at most 1.649 SSE standard errors. Raw completed
+checkpoint rows, independently recomputed acceptance and source hashes are in
+`../validation/2026-12-02-mps-runtime/n64/`. These are empirical finite-size
+checks, not rigorous MPS error bounds or a controlled speedup measurement.
 
 ## F5: corrected physical-operator dynamics (complete)
 
@@ -148,6 +157,8 @@ quadratic/multiboson weight, which must remain excluded explicitly.
 ## Completion evidence
 
 Keep source hashes, frozen remote snapshots, numerical logs, before/after
-timing and independent review findings with each phase. No new push is implied
-by the prior one-off push request. The remaining charge/irrep thermal routing
-and richer VMC ansatz work are later priorities, not part of F4.
+timing and independent review findings with each phase. The user's subsequent
+2026-12-03 instruction explicitly authorizes commit and push after the N64 MPS
+acceptance, followed by stopping and reporting next priorities. See
+`2026-12-03-n64-mps-completion.md` for that boundary. The remaining charge/irrep
+thermal routing and richer VMC ansatz work are later priorities, not part of F4.

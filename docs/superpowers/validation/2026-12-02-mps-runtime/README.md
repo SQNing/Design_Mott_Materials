@@ -17,7 +17,7 @@ F4b 从 spinforge `d25ec14` 开始，分支 `codex/thermal-mps-runtime`。
 - 双站点门复用截断前的 evolved 张量，以 `replacebond!` 分解，避免第二次局域门
   作用。保留非相邻站点移动、范数损失与三个独立细化，不改变误差阈值。
 
-## 已有证据与待完成工作
+## 实现和验证记录
 
 远端工作目录：
 `/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/work-mps`。
@@ -46,10 +46,13 @@ logZ/归一化与熵恒等式，以及实际物理指标的 QN 标签和算术�
 性能脚本 `scripts/quantum/benchmarks/mps_runtime_scaling.py` 顺序比较冻结旧实现、
 新实现、开启检查点和完成态恢复，物理模型与细化控制保持相同。实际数据见下文。
 N64 自旋1、T/J=1 的原案例仍为 inconclusive；不得仅凭运行优化称其已收敛。
-新规模计算从冻结的 `candidate-mps-r1` 运行，maxdim512/1024、步长0.025/0.0125，
-仍要求 refinement1e-4、单步截断1e-8，BLAS4线程，显式内存预算224GiB，预检187.53GiB。
-每5个完整步保存，目录 `mps64-runtime-checkpoints`。它与回归并行运行，墙钟时间
-不能作为受控加速比；结束后报告实际收敛状态，性能比另用顺序对照。
+新的N64规模计算从冻结的 `candidate-mps-r1` 运行，maxdim512/1024、步长0.025/0.0125，
+保持 refinement1e-4、单步截断/范数1e-8，BLAS4线程，显式内存预算224GiB，预检187.53GiB。
+每5个完整步保存，目录 `mps64-runtime-checkpoints`。三组精化现已结束，T/J=2和1
+均通过原判据，状态ok。原任务45046.660秒，Julia最大子进程RSS约19.037GiB；
+完成态恢复72.745秒，零新增/200恢复步，完整grid完全相同。与独立加长SSE比较，
+四项E/C差异最大1.649个SSE标准误。它与其它验证共享主机，不是受控性能比较。
+完整原始数据、独立复算和限制见 [N64最终验收](n64/README.md)。
 
 最终受影响回归 `mps-affected-recheck.log`：48 passed, 1 skipped，651.92秒。
 跳过的是远端未部署 dft2model 的上游集成；随后将 dft2model `91e296b` 的 git archive
@@ -85,11 +88,11 @@ Kronecker组装的完整81维Gibbs热迹，E/N、C/N、S/N最大绝对误差分�
 外推N16时长比。benchmark脚本现在先保存comparison再断言，默认采用此控制案例；
 显式更大尺寸仍执行同一严格断言，失败不会消失。
 
-F4b工程能力已通过以上控制、回归与审查。N64更高精度的物理收敛验证单独
-继续，尚不据它宣称T/J=1已经收敛。其冻结源码和检查点继续保留；合并F5后源码身份
-会变更，若需恢复此长计算，必须使用原candidate-mps-r1快照，而不是换成新main。
-第1组完成后的截断、耗时及线程探针见 [N64补充审计](n64/README.md)；该记录明确
-保留部分完成状态，最终三组精化及SSE比较尚待长计算结束。
+F4b工程能力已通过以上控制、回归与审查。后续N64更高精度的三组精化现已完成，
+T/J=1也通过原定经验收敛检查；这不是严格误差界或热力学极限证明。其冻结源码和
+检查点继续保留；合并F5后源码身份不同，恢复必须使用原candidate-mps-r1快照。
+[N64记录](n64/README.md)同时保留中间部分完成状态、短采样、线程探针及最终
+三组原始row、完成态恢复、源码核对和SSE比较，不能把历史partial当作最终验收。
 
 `source-audit.json`记录各证据的源码区别：F4b数值源码与N16/N4冻结快照一致；早期
 审查hash中的Python摘要比最终版少两个实际张量类型字段，Julia数值核和校验器相同。

@@ -1,0 +1,8 @@
+{
+  "scope": "Actual completed run1/run2 evidence is insufficient for final three-run acceptance; rejection happens before opening the not-yet-complete result.",
+  "auditor_sha256": "311644c691b04d35df3fcb6f17fb0c9ab70a913af74bba25efbe3772cbb06130",
+  "returncode": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-final-audit-tools/audit_completion.py\", line 118, in <module>\n    main()\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-final-audit-tools/audit_completion.py\", line 32, in main\n    require(len(raw['runs']) == 3 and set(runs) == {1, 2, 3}, 'three refinement runs are required')\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-final-audit-tools/audit_completion.py\", line 16, in require\n    raise ValueError(message)\nValueError: three refinement runs are required\n",
+  "output_written": false,
+  "passed": true
+}

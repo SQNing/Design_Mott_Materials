@@ -1,0 +1,1468 @@
+Analysis of sampling julia (pid 2059) every 1 millisecond
+Process:         julia [2059]
+Path:            /Users/USER/*/julia
+Load Address:    0x1045a8000
+Identifier:      julia
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  python3.14 [2057]
+Target Type:     live task
+
+Date/Time:       2026-12-03 07:00:55.000 +0800
+Launch Time:     2026-12-02 21:47:24.616 +0800
+OS Version:      macOS 26.5.1 (25F80)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+
+Physical footprint:         3.9G
+Physical footprint (peak):  6.3G
+Idle exit:                  untracked
+----
+
+Call graph:
+    623 Thread_64716806   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 614 start  (in dyld) + 6992  [0x189adbe00]
+    + ! 614 main  (in julia) + 12  [0x1045abf6c]
+    + !   614 jl_repl_entrypoint  (in libjulia-internal.1.12.5.dylib) + 276  [0x10951e34c]  jlapi.c:1139
+    + !     614 julia_eval_16266.1  (in sys.dylib) + 28  [0x11d95f978]  boot.jl:489
+    + !       614 ijl_toplevel_eval_in  (in libjulia-internal.1.12.5.dylib) + 216  [0x1094fc210]  toplevel.c:1092
+    + !         614 jl_toplevel_eval_flex  (in libjulia-internal.1.12.5.dylib) + 4504  [0x1094fafb4]  toplevel.c:975
+    + !           614 jl_toplevel_eval_flex  (in libjulia-internal.1.12.5.dylib) + 5276  [0x1094fb2b8]  toplevel.c:1035
+    + !             614 jl_interpret_toplevel_thunk  (in libjulia-internal.1.12.5.dylib) + 248  [0x1094e0908]  interpreter.c:898
+    + !               614 eval_body  (in libjulia-internal.1.12.5.dylib) + 1004  [0x1094dfe00]  interpreter.c:581
+    + !                 421 julia_gesddNOT._44583.1  (in sys.dylib) + 2212  [0x11e03ae68]  lapack.jl:1706
+    + !                 : 263 dgesdd_64_  (in libopenblas64_.dylib) + 6456  [0x1159596a8]
+    + !                 : | 237 dgebrd_64_  (in libopenblas64_.dylib) + 716  [0x11594919c]
+    + !                 : | + 99 dlabrd_64_  (in libopenblas64_.dylib) + 1472  [0x1159807c0]
+    + !                 : | + ! 72 dgemv_64_  (in libopenblas64_.dylib) + 772  [0x114d2364c]
+    + !                 : | + ! : 72 dgemv_thread_n  (in libopenblas64_.dylib) + 260  [0x114d64edc]
+    + !                 : | + ! :   40 exec_blas  (in libopenblas64_.dylib) + 336  [0x114e8ee7c]
+    + !                 : | + ! :   31 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : | + ! :   | 31 gemv_kernel  (in libopenblas64_.dylib) + 152  [0x114d64fa8]
+    + !                 : | + ! :   |   31 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 192,24,...  [0x115133cb8,0x115133c10,...]
+    + !                 : | + ! :   1 exec_blas  (in libopenblas64_.dylib) + 100  [0x114e8ed90]
+    + !                 : | + ! :     1 exec_blas_async  (in libopenblas64_.dylib) + 224  [0x114e8ec5c]
+    + !                 : | + ! 27 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   27 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 24,192,...  [0x115133c10,0x115133cb8,...]
+    + !                 : | + 54 dlabrd_64_  (in libopenblas64_.dylib) + 724  [0x1159804d4]
+    + !                 : | + ! 30 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + ! : 29 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 36,100,...  [0x115133e94,0x115133ed4,...]
+    + !                 : | + ! : 1 .Lgemv_t_kernel_F_END  (in libopenblas64_.dylib) + 0  [0x115133f60]
+    + !                 : | + ! 24 dgemv_64_  (in libopenblas64_.dylib) + 772  [0x114d2364c]
+    + !                 : | + !   24 dgemv_thread_t  (in libopenblas64_.dylib) + 260  [0x114d650bc]
+    + !                 : | + !     23 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : | + !     | 23 gemv_kernel  (in libopenblas64_.dylib) + 148  [0x114d65184]
+    + !                 : | + !     |   23 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 36,100,...  [0x115133e94,0x115133ed4,...]
+    + !                 : | + !     1 exec_blas  (in libopenblas64_.dylib) + 336  [0x114e8ee7c]
+    + !                 : | + 30 dlabrd_64_  (in libopenblas64_.dylib) + 1124  [0x115980664]
+    + !                 : | + ! 30 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   29 .Lgemv_n_kernel_S4  (in libopenblas64_.dylib) + 64,52,...  [0x115133d88,0x115133d7c,...]
+    + !                 : | + !   1 .Lgemv_n_kernel_S1  (in libopenblas64_.dylib) + 0  [0x115133d90]
+    + !                 : | + 11 dlabrd_64_  (in libopenblas64_.dylib) + 1560  [0x115980818]
+    + !                 : | + ! 11 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   10 .Lgemv_t_kernel_S4  (in libopenblas64_.dylib) + 0,28,...  [0x115133f98,0x115133fb4,...]
+    + !                 : | + !   1 .Lgemv_t_kernel_S1  (in libopenblas64_.dylib) + 0  [0x115133fd0]
+    + !                 : | + 6 dlabrd_64_  (in libopenblas64_.dylib) + 804  [0x115980524]
+    + !                 : | + ! 6 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   6 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 116,8,...  [0x115133ee4,0x115133e78,...]
+    + !                 : | + 6 dlabrd_64_  (in libopenblas64_.dylib) + 1668  [0x115980884]
+    + !                 : | + ! 6 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   6 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 24,52,...  [0x115133c10,0x115133c2c,...]
+    + !                 : | + 5 dlabrd_64_  (in libopenblas64_.dylib) + 412  [0x11598039c]
+    + !                 : | + ! 5 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   5 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 192,48,...  [0x115133cb8,0x115133c28,...]
+    + !                 : | + 5 dlabrd_64_  (in libopenblas64_.dylib) + 484  [0x1159803e4]
+    + !                 : | + ! 5 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   5 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 172,24,...  [0x115133ca4,0x115133c10,...]
+    + !                 : | + 5 dlabrd_64_  (in libopenblas64_.dylib) + 1012  [0x1159805f4]
+    + !                 : | + ! 5 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   2 .Lgemv_t_kernel_F80  (in libopenblas64_.dylib) + 8  [0x115133f10]
+    + !                 : | + !   1 .Lgemv_t_kernel_F1  (in libopenblas64_.dylib) + 28  [0x115133f44]
+    + !                 : | + !   1 .Lgemv_t_kernel_F10  (in libopenblas64_.dylib) + 0  [0x115133f4c]
+    + !                 : | + !   1 .Lgemv_t_kernel_F_END  (in libopenblas64_.dylib) + 20  [0x115133f74]
+    + !                 : | + 5 dlabrd_64_  (in libopenblas64_.dylib) + 1256  [0x1159806e8]
+    + !                 : | + ! 5 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   3 .Lgemv_t_kernel_S4  (in libopenblas64_.dylib) + 0,16,...  [0x115133f98,0x115133fa8,...]
+    + !                 : | + !   2 .Lgemv_t_kernel_S1  (in libopenblas64_.dylib) + 0  [0x115133fd0]
+    + !                 : | + 4 dlabrd_64_  (in libopenblas64_.dylib) + 1788  [0x1159808fc]
+    + !                 : | + ! 4 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   2 .Lgemv_n_kernel_F40  (in libopenblas64_.dylib) + 32  [0x115133cf0]
+    + !                 : | + !   1 .Lgemv_n_kernel_F10  (in libopenblas64_.dylib) + 0  [0x115133d00]
+    + !                 : | + !   1 .Lgemv_n_kernel_F32  (in libopenblas64_.dylib) + 0  [0x115133bec]
+    + !                 : | + 3 dlabrd_64_  (in libopenblas64_.dylib) + 1872  [0x115980950]
+    + !                 : | + ! 3 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   3 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 72,92,...  [0x115133c40,0x115133c54,...]
+    + !                 : | + 1 dlabrd_64_  (in libopenblas64_.dylib) + 552  [0x115980428]
+    + !                 : | + ! 1 dlarfg_64_  (in libopenblas64_.dylib) + 84  [0x11599b7e4]
+    + !                 : | + !   1 .Lnrm2_kernel_F8  (in libopenblas64_.dylib) + 8  [0x11513317c]
+    + !                 : | + 1 dlabrd_64_  (in libopenblas64_.dylib) + 872  [0x115980568]
+    + !                 : | + ! 1 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   1 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 144  [0x115133c88]
+    + !                 : | + 1 dlabrd_64_  (in libopenblas64_.dylib) + 940  [0x1159805ac]
+    + !                 : | + ! 1 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   1 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 68  [0x115133eb4]
+    + !                 : | + 1 dlabrd_64_  (in libopenblas64_.dylib) + 1348  [0x115980744]
+    + !                 : | +   1 dlarfg_64_  (in libopenblas64_.dylib) + 84  [0x11599b7e4]
+    + !                 : | +     1 .Lnrm2_kernel_S10  (in libopenblas64_.dylib) + 0  [0x1151333a0]
+    + !                 : | 15 dgebrd_64_  (in libopenblas64_.dylib) + 976  [0x1159492a0]
+    + !                 : | + 15 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : | +   15 dgemm_thread_nn  (in libopenblas64_.dylib) + 932  [0x114df8ee8]
+    + !                 : | +     15 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : | +       7 inner_thread  (in libopenblas64_.dylib) + 1936  [0x114df9834]
+    + !                 : | +       ! 3 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 196,640,...  [0x115135064,0x115135220,...]
+    + !                 : | +       ! 2 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 596,604  [0x115134f14,0x115134f1c]
+    + !                 : | +       ! 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 220  [0x11513533c]
+    + !                 : | +       ! 1 .Ldgemm_kernel_L4_M8_44  (in libopenblas64_.dylib) + 0  [0x11513581c]
+    + !                 : | +       4 inner_thread  (in libopenblas64_.dylib) + 1148  [0x114df9520]
+    + !                 : | +       ! 3 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 280,356,...  [0x1151350b8,0x115135104,...]
+    + !                 : | +       ! 1 .Ldgemm_kernel_L4_M8_100  (in libopenblas64_.dylib) + 128  [0x115135924]
+    + !                 : | +       3 inner_thread  (in libopenblas64_.dylib) + 1452  [0x114df9650]
+    + !                 : | +       ! 1 .Ldgemm_kernel_L4_M8_100  (in libopenblas64_.dylib) + 128  [0x115135924]
+    + !                 : | +       ! 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 652  [0x115134f4c]
+    + !                 : | +       ! 1 .Ldgemm_kernel_L4_M8_44  (in libopenblas64_.dylib) + 0  [0x11513581c]
+    + !                 : | +       1 inner_thread  (in libopenblas64_.dylib) + 2048  [0x114df98a4]
+    + !                 : | 6 dgebrd_64_  (in libopenblas64_.dylib) + 856  [0x115949228]
+    + !                 : | + 6 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : | +   6 dgemm_thread_nt  (in libopenblas64_.dylib) + 932  [0x114df9c98]
+    + !                 : | +     6 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : | +       2 inner_thread  (in libopenblas64_.dylib) + 1460  [0x114dfa408]
+    + !                 : | +       ! 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 196  [0x115134d84]
+    + !                 : | +       ! 1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 680  [0x115135248]
+    + !                 : | +       2 inner_thread  (in libopenblas64_.dylib) + 1948  [0x114dfa5f0]
+    + !                 : | +       ! 1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 164  [0x115135044]
+    + !                 : | +       ! 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 280  [0x115135378]
+    + !                 : | +       1 inner_thread  (in libopenblas64_.dylib) + 736  [0x114dfa134]
+    + !                 : | +       ! 1 .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 112  [0x115137310]
+    + !                 : | +       1 inner_thread  (in libopenblas64_.dylib) + 1092  [0x114dfa298]
+    + !                 : | +         1 .Ldgemm_tcopy_L4_M4_20  (in libopenblas64_.dylib) + 0  [0x115137980]
+    + !                 : | 5 dgebrd_64_  (in libopenblas64_.dylib) + 1336  [0x115949408]
+    + !                 : |   3 dgebd2_64_  (in libopenblas64_.dylib) + 1348  [0x115948ec4]
+    + !                 : |   ! 2 dlarf_64_  (in libopenblas64_.dylib) + 528  [0x115999310]
+    + !                 : |   ! : 2 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : |   ! :   2 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 148,192  [0x115133c8c,0x115133cb8]
+    + !                 : |   ! 1 dlarf_64_  (in libopenblas64_.dylib) + 580  [0x115999344]
+    + !                 : |   !   1 dger_64_  (in libopenblas64_.dylib) + 596  [0x114d238f8]
+    + !                 : |   !     1 dger_k_NEOVERSEN1  (in libopenblas64_.dylib) + 196  [0x11513495c]
+    + !                 : |   !       1 .Ldaxpy_kernel_F32_L1CACHE  (in libopenblas64_.dylib) + 152  [0x1151328d8]
+    + !                 : |   2 dgebd2_64_  (in libopenblas64_.dylib) + 1184  [0x115948e20]
+    + !                 : |     2 dlarf_64_  (in libopenblas64_.dylib) + 328  [0x115999248]
+    + !                 : |       2 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : |         2 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 36,116  [0x115133e94,0x115133ee4]
+    + !                 : 39 dgesdd_64_  (in libopenblas64_.dylib) + 5832  [0x115959438]
+    + !                 : | 37 dgebrd_64_  (in libopenblas64_.dylib) + 716  [0x11594919c]
+    + !                 : | + 15 dlabrd_64_  (in libopenblas64_.dylib) + 2548  [0x115980bf4]
+    + !                 : | + ! 14 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + ! : 14 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 104,120,...  [0x115133c60,0x115133c70,...]
+    + !                 : | + ! 1 dgemv_64_  (in libopenblas64_.dylib) + 428  [0x114d234f4]
+    + !                 : | + !   1 .Lscal_kernel_Z1  (in libopenblas64_.dylib) + 4  [0x11513367c]
+    + !                 : | + 9 dlabrd_64_  (in libopenblas64_.dylib) + 3284  [0x115980ed4]
+    + !                 : | + ! 8 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + ! : 8 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 104,36,...  [0x115133ed8,0x115133e94,...]
+    + !                 : | + ! 1 dgemv_64_  (in libopenblas64_.dylib) + 428  [0x114d234f4]
+    + !                 : | + !   1 .Lscal_kernel_Z1  (in libopenblas64_.dylib) + 4  [0x11513367c]
+    + !                 : | + 5 dlabrd_64_  (in libopenblas64_.dylib) + 2228  [0x115980ab4]
+    + !                 : | + ! 5 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   5 .Lgemv_n_kernel_S4  (in libopenblas64_.dylib) + 64,28  [0x115133d88,0x115133d64]
+    + !                 : | + 5 dlabrd_64_  (in libopenblas64_.dylib) + 2316  [0x115980b0c]
+    + !                 : | + ! 4 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + ! : 4 .Lgemv_t_kernel_S4  (in libopenblas64_.dylib) + 0,24,...  [0x115133f98,0x115133fb0,...]
+    + !                 : | + ! 1 dgemv_64_  (in libopenblas64_.dylib) + 604  [0x114d235a4]
+    + !                 : | + !   1 blas_memory_alloc  (in libopenblas64_.dylib) + 160  [0x114e8dc0c]
+    + !                 : | + !     1 pthread_mutex_lock  (in libsystem_pthread.dylib) + 132  [0x189e94480]
+    + !                 : | + 1 dlabrd_64_  (in libopenblas64_.dylib) + 3364  [0x115980f24]
+    + !                 : | + ! 1 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   1 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 40  [0x115133e98]
+    + !                 : | + 1 dlabrd_64_  (in libopenblas64_.dylib) + 3432  [0x115980f68]
+    + !                 : | + ! 1 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !   1 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 144  [0x115133c88]
+    + !                 : | + 1 dlabrd_64_  (in libopenblas64_.dylib) + 3504  [0x115980fb0]
+    + !                 : | +   1 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | +     1 .Lgemv_t_kernel_F10  (in libopenblas64_.dylib) + 0  [0x115133f4c]
+    + !                 : | 1 dgebrd_64_  (in libopenblas64_.dylib) + 856  [0x115949228]
+    + !                 : | + 1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : | +   1 dgemm_thread_nt  (in libopenblas64_.dylib) + 932  [0x114df9c98]
+    + !                 : | +     1 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : | +       1 inner_thread  (in libopenblas64_.dylib) + 1460  [0x114dfa408]
+    + !                 : | +         1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 216  [0x115135078]
+    + !                 : | 1 dgebrd_64_  (in libopenblas64_.dylib) + 976  [0x1159492a0]
+    + !                 : |   1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |     1 dgemm_thread_nn  (in libopenblas64_.dylib) + 932  [0x114df8ee8]
+    + !                 : |       1 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |         1 inner_thread  (in libopenblas64_.dylib) + 1148  [0x114df9520]
+    + !                 : |           1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 680  [0x115135248]
+    + !                 : 32 dgesdd_64_  (in libopenblas64_.dylib) + 13924  [0x11595b3d4]
+    + !                 : | 32 dormbr_64_  (in libopenblas64_.dylib) + 1728  [0x1159af7f0]
+    + !                 : |   27 dormqr_64_  (in libopenblas64_.dylib) + 900  [0x1159b1154]
+    + !                 : |   + 15 dlarfb_64_  (in libopenblas64_.dylib) + 2928  [0x115999ee0]
+    + !                 : |   + ! 15 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |   + !   15 dgemm_thread_tn  (in libopenblas64_.dylib) + 932  [0x114dfaa54]
+    + !                 : |   + !     15 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |   + !       6 inner_thread  (in libopenblas64_.dylib) + 1152  [0x114dfb090]
+    + !                 : |   + !       : 4 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 120,356,...  [0x115135018,0x115135104,...]
+    + !                 : |   + !       : 1 .Ldgemm_kernel_L4_M1_22  (in libopenblas64_.dylib) + 36  [0x115135e64]
+    + !                 : |   + !       : 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 56  [0x115135298]
+    + !                 : |   + !       6 inner_thread  (in libopenblas64_.dylib) + 1456  [0x114dfb1c0]
+    + !                 : |   + !       : 6 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 80,180,...  [0x115134ff0,0x115135054,...]
+    + !                 : |   + !       2 inner_thread  (in libopenblas64_.dylib) + 740  [0x114dfaef4]
+    + !                 : |   + !       : 2 .Ldgemm_ncopy_L8_M8_20  (in libopenblas64_.dylib) + 0,376  [0x115136db0,0x115136f28]
+    + !                 : |   + !       1 inner_thread  (in libopenblas64_.dylib) + 1088  [0x114dfb050]
+    + !                 : |   + !         1 .Ldgemm_ncopy_L4_M4_20  (in libopenblas64_.dylib) + 0  [0x1151376e0]
+    + !                 : |   + 9 dlarfb_64_  (in libopenblas64_.dylib) + 4468  [0x11599a4e4]
+    + !                 : |   + ! 9 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |   + !   9 dgemm_thread_nt  (in libopenblas64_.dylib) + 932  [0x114df9c98]
+    + !                 : |   + !     8 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |   + !     : 4 inner_thread  (in libopenblas64_.dylib) + 1460  [0x114dfa408]
+    + !                 : |   + !     : | 3 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 48,56,...  [0x115134fd0,0x115134fd8,...]
+    + !                 : |   + !     : | 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 196  [0x115134d84]
+    + !                 : |   + !     : 3 inner_thread  (in libopenblas64_.dylib) + 1948  [0x114dfa5f0]
+    + !                 : |   + !     : | 2 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 32,424  [0x115134fc0,0x115135148]
+    + !                 : |   + !     : | 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 80  [0x1151352b0]
+    + !                 : |   + !     : 1 inner_thread  (in libopenblas64_.dylib) + 1156  [0x114dfa2d8]
+    + !                 : |   + !     :   1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 356  [0x115135104]
+    + !                 : |   + !     1 exec_blas  (in libopenblas64_.dylib) + 336  [0x114e8ee7c]
+    + !                 : |   + 2 dlarfb_64_  (in libopenblas64_.dylib) + 2224  [0x115999c20]
+    + !                 : |   + 1 dlarfb_64_  (in libopenblas64_.dylib) + 2040  [0x115999b68]
+    + !                 : |   +   1 dtrmm_64_  (in libopenblas64_.dylib) + 708  [0x114d28d08]
+    + !                 : |   +     1 gemm_thread_m  (in libopenblas64_.dylib) + 212  [0x114e8d188]
+    + !                 : |   +       1 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |   +         1 dtrmm_RTUN  (in libopenblas64_.dylib) + 852  [0x114debed4]
+    + !                 : |   +           1 .Ldtrmm_kernel_L4_M8_32  (in libopenblas64_.dylib) + 360  [0x11513e488]
+    + !                 : |   5 dormqr_64_  (in libopenblas64_.dylib) + 1004  [0x1159b11bc]
+    + !                 : |     3 dlarft_64_  (in libopenblas64_.dylib) + 812  [0x11599c05c]
+    + !                 : |     ! 2 dlarft_64_  (in libopenblas64_.dylib) + 812  [0x11599c05c]
+    + !                 : |     ! : 1 dlarft_64_  (in libopenblas64_.dylib) + 680  [0x11599bfd8]
+    + !                 : |     ! : | 1 dlarft_64_  (in libopenblas64_.dylib) + 1212  [0x11599c1ec]
+    + !                 : |     ! : |   1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |     ! : |     1 dgemm_tn  (in libopenblas64_.dylib) + 748  [0x114de6700]
+    + !                 : |     ! : |       1 .Ldgemm_ncopy_L2_M4_20  (in libopenblas64_.dylib) + 0  [0x1151377c0]
+    + !                 : |     ! : 1 dlarft_64_  (in libopenblas64_.dylib) + 812  [0x11599c05c]
+    + !                 : |     ! :   1 dlarft_64_  (in libopenblas64_.dylib) + 1212  [0x11599c1ec]
+    + !                 : |     ! :     1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |     ! :       1 dgemm_tn  (in libopenblas64_.dylib) + 808  [0x114de673c]
+    + !                 : |     ! :         1 .Ldgemm_kernel_L2_M2_22  (in libopenblas64_.dylib) + 192  [0x11513657c]
+    + !                 : |     ! 1 dlarft_64_  (in libopenblas64_.dylib) + 680  [0x11599bfd8]
+    + !                 : |     !   1 dlarft_64_  (in libopenblas64_.dylib) + 812  [0x11599c05c]
+    + !                 : |     !     1 dlarft_64_  (in libopenblas64_.dylib) + 680  [0x11599bfd8]
+    + !                 : |     !       1 dlarft_64_  (in libopenblas64_.dylib) + 1212  [0x11599c1ec]
+    + !                 : |     !         1 dgemm_64_  (in libopenblas64_.dylib) + 576  [0x114d28550]
+    + !                 : |     !           1 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : |     !             1 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 40  [0x115133e98]
+    + !                 : |     2 dlarft_64_  (in libopenblas64_.dylib) + 680  [0x11599bfd8]
+    + !                 : |       2 dlarft_64_  (in libopenblas64_.dylib) + 812  [0x11599c05c]
+    + !                 : |         1 dlarft_64_  (in libopenblas64_.dylib) + 680  [0x11599bfd8]
+    + !                 : |         : 1 dlarft_64_  (in libopenblas64_.dylib) + 1212  [0x11599c1ec]
+    + !                 : |         :   1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |         :     1 dgemm_tn  (in libopenblas64_.dylib) + 620  [0x114de6680]
+    + !                 : |         :       1 .Ldgemm_ncopy_L2_M8_20  (in libopenblas64_.dylib) + 80  [0x115137120]
+    + !                 : |         1 dlarft_64_  (in libopenblas64_.dylib) + 812  [0x11599c05c]
+    + !                 : |           1 dlarft_64_  (in libopenblas64_.dylib) + 680  [0x11599bfd8]
+    + !                 : |             1 dlarft_64_  (in libopenblas64_.dylib) + 1212  [0x11599c1ec]
+    + !                 : |               1 dgemm_64_  (in libopenblas64_.dylib) + 576  [0x114d28550]
+    + !                 : |                 1 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : |                   1 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 4  [0x115133e74]
+    + !                 : 19 dgesdd_64_  (in libopenblas64_.dylib) + 13824  [0x11595b370]
+    + !                 : | 16 dbdsdc_64_  (in libopenblas64_.dylib) + 3032  [0x115cbd8e8]
+    + !                 : | + 15 dlasd0_64_  (in libopenblas64_.dylib) + 1356  [0x115ccc29c]
+    + !                 : | + ! 12 dlasd1_64_  (in libopenblas64_.dylib) + 712  [0x115ccc648]
+    + !                 : | + ! : 5 dlasd3_64_  (in libopenblas64_.dylib) + 904  [0x115ccd7e8]
+    + !                 : | + ! : | 5 dlasd4_64_  (in libopenblas64_.dylib) + 672,1280,...  [0x115cce4f0,0x115cce750,...]
+    + !                 : | + ! : 4 dlasd3_64_  (in libopenblas64_.dylib) + 2016  [0x115ccdc40]
+    + !                 : | + ! : | 4 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : | + ! : |   3 dgemm_thread_nn  (in libopenblas64_.dylib) + 932  [0x114df8ee8]
+    + !                 : | + ! : |   + 3 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : | + ! : |   +   3 inner_thread  (in libopenblas64_.dylib) + 1148  [0x114df9520]
+    + !                 : | + ! : |   +     3 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 204,228,...  [0x11513506c,0x115135084,...]
+    + !                 : | + ! : |   1 dgemm_nn  (in libopenblas64_.dylib) + 800  [0x114de5ec0]
+    + !                 : | + ! : |     1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 508  [0x11513519c]
+    + !                 : | + ! : 1 dlasd3_64_  (in libopenblas64_.dylib) + 2812  [0x115ccdf5c]
+    + !                 : | + ! : | 1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : | + ! : |   1 dgemm_thread_nn  (in libopenblas64_.dylib) + 932  [0x114df8ee8]
+    + !                 : | + ! : |     1 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : | + ! : |       1 inner_thread  (in libopenblas64_.dylib) + 1452  [0x114df9650]
+    + !                 : | + ! : |         1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 572  [0x1151351dc]
+    + !                 : | + ! : 1 dlasd3_64_  (in libopenblas64_.dylib) + 2968  [0x115ccdff8]
+    + !                 : | + ! : | 1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : | + ! : |   1 dgemm_nn  (in libopenblas64_.dylib) + 740  [0x114de5e84]
+    + !                 : | + ! : |     1 .Ldgemm_ncopy_L4_M4_20  (in libopenblas64_.dylib) + 0  [0x1151376e0]
+    + !                 : | + ! : 1 dlasd3_64_  (in libopenblas64_.dylib) + 1552  [0x115ccda70]
+    + !                 : | + ! 3 dlasd1_64_  (in libopenblas64_.dylib) + 616  [0x115ccc5e8]
+    + !                 : | + !   3 dlasd2_64_  (in libopenblas64_.dylib) + 1892  [0x115ccce64]
+    + !                 : | + !     3 dcopy_k_NEOVERSEN1  (in libopenblas64_.dylib) + 280,288  [0x115132ab8,0x115132ac0]
+    + !                 : | + 1 dlasd0_64_  (in libopenblas64_.dylib) + 872  [0x115ccc0b8]
+    + !                 : | +   1 dlasdq_64_  (in libopenblas64_.dylib) + 1244  [0x115cd218c]
+    + !                 : | +     1 dbdsqr_64_  (in libopenblas64_.dylib) + 5504  [0x115cbf2a0]
+    + !                 : | +       1 dlasr_64_  (in libopenblas64_.dylib) + 488  [0x115cd53e8]
+    + !                 : | 2 dbdsdc_64_  (in libopenblas64_.dylib) + 1412  [0x115cbd294]
+    + !                 : | + 2 dswap_64_  (in libopenblas64_.dylib) + 176  [0x114d21644]
+    + !                 : | +   2 .Lswap_kernel_S4  (in libopenblas64_.dylib) + 56,84  [0x115133780,0x11513379c]
+    + !                 : | 1 dbdsdc_64_  (in libopenblas64_.dylib) + 3560  [0x115cbdaf8]
+    + !                 : |   1 dlaset_64_  (in libopenblas64_.dylib) + 464  [0x115cd2880]
+    + !                 : 16 dgesdd_64_  (in libopenblas64_.dylib) + 14028  [0x11595b43c]
+    + !                 : | 16 dormbr_64_  (in libopenblas64_.dylib) + 1412  [0x1159af6b4]
+    + !                 : |   12 dormlq_64_  (in libopenblas64_.dylib) + 948  [0x1159b0404]
+    + !                 : |   + 6 dlarfb_64_  (in libopenblas64_.dylib) + 6828  [0x11599ae1c]
+    + !                 : |   + ! 6 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |   + !   6 dgemm_thread_nt  (in libopenblas64_.dylib) + 932  [0x114df9c98]
+    + !                 : |   + !     5 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |   + !     : 2 inner_thread  (in libopenblas64_.dylib) + 1156  [0x114dfa2d8]
+    + !                 : |   + !     : | 2 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 312,540  [0x1151350d8,0x1151351bc]
+    + !                 : |   + !     : 2 inner_thread  (in libopenblas64_.dylib) + 1460  [0x114dfa408]
+    + !                 : |   + !     : | 1 .Ldgemm_kernel_L4_M4_22  (in libopenblas64_.dylib) + 152  [0x115135a58]
+    + !                 : |   + !     : | 1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 492  [0x11513518c]
+    + !                 : |   + !     : 1 inner_thread  (in libopenblas64_.dylib) + 736  [0x114dfa134]
+    + !                 : |   + !     :   1 .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 0  [0x1151372a0]
+    + !                 : |   + !     1 exec_blas  (in libopenblas64_.dylib) + 336  [0x114e8ee7c]
+    + !                 : |   + 5 dlarfb_64_  (in libopenblas64_.dylib) + 6692  [0x11599ad94]
+    + !                 : |   + ! 5 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |   + !   5 dgemm_thread_nn  (in libopenblas64_.dylib) + 932  [0x114df8ee8]
+    + !                 : |   + !     5 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |   + !       2 inner_thread  (in libopenblas64_.dylib) + 1452  [0x114df9650]
+    + !                 : |   + !       : 2 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 260,596  [0x115134dc4,0x115134f14]
+    + !                 : |   + !       2 inner_thread  (in libopenblas64_.dylib) + 1936  [0x114df9834]
+    + !                 : |   + !       : 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 160  [0x115134d60]
+    + !                 : |   + !       : 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 204  [0x11513532c]
+    + !                 : |   + !       1 inner_thread  (in libopenblas64_.dylib) + 732  [0x114df9380]
+    + !                 : |   + !         1 .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 112  [0x115137310]
+    + !                 : |   + 1 dlarfb_64_  (in libopenblas64_.dylib) + 5620  [0x11599a964]
+    + !                 : |   +   1 dtrmm_64_  (in libopenblas64_.dylib) + 708  [0x114d28d08]
+    + !                 : |   +     1 gemm_thread_m  (in libopenblas64_.dylib) + 212  [0x114e8d188]
+    + !                 : |   +       1 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |   +         1 dtrmm_RNUU  (in libopenblas64_.dylib) + 1048  [0x114de9ec0]
+    + !                 : |   +           1 .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 112  [0x115137310]
+    + !                 : |   4 dormlq_64_  (in libopenblas64_.dylib) + 1044  [0x1159b0464]
+    + !                 : |     2 dlarft_64_  (in libopenblas64_.dylib) + 2832  [0x11599c840]
+    + !                 : |     ! 1 dlarft_64_  (in libopenblas64_.dylib) + 2832  [0x11599c840]
+    + !                 : |     ! : 1 dlarft_64_  (in libopenblas64_.dylib) + 3236  [0x11599c9d4]
+    + !                 : |     ! :   1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |     ! :     1 dgemm_nt  (in libopenblas64_.dylib) + 816  [0x114de6308]
+    + !                 : |     ! :       1 .Ldgemm_kernel_L4_M4_22  (in libopenblas64_.dylib) + 308  [0x115135af4]
+    + !                 : |     ! 1 dlarft_64_  (in libopenblas64_.dylib) + 3236  [0x11599c9d4]
+    + !                 : |     !   1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |     !     1 dgemm_nt  (in libopenblas64_.dylib) + 760  [0x114de62d0]
+    + !                 : |     !       1 .Ldgemm_tcopy_L4_M4_40  (in libopenblas64_.dylib) + 0  [0x1151379a8]
+    + !                 : |     1 dlarft_64_  (in libopenblas64_.dylib) + 2700  [0x11599c7bc]
+    + !                 : |     ! 1 dlarft_64_  (in libopenblas64_.dylib) + 2832  [0x11599c840]
+    + !                 : |     !   1 dlarft_64_  (in libopenblas64_.dylib) + 2832  [0x11599c840]
+    + !                 : |     !     1 dlarft_64_  (in libopenblas64_.dylib) + 3236  [0x11599c9d4]
+    + !                 : |     !       1 dgemm_64_  (in libopenblas64_.dylib) + 1152  [0x114d28790]
+    + !                 : |     !         1 blas_memory_free  (in libopenblas64_.dylib) + 32  [0x114e8e090]
+    + !                 : |     !           1 pthread_mutex_lock  (in libsystem_pthread.dylib) + 132  [0x189e94480]
+    + !                 : |     1 dlarft_64_  (in libopenblas64_.dylib) + 3236  [0x11599c9d4]
+    + !                 : |       1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |         1 dgemm_nt  (in libopenblas64_.dylib) + 816  [0x114de6308]
+    + !                 : |           1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 300  [0x1151350cc]
+    + !                 : 10 dgesdd_64_  (in libopenblas64_.dylib) + 1516  [0x11595835c]
+    + !                 : | 6 dlange_64_  (in libopenblas64_.dylib) + 228,200,...  [0x11598a284,0x11598a268,...]
+    + !                 : | 4 dlange_64_  (in libopenblas64_.dylib) + 216  [0x11598a278]
+    + !                 : |   3 disnan_64_  (in libopenblas64_.dylib) + 16  [0x115cd9ca0]
+    + !                 : |   ! 3 dlaisnan_64_  (in libopenblas64_.dylib) + 4  [0x115cd9c74]
+    + !                 : |   1 disnan_64_  (in libopenblas64_.dylib) + 16  [0x115cd9ca0]
+    + !                 : 10 dgesdd_64_  (in libopenblas64_.dylib) + 12276  [0x11595ad64]
+    + !                 : | 7 dorgqr_64_  (in libopenblas64_.dylib) + 432  [0x1159abde0]
+    + !                 : | + 7 dorg2r_64_  (in libopenblas64_.dylib) + 612  [0x1159a9fd4]
+    + !                 : | +   6 dlarf_64_  (in libopenblas64_.dylib) + 328  [0x115999248]
+    + !                 : | +   ! 6 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | +   !   6 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 100,116  [0x115133ed4,0x115133ee4]
+    + !                 : | +   1 dlarf_64_  (in libopenblas64_.dylib) + 380  [0x11599927c]
+    + !                 : | +     1 dger_64_  (in libopenblas64_.dylib) + 652  [0x114d23930]
+    + !                 : | +       1 dger_thread  (in libopenblas64_.dylib) + 260  [0x114d65298]
+    + !                 : | +         1 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : | +           1 ger_kernel  (in libopenblas64_.dylib) + 244  [0x114d653c0]
+    + !                 : | +             1 .Ldaxpy_kernel_F32_L1CACHE  (in libopenblas64_.dylib) + 164  [0x1151328e4]
+    + !                 : | 2 dorgqr_64_  (in libopenblas64_.dylib) + 1624  [0x1159ac288]
+    + !                 : | + 2 dorg2r_64_  (in libopenblas64_.dylib) + 612  [0x1159a9fd4]
+    + !                 : | +   1 dlarf_64_  (in libopenblas64_.dylib) + 328  [0x115999248]
+    + !                 : | +   ! 1 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | +   !   1 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 100  [0x115133ed4]
+    + !                 : | +   1 dlarf_64_  (in libopenblas64_.dylib) + 380  [0x11599927c]
+    + !                 : | +     1 dger_64_  (in libopenblas64_.dylib) + 652  [0x114d23930]
+    + !                 : | +       1 dger_thread  (in libopenblas64_.dylib) + 260  [0x114d65298]
+    + !                 : | +         1 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : | +           1 ger_kernel  (in libopenblas64_.dylib) + 244  [0x114d653c0]
+    + !                 : | +             1 .Ldaxpy_kernel_F32_L1CACHE  (in libopenblas64_.dylib) + 0  [0x115132840]
+    + !                 : | 1 dorgqr_64_  (in libopenblas64_.dylib) + 1104  [0x1159ac080]
+    + !                 : |   1 dorg2r_64_  (in libopenblas64_.dylib) + 612  [0x1159a9fd4]
+    + !                 : |     1 dlarf_64_  (in libopenblas64_.dylib) + 328  [0x115999248]
+    + !                 : |       1 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : |         1 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 36  [0x115133e94]
+    + !                 : 9 dgesdd_64_  (in libopenblas64_.dylib) + 12084  [0x11595aca4]
+    + !                 : | 9 dgeqrf_64_  (in libopenblas64_.dylib) + 1252  [0x115956654]
+    + !                 : |   9 dgeqr2_64_  (in libopenblas64_.dylib) + 372  [0x115955ec4]
+    + !                 : |     8 dlarf_64_  (in libopenblas64_.dylib) + 328  [0x115999248]
+    + !                 : |     + 8 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : |     +   8 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 116,100,...  [0x115133ee4,0x115133ed4,...]
+    + !                 : |     1 dlarf_64_  (in libopenblas64_.dylib) + 380  [0x11599927c]
+    + !                 : |       1 dger_64_  (in libopenblas64_.dylib) + 652  [0x114d23930]
+    + !                 : |         1 dger_thread  (in libopenblas64_.dylib) + 260  [0x114d65298]
+    + !                 : |           1 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |             1 ger_kernel  (in libopenblas64_.dylib) + 244  [0x114d653c0]
+    + !                 : |               1 .Ldaxpy_kernel_F32_L1CACHE  (in libopenblas64_.dylib) + 112  [0x1151328b0]
+    + !                 : 7 dgesdd_64_  (in libopenblas64_.dylib) + 14372  [0x11595b594]
+    + !                 : | 7 dormbr_64_  (in libopenblas64_.dylib) + 1640  [0x1159af798]
+    + !                 : |   7 dormlq_64_  (in libopenblas64_.dylib) + 948  [0x1159b0404]
+    + !                 : |     3 dlarfb_64_  (in libopenblas64_.dylib) + 6828  [0x11599ae1c]
+    + !                 : |     + 3 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |     +   3 dgemm_thread_nt  (in libopenblas64_.dylib) + 932  [0x114df9c98]
+    + !                 : |     +     3 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |     +       1 inner_thread  (in libopenblas64_.dylib) + 736  [0x114dfa134]
+    + !                 : |     +       ! 1 .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 0  [0x1151372a0]
+    + !                 : |     +       1 inner_thread  (in libopenblas64_.dylib) + 1156  [0x114dfa2d8]
+    + !                 : |     +       ! 1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 180  [0x115135054]
+    + !                 : |     +       1 inner_thread  (in libopenblas64_.dylib) + 1460  [0x114dfa408]
+    + !                 : |     +         1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 548  [0x1151351c4]
+    + !                 : |     2 dlarfb_64_  (in libopenblas64_.dylib) + 6692  [0x11599ad94]
+    + !                 : |     + 2 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |     +   2 dgemm_thread_nn  (in libopenblas64_.dylib) + 932  [0x114df8ee8]
+    + !                 : |     +     2 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |     +       1 inner_thread  (in libopenblas64_.dylib) + 1148  [0x114df9520]
+    + !                 : |     +       ! 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 344  [0x115134e18]
+    + !                 : |     +       1 inner_thread  (in libopenblas64_.dylib) + 1452  [0x114df9650]
+    + !                 : |     +         1 .Ldgemm_kernel_L4_M8_44  (in libopenblas64_.dylib) + 0  [0x11513581c]
+    + !                 : |     1 dlarfb_64_  (in libopenblas64_.dylib) + 5408  [0x11599a890]
+    + !                 : |     + 1 dtrmm_64_  (in libopenblas64_.dylib) + 708  [0x114d28d08]
+    + !                 : |     +   1 gemm_thread_m  (in libopenblas64_.dylib) + 212  [0x114e8d188]
+    + !                 : |     +     1 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |     +       1 dtrmm_RTUU  (in libopenblas64_.dylib) + 852  [0x114deb864]
+    + !                 : |     +         1 .Ldtrmm_kernel_L4_M8_32  (in libopenblas64_.dylib) + 424  [0x11513e4c8]
+    + !                 : |     1 dlarfb_64_  (in libopenblas64_.dylib) + 5700  [0x11599a9b4]
+    + !                 : 5 dgesdd_64_  (in libopenblas64_.dylib) + 14172  [0x11595b4cc]
+    + !                 : | 5 dbdsdc_64_  (in libopenblas64_.dylib) + 3032  [0x115cbd8e8]
+    + !                 : |   5 dlasd0_64_  (in libopenblas64_.dylib) + 1356  [0x115ccc29c]
+    + !                 : |     4 dlasd1_64_  (in libopenblas64_.dylib) + 712  [0x115ccc648]
+    + !                 : |     + 3 dlasd3_64_  (in libopenblas64_.dylib) + 904  [0x115ccd7e8]
+    + !                 : |     + ! 3 dlasd4_64_  (in libopenblas64_.dylib) + 672,1164,...  [0x115cce4f0,0x115cce6dc,...]
+    + !                 : |     + 1 dlasd3_64_  (in libopenblas64_.dylib) + 2432  [0x115ccdde0]
+    + !                 : |     +   1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |     +     1 dgemm_thread_nn  (in libopenblas64_.dylib) + 932  [0x114df8ee8]
+    + !                 : |     +       1 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |     +         1 inner_thread  (in libopenblas64_.dylib) + 1148  [0x114df9520]
+    + !                 : |     +           1 .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib) + 140  [0x1151360ac]
+    + !                 : |     1 dlasd1_64_  (in libopenblas64_.dylib) + 616  [0x115ccc5e8]
+    + !                 : |       1 dlasd2_64_  (in libopenblas64_.dylib) + 1892  [0x115ccce64]
+    + !                 : |         1 dcopy_k_NEOVERSEN1  (in libopenblas64_.dylib) + 288  [0x115132ac0]
+    + !                 : 5 dgesdd_64_  (in libopenblas64_.dylib) + 14268  [0x11595b52c]
+    + !                 : | 5 dormbr_64_  (in libopenblas64_.dylib) + 1096  [0x1159af578]
+    + !                 : |   4 dormqr_64_  (in libopenblas64_.dylib) + 900  [0x1159b1154]
+    + !                 : |   + 3 dlarfb_64_  (in libopenblas64_.dylib) + 4468  [0x11599a4e4]
+    + !                 : |   + ! 3 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |   + !   3 dgemm_thread_nt  (in libopenblas64_.dylib) + 932  [0x114df9c98]
+    + !                 : |   + !     2 exec_blas  (in libopenblas64_.dylib) + 336  [0x114e8ee7c]
+    + !                 : |   + !     1 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |   + !       1 inner_thread  (in libopenblas64_.dylib) + 1156  [0x114dfa2d8]
+    + !                 : |   + !         1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 648  [0x115135228]
+    + !                 : |   + 1 dlarfb_64_  (in libopenblas64_.dylib) + 2928  [0x115999ee0]
+    + !                 : |   +   1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |   +     1 dgemm_tn  (in libopenblas64_.dylib) + 952  [0x114de67cc]
+    + !                 : |   +       1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 196  [0x115134d84]
+    + !                 : |   1 dormqr_64_  (in libopenblas64_.dylib) + 1004  [0x1159b11bc]
+    + !                 : |     1 dlarft_64_  (in libopenblas64_.dylib) + 812  [0x11599c05c]
+    + !                 : |       1 dlarft_64_  (in libopenblas64_.dylib) + 1328  [0x11599c260]
+    + !                 : |         1 dtrmm_64_  (in libopenblas64_.dylib) + 636  [0x114d28cc0]
+    + !                 : |           1 dtrmm_LNUN  (in libopenblas64_.dylib) + 172  [0x114de72c8]
+    + !                 : |             1 .Lgemm_beta_05  (in libopenblas64_.dylib) + 8  [0x115134aa8]
+    + !                 : 2 dgesdd_64_  (in libopenblas64_.dylib) + 12400  [0x11595ade0]
+    + !                 : | 2 dgebrd_64_  (in libopenblas64_.dylib) + 1336  [0x115949408]
+    + !                 : |   1 dgebd2_64_  (in libopenblas64_.dylib) + 1000  [0x115948d68]
+    + !                 : |   + 1 dlarfg_64_  (in libopenblas64_.dylib) + 296  [0x11599b8b8]
+    + !                 : |   +   1 dscal_64_  (in libopenblas64_.dylib) + 140  [0x114d21780]
+    + !                 : |   +     1 .Lscal_kernel_F10  (in libopenblas64_.dylib) + 12  [0x1151335d4]
+    + !                 : |   1 dgebd2_64_  (in libopenblas64_.dylib) + 1184  [0x115948e20]
+    + !                 : |     1 dlarf_64_  (in libopenblas64_.dylib) + 380  [0x11599927c]
+    + !                 : |       1 dger_64_  (in libopenblas64_.dylib) + 652  [0x114d23930]
+    + !                 : |         1 dger_thread  (in libopenblas64_.dylib) + 260  [0x114d65298]
+    + !                 : |           1 exec_blas  (in libopenblas64_.dylib) + 336  [0x114e8ee7c]
+    + !                 : 2 dgesdd_64_  (in libopenblas64_.dylib) + 13736  [0x11595b318]
+    + !                 : | 2 dlaset_64_  (in libopenblas64_.dylib) + 464  [0x115cd2880]
+    + !                 : 1 dgesdd_64_  (in libopenblas64_.dylib) + 12476  [0x11595ae2c]
+    + !                 : | 1 dbdsdc_64_  (in libopenblas64_.dylib) + 3032  [0x115cbd8e8]
+    + !                 : |   1 dlasd0_64_  (in libopenblas64_.dylib) + 1356  [0x115ccc29c]
+    + !                 : |     1 dlasd1_64_  (in libopenblas64_.dylib) + 712  [0x115ccc648]
+    + !                 : |       1 dlasd3_64_  (in libopenblas64_.dylib) + 2468  [0x115ccde04]
+    + !                 : 1 dgesdd_64_  (in libopenblas64_.dylib) + 12668  [0x11595aeec]
+    + !                 :   1 dormbr_64_  (in libopenblas64_.dylib) + 1412  [0x1159af6b4]
+    + !                 :     1 dormlq_64_  (in libopenblas64_.dylib) + 948  [0x1159b0404]
+    + !                 :       1 dlarfb_64_  (in libopenblas64_.dylib) + 6828  [0x11599ae1c]
+    + !                 :         1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 :           1 dgemm_nt  (in libopenblas64_.dylib) + 816  [0x114de6308]
+    + !                 :             1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 680  [0x115135248]
+    + !                 69 ???  (in <unknown binary>)  [0x1612dc22c]
+    + !                 21 ???  (in <unknown binary>)  [0x161614210]
+    + !                 : 21 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 :   14 dgemm_thread_nt  (in libopenblas64_.dylib) + 932  [0x114df9c98]
+    + !                 :   | 14 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 :   |   5 inner_thread  (in libopenblas64_.dylib) + 1156  [0x114dfa2d8]
+    + !                 :   |   + 3 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 48,276,...  [0x115134fd0,0x1151350b4,...]
+    + !                 :   |   + 1 .Ldgemm_kernel_L1_M8_22  (in libopenblas64_.dylib) + 284  [0x11513689c]
+    + !                 :   |   + 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 368  [0x115134e30]
+    + !                 :   |   5 inner_thread  (in libopenblas64_.dylib) + 1460  [0x114dfa408]
+    + !                 :   |   + 1 .Ldgemm_kernel_L2_M4_22  (in libopenblas64_.dylib) + 280  [0x115136418]
+    + !                 :   |   + 1 .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib) + 164  [0x1151360c4]
+    + !                 :   |   + 1 .Ldgemm_kernel_L4_M2_22  (in libopenblas64_.dylib) + 184  [0x115135d18]
+    + !                 :   |   + 1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 292  [0x1151350c4]
+    + !                 :   |   + 1 .Ldgemm_kernel_L4_M8_46  (in libopenblas64_.dylib) + 60  [0x11513587c]
+    + !                 :   |   2 inner_thread  (in libopenblas64_.dylib) + 736  [0x114dfa134]
+    + !                 :   |   + 2 .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 0,112  [0x1151372a0,0x115137310]
+    + !                 :   |   1 inner_thread  (in libopenblas64_.dylib) + 340  [0x114df9fa8]
+    + !                 :   |   + 1 .Lgemm_beta_zero_05  (in libopenblas64_.dylib) + 0  [0x115134ba0]
+    + !                 :   |   1 inner_thread  (in libopenblas64_.dylib) + 1092  [0x114dfa298]
+    + !                 :   |     1 .Ldgemm_tcopy_L4_M4_40  (in libopenblas64_.dylib) + 0  [0x1151379a8]
+    + !                 :   5 dgemm_thread_nn  (in libopenblas64_.dylib) + 932  [0x114df8ee8]
+    + !                 :   | 5 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 :   |   2 inner_thread  (in libopenblas64_.dylib) + 1148  [0x114df9520]
+    + !                 :   |   + 2 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 80,364  [0x115134ff0,0x11513510c]
+    + !                 :   |   2 inner_thread  (in libopenblas64_.dylib) + 1452  [0x114df9650]
+    + !                 :   |   + 2 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 336,596  [0x1151350f0,0x1151351f4]
+    + !                 :   |   1 inner_thread  (in libopenblas64_.dylib) + 732  [0x114df9380]
+    + !                 :   |     1 .Ldgemm_tcopy_L8_M8_BEGIN  (in libopenblas64_.dylib) + 44  [0x11513728c]
+    + !                 :   1 dgemm_nt  (in libopenblas64_.dylib) + 220  [0x114de60b4]
+    + !                 :   | 1 .Lgemm_beta_zero_05  (in libopenblas64_.dylib) + 0  [0x115134ba0]
+    + !                 :   1 dgemm_thread_nt  (in libopenblas64_.dylib) + 1212  [0x114df9db0]
+    + !                 :     1 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 1900  [0x189ca087c]
+    + !                 :       1 _xzm_segment_group_cache_mark_free  (in libsystem_malloc.dylib) + 52  [0x189ca228c]
+    + !                 :         1 _xzm_reclaim_mark_free  (in libsystem_malloc.dylib) + 112  [0x189c9edc0]
+    + !                 :           1 xzm_reclaim_mark_free_locked  (in libsystem_malloc.dylib) + 116  [0x189c9e94c]
+    + !                 :             1 mach_vm_reclaim_try_enter  (in libsystem_kernel.dylib) + 296  [0x189e6914c]
+    + !                 :               1 mach_absolute_time  (in libsystem_kernel.dylib) + 108  [0x189e5610c]
+    + !                 18 julia_geqrtNOT._37118.1  (in sys.dylib) + 280  [0x11ea841a4]  lapack.jl:479
+    + !                 : 14 dgeqrt_64_  (in libopenblas64_.dylib) + 536  [0x115a22c98]
+    + !                 : | 8 dgeqrt3_64_  (in libopenblas64_.dylib) + 1156  [0x115a23634]
+    + !                 : | + 4 dgeqrt3_64_  (in libopenblas64_.dylib) + 1156  [0x115a23634]
+    + !                 : | + ! 3 dgeqrt3_64_  (in libopenblas64_.dylib) + 1156  [0x115a23634]
+    + !                 : | + ! : 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+    + !                 : | + ! : | 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 1544  [0x115a237b8]
+    + !                 : | + ! : |   1 dtrmm_64_  (in libopenblas64_.dylib) + 636  [0x114d28cc0]
+    + !                 : | + ! : |     1 dtrmm_LNUN  (in libopenblas64_.dylib) + 316  [0x114de7358]
+    + !                 : | + ! : 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 1156  [0x115a23634]
+    + !                 : | + ! : | 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 1156  [0x115a23634]
+    + !                 : | + ! : |   1 dgeqrt3_64_  (in libopenblas64_.dylib) + 812  [0x115a234dc]
+    + !                 : | + ! : |     1 dtrmm_64_  (in libopenblas64_.dylib) + 636  [0x114d28cc0]
+    + !                 : | + ! : |       1 dtrmm_LTUN  (in libopenblas64_.dylib) + 476  [0x114de8b40]
+    + !                 : | + ! : |         1 .Ldgemm_ncopy_L1_M4_60  (in libopenblas64_.dylib) + 8  [0x115137888]
+    + !                 : | + ! : 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 1480  [0x115a23778]
+    + !                 : | + ! :   1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : | + ! :     1 dgemm_tn  (in libopenblas64_.dylib) + 808  [0x114de673c]
+    + !                 : | + ! :       1 .Ldgemm_kernel_L1_M2_22  (in libopenblas64_.dylib) + 64  [0x115136b30]
+    + !                 : | + ! 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+    + !                 : | + !   1 dgeqrt3_64_  (in libopenblas64_.dylib) + 892  [0x115a2352c]
+    + !                 : | + !     1 dgemm_64_  (in libopenblas64_.dylib) + 576  [0x114d28550]
+    + !                 : | + !       1 dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+    + !                 : | + !         1 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 48  [0x115133c28]
+    + !                 : | + 2 dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+    + !                 : | + ! 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+    + !                 : | + ! : 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+    + !                 : | + ! :   1 dgeqrt3_64_  (in libopenblas64_.dylib) + 812  [0x115a234dc]
+    + !                 : | + ! :     1 dtrmm_64_  (in libopenblas64_.dylib) + 380  [0x114d28bc0]
+    + !                 : | + ! :       1 blas_memory_alloc  (in libopenblas64_.dylib) + 412  [0x114e8dd08]
+    + !                 : | + ! :         1 DYLD-STUB$$pthread_mutex_unlock  (in libopenblas64_.dylib) + 4  [0x115e7cf90]
+    + !                 : | + ! 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 1156  [0x115a23634]
+    + !                 : | + !   1 dgeqrt3_64_  (in libopenblas64_.dylib) + 764  [0x115a234ac]
+    + !                 : | + !     1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : | + !       1 dgemm_tn  (in libopenblas64_.dylib) + 808  [0x114de673c]
+    + !                 : | + !         1 .Ldgemm_kernel_L2_M2_22  (in libopenblas64_.dylib) + 68  [0x115136500]
+    + !                 : | + 2 dgeqrt3_64_  (in libopenblas64_.dylib) + 764  [0x115a234ac]
+    + !                 : | +   2 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : | +     2 dgemm_tn  (in libopenblas64_.dylib) + 808  [0x114de673c]
+    + !                 : | +       1 .Ldgemm_kernel_L2_M2_22  (in libopenblas64_.dylib) + 184  [0x115136574]
+    + !                 : | +       1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 484  [0x115135184]
+    + !                 : | 4 dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+    + !                 : | + 2 dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+    + !                 : | + ! 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+    + !                 : | + ! : 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+    + !                 : | + ! :   1 dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+    + !                 : | + ! :     1 dgeqrt3_64_  (in libopenblas64_.dylib) + 240  [0x115a232a0]
+    + !                 : | + ! :       1 dlarfg_64_  (in libopenblas64_.dylib) + 84  [0x11599b7e4]
+    + !                 : | + ! :         1 .Lnrm2_kernel_F8  (in libopenblas64_.dylib) + 404  [0x115133308]
+    + !                 : | + ! 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 1480  [0x115a23778]
+    + !                 : | + !   1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : | + !     1 dgemm_tn  (in libopenblas64_.dylib) + 748  [0x114de6700]
+    + !                 : | + !       1 .Ldgemm_ncopy_L4_M4_20  (in libopenblas64_.dylib) + 80  [0x115137730]
+    + !                 : | + 2 dgeqrt3_64_  (in libopenblas64_.dylib) + 1156  [0x115a23634]
+    + !                 : | +   1 dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+    + !                 : | +   : 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 1156  [0x115a23634]
+    + !                 : | +   :   1 dgeqrt3_64_  (in libopenblas64_.dylib) + 1156  [0x115a23634]
+    + !                 : | +   :     1 dgeqrt3_64_  (in libopenblas64_.dylib) + 240  [0x115a232a0]
+    + !                 : | +   :       1 dlarfg_64_  (in libopenblas64_.dylib) + 84  [0x11599b7e4]
+    + !                 : | +   :         1 .Lnrm2_kernel_F8  (in libopenblas64_.dylib) + 248  [0x11513326c]
+    + !                 : | +   1 dgeqrt3_64_  (in libopenblas64_.dylib) + 1156  [0x115a23634]
+    + !                 : | +     1 dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+    + !                 : | +       1 dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+    + !                 : | +         1 dgeqrt3_64_  (in libopenblas64_.dylib) + 240  [0x115a232a0]
+    + !                 : | +           1 dlarfg_64_  (in libopenblas64_.dylib) + 84  [0x11599b7e4]
+    + !                 : | +             1 .Lnrm2_kernel_F8  (in libopenblas64_.dylib) + 440  [0x11513332c]
+    + !                 : | 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 764  [0x115a234ac]
+    + !                 : | + 1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : | +   1 dgemm_tn  (in libopenblas64_.dylib) + 808  [0x114de673c]
+    + !                 : | +     1 .Ldgemm_kernel_L4_M2_22  (in libopenblas64_.dylib) + 116  [0x115135cd4]
+    + !                 : | 1 dgeqrt3_64_  (in libopenblas64_.dylib) + 1480  [0x115a23778]
+    + !                 : |   1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 : |     1 dgemm_thread_tn  (in libopenblas64_.dylib) + 932  [0x114dfaa54]
+    + !                 : |       1 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 : |         1 inner_thread  (in libopenblas64_.dylib) + 1152  [0x114dfb090]
+    + !                 : |           1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 680  [0x115135248]
+    + !                 : 4 dgeqrt_64_  (in libopenblas64_.dylib) + 692  [0x115a22d34]
+    + !                 :   2 dlarfb_64_  (in libopenblas64_.dylib) + 2928  [0x115999ee0]
+    + !                 :   + 2 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 :   +   2 dgemm_thread_tn  (in libopenblas64_.dylib) + 932  [0x114dfaa54]
+    + !                 :   +     2 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 :   +       1 inner_thread  (in libopenblas64_.dylib) + 1152  [0x114dfb090]
+    + !                 :   +       ! 1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 48  [0x115134fd0]
+    + !                 :   +       1 inner_thread  (in libopenblas64_.dylib) + 1456  [0x114dfb1c0]
+    + !                 :   +         1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 636  [0x11513521c]
+    + !                 :   1 dlarfb_64_  (in libopenblas64_.dylib) + 1796  [0x115999a74]
+    + !                 :   + 1 dcopy_k_NEOVERSEN1  (in libopenblas64_.dylib) + 288  [0x115132ac0]
+    + !                 :   1 dlarfb_64_  (in libopenblas64_.dylib) + 4468  [0x11599a4e4]
+    + !                 :     1 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 :       1 dgemm_thread_nt  (in libopenblas64_.dylib) + 932  [0x114df9c98]
+    + !                 :         1 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 :           1 inner_thread  (in libopenblas64_.dylib) + 1460  [0x114dfa408]
+    + !                 :             1 .Ldgemm_kernel_L4_M8_46  (in libopenblas64_.dylib) + 72  [0x115135888]
+    + !                 12 ???  (in <unknown binary>)  [0x15898804c]
+    + !                 : 12 .Lnrm2_kernel_F8  (in libopenblas64_.dylib) + 68,124,...  [0x1151331b8,0x1151331f0,...]
+    + !                 9 ???  (in <unknown binary>)  [0x1612dc220]
+    + !                 8 ???  (in <unknown binary>)  [0x159de82d0]
+    + !                 : 8 dgemqrt_64_  (in libopenblas64_.dylib) + 1640  [0x115a23e68]
+    + !                 :   4 dlarfb_64_  (in libopenblas64_.dylib) + 2928  [0x115999ee0]
+    + !                 :   | 4 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 :   |   4 dgemm_thread_tn  (in libopenblas64_.dylib) + 932  [0x114dfaa54]
+    + !                 :   |     4 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 :   |       3 inner_thread  (in libopenblas64_.dylib) + 1456  [0x114dfb1c0]
+    + !                 :   |       + 1 .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib) + 224  [0x115136100]
+    + !                 :   |       + 1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 164  [0x115135044]
+    + !                 :   |       + 1 .Ldgemm_kernel_L4_M8_46  (in libopenblas64_.dylib) + 72  [0x115135888]
+    + !                 :   |       1 inner_thread  (in libopenblas64_.dylib) + 1152  [0x114dfb090]
+    + !                 :   |         1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 572  [0x1151351dc]
+    + !                 :   4 dlarfb_64_  (in libopenblas64_.dylib) + 4468  [0x11599a4e4]
+    + !                 :     4 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 :       4 dgemm_thread_nt  (in libopenblas64_.dylib) + 932  [0x114df9c98]
+    + !                 :         4 exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+    + !                 :           3 inner_thread  (in libopenblas64_.dylib) + 1460  [0x114dfa408]
+    + !                 :           + 2 .Ldgemm_kernel_L4_M8_46  (in libopenblas64_.dylib) + 72  [0x115135888]
+    + !                 :           + 1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 680  [0x115135248]
+    + !                 :           1 inner_thread  (in libopenblas64_.dylib) + 1724  [0x114dfa510]
+    + !                 :             1 .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 64  [0x1151372e0]
+    + !                 4 ???  (in <unknown binary>)  [0x1570ec4ec]
+    + !                 3 ???  (in <unknown binary>)  [0x15a478958]
+    + !                 : 3 jl_alloc_genericmemory_unchecked  (in libjulia-internal.1.12.5.dylib) + 116  [0x1094e717c]  genericmemory.c:41
+    + !                 :   3 jl_gc_alloc_  (in libjulia-internal.1.12.5.dylib) + 172  [0x10955a14c]  gc-stock.c:798
+    + !                 :     3 ijl_gc_collect  (in libjulia-internal.1.12.5.dylib) + 416  [0x109562188]  gc-stock.c:3471
+    + !                 :       1 _jl_gc_collect  (in libjulia-internal.1.12.5.dylib) + 1256  [0x109562754]  gc-stock.c:3068
+    + !                 :       | 1 gc_mark_roots  (in libjulia-internal.1.12.5.dylib) + 960  [0x1095642dc]  gc-stock.c:2866
+    + !                 :       1 _jl_gc_collect  (in libjulia-internal.1.12.5.dylib) + 3784  [0x109563134]  gc-stock.c:3183
+    + !                 :       | 1 gc_sweep_pool_parallel  (in libjulia-internal.1.12.5.dylib) + 116  [0x10955b858]  gc-stock.c:1262
+    + !                 :       1 _jl_gc_collect  (in libjulia-internal.1.12.5.dylib) + 4744  [0x1095634f4]  gc-stock.c:3183
+    + !                 :         1 gc_free_pages  (in libjulia-internal.1.12.5.dylib) + 136  [0x10955b9d4]  gc-stock.c:1317
+    + !                 3 ???  (in <unknown binary>)  [0x1617181f4]
+    + !                 : 3 dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+    + !                 :   2 dgemm_tt  (in libopenblas64_.dylib) + 804  [0x114de6b68]
+    + !                 :   | 1 .Ldgemm_kernel_L1_M8_22  (in libopenblas64_.dylib) + 300  [0x1151368ac]
+    + !                 :   | 1 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 56  [0x115134fd8]
+    + !                 :   1 dgemm_tt  (in libopenblas64_.dylib) + 608  [0x114de6aa4]
+    + !                 :     1 .Ldgemm_ncopy_L8_M8_20  (in libopenblas64_.dylib) + 140  [0x115136e3c]
+    + !                 3 ???  (in <unknown binary>)  [0x15815c35c]
+    + !                 3 ???  (in <unknown binary>)  [0x159ae80fc]
+    + !                 3 ???  (in <unknown binary>)  [0x160e8c420]
+    + !                 3 ???  (in <unknown binary>)  [0x1612dc1e0]
+    + !                 2 ???  (in <unknown binary>)  [0x156f040a8]
+    + !                 : 2 _platform_memmove  (in libsystem_platform.dylib) + 88  [0x189ea33b8]
+    + !                 2 ???  (in <unknown binary>)  [0x1577500a8]
+    + !                 : 2 _platform_memmove  (in libsystem_platform.dylib) + 88,96  [0x189ea33b8,0x189ea33c0]
+    + !                 2 ???  (in <unknown binary>)  [0x15815c358]
+    + !                 2 ???  (in <unknown binary>)  [0x15885806c]
+    + !                 2 ???  (in <unknown binary>)  [0x160e8c460]
+    + !                 2 ???  (in <unknown binary>)  [0x1614c446c]
+    + !                 1 ???  (in <unknown binary>)  [0x1484a407c]
+    + !                 : 1 ijl_apply_generic  (in libjulia-internal.1.12.5.dylib) + 192  [0x1094bc538]  gf.c:4210
+    + !                 1 ???  (in <unknown binary>)  [0x156f0408c]
+    + !                 : 1 jl_alloc_genericmemory_unchecked  (in libjulia-internal.1.12.5.dylib) + 116  [0x1094e717c]  genericmemory.c:41
+    + !                 :   1 jl_gc_alloc_  (in libjulia-internal.1.12.5.dylib) + 172  [0x10955a14c]  gc-stock.c:798
+    + !                 :     1 ijl_gc_collect  (in libjulia-internal.1.12.5.dylib) + 416  [0x109562188]  gc-stock.c:3471
+    + !                 :       1 _jl_gc_collect  (in libjulia-internal.1.12.5.dylib) + 4140  [0x109563298]  gc-stock.c:3183
+    + !                 1 ???  (in <unknown binary>)  [0x1577f013c]
+    + !                 : 1 jl_alloc_genericmemory_unchecked  (in libjulia-internal.1.12.5.dylib) + 96  [0x1094e7168]  genericmemory.c:38
+    + !                 :   1 ijl_gc_managed_malloc  (in libjulia-internal.1.12.5.dylib) + 168  [0x109565774]  gc-stock.c:3840
+    + !                 1 ???  (in <unknown binary>)  [0x1598c00ac]
+    + !                 : 1 ijl_apply_generic  (in libjulia-internal.1.12.5.dylib) + 184  [0x1094bc530]  gf.c:4210
+    + !                 1 ???  (in <unknown binary>)  [0x15a3001e0]
+    + !                 : 1 ijl_gc_small_alloc  (in libjulia-internal.1.12.5.dylib) + 116  [0x10955a5b0]  gc-stock.c:775
+    + !                 1 ???  (in <unknown binary>)  [0x15a4789cc]
+    + !                 : 1 __bzero  (in libsystem_platform.dylib) + 68  [0x189ea3074]
+    + !                 1 ???  (in <unknown binary>)  [0x160708578]
+    + !                 : 1 jl_alloc_genericmemory_unchecked  (in libjulia-internal.1.12.5.dylib) + 116  [0x1094e717c]  genericmemory.c:41
+    + !                 :   1 jl_gc_alloc_  (in libjulia-internal.1.12.5.dylib) + 172  [0x10955a14c]  gc-stock.c:798
+    + !                 :     1 ijl_gc_collect  (in libjulia-internal.1.12.5.dylib) + 416  [0x109562188]  gc-stock.c:3471
+    + !                 :       1 _jl_gc_collect  (in libjulia-internal.1.12.5.dylib) + 3780  [0x109563130]  gc-stock.c:3183
+    + !                 :         1 gc_sweep_wake_all_pages  (in libjulia-internal.1.12.5.dylib) + 20  [0x10955b67c]  gc-stock.c:1210
+    + !                 :           1 gc_sweep_prescan  (in libjulia-internal.1.12.5.dylib) + 148  [0x10955abf4]  gc-stock.c:1189
+    + !                 :             1 gc_sweep_pool_page  (in libjulia-internal.1.12.5.dylib) + 100  [0x10955ad24]  gc-stock.c:982
+    + !                 1 ???  (in <unknown binary>)  [0x160b59ca0]
+    + !                 : 1 ijl_apply_generic  (in libjulia-internal.1.12.5.dylib) + 1752  [0x1094bcb50]  gf.c:4214
+    + !                 1 ???  (in <unknown binary>)  [0x15704427c]
+    + !                 1 ???  (in <unknown binary>)  [0x15709c35c]
+    + !                 1 ???  (in <unknown binary>)  [0x15815c364]
+    + !                 1 ???  (in <unknown binary>)  [0x159ae810c]
+    + !                 1 ???  (in <unknown binary>)  [0x1606a07a4]
+    + !                 1 ???  (in <unknown binary>)  [0x160b5978c]
+    + !                 1 ???  (in <unknown binary>)  [0x160e641d8]
+    + !                 1 ???  (in <unknown binary>)  [0x1612dc200]
+    + !                 1 ???  (in <unknown binary>)  [0x1612dc23c]
+    + !                 1 ???  (in <unknown binary>)  [0x161484310]
+    + !                 1 ???  (in <unknown binary>)  [0x1614c4468]
+    + !                 1 ???  (in <unknown binary>)  [0x1615f447c]
+    + !                 1 julia_Array_20353.1  (in sys.dylib) + 292  [0x11e4fb028]  uniformscaling.jl:424
+    + !                 1 julia_gesddNOT._44583.1  (in sys.dylib) + 640  [0x11e03a844]  lapack.jl:1678
+    + !                   1 jl_alloc_genericmemory_unchecked  (in libjulia-internal.1.12.5.dylib) + 116  [0x1094e717c]  genericmemory.c:41
+    + !                     1 jl_gc_alloc_  (in libjulia-internal.1.12.5.dylib) + 172  [0x10955a14c]  gc-stock.c:798
+    + !                       1 ijl_gc_collect  (in libjulia-internal.1.12.5.dylib) + 416  [0x109562188]  gc-stock.c:3471
+    + !                         1 _jl_gc_collect  (in libjulia-internal.1.12.5.dylib) + 3640  [0x1095630a4]  gc-stock.c:3183
+    + 2 ???  (in <unknown binary>)  [0xffff800000000000]
+    + ! 1 dbdsqr_64_  (in libopenblas64_.dylib) + 5144  [0x115cbf138]
+    + ! : 1 dlartg_64_  (in libopenblas64_.dylib) + 276  [0x115ccb194]
+    + ! 1 dbdsqr_64_  (in libopenblas64_.dylib) + 5236  [0x115cbf194]
+    + !   1 dlartg_64_  (in libopenblas64_.dylib) + 276  [0x115ccb194]
+    + 1 ???  (in <unknown binary>)  [0xd99758b072f]
+    + ! 1 ???  (in <unknown binary>)  [0xffffac0000000000]
+    + !   1 dbdsqr_64_  (in libopenblas64_.dylib) + 5236  [0x115cbf194]
+    + !     1 dlartg_64_  (in libopenblas64_.dylib) + 276  [0x115ccb194]
+    + 1 ???  (in <unknown binary>)  [0x4f2025e544c1]
+    + ! 1 ???  (in <unknown binary>)  [0x9f98b4000]
+    + !   1 dlasd3_64_  (in libopenblas64_.dylib) + 1496  [0x115ccda38]
+    + !     1 .Lnrm2_kernel_F8  (in libopenblas64_.dylib) + 12  [0x115133180]
+    + 1 ???  (in <unknown binary>)  [0x6892f75e2076]
+    + ! 1 ???  (in <unknown binary>)  [0x9ecfc0000]
+    + !   1 dlasd3_64_  (in libopenblas64_.dylib) + 2168  [0x115ccdcd8]
+    + !     1 .Lnrm2_kernel_F8  (in libopenblas64_.dylib) + 68  [0x1151331b8]
+    + 1 ???  (in <unknown binary>)  [0x7e642373dd39]
+    + ! 1 ???  (in <unknown binary>)  [0x9ecfc0000]
+    + !   1 dlasd3_64_  (in libopenblas64_.dylib) + 2168  [0x115ccdcd8]
+    + !     1 .Lnrm2_kernel_F8  (in libopenblas64_.dylib) + 60  [0x1151331b0]
+    + 1 ???  (in <unknown binary>)  [0xffffcebadf92b678]
+    + ! 1 ???  (in <unknown binary>)  [0x9f8bdc668]
+    + !   1 dlasd3_64_  (in libopenblas64_.dylib) + 2168  [0x115ccdcd8]
+    + !     1 .Lnrm2_kernel_F8  (in libopenblas64_.dylib) + 0  [0x115133174]
+    + 1 ???  (in <unknown binary>)  [0xffffe5b9ac5a4164]
+    + ! 1 ???  (in <unknown binary>)  [0x12b0585f8]
+    + !   1 dlasd3_64_  (in libopenblas64_.dylib) + 2168  [0x115ccdcd8]
+    + !     1 .Lnrm2_kernel_F8  (in libopenblas64_.dylib) + 116  [0x1151331e8]
+    + 1 dlacpy_64_  (in libopenblas64_.dylib) + 424  [0x115cbfe58]
+    +   1 _platform_memmove  (in libsystem_platform.dylib) + 180  [0x189ea3414]
+    623 Thread_64716807
+    + 623 thread_start  (in libsystem_pthread.dylib) + 8  [0x189e94c1c]
+    +   623 _pthread_start  (in libsystem_pthread.dylib) + 136  [0x189e99c58]
+    +     623 signal_listener  (in libjulia-internal.1.12.5.dylib) + 604  [0x109520e7c]  signals-unix.c:957
+    +       623 kevent  (in libsystem_kernel.dylib) + 8  [0x189e5bfc4]
+    623 Thread_64716808
+    + 623 thread_start  (in libsystem_pthread.dylib) + 8  [0x189e94c1c]
+    +   623 _pthread_start  (in libsystem_pthread.dylib) + 136  [0x189e99c58]
+    +     623 mach_segv_listener  (in libjulia-internal.1.12.5.dylib) + 36  [0x10951f7c4]  signals-mach.c:155
+    +       623 mach_msg_server  (in libsystem_kernel.dylib) + 348  [0x189e5ddfc]
+    +         623 mach_msg_overwrite  (in libsystem_kernel.dylib) + 480  [0x189e5e9c0]
+    +           623 mach_msg2_internal  (in libsystem_kernel.dylib) + 76  [0x189e68574]
+    +             623 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x189e55c34]
+    623 Thread_64716809
+    + 623 thread_start  (in libsystem_pthread.dylib) + 8  [0x189e94c1c]
+    +   623 _pthread_start  (in libsystem_pthread.dylib) + 136  [0x189e99c58]
+    +     430 blas_thread_server  (in libopenblas64_.dylib) + 140  [0x114e8ea98]
+    +     ! 408 gettimeofday  (in libsystem_c.dylib) + 56  [0x189d2edc0]
+    +     ! : 397 __commpage_gettimeofday_internal  (in libsystem_kernel.dylib) + 44  [0x189e57c24]
+    +     ! : | 397 mach_absolute_time  (in libsystem_kernel.dylib) + 108,112,...  [0x189e5610c,0x189e56110,...]
+    +     ! : 6 __commpage_gettimeofday_internal  (in libsystem_kernel.dylib) + 80  [0x189e57c48]
+    +     ! : 5 DYLD-STUB$$__commpage_gettimeofday  (in libsystem_c.dylib) + 0  [0x189da0f7c]
+    +     ! 21 gettimeofday  (in libsystem_c.dylib) + 56,44  [0x189d2edc0,0x189d2edb4]
+    +     ! 1 gettimeofday  (in libsystem_c.dylib) + 72  [0x189d2edd0]
+    +     !   1 __gettimeofday  (in libsystem_kernel.dylib) + 12  [0x189e59b60]
+    +     186 blas_thread_server  (in libopenblas64_.dylib) + 328  [0x114e8eb54]
+    +     ! 186 exec_threads  (in libopenblas64_.dylib) + 120  [0x114e8ef38]
+    +     !   63 gemv_kernel  (in libopenblas64_.dylib) + 152  [0x114d64fa8]
+    +     !   : 62 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 192,52,...  [0x115133cb8,0x115133c2c,...]
+    +     !   : 1 .Lgemv_n_kernel_F10  (in libopenblas64_.dylib) + 4  [0x115133d04]
+    +     !   20 gemv_kernel  (in libopenblas64_.dylib) + 148  [0x114d65184]
+    +     !   : 20 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 68,116,...  [0x115133eb4,0x115133ee4,...]
+    +     !   15 inner_thread  (in libopenblas64_.dylib) + 1460  [0x114dfa408]
+    +     !   : 7 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 572,80,...  [0x1151351dc,0x115134ff0,...]
+    +     !   : 3 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 132,464,...  [0x1151352e4,0x115135430,...]
+    +     !   : 2 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 48,516  [0x115134cf0,0x115134ec4]
+    +     !   : 1 .Ldgemm_kernel_L2_M2_22  (in libopenblas64_.dylib) + 164  [0x115136560]
+    +     !   : 1 .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib) + 124  [0x11513609c]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_46  (in libopenblas64_.dylib) + 72  [0x115135888]
+    +     !   11 inner_thread  (in libopenblas64_.dylib) + 1156  [0x114dfa2d8]
+    +     !   : 6 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 680,164,...  [0x115135248,0x115135044,...]
+    +     !   : 1 .Ldgemm_kernel_L1_M8_22  (in libopenblas64_.dylib) + 0  [0x115136780]
+    +     !   : 1 .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib) + 468  [0x1151361f4]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 160  [0x115134d60]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 108  [0x1151352cc]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_44  (in libopenblas64_.dylib) + 0  [0x11513581c]
+    +     !   9 inner_thread  (in libopenblas64_.dylib) + 1148  [0x114df9520]
+    +     !   : 6 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 424,56,...  [0x115135148,0x115134fd8,...]
+    +     !   : 1 .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib) + 284  [0x11513613c]
+    +     !   : 1 .Ldgemm_kernel_L4_M2_22  (in libopenblas64_.dylib) + 80  [0x115135cb0]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 216  [0x115135338]
+    +     !   9 inner_thread  (in libopenblas64_.dylib) + 1452  [0x114df9650]
+    +     !   : 5 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 312,528,...  [0x1151350d8,0x1151351b0,...]
+    +     !   : 2 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 336,572  [0x1151353b0,0x11513549c]
+    +     !   : 1 .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib) + 244  [0x115136114]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 592  [0x115134f10]
+    +     !   9 inner_thread  (in libopenblas64_.dylib) + 1936  [0x114df9834]
+    +     !   : 5 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 312,376,...  [0x1151350d8,0x115135118,...]
+    +     !   : 2 .Ldgemm_kernel_L4_M8_100  (in libopenblas64_.dylib) + 84,184  [0x1151358f8,0x11513595c]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 0  [0x115134cc0]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 424  [0x115135408]
+    +     !   9 inner_thread  (in libopenblas64_.dylib) + 1152  [0x114dfb090]
+    +     !   : 7 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 680,48,...  [0x115135248,0x115134fd0,...]
+    +     !   : 1 .Ldgemm_kernel_L1_M8_22  (in libopenblas64_.dylib) + 76  [0x1151367cc]
+    +     !   : 1 .Ldgemm_kernel_L4_M1_22  (in libopenblas64_.dylib) + 136  [0x115135ec8]
+    +     !   8 inner_thread  (in libopenblas64_.dylib) + 1456  [0x114dfb1c0]
+    +     !   : 4 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 284,312,...  [0x1151350bc,0x1151350d8,...]
+    +     !   : 1 .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib) + 252  [0x11513611c]
+    +     !   : 1 .Ldgemm_kernel_L4_M2_22  (in libopenblas64_.dylib) + 264  [0x115135d68]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 172  [0x115134d6c]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 220  [0x11513533c]
+    +     !   7 inner_thread  (in libopenblas64_.dylib) + 1948  [0x114dfa5f0]
+    +     !   : 5 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 140,336,...  [0x11513502c,0x1151350f0,...]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_100  (in libopenblas64_.dylib) + 140  [0x115135930]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_44  (in libopenblas64_.dylib) + 0  [0x11513581c]
+    +     !   4 inner_thread  (in libopenblas64_.dylib) + 736  [0x114dfa134]
+    +     !   : 4 .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 32,64,...  [0x1151372c0,0x1151372e0,...]
+    +     !   3 ger_kernel  (in libopenblas64_.dylib) + 244  [0x114d653c0]
+    +     !   : 3 .Ldaxpy_kernel_F32_L1CACHE  (in libopenblas64_.dylib) + 44,48,...  [0x11513286c,0x115132870,...]
+    +     !   3 inner_thread  (in libopenblas64_.dylib) + 732  [0x114df9380]
+    +     !   : 3 .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 80,64  [0x1151372f0,0x1151372e0]
+    +     !   3 inner_thread  (in libopenblas64_.dylib) + 1092  [0x114dfa298]
+    +     !   : 1 .Ldgemm_tcopy_L4_M4_20  (in libopenblas64_.dylib) + 0  [0x115137980]
+    +     !   : 1 .Ldgemm_tcopy_L4_M4_40  (in libopenblas64_.dylib) + 0  [0x1151379a8]
+    +     !   : 1 <deduplicated_symbol>  (in libopenblas64_.dylib) + 44  [0x115137b08]
+    +     !   3 inner_thread  (in libopenblas64_.dylib) + 1088  [0x114dfb050]
+    +     !   : 3 .Ldgemm_ncopy_L4_M4_20  (in libopenblas64_.dylib) + 0,80  [0x1151376e0,0x115137730]
+    +     !   3 inner_thread  (in libopenblas64_.dylib) + 2060,1468  [0x114dfa660,0x114dfa410]
+    +     !   2 inner_thread  (in libopenblas64_.dylib) + 1084  [0x114df94e0]
+    +     !   : 2 .Ldgemm_ncopy_L4_M4_20  (in libopenblas64_.dylib) + 0,80  [0x1151376e0,0x115137730]
+    +     !   2 inner_thread  (in libopenblas64_.dylib) + 740  [0x114dfaef4]
+    +     !   : 2 .Ldgemm_ncopy_L8_M8_20  (in libopenblas64_.dylib) + 0,236  [0x115136db0,0x115136e9c]
+    +     !   1 dtrmm_RNUU  (in libopenblas64_.dylib) + 1232  [0x114de9f78]
+    +     !   : 1 .Ldtrmm_kernel_L4_M8_46  (in libopenblas64_.dylib) + 32  [0x11513c6a0]
+    +     !   1 dtrmm_RTUU  (in libopenblas64_.dylib) + 1088  [0x114deb950]
+    +     !   : 1 .Ldtrmm_kernel_L4_M8_44  (in libopenblas64_.dylib) + 0  [0x11513e61c]
+    +     !   1 inner_thread  (in libopenblas64_.dylib) + 340  [0x114df9fa8]
+    +     !     1 .Lgemm_beta_zero_03  (in libopenblas64_.dylib) + 4  [0x115134b64]
+    +     7 blas_thread_server  (in libopenblas64_.dylib) + 168,140,...  [0x114e8eab4,0x114e8ea98,...]
+    623 Thread_64716810
+    + 623 thread_start  (in libsystem_pthread.dylib) + 8  [0x189e94c1c]
+    +   623 _pthread_start  (in libsystem_pthread.dylib) + 136  [0x189e99c58]
+    +     425 blas_thread_server  (in libopenblas64_.dylib) + 140  [0x114e8ea98]
+    +     ! 405 gettimeofday  (in libsystem_c.dylib) + 56  [0x189d2edc0]
+    +     ! : 397 __commpage_gettimeofday_internal  (in libsystem_kernel.dylib) + 44  [0x189e57c24]
+    +     ! : | 397 mach_absolute_time  (in libsystem_kernel.dylib) + 108,112,...  [0x189e5610c,0x189e56110,...]
+    +     ! : 6 __commpage_gettimeofday_internal  (in libsystem_kernel.dylib) + 80  [0x189e57c48]
+    +     ! : 2 DYLD-STUB$$__commpage_gettimeofday  (in libsystem_c.dylib) + 0  [0x189da0f7c]
+    +     ! 20 gettimeofday  (in libsystem_c.dylib) + 56,44  [0x189d2edc0,0x189d2edb4]
+    +     187 blas_thread_server  (in libopenblas64_.dylib) + 328  [0x114e8eb54]
+    +     ! 187 exec_threads  (in libopenblas64_.dylib) + 120  [0x114e8ef38]
+    +     !   65 gemv_kernel  (in libopenblas64_.dylib) + 152  [0x114d64fa8]
+    +     !   : 62 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 192,148,...  [0x115133cb8,0x115133c8c,...]
+    +     !   : 1 .Lgemv_n_kernel_F1  (in libopenblas64_.dylib) + 0  [0x115133cf8]
+    +     !   : 1 .Lgemv_n_kernel_F32  (in libopenblas64_.dylib) + 4  [0x115133bf0]
+    +     !   : 1 .Lgemv_n_kernel_F40  (in libopenblas64_.dylib) + 32  [0x115133cf0]
+    +     !   22 inner_thread  (in libopenblas64_.dylib) + 1460  [0x114dfa408]
+    +     !   : 14 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 572,76,...  [0x1151351dc,0x115134fec,...]
+    +     !   : 3 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 388,460,...  [0x115134e44,0x115134e8c,...]
+    +     !   : 2 .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib) + 60,224  [0x11513605c,0x115136100]
+    +     !   : 2 .Ldgemm_kernel_L4_M8_46  (in libopenblas64_.dylib) + 72  [0x115135888]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 540  [0x11513547c]
+    +     !   21 gemv_kernel  (in libopenblas64_.dylib) + 148  [0x114d65184]
+    +     !   : 21 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 68,36,...  [0x115133eb4,0x115133e94,...]
+    +     !   14 inner_thread  (in libopenblas64_.dylib) + 1456  [0x114dfb1c0]
+    +     !   : 14 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 476,680,...  [0x11513517c,0x115135248,...]
+    +     !   11 inner_thread  (in libopenblas64_.dylib) + 1148  [0x114df9520]
+    +     !   : 7 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 140,196,...  [0x11513502c,0x115135064,...]
+    +     !   : 2 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 152,400  [0x115134d58,0x115134e50]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_100  (in libopenblas64_.dylib) + 40  [0x1151358cc]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 548  [0x115135484]
+    +     !   9 inner_thread  (in libopenblas64_.dylib) + 1452  [0x114df9650]
+    +     !   : 6 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 680,164,...  [0x115135248,0x115135044,...]
+    +     !   : 2 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 0,656  [0x115134cc0,0x115134f50]
+    +     !   : 1 .Ldgemm_kernel_L1_M8_22  (in libopenblas64_.dylib) + 120  [0x1151367f8]
+    +     !   9 inner_thread  (in libopenblas64_.dylib) + 1156  [0x114dfa2d8]
+    +     !   : 6 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 48,184,...  [0x115134fd0,0x115135058,...]
+    +     !   : 1 .Ldgemm_kernel_L1_M8_22  (in libopenblas64_.dylib) + 104  [0x1151367e8]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 196  [0x115134d84]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 164  [0x115135304]
+    +     !   8 inner_thread  (in libopenblas64_.dylib) + 1936  [0x114df9834]
+    +     !   : 4 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 420,140,...  [0x115135144,0x11513502c,...]
+    +     !   : 2 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 220,548  [0x11513533c,0x115135484]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_100  (in libopenblas64_.dylib) + 184  [0x11513595c]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 344  [0x115134e18]
+    +     !   7 inner_thread  (in libopenblas64_.dylib) + 1948  [0x114dfa5f0]
+    +     !   : 4 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 252,484,...  [0x11513509c,0x115135184,...]
+    +     !   : 2 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 192,424  [0x115135320,0x115135408]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 560  [0x115134ef0]
+    +     !   3 inner_thread  (in libopenblas64_.dylib) + 736  [0x114dfa134]
+    +     !   : 3 .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 0,96  [0x1151372a0,0x115137300]
+    +     !   3 inner_thread  (in libopenblas64_.dylib) + 740  [0x114dfaef4]
+    +     !   : 3 .Ldgemm_ncopy_L8_M8_20  (in libopenblas64_.dylib) + 44,112,...  [0x115136ddc,0x115136e20,...]
+    +     !   3 inner_thread  (in libopenblas64_.dylib) + 2060,1380  [0x114dfa660,0x114dfa3b8]
+    +     !   2 ger_kernel  (in libopenblas64_.dylib) + 244  [0x114d653c0]
+    +     !   : 2 .Ldaxpy_kernel_F32_L1CACHE  (in libopenblas64_.dylib) + 112,164  [0x1151328b0,0x1151328e4]
+    +     !   2 inner_thread  (in libopenblas64_.dylib) + 1376  [0x114dfb170]
+    +     !   1 dtrmm_RNUU  (in libopenblas64_.dylib) + 1232  [0x114de9f78]
+    +     !   : 1 .Ldtrmm_kernel_L4_M8_46  (in libopenblas64_.dylib) + 32  [0x11513c6a0]
+    +     !   1 dtrmm_RTUU  (in libopenblas64_.dylib) + 1088  [0x114deb950]
+    +     !   : 1 .Ldtrmm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 700  [0x11513dd5c]
+    +     !   1 inner_thread  (in libopenblas64_.dylib) + 732  [0x114df9380]
+    +     !   : 1 .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 96  [0x115137300]
+    +     !   1 inner_thread  (in libopenblas64_.dylib) + 1084  [0x114df94e0]
+    +     !   : 1 .Ldgemm_ncopy_L4_M4_20  (in libopenblas64_.dylib) + 64  [0x115137720]
+    +     !   1 inner_thread  (in libopenblas64_.dylib) + 340  [0x114df9fa8]
+    +     !   : 1 .Lgemm_beta_zero_03  (in libopenblas64_.dylib) + 8  [0x115134b68]
+    +     !   1 inner_thread  (in libopenblas64_.dylib) + 1092  [0x114dfa298]
+    +     !   : 1 .Ldgemm_tcopy_L4_M4_BEGIN  (in libopenblas64_.dylib) + 28  [0x11513795c]
+    +     !   1 inner_thread  (in libopenblas64_.dylib) + 1152  [0x114dfb090]
+    +     !   : 1 .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib) + 428  [0x1151361cc]
+    +     !   1 inner_thread  (in libopenblas64_.dylib) + 2048  [0x114df98a4]
+    +     10 blas_thread_server  (in libopenblas64_.dylib) + 168,172  [0x114e8eab4,0x114e8eab8]
+    +     1 blas_thread_server  (in libopenblas64_.dylib) + 92  [0x114e8ea68]
+    +       1 gettimeofday  (in libsystem_c.dylib) + 56  [0x189d2edc0]
+    +         1 __commpage_gettimeofday_internal  (in libsystem_kernel.dylib) + 44  [0x189e57c24]
+    +           1 mach_absolute_time  (in libsystem_kernel.dylib) + 108  [0x189e5610c]
+    623 Thread_64716811
+    + 623 thread_start  (in libsystem_pthread.dylib) + 8  [0x189e94c1c]
+    +   623 _pthread_start  (in libsystem_pthread.dylib) + 136  [0x189e99c58]
+    +     430 blas_thread_server  (in libopenblas64_.dylib) + 140  [0x114e8ea98]
+    +     ! 419 gettimeofday  (in libsystem_c.dylib) + 56  [0x189d2edc0]
+    +     ! : 410 __commpage_gettimeofday_internal  (in libsystem_kernel.dylib) + 44  [0x189e57c24]
+    +     ! : | 410 mach_absolute_time  (in libsystem_kernel.dylib) + 108,112,...  [0x189e5610c,0x189e56110,...]
+    +     ! : 5 __commpage_gettimeofday_internal  (in libsystem_kernel.dylib) + 80  [0x189e57c48]
+    +     ! : 4 DYLD-STUB$$__commpage_gettimeofday  (in libsystem_c.dylib) + 0  [0x189da0f7c]
+    +     ! 11 gettimeofday  (in libsystem_c.dylib) + 56,44  [0x189d2edc0,0x189d2edb4]
+    +     180 blas_thread_server  (in libopenblas64_.dylib) + 328  [0x114e8eb54]
+    +     ! 180 exec_threads  (in libopenblas64_.dylib) + 120  [0x114e8ef38]
+    +     !   62 gemv_kernel  (in libopenblas64_.dylib) + 152  [0x114d64fa8]
+    +     !   : 61 .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 192,96,...  [0x115133cb8,0x115133c58,...]
+    +     !   : 1 .Lgemv_n_kernel_F40  (in libopenblas64_.dylib) + 32  [0x115133cf0]
+    +     !   20 gemv_kernel  (in libopenblas64_.dylib) + 148  [0x114d65184]
+    +     !   : 20 .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 36,68,...  [0x115133e94,0x115133eb4,...]
+    +     !   20 inner_thread  (in libopenblas64_.dylib) + 1460  [0x114dfa408]
+    +     !   : 11 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 24,48,...  [0x115134fb8,0x115134fd0,...]
+    +     !   : 3 .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib) + 40,112,...  [0x115136048,0x115136090,...]
+    +     !   : 2 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 116,472  [0x1151352d4,0x115135438]
+    +     !   : 1 .Ldgemm_kernel_L4_M4_22  (in libopenblas64_.dylib) + 412  [0x115135b5c]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_100  (in libopenblas64_.dylib) + 40  [0x1151358cc]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 568  [0x115134ef8]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_46  (in libopenblas64_.dylib) + 72  [0x115135888]
+    +     !   16 inner_thread  (in libopenblas64_.dylib) + 1456  [0x114dfb1c0]
+    +     !   : 10 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 132,140,...  [0x115135024,0x11513502c,...]
+    +     !   : 3 .Ldgemm_kernel_L4_M2_22  (in libopenblas64_.dylib) + 280,248  [0x115135d78,0x115135d58]
+    +     !   : 1 .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib) + 224  [0x115136100]
+    +     !   : 1 .Ldgemm_kernel_L4_M1_22  (in libopenblas64_.dylib) + 0  [0x115135e40]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 408  [0x115134e58]
+    +     !   12 inner_thread  (in libopenblas64_.dylib) + 1156  [0x114dfa2d8]
+    +     !   : 4 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 284,312,...  [0x115134ddc,0x115134df8,...]
+    +     !   : 4 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 48,196,...  [0x115134fd0,0x115135064,...]
+    +     !   : 2 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 228,424  [0x115135344,0x115135408]
+    +     !   : 1 .Ldgemm_kernel_L1_M8_22  (in libopenblas64_.dylib) + 344  [0x1151368d8]
+    +     !   : 1 dgemm_kernel_NEOVERSEN1  (in libopenblas64_.dylib) + 56  [0x115134c58]
+    +     !   11 inner_thread  (in libopenblas64_.dylib) + 1148  [0x114df9520]
+    +     !   : 7 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 452,48,...  [0x115135164,0x115134fd0,...]
+    +     !   : 3 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 48,496,...  [0x115134cf0,0x115134eb0,...]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 252  [0x11513535c]
+    +     !   9 inner_thread  (in libopenblas64_.dylib) + 1452  [0x114df9650]
+    +     !   : 5 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 48,120,...  [0x115135290,0x1151352d8,...]
+    +     !   : 3 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 336,356,...  [0x1151350f0,0x115135104,...]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 312  [0x115134df8]
+    +     !   9 inner_thread  (in libopenblas64_.dylib) + 1936  [0x114df9834]
+    +     !   : 6 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 0,56,...  [0x115134fa0,0x115134fd8,...]
+    +     !   : 2 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 80,624  [0x1151352b0,0x1151354d0]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 324  [0x115134e04]
+    +     !   8 inner_thread  (in libopenblas64_.dylib) + 1948  [0x114dfa5f0]
+    +     !   : 5 .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 80,216,...  [0x115134ff0,0x115135078,...]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_100  (in libopenblas64_.dylib) + 164  [0x115135948]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 628  [0x115134f34]
+    +     !   : 1 .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 192  [0x115135320]
+    +     !   2 inner_thread  (in libopenblas64_.dylib) + 736  [0x114dfa134]
+    +     !   : 2 .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 48,112  [0x1151372d0,0x115137310]
+    +     !   2 inner_thread  (in libopenblas64_.dylib) + 740  [0x114dfaef4]
+    +     !   : 2 .Ldgemm_ncopy_L8_M8_20  (in libopenblas64_.dylib) + 276,368  [0x115136ec4,0x115136f20]
+    +     !   2 inner_thread  (in libopenblas64_.dylib) + 1376  [0x114dfb170]
+    +     !   1 dtrmm_RNUU  (in libopenblas64_.dylib) + 1232  [0x114de9f78]
+    +     !   : 1 .Ldtrmm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 164  [0x11513c144]
+    +     !   1 dtrmm_RTUU  (in libopenblas64_.dylib) + 1088  [0x114deb950]
+    +     !   : 1 .Ldtrmm_kernel_L4_M8_32  (in libopenblas64_.dylib) + 552  [0x11513e548]
+    +     !   1 ger_kernel  (in libopenblas64_.dylib) + 244  [0x114d653c0]
+    +     !   : 1 .Ldaxpy_kernel_F32_L1CACHE  (in libopenblas64_.dylib) + 164  [0x1151328e4]
+    +     !   1 inner_thread  (in libopenblas64_.dylib) + 732  [0x114df9380]
+    +     !   : 1 .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 48  [0x1151372d0]
+    +     !   1 inner_thread  (in libopenblas64_.dylib) + 1084  [0x114df94e0]
+    +     !   : 1 .Ldgemm_ncopy_L4_M4_20  (in libopenblas64_.dylib) + 88  [0x115137738]
+    +     !   1 inner_thread  (in libopenblas64_.dylib) + 340  [0x114df9fa8]
+    +     !   : 1 .Lgemm_beta_zero_03  (in libopenblas64_.dylib) + 0  [0x115134b60]
+    +     !   1 inner_thread  (in libopenblas64_.dylib) + 1380  [0x114dfa3b8]
+    +     13 blas_thread_server  (in libopenblas64_.dylib) + 168,172  [0x114e8eab4,0x114e8eab8]
+    623 Thread_64717092
+      623 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x189e94c10]
+        623 _pthread_wqthread  (in libsystem_pthread.dylib) + 368  [0x189e95f0c]
+          623 __workq_kernreturn  (in libsystem_kernel.dylib) + 8  [0x189e579f0]
+
+Total number in stack (recursive counted multiple, when >=5):
+        55       .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib) + 0  [0x115134fa0]
+        35       dgemm_64_  (in libopenblas64_.dylib) + 1144  [0x114d28788]
+        30       dgemv_64_  (in libopenblas64_.dylib) + 704  [0x114d23608]
+        29       exec_blas  (in libopenblas64_.dylib) + 136  [0x114e8edb4]
+        27       .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib) + 0  [0x115134cc0]
+        22       .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib) + 0  [0x115135260]
+        16       .Lgemv_t_kernel_F320  (in libopenblas64_.dylib) + 0  [0x115133e70]
+        14       .Lgemv_n_kernel_F320  (in libopenblas64_.dylib) + 0  [0x115133bf8]
+        13       .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib) + 0  [0x1151372a0]
+        13       dgeqrt3_64_  (in libopenblas64_.dylib) + 364  [0x115a2331c]
+        12       .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib) + 0  [0x115136020]
+        11       inner_thread  (in libopenblas64_.dylib) + 1460  [0x114dfa408]
+        10       .Lnrm2_kernel_F8  (in libopenblas64_.dylib) + 0  [0x115133174]
+        10       dgeqrt3_64_  (in libopenblas64_.dylib) + 1156  [0x115a23634]
+        9       dgemm_thread_nt  (in libopenblas64_.dylib) + 932  [0x114df9c98]
+        9       inner_thread  (in libopenblas64_.dylib) + 1148  [0x114df9520]
+        8       .Ldgemm_kernel_L4_M8_100  (in libopenblas64_.dylib) + 0  [0x1151358a4]
+        8       dgemm_thread_nn  (in libopenblas64_.dylib) + 932  [0x114df8ee8]
+        8       inner_thread  (in libopenblas64_.dylib) + 1156  [0x114dfa2d8]
+        8       inner_thread  (in libopenblas64_.dylib) + 1452  [0x114df9650]
+        7       .Ldaxpy_kernel_F32_L1CACHE  (in libopenblas64_.dylib) + 0  [0x115132840]
+        7       .Ldgemm_kernel_L1_M8_22  (in libopenblas64_.dylib) + 0  [0x115136780]
+        7       .Ldgemm_kernel_L4_M8_46  (in libopenblas64_.dylib) + 0  [0x115135840]
+        7       .Ldgemm_ncopy_L4_M4_20  (in libopenblas64_.dylib) + 0  [0x1151376e0]
+        7       dlarft_64_  (in libopenblas64_.dylib) + 812  [0x11599c05c]
+        7       inner_thread  (in libopenblas64_.dylib) + 736  [0x114dfa134]
+        6       dlarft_64_  (in libopenblas64_.dylib) + 680  [0x11599bfd8]
+        6       exec_blas  (in libopenblas64_.dylib) + 0  [0x114e8ed2c]
+        6       ger_kernel  (in libopenblas64_.dylib) + 244  [0x114d653c0]
+        6       inner_thread  (in libopenblas64_.dylib) + 1152  [0x114dfb090]
+        6       inner_thread  (in libopenblas64_.dylib) + 1456  [0x114dfb1c0]
+        5       .Ldgemm_kernel_L4_M2_22  (in libopenblas64_.dylib) + 0  [0x115135c60]
+        5       .Ldgemm_kernel_L4_M8_44  (in libopenblas64_.dylib) + 0  [0x11513581c]
+        5       .Ldgemm_ncopy_L8_M8_20  (in libopenblas64_.dylib) + 0  [0x115136db0]
+        5       _pthread_start  (in libsystem_pthread.dylib) + 136  [0x189e99c58]
+        5       dgemm_tn  (in libopenblas64_.dylib) + 808  [0x114de673c]
+        5       dlarf_64_  (in libopenblas64_.dylib) + 328  [0x115999248]
+        5       dlarfg_64_  (in libopenblas64_.dylib) + 84  [0x11599b7e4]
+        5       dlarft_64_  (in libopenblas64_.dylib) + 1212  [0x11599c1ec]
+        5       inner_thread  (in libopenblas64_.dylib) + 1936  [0x114df9834]
+        5       inner_thread  (in libopenblas64_.dylib) + 1948  [0x114dfa5f0]
+        5       inner_thread  (in libopenblas64_.dylib) + 732  [0x114df9380]
+        5       mach_absolute_time  (in libsystem_kernel.dylib) + 0  [0x189e560a0]
+        5       thread_start  (in libsystem_pthread.dylib) + 8  [0x189e94c1c]
+
+Sort by top of stack, same collapsed (when >= 5):
+        mach_absolute_time  (in libsystem_kernel.dylib)        1206
+        __workq_kernreturn  (in libsystem_kernel.dylib)        623
+        kevent  (in libsystem_kernel.dylib)        623
+        mach_msg2_trap  (in libsystem_kernel.dylib)        623
+        .Lgemv_n_kernel_F320  (in libopenblas64_.dylib)        281
+        .Ldgemm_kernel_L4_M8_22  (in libopenblas64_.dylib)        201
+        .Lgemv_t_kernel_F320  (in libopenblas64_.dylib)        149
+        ???  (in <unknown binary>)  [0x1612dc22c]        69
+        gettimeofday  (in libsystem_c.dylib)        52
+        exec_blas  (in libopenblas64_.dylib)        46
+        .Ldgemm_kernel_L4_M8_20  (in libopenblas64_.dylib)        39
+        .Ldgemm_kernel_L4_M8_22a  (in libopenblas64_.dylib)        34
+        .Lgemv_n_kernel_S4  (in libopenblas64_.dylib)        34
+        blas_thread_server  (in libopenblas64_.dylib)        30
+        .Ldgemm_tcopy_L8_M8_20  (in libopenblas64_.dylib)        22
+        .Lnrm2_kernel_F8  (in libopenblas64_.dylib)        21
+        .Lgemv_t_kernel_S4  (in libopenblas64_.dylib)        17
+        __commpage_gettimeofday_internal  (in libsystem_kernel.dylib)        17
+        .Ldgemm_kernel_L2_M8_22  (in libopenblas64_.dylib)        15
+        inner_thread  (in libopenblas64_.dylib)        13
+        DYLD-STUB$$__commpage_gettimeofday  (in libsystem_c.dylib)        11
+        .Ldaxpy_kernel_F32_L1CACHE  (in libopenblas64_.dylib)        10
+        .Ldgemm_ncopy_L4_M4_20  (in libopenblas64_.dylib)        10
+        .Ldgemm_ncopy_L8_M8_20  (in libopenblas64_.dylib)        10
+        .Ldgemm_kernel_L4_M8_100  (in libopenblas64_.dylib)        9
+        .Ldgemm_kernel_L4_M8_46  (in libopenblas64_.dylib)        9
+        ???  (in <unknown binary>)  [0x1612dc220]        9
+        dlasd4_64_  (in libopenblas64_.dylib)        8
+        .Ldgemm_kernel_L1_M8_22  (in libopenblas64_.dylib)        7
+        .Ldgemm_kernel_L4_M2_22  (in libopenblas64_.dylib)        7
+        dlange_64_  (in libopenblas64_.dylib)        6
+        .Ldgemm_kernel_L4_M8_44  (in libopenblas64_.dylib)        5
+        _platform_memmove  (in libsystem_platform.dylib)        5
+        dcopy_k_NEOVERSEN1  (in libopenblas64_.dylib)        5
+
+Binary Images:
+       0x1045a8000 -        0x1045abfff +julia (0) <4E1C0B7B-6F71-36C6-996C-B88C067B9BD7> /Users/*/julia
+       0x1045cc000 -        0x1045dfff7 +libgcc_s.1.1.dylib (0) <24CC97F1-C29E-369A-B74F-72C69ED39821> /Users/*/libgcc_s.1.1.dylib
+       0x1045f4000 -        0x1045fbfff +libjulia.1.12.5.dylib (0) <5E1F6145-CC13-3725-A815-D9B251A6B29C> /Users/*/libjulia.1.12.5.dylib
+       0x104658000 -        0x104673ff7 +libopenlibm.4.0.dylib (0) <786208A3-AE6F-38D9-9D53-3E4FBC727D54> /Users/*/libopenlibm.4.0.dylib
+       0x104684000 -        0x10468b4fb +libunwind.1.0.dylib (1) <4C4C4444-5555-3144-A154-B3E08277DB73> /Users/*/libunwind.1.0.dylib
+       0x104860000 -        0x10487bfff +libz.1.3.1.dylib (0) <BDBE0E43-F6AB-3A4D-80A2-C1C07CBD0102> /Users/*/libz.1.3.1.dylib
+       0x1091d8000 -        0x109303ffb +libjulia-codegen.1.12.5.dylib (0) <EBFD4BC5-33E5-3C33-A867-DB06145057D7> /Users/*/libjulia-codegen.1.12.5.dylib
+       0x109474000 -        0x10947d117 +libamd.3.3.3.dylib (3.3.3) <4C4C448B-5555-3144-A174-E6B0876DBFD0> /Users/*/libamd.3.3.3.dylib
+       0x1094a0000 -        0x1097fffff +libjulia-internal.1.12.5.dylib (0) <2D9F3C7B-F0B5-36B1-A9F6-BAA8CD33BD33> /Users/*/libjulia-internal.1.12.5.dylib
+       0x10ac50000 -        0x10acb3fe7 +libgmp.10.dylib (0) <39AD8CA3-66FE-3EC8-B659-803826FA68EC> /Users/*/libgmp.10.dylib
+       0x10accc000 -        0x10acce4bf +libsuitesparseconfig.7.8.3.dylib (7.8.3) <4C4C44E6-5555-3144-A137-8D5FFBF6EF4A> /Users/*/libsuitesparseconfig.7.8.3.dylib
+       0x10ace0000 -        0x10ace99bb +libcamd.3.3.3.dylib (3.3.3) <4C4C4414-5555-3144-A198-BD6DE677D6F8> /Users/*/libcamd.3.3.3.dylib
+       0x10acfc000 -        0x10ad06913 +libccolamd.3.3.4.dylib (3.3.4) <4C4C443D-5555-3144-A18C-8CFA42336A82> /Users/*/libccolamd.3.3.4.dylib
+       0x10ad18000 -        0x10adcbff7 +libpcre2-8.0.dylib (0) <D14CAB36-3702-35D0-AA60-43675B175708> /Users/*/libpcre2-8.0.dylib
+       0x10aee0000 -        0x10af43ffb +libmpfr.6.dylib (0) <A47522C6-0935-363E-A915-2F469F9C216D> /Users/*/libmpfr.6.dylib
+       0x10af70000 -        0x10afb3fff +libquadmath.0.dylib (0) <C48AE800-9E5F-3126-9623-9E618518DF9B> /Users/*/libquadmath.0.dylib
+       0x10afd0000 -        0x10afd78cf +libcolamd.3.3.4.dylib (3.3.4) <4C4C4441-5555-3144-A111-F8570AFB2ED7> /Users/*/libcolamd.3.3.4.dylib
+       0x10afe8000 -        0x10afeb61f +libbtf.2.3.2.dylib (2.3.2) <4C4C44C9-5555-3144-A1CF-2A76729B2BDC> /Users/*/libbtf.2.3.2.dylib
+       0x10affc000 -        0x10afff2a7 +libldl.3.3.2.dylib (3.3.2) <4C4C4450-5555-3144-A16B-304CF045AFBF> /Users/*/libldl.3.3.2.dylib
+       0x10b038000 -        0x10b062083 +libklu.2.3.5.dylib (2.3.5) <4C4C449C-5555-3144-A1AB-C5C42BDCD6AB> /Users/*/libklu.2.3.5.dylib
+       0x10b074000 -        0x10b080aab +librbio.4.3.4.dylib (4.3.4) <4C4C440A-5555-3144-A170-CA854DAACC85> /Users/*/librbio.4.3.4.dylib
+       0x10b0e8000 -        0x10b123ff3 +libssh2.1.0.1.dylib (0) <A21157F7-63F7-36A0-822F-9089FEE97768> /Users/*/libssh2.1.0.1.dylib
+       0x10b13c000 -        0x10b293ff7 +libgfortran.5.dylib (0) <DF549AAA-E866-34BE-9FDF-AA16FAA73759> /Users/*/libgfortran.5.dylib
+       0x10d308000 -        0x10d356127 +libspqr.4.3.4.dylib (4.3.4) <4C4C4434-5555-3144-A1B7-44A487C2BA25> /Users/*/libspqr.4.3.4.dylib
+       0x10d378000 -        0x10d39ffff +libnghttp2.14.dylib (0) <00AE65B6-9D06-3DAA-BE5D-8B833519E402> /Users/*/libnghttp2.14.dylib
+       0x10d47c000 -        0x10fece80f +libLLVM.dylib (18.1.7) <4C4C4406-5555-3144-A169-6BB3FD76C7F1> /Users/*/libLLVM.dylib
+       0x114d08000 -        0x115f3ffef +libopenblas64_.dylib (0) <7EC6BBA4-67E5-3136-8D4A-FB6776CACBAE> /Users/*/libopenblas64_.dylib
+       0x11c394000 -        0x11c3d7fff +libblastrampoline.5.dylib (0) <F915F8C4-31C0-31A5-A43F-DC9DDA096590> /Users/*/libblastrampoline.5.dylib
+       0x11c630000 -        0x11c6df07f +libumfpack.6.3.5.dylib (6.3.5) <4C4C448B-5555-3144-A187-3C23E1A39E38> /Users/*/libumfpack.6.3.5.dylib
+       0x11c6f8000 -        0x11c7a9783 +libssl.3.dylib (3) <4C4C446E-5555-3144-A18F-A1D59BDF3C1C> /Users/*/libssl.3.dylib
+       0x11c834000 -        0x11ca0847f +libcholmod.5.3.0.dylib (5.3) <4C4C449C-5555-3144-A126-42B2C1F0F6AE> /Users/*/libcholmod.5.3.0.dylib
+       0x11cb8c000 -        0x11cca3fff +libgit2.1.9.0.dylib (0) <FA5B918A-3E9A-3460-8BE8-1A32DAFD70C0> /Users/*/libgit2.1.9.0.dylib
+       0x11cce0000 -        0x11cd8bff3 +libcurl.4.dylib (0) <324AC705-8F4C-3F99-BAD9-1826EFE11A3E> /Users/*/libcurl.4.dylib
+       0x11cf18000 -        0x11d29423f +libcrypto.3.dylib (3) <4C4C441A-5555-3144-A1B5-D81215EE7037> /Users/*/libcrypto.3.dylib
+       0x11d454000 -        0x11f123fff +sys.dylib (0) <3B152529-0CE4-35B2-8056-96ACA150210B> /Users/*/sys.dylib
+       0x189a34000 -        0x189a86b4b  libobjc.A.dylib (951.7) <FF1D8AE4-ABEF-35F1-A30A-1183B9CB414F> /usr/lib/libobjc.A.dylib
+       0x189a87000 -        0x189abbd07  libdyld.dylib (1378) <B147D877-D0C2-388F-B38D-D3132E39905F> /usr/lib/system/libdyld.dylib
+       0x189abc000 -        0x189b62217  dyld (1.0.0 - 1378) <A237EF81-B68B-37BA-A165-92C965529534> /usr/lib/dyld
+       0x189b63000 -        0x189b66228  libsystem_blocks.dylib (96) <CC947089-488D-316B-A9C7-46DEC0F73145> /usr/lib/system/libsystem_blocks.dylib
+       0x189b67000 -        0x189bbb55f  libxpc.dylib (3102.120.13) <C40FCAE8-7A17-3D82-87CB-3DA4802ADEF1> /usr/lib/system/libxpc.dylib
+       0x189bbc000 -        0x189bdc9ff  libsystem_trace.dylib (1861.120.4) <D0FABAB3-5AE7-3F10-8C62-60CBF5D70850> /usr/lib/system/libsystem_trace.dylib
+       0x189bdd000 -        0x189c8b5f7  libcorecrypto.dylib (1922.121.1) <A01A158D-6FE7-3B1C-A2C4-6BCB90D7314A> /usr/lib/system/libcorecrypto.dylib
+       0x189c8c000 -        0x189cdc1d7  libsystem_malloc.dylib (812.100.31) <5FAE4807-4D2B-3A95-A63A-DD96D3DA11B4> /usr/lib/system/libsystem_malloc.dylib
+       0x189cdd000 -        0x189d2423f  libdispatch.dylib (1542.100.32) <F071EFE4-299F-3089-ACC4-0025B8FFB52A> /usr/lib/system/libdispatch.dylib
+       0x189d25000 -        0x189d27ffb  libsystem_featureflags.dylib (103) <71FCFFBD-85F8-3365-AFE0-BECEA4369122> /usr/lib/system/libsystem_featureflags.dylib
+       0x189d28000 -        0x189da8d9f  libsystem_c.dylib (1752.120.2) <694B7881-1BF3-3D0F-8F19-B50AE4E8EF8A> /usr/lib/system/libsystem_c.dylib
+       0x189da9000 -        0x189e39ae7  libc++.1.dylib (2100.43) <5013C0F8-84A9-3B56-9FEB-C353816A750F> /usr/lib/libc++.1.dylib
+       0x189e3a000 -        0x189e5475f  libc++abi.dylib (2100.43) <E482D257-E5A0-3816-BD97-7B39342958DA> /usr/lib/libc++abi.dylib
+       0x189e55000 -        0x189e922af  libsystem_kernel.dylib (12377.121.6) <CC1CF985-BC65-3725-809F-4C1E36B8F4BA> /usr/lib/system/libsystem_kernel.dylib
+       0x189e93000 -        0x189e9fb3b  libsystem_pthread.dylib (539.100.4) <4F33683C-18C8-39A1-800B-2E3BD43BCC13> /usr/lib/system/libsystem_pthread.dylib
+       0x189ea0000 -        0x189ea8963  libsystem_platform.dylib (375.120.2) <160FD864-8D15-36FC-9E97-9725388CFAFE> /usr/lib/system/libsystem_platform.dylib
+       0x189ea9000 -        0x189ed86eb  libsystem_info.dylib (600) <3D62F2D9-F516-31BF-83C7-E203D872300B> /usr/lib/system/libsystem_info.dylib
+       0x189ed9000 -        0x18a43731f  com.apple.CoreFoundation (6.9 - 5026.5.4) <04E3598B-F226-3250-B3B2-CE938DD4DB7E> /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+       0x18a438000 -        0x18a752bff  com.apple.LaunchServices (1141.1 - 1141.1) <F32798D4-CA63-3935-B694-F45DAFFE5655> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices
+       0x18a753000 -        0x18a93b9bf  com.apple.gpusw.MetalTools (1.0 - 1) <2C2180C9-E027-3712-BED5-73645D651BFD> /System/Library/PrivateFrameworks/MetalTools.framework/Versions/A/MetalTools
+       0x18a93c000 -        0x18b1364bf  libBLAS.dylib (1551.100.26) <F078C775-D8DC-3C4D-879F-A9BB228DBE06> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+       0x18b137000 -        0x18b24635f  com.apple.Lexicon-framework (1.0 - 195.12) <16E3C45A-3C24-33D7-AD1C-1F6A215E57E7> /System/Library/PrivateFrameworks/Lexicon.framework/Versions/A/Lexicon
+       0x18b247000 -        0x18b3b4417  libSparse.dylib (184.80.2) <C479DB8D-CF22-336C-B455-0CF900D96647> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparse.dylib
+       0x18b3b5000 -        0x18b4480ff  com.apple.SystemConfiguration (1.21 - 1.21) <3E3C91CD-C9CE-3186-B49F-FBF3E6F1696B> /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration
+       0x18b449000 -        0x18b47d57b  libCRFSuite.dylib (55) <5220F98F-4B63-31DF-B1BA-F507F9441C35> /usr/lib/libCRFSuite.dylib
+       0x18b746000 -        0x18c72841f  com.apple.Foundation (6.9 - 5026.5.4) <49DD529F-1708-3767-997B-1A4639A07536> /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
+       0x18c8d8000 -        0x18c9f8cbf  com.apple.CoreDisplay (291.4 - 291.4) <C5ACFCC5-A8E3-3DA5-BEB8-F3F3B932BD63> /System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay
+       0x18c9f9000 -        0x18cdbbc1f  com.apple.audio.AudioToolboxCore (1.0 - 1556.604) <868DF717-7563-39D0-95EB-19AB37629A5A> /System/Library/PrivateFrameworks/AudioToolboxCore.framework/Versions/A/AudioToolboxCore
+       0x18cdbc000 -        0x18cfe4f1f  com.apple.CoreText (877.4.0.7 - 877.4.0.7) <F7410CD3-EF38-3134-868D-C8633BD5D7F7> /System/Library/Frameworks/CoreText.framework/Versions/A/CoreText
+       0x18cfe5000 -        0x18d77ae7f  com.apple.audio.CoreAudio (5.0 - 5.0) <242B3E7E-7A94-33DA-9D5B-C6739557CEB9> /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio
+       0x18d77b000 -        0x18db99aff  com.apple.security (7.0 - 61901.120.67) <8FDCF5BF-61B9-3D69-BF9E-D134D220B8D9> /System/Library/Frameworks/Security.framework/Versions/A/Security
+       0x18db9a000 -        0x18de6fd53  libicucore.A.dylib (76142.5.1.200) <EB0C6EA9-E934-3776-9FD1-AF5E473552AA> /usr/lib/libicucore.A.dylib
+       0x18de70000 -        0x18de79e5f  libsystem_darwin.dylib (1752.120.2) <8858F025-745A-388E-9544-080781CC9A69> /usr/lib/system/libsystem_darwin.dylib
+       0x18de7a000 -        0x18e171cbf  com.apple.CoreServices.CarbonCore (1333 - 1333) <D5517285-3BB1-37C7-9ECA-B9E6D99DF7CF> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore
+       0x18e172000 -        0x18e1b1c1b  com.apple.CoreServicesInternal (505 - 505) <0FBC8F4C-B825-381C-8728-762844E11392> /System/Library/PrivateFrameworks/CoreServicesInternal.framework/Versions/A/CoreServicesInternal
+       0x18e1b2000 -        0x18e1f11bf  com.apple.CSStore (1141.1 - 1141.1) <1E543EF0-6C96-389F-9B2A-9614B625D198> /System/Library/PrivateFrameworks/CoreServicesStore.framework/Versions/A/CoreServicesStore
+       0x18e1f2000 -        0x18e2da25f  com.apple.framework.IOKit (2.0.2 - 100231.120.3) <13C5D661-B23A-3AD8-88BB-2DE56023B840> /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit
+       0x18e2db000 -        0x18e2ed1b6  libsystem_notify.dylib (348.120.4) <64D76451-1E0C-369B-A631-54DA3140E083> /usr/lib/system/libsystem_notify.dylib
+       0x18fc27000 -        0x18fc3d3ff  com.apple.UniformTypeIdentifiers (709 - 709) <D24AEC54-C332-3707-A7CC-BB0710F6D193> /System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers
+       0x190119000 -        0x1901f195f  libboringssl.dylib (532.120.8) <611779E1-4B3F-310E-B070-1062D4707AA4> /usr/lib/libboringssl.dylib
+       0x1901f2000 -        0x1905a71df  com.apple.CFNetwork (1.0 - 3860.600.21) <96293549-E281-3713-8ABF-886F0F966951> /System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork
+       0x1905a8000 -        0x1905c2f7b  libsystem_networkextension.dylib (2226.121.1) <0331EE20-A1FB-3C0D-990A-F65939CFF505> /usr/lib/system/libsystem_networkextension.dylib
+       0x1905c3000 -        0x1905c4067  libenergytrace.dylib (23) <E59503ED-FB38-3FBC-8999-83124D31645B> /usr/lib/libenergytrace.dylib
+       0x1905c5000 -        0x190644f3f  libMobileGestalt.dylib (1484.120.3) <FA923504-DDCB-3138-ACC5-FB1D38183C78> /usr/lib/libMobileGestalt.dylib
+       0x190645000 -        0x19065cfdf  libsystem_asl.dylib (406) <F40838DF-2F15-3F62-970F-DEE25706BF1B> /usr/lib/system/libsystem_asl.dylib
+       0x19065d000 -        0x190680797  com.apple.TCC (1.0 - 1) <46AC4453-DB23-3C07-A0EB-A68277A24098> /System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC
+       0x190681000 -        0x190c37bbf  com.apple.SkyLight (1.600.0 - 922.7) <6F1978A2-1B8A-3A44-903D-532EED7106EB> /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight
+       0x190c38000 -        0x19138d03f  com.apple.CoreGraphics (2.0 - 1965.5.1) <3B96EADF-571C-3690-B5CE-7672B45CE859> /System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics
+       0x19138e000 -        0x191535b8b  com.apple.ColorSync (4.13.0 - 3813.5.1) <24C07C0F-03C6-302B-9E54-5ED3A01B730E> /System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync
+       0x19198a000 -        0x191d77f5f  com.apple.CoreData (120 - 1526) <0A6EBD87-B6D8-3CFB-88A9-A091CE155610> /System/Library/Frameworks/CoreData.framework/Versions/A/CoreData
+       0x191d78000 -        0x191d93d5f  com.apple.ProtocolBuffer (1 - 310.25.2.9.2) <52A2B4A4-4DB3-3FC3-B3F1-21E64D2F2003> /System/Library/PrivateFrameworks/ProtocolBuffer.framework/Versions/A/ProtocolBuffer
+       0x191d94000 -        0x191f7ca2f  libsqlite3.dylib (382) <2197AD4A-E0F8-38FF-924C-D9A97343680F> /usr/lib/libsqlite3.dylib
+       0x19201f000 -        0x19211049f  com.apple.BaseBoard (732.1.1 - 732.1.1) <03F3FD64-6BF3-326A-8004-C4EE9563571A> /System/Library/PrivateFrameworks/BaseBoard.framework/Versions/A/BaseBoard
+       0x192111000 -        0x19217c93f  com.apple.RunningBoardServices (1.0 - 1015.100.16) <0E844E62-6BFB-3446-85DC-61C0A6488511> /System/Library/PrivateFrameworks/RunningBoardServices.framework/Versions/A/RunningBoardServices
+       0x19217d000 -        0x1921f0c37  com.apple.AE (944 - 944) <0B347618-0BCF-3104-84B4-C0C0909E9C80> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE
+       0x1921f1000 -        0x192202d87  libdns_services.dylib (2881.120.11) <E8717AA2-B706-36BB-A8FF-7EB3E64E58D5> /usr/lib/libdns_services.dylib
+       0x192203000 -        0x19220b387  libsystem_symptoms.dylib (2169.120.7) <F5029F5C-1BF3-31C7-892E-BC8606AC829E> /usr/lib/system/libsystem_symptoms.dylib
+       0x19220c000 -        0x193a2975f  com.apple.Network (1.0 - 5812.121.1) <C901F589-30E9-3847-B8FD-0DA14F3E8A09> /System/Library/Frameworks/Network.framework/Versions/A/Network
+       0x193a2a000 -        0x193a59ddf  com.apple.analyticsd (1.0 - 1) <5F3582B5-C44E-3B5A-8C3D-E4DA63B8C6D8> /System/Library/PrivateFrameworks/CoreAnalytics.framework/Versions/A/CoreAnalytics
+       0x193a5a000 -        0x193a5b8bb  libDiagnosticMessagesClient.dylib (113) <0770F750-6155-3991-9FDE-968CB42647DF> /usr/lib/libDiagnosticMessagesClient.dylib
+       0x193a5c000 -        0x193ac833f  com.apple.spotlight.metadata.utilities (1.0 - 2418.5.9.101) <B4AB943C-5D50-3ADF-8175-4B56301C6DC3> /System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities
+       0x193ac9000 -        0x193b54b5f  com.apple.Metadata (26.5 - 2418.5.9.101) <E968E783-21CF-32A8-9C69-6C6870C36CDC> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata
+       0x193b55000 -        0x193b5e1eb  com.apple.DiskArbitration (2.7 - 2.7) <18127B89-B783-3D13-882D-4F601449EA8A> /System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration
+       0x193b5f000 -        0x193f83063  com.apple.vImage (8.1 - 632.120.2) <F2338A5A-848F-3745-9C95-92835FED69BC> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage
+       0x193f84000 -        0x194399cdf  com.apple.QuartzCore (1195.14.4 - 1195.14.4) <C57B87A6-283C-3588-87EF-145BBEE8E257> /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore
+       0x19439a000 -        0x1943eb4ff  libFontRegistry.dylib (408.4.0.1) <3480BBE1-4AE8-3066-BCB7-EAA15F37C64E> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources/libFontRegistry.dylib
+       0x1946b2000 -        0x1946bfaff  com.apple.OpenDirectory (26.5 - 666.100.1) <96F04359-D02E-3990-B798-4FE4448067BE> /System/Library/Frameworks/OpenDirectory.framework/Versions/A/OpenDirectory
+       0x1946c0000 -        0x1946e927f  com.apple.CFOpenDirectory (26.5 - 666.100.1) <270997B5-219E-3253-AFDD-619027EFDC6B> /System/Library/Frameworks/OpenDirectory.framework/Versions/A/Frameworks/CFOpenDirectory.framework/Versions/A/CFOpenDirectory
+       0x1946ea000 -        0x1946f691b  com.apple.CoreServices.FSEvents (1413.100.6 - 1413.100.6) <7AA0D80A-3240-37B5-94D2-0C9B14103993> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents
+       0x1946f7000 -        0x1947200df  com.apple.coreservices.SharedFileList (225 - 225) <997A2621-7998-38C3-B92C-7BD5A2A2B066> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/SharedFileList
+       0x194721000 -        0x19472408f  libapp_launch_measurement.dylib (17) <7760B2FE-B4E6-3244-B941-0A5277879853> /usr/lib/libapp_launch_measurement.dylib
+       0x194725000 -        0x19476d9bf  com.apple.CoreAutoLayout (1.0 - 34) <A53A5066-0626-325A-BADA-9F438AE63BB2> /System/Library/PrivateFrameworks/CoreAutoLayout.framework/Versions/A/CoreAutoLayout
+       0x19476e000 -        0x19485413b  libxml2.2.dylib (39.10) <F9320B7C-5B95-3777-B991-646318D41D0C> /usr/lib/libxml2.2.dylib
+       0x194855000 -        0x1948d585f  com.apple.CoreVideo (1.8 - 734.4) <8A36CB95-D65E-3838-8837-22FD9A7E3D9C> /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo
+       0x1948d6000 -        0x1948d8f5f  com.apple.loginsupport (3.0 - 264.4.1) <867D855C-0CD1-32D3-9345-83E99EC84CB6> /System/Library/PrivateFrameworks/login.framework/Versions/A/Frameworks/loginsupport.framework/Versions/A/loginsupport
+       0x194917000 -        0x19494365f  com.apple.UserManagement (1.0 - 1) <20A5542F-F968-33E9-ABEE-DF2829C727ED> /System/Library/PrivateFrameworks/UserManagement.framework/Versions/A/UserManagement
+       0x1964a7000 -        0x1964df257  libsystem_containermanager.dylib (725.120.2) <518BE44D-AA31-31E6-B44B-A37AD5E47040> /usr/lib/system/libsystem_containermanager.dylib
+       0x1964e0000 -        0x1964fc25f  com.apple.IOSurface (393.5.7 - 393.5.7) <B572C01C-59C9-3A03-9EA2-899DE87F3702> /System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface
+       0x1964fd000 -        0x19650705f  com.apple.IOAccelerator (487.4.3 - 487.4.3) <1A671DA5-99DE-3CFC-83BF-2563BFA4E32F> /System/Library/PrivateFrameworks/IOAccelerator.framework/Versions/A/IOAccelerator
+       0x196508000 -        0x1967e1d5f  com.apple.Metal (373.2 - 373.2) <A5124C88-37B2-3F0D-94AC-B9A984420F0C> /System/Library/Frameworks/Metal.framework/Versions/A/Metal
+       0x1967e2000 -        0x19680b05f  com.apple.audio.caulk (1.0 - 214.600.10) <47E71130-9608-3D99-ACEB-DF5638BC08DF> /System/Library/PrivateFrameworks/caulk.framework/Versions/A/caulk
+       0x19680c000 -        0x1969ad29f  com.apple.CoreMedia (1.0 - 3320.8.5.1) <A762A5D3-6049-3849-891B-5805936DAC48> /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia
+       0x1969ae000 -        0x196c7d25f  libFontParser.dylib (435.4.0.2) <56AE3539-AFDA-3C4B-A32F-D6470E9C877B> /System/Library/PrivateFrameworks/FontServices.framework/libFontParser.dylib
+       0x196fd3000 -        0x1973128df  com.apple.ImageIO (3.3.0 - 2784.5.4) <6018F9E4-A50C-31EC-A4D4-3591A6BA11EE> /System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO
+       0x197313000 -        0x1977fdf9f  com.apple.CoreImage (19.0.0 - 1592.120.2) <49179CFD-DE4F-3C89-9139-1FFCCABD1AC2> /System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage
+       0x1977fe000 -        0x1978b7ddf  com.apple.MetalPerformanceShaders.MPSCore (1.0 - 1) <5ECFEA4E-D0ED-3809-AE36-F6A226913EC1> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSCore.framework/Versions/A/MPSCore
+       0x1978b8000 -        0x1978bc5d7  libsystem_configuration.dylib (1405.120.5) <0F7BBC1C-3D50-3E59-A31F-E4672A80BCEB> /usr/lib/system/libsystem_configuration.dylib
+       0x1978bd000 -        0x1978c38cf  libsystem_sandbox.dylib (2680.120.12) <EC3A75EA-44C0-3A0B-9BF7-71C117B0A9C6> /usr/lib/system/libsystem_sandbox.dylib
+       0x1978c4000 -        0x1978c517f  com.apple.AggregateDictionary (1.0 - 1) <9526ACB3-9F77-3C63-94E3-1F7FF9FFD848> /System/Library/PrivateFrameworks/AggregateDictionary.framework/Versions/A/AggregateDictionary
+       0x1978c6000 -        0x1978ca4d3  com.apple.AppleSystemInfo (3.1.5 - 3.1.5) <1AF0471A-7CA4-363A-A88C-878F918559C3> /System/Library/PrivateFrameworks/AppleSystemInfo.framework/Versions/A/AppleSystemInfo
+       0x1978cb000 -        0x1978cc46b  liblangid.dylib (140) <150F6708-1CA6-341A-A2A0-46CB1BA1A23C> /usr/lib/liblangid.dylib
+       0x1978cd000 -        0x1979ec45f  com.apple.CoreNLP (1.0 - 313) <50C546E9-E6E0-3E9F-9E7A-9473578D7433> /System/Library/PrivateFrameworks/CoreNLP.framework/Versions/A/CoreNLP
+       0x1979ed000 -        0x1979f391f  com.apple.LinguisticData (1.0 - 483.10) <88A7B02D-D5D3-3120-9D38-BCD3B8A1BC08> /System/Library/PrivateFrameworks/LinguisticData.framework/Versions/A/LinguisticData
+       0x1979f4000 -        0x198a7bbcf  libBNNS.dylib (1961.120.8) <27D26BDE-14F4-3EBC-9A1F-195C0F69EFB7> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBNNS.dylib
+       0x198a7c000 -        0x198bb946f  libvDSP.dylib (1126.100.7) <81359684-F2CB-3A26-A032-265A85B354EB> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvDSP.dylib
+       0x198bee000 -        0x198c27267  com.apple.IOMobileFramebuffer (343.0.0 - 343.0.0) <AD6AF1CD-4106-32CB-9512-A51BD8DAC459> /System/Library/PrivateFrameworks/IOMobileFramebuffer.framework/Versions/A/IOMobileFramebuffer
+       0x198e20000 -        0x198e376df  com.apple.MobileKeyBag (2.0 - 1.0) <DD679B3D-7C31-3A73-AA3F-E38AE71F6082> /System/Library/PrivateFrameworks/MobileKeyBag.framework/Versions/A/MobileKeyBag
+       0x198e38000 -        0x198e460ff  com.apple.AssertionServices (1.0 - 1015.100.16) <2AFED4E5-1BEF-3620-A118-13C2487C5E8A> /System/Library/PrivateFrameworks/AssertionServices.framework/Versions/A/AssertionServices
+       0x198e47000 -        0x198ed9a9f  com.apple.securityfoundation (6.0 - 55293) <B186B3B6-62A5-3680-8FB4-1CC6DFB3D551> /System/Library/Frameworks/SecurityFoundation.framework/Versions/A/SecurityFoundation
+       0x198eda000 -        0x198f0b2ff  com.apple.coreservices.BackgroundTaskManagement (1.0 - 104) <C8C301D5-8180-31EF-ACC6-F754D14E23AC> /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Versions/A/BackgroundTaskManagement
+       0x198f17000 -        0x198f1a1fb  libquarantine.dylib (196.120.2) <5849009B-ACA3-3796-94C4-BBDF8D300EBA> /usr/lib/system/libquarantine.dylib
+       0x198f1b000 -        0x198f262bf  libCheckFix.dylib (33) <60BF3A9B-F3E5-3AF0-ADE5-F86DEBD5CC5C> /usr/lib/libCheckFix.dylib
+       0x198f27000 -        0x198f3e7ab  libcoretls.dylib (187.100.3) <888DACFD-0135-3166-83EE-4E14D9A4A98B> /usr/lib/libcoretls.dylib
+       0x198f3f000 -        0x198f50273  libbsm.0.dylib (90) <D82537E0-FE06-3158-BC46-D1073D1D4384> /usr/lib/libbsm.0.dylib
+       0x198f51000 -        0x198fafc6b  libmecab.dylib (1121.5.1) <B8A7C8DB-0176-3E90-929C-238A56EF45B8> /usr/lib/libmecab.dylib
+       0x198fb0000 -        0x198fb241b  libgermantok.dylib (31) <55193FF8-D101-3B4B-B6FB-01EA87FC3D37> /usr/lib/libgermantok.dylib
+       0x198fb3000 -        0x198fc6e3f  libLinearAlgebra.dylib (1551.100.26) <3849C130-9327-3672-88E1-B0E548F4EB82> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLinearAlgebra.dylib
+       0x198fc7000 -        0x19921d17f  com.apple.MetalPerformanceShaders.MPSNeuralNetwork (1.0 - 1) <A8E8C36C-8F11-3ED5-B9B3-2810EDDD4D77> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNeuralNetwork.framework/Versions/A/MPSNeuralNetwork
+       0x19921e000 -        0x19927219f  com.apple.MetalPerformanceShaders.MPSRayIntersector (1.0 - 1) <FCB4E780-9954-345D-B82F-9D319958448E> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSRayIntersector.framework/Versions/A/MPSRayIntersector
+       0x199406000 -        0x19943757f  com.apple.MetalPerformanceShaders.MPSMatrix (1.0 - 1) <21591139-CD3C-36AB-8191-28193ACD17A7> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSMatrix.framework/Versions/A/MPSMatrix
+       0x199438000 -        0x199607cdf  com.apple.MetalPerformanceShaders.MPSNDArray (1.0 - 1) <1CBC037E-8038-32F6-880A-6F3825544713> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNDArray.framework/Versions/A/MPSNDArray
+       0x199608000 -        0x19969c1df  com.apple.MetalPerformanceShaders.MPSImage (1.0 - 1) <35130CF5-F99D-3CED-9993-48AEE13ECA36> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSImage.framework/Versions/A/MPSImage
+       0x19969d000 -        0x1996a84b3  com.apple.AppleFSCompression (174.100.2 - 1.0) <1B79BCD7-4B46-302B-8008-86CBD62FEB0A> /System/Library/PrivateFrameworks/AppleFSCompression.framework/Versions/A/AppleFSCompression
+       0x1996a9000 -        0x1996b50a3  libbz2.1.0.dylib (49) <928515D6-6108-3757-97F4-256F9F9CFBC8> /usr/lib/libbz2.1.0.dylib
+       0x1996b6000 -        0x1996bcd03  libsystem_coreservices.dylib (191.4.5) <9576143B-C303-35A3-BA63-1FD06EDA2BB1> /usr/lib/system/libsystem_coreservices.dylib
+       0x1996bd000 -        0x1996eeadf  com.apple.CoreServices.OSServices (1141.1 - 1141.1) <F42F7727-9C73-3148-B41C-186607715B54> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices
+       0x199c32000 -        0x199c40d97  libz.1.dylib (100.120.1) <863BB312-F115-32B0-889F-D3B42857A7A6> /usr/lib/libz.1.dylib
+       0x199c41000 -        0x199c7ea77  libsystem_m.dylib (3312.100.1) <A7E0863C-101A-31A0-922B-ED9B02626151> /usr/lib/system/libsystem_m.dylib
+       0x199c7f000 -        0x199c7fc9b  libcharset.1.dylib (115.120.2) <338A5252-594A-3AC5-B274-5AB3CE5820C6> /usr/lib/libcharset.1.dylib
+       0x199c80000 -        0x199c83527  libmacho.dylib (1378) <755441B4-C034-3E3A-8E3C-F424FBB28261> /usr/lib/system/libmacho.dylib
+       0x199c84000 -        0x199c9cdc3  libkxld.dylib (12377.121.6) <AC5F4062-6A0E-36D2-B06E-D6192FC77B7D> /usr/lib/system/libkxld.dylib
+       0x199c9d000 -        0x199caa3a7  libcommonCrypto.dylib (600035) <CE357BB1-2D49-37CC-9FFE-D093936B1475> /usr/lib/system/libcommonCrypto.dylib
+       0x199cab000 -        0x199cb4ca3  libunwind.dylib (2100.2) <FC8F0C4E-6FB0-3E27-ABEF-B0FA720CD5E4> /usr/lib/system/libunwind.dylib
+       0x199cb5000 -        0x199cbc349  liboah.dylib (367.9) <8651ED4F-6506-3788-B56B-32EE414A85CA> /usr/lib/liboah.dylib
+       0x199cbd000 -        0x199cc77ff  libcopyfile.dylib (240) <8ACFAC7A-88E9-3EF4-853F-A9140FF110E5> /usr/lib/system/libcopyfile.dylib
+       0x199cc8000 -        0x199ccb987  libcompiler_rt.dylib (103.3) <AA79151F-C19D-3C7C-92F8-B10F04D82C1C> /usr/lib/system/libcompiler_rt.dylib
+       0x199ccc000 -        0x199cd078b  libsystem_collections.dylib (1752.120.2) <72DB5BE7-EF78-37D0-8AAD-53E37CFE4287> /usr/lib/system/libsystem_collections.dylib
+       0x199cd1000 -        0x199cd44cf  libsystem_secinit.dylib (168.100.7) <E525C566-CDA4-3D99-B12B-1615FD54A1F3> /usr/lib/system/libsystem_secinit.dylib
+       0x199cd5000 -        0x199cd7bf7  libremovefile.dylib (85.100.6) <635E661D-80A7-340D-A165-3F7D318FDFC9> /usr/lib/system/libremovefile.dylib
+       0x199cd8000 -        0x199cd8f27  libkeymgr.dylib (31) <8C08891A-DF1C-3DCC-AB64-4742FD6BE9BA> /usr/lib/system/libkeymgr.dylib
+       0x199cd9000 -        0x199ce1e37  libsystem_dnssd.dylib (2881.120.11) <6F45DF3F-233B-3BC3-BA8C-B43E7DA884BF> /usr/lib/system/libsystem_dnssd.dylib
+       0x199ce2000 -        0x199ce709b  libcache.dylib (95) <189B576E-6176-3F82-8FA4-5914B0BEAEE7> /usr/lib/system/libcache.dylib
+       0x199ce8000 -        0x199ce9ce3  libSystem.B.dylib (1356) <D65E4112-C151-3FF8-BEB7-4841436012D6> /usr/lib/libSystem.B.dylib
+       0x199cea000 -        0x199cebfcf  libfakelink.dylib (5) <C7FBDAB2-BA25-3B1B-924B-6CD5EB501D3D> /usr/lib/libfakelink.dylib
+       0x199cec000 -        0x199ceca33  com.apple.SoftLinking (1.0 - 71) <B47F8999-CDB3-308F-9129-E690590605D8> /System/Library/PrivateFrameworks/SoftLinking.framework/Versions/A/SoftLinking
+       0x199d22000 -        0x199d292bb  libiconv.2.dylib (115.120.2) <7C02D8F4-1921-323C-9D3D-A5D9B0ACDD78> /usr/lib/libiconv.2.dylib
+       0x199d3d000 -        0x199e34edf  libarchive.2.dylib (167.120.3) <98ED60D0-2C5C-31A2-81BA-17C9C2312B7E> /usr/lib/libarchive.2.dylib
+       0x199e35000 -        0x199e9a85b  com.apple.SearchKit (1.4.2 - 1.4.2) <B73B7F8E-666B-33EA-AC89-9DE4F7C25835> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit
+       0x199e9b000 -        0x199ea318f  libThaiTokenizer.dylib (28) <43BAB012-1CCE-3DDC-9832-3A93EF0BAD9C> /usr/lib/libThaiTokenizer.dylib
+       0x199ea4000 -        0x199ec7f37  com.apple.applesauce (1.0 - 17.7) <9F8F8959-64E3-3B88-BC05-20ACA5436052> /System/Library/PrivateFrameworks/AppleSauce.framework/Versions/A/AppleSauce
+       0x199ec8000 -        0x199ee04ab  libapple_nghttp2.dylib (37.120.3) <7C8B8B14-EC40-3F5B-8265-8975D4D4E83B> /usr/lib/libapple_nghttp2.dylib
+       0x199ee1000 -        0x199f07ac3  libSparseBLAS.dylib (1551.100.26) <EF675037-43BA-3616-8BEF-662BA272F3D7> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparseBLAS.dylib
+       0x199f08000 -        0x199f0963f  com.apple.MetalPerformanceShaders.MetalPerformanceShaders (1.0 - 1) <1FC17E05-127E-3222-B3A2-72912C49821C> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders
+       0x199f0a000 -        0x199f0fff7  libpam.2.dylib (35) <24C42EB6-FC23-3D66-A260-CAD78EF8637B> /usr/lib/libpam.2.dylib
+       0x199f10000 -        0x199fe4d97  libcompression.dylib (193.120.2) <F9FEA7C5-8DE1-3EE6-BFD3-E8B5698D73A6> /usr/lib/libcompression.dylib
+       0x199fe5000 -        0x199fe9267  libQuadrature.dylib (8) <A285FC62-DE15-317B-8451-619953D3660A> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libQuadrature.dylib
+       0x199fea000 -        0x19b1ba94f  libLAPACK.dylib (1551.100.26) <7275296D-74F2-3020-B2C5-E2EA0E7A6F7A> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLAPACK.dylib
+       0x19b1bb000 -        0x19b21143f  com.apple.DictionaryServices (1.2 - 382) <1C33980B-2B1B-3374-8DFF-C0589BDA8D37> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices
+       0x19b212000 -        0x19b2304f7  liblzma.5.dylib (21) <9F5AA0F6-7C29-3699-8AA3-C7B56284D3F4> /usr/lib/liblzma.5.dylib
+       0x19b231000 -        0x19b23285f  libcoretls_cfhelpers.dylib (187.100.3) <236BD946-7627-367C-8150-FCC9297471E1> /usr/lib/libcoretls_cfhelpers.dylib
+       0x19b233000 -        0x19b2a65c3  com.apple.APFS (2811.120.14 - 2811.120.14) <37C876CB-358E-3900-A8EF-93D70E577B7C> /System/Library/PrivateFrameworks/APFS.framework/Versions/A/APFS
+       0x19b2a7000 -        0x19b2b5693  libxar.1.dylib (503) <689E5ED9-2D46-3B4C-8942-B5A6D7495445> /usr/lib/libxar.1.dylib
+       0x19b2b6000 -        0x19b2b979b  libutil.dylib (73) <93D2F3FE-6001-3A87-BF89-3ECABFF334CE> /usr/lib/libutil.dylib
+       0x19b2ba000 -        0x19b2e4cdf  libxslt.1.dylib (21.13) <EABDBD76-C455-3D16-A1EE-4370F95E8D3E> /usr/lib/libxslt.1.dylib
+       0x19b2ed000 -        0x19b366587  libvMisc.dylib (1126.100.7) <73154851-2341-34B7-8214-625C9219A676> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvMisc.dylib
+       0x19b367000 -        0x19b3f645f  libate.dylib (3.0.9) <30643AB8-BA08-3222-9AD2-64248E503B89> /usr/lib/libate.dylib
+       0x19b400000 -        0x19b4131bf  com.apple.CrashReporterSupport (10.13 - 15140) <482F92F1-D855-36EC-8E3D-C084CFA61B27> /System/Library/PrivateFrameworks/CrashReporterSupport.framework/Versions/A/CrashReporterSupport
+       0x19b557000 -        0x19b597f9f  com.apple.pluginkit.framework (1.0 - 1) <6A017CC8-84D1-36E5-ADE4-2A2EDC08D67F> /System/Library/PrivateFrameworks/PlugInKit.framework/Versions/A/PlugInKit
+       0x19b60e000 -        0x19b6569ff  com.apple.AppleVAFramework (6.2.10 - 6.2.10) <6CFBB631-D1EF-3D92-AE69-6758E7BDE4C5> /System/Library/PrivateFrameworks/AppleVA.framework/Versions/A/AppleVA
+       0x19b657000 -        0x19b671ccf  libexpat.1.dylib (47) <B7EE1C84-0D24-3B3F-8A1F-94ADDCFE777C> /usr/lib/libexpat.1.dylib
+       0x19b672000 -        0x19b67bbd3  libheimdal-asn1.dylib (710.100.4) <AF872616-7404-3D91-BA6B-A723D4269665> /usr/lib/libheimdal-asn1.dylib
+       0x19b79b000 -        0x19b85cedf  com.apple.MediaExperience (1.0 - 1) <507B3FE7-C5C1-30DB-935C-C478FF7B4096> /System/Library/PrivateFrameworks/MediaExperience.framework/Versions/A/MediaExperience
+       0x19b88a000 -        0x19b8997ff  com.apple.GraphVisualizer (1.0 - 307) <6F1E4885-F5B7-3B50-9C33-044B6925A07F> /System/Library/PrivateFrameworks/GraphVisualizer.framework/Versions/A/GraphVisualizer
+       0x19b89a000 -        0x19b8d951f  com.apple.OTSVG (1.0 - 877.4.0.7) <666515E5-7CF8-349D-952E-EDD2210CF63D> /System/Library/PrivateFrameworks/OTSVG.framework/Versions/A/OTSVG
+       0x19b8da000 -        0x19b8e6c7f  com.apple.xpc.AppServerSupport (1.0 - 3102.120.13) <AB36D838-16DB-3974-ABEC-220B5026013E> /System/Library/PrivateFrameworks/AppServerSupport.framework/Versions/A/AppServerSupport
+       0x19b8e7000 -        0x19b8edabf  libspindump.dylib (419.10) <5EAE94A8-4A96-3DBD-8FC6-DA684427813F> /usr/lib/libspindump.dylib
+       0x19b8ee000 -        0x19b9aedff  com.apple.Heimdal (4.0 - 2.0) <29B023E7-2213-362C-80BD-8A463A229936> /System/Library/PrivateFrameworks/Heimdal.framework/Versions/A/Heimdal
+       0x19bc7d000 -        0x19bcc16ef  com.apple.AppleJPEG (1.0 - 1) <63F815E9-899E-3F5E-8837-43C168F606C6> /System/Library/PrivateFrameworks/AppleJPEG.framework/Versions/A/AppleJPEG
+       0x19bcc2000 -        0x19be8292f  libJP2.dylib (2784.5.4) <A3392AA7-53EF-3B19-9A87-505CBACE40C2> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJP2.dylib
+       0x19be83000 -        0x19be84e1f  com.apple.WatchdogClient.framework (1.0 - 333) <05DDF467-0A3F-3F3F-821F-3063D15BDDF6> /System/Library/PrivateFrameworks/WatchdogClient.framework/Versions/A/WatchdogClient
+       0x19be85000 -        0x19becac1f  com.apple.MultitouchSupport.framework (9450.2 - 9450.2) <20C49E65-4FDC-3FA2-ADD2-8BD540F8849B> /System/Library/PrivateFrameworks/MultitouchSupport.framework/Versions/A/MultitouchSupport
+       0x19becb000 -        0x19c42129f  com.apple.VideoToolbox (1.0 - 3320.8.5.1) <0B641B4E-092B-3EC7-A20E-B99157F4DDB7> /System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox
+       0x19c422000 -        0x19c44720f  libAudioToolboxUtility.dylib (1556.604) <8679E444-23B4-3B9F-8D0A-18ACEED541C5> /usr/lib/libAudioToolboxUtility.dylib
+       0x19c448000 -        0x19c47201f  libPng.dylib (2784.5.4) <42EE7A25-5004-3435-A453-0158C53A6C93> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libPng.dylib
+       0x19c473000 -        0x19c4d3a77  libTIFF.dylib (2784.5.4) <FC3ACF96-0841-360F-B36A-50A3B08AF198> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libTIFF.dylib
+       0x19c4d4000 -        0x19c4f3257  com.apple.IOPresentment (67 - 67) <C9C0A630-F275-3ABE-BFE2-86ECE91F83CA> /System/Library/PrivateFrameworks/IOPresentment.framework/Versions/A/IOPresentment
+       0x19c4f4000 -        0x19c4f87d3  com.apple.GPUWrangler (8.1.12 - 8.1.12) <1644240B-3D71-35E7-AC5B-2A69E6B29535> /System/Library/PrivateFrameworks/GPUWrangler.framework/Versions/A/GPUWrangler
+       0x19c4f9000 -        0x19c4fb913  libRadiance.dylib (2784.5.4) <86335ED6-B791-37F5-B57E-B6F9C50652D8> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libRadiance.dylib
+       0x19c4fc000 -        0x19c5012f3  com.apple.DSExternalDisplay (3.1 - 380) <DDF7A5A5-72F8-3580-9FF6-2A02E4ADE864> /System/Library/PrivateFrameworks/DSExternalDisplay.framework/Versions/A/DSExternalDisplay
+       0x19c502000 -        0x19c52cbaf  libJPEG.dylib (2784.5.4) <5B4F384D-EC75-3A03-BA74-A644FDF3F722> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJPEG.dylib
+       0x19c55b000 -        0x19c5609fb  libGIF.dylib (2784.5.4) <D054410B-09D0-3856-B7CB-EEF320362B0B> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libGIF.dylib
+       0x19c561000 -        0x19c57119f  com.apple.CMCaptureCore (1.0 - 665.120.8) <95190CD1-3456-355B-9369-5604AA49C1F3> /System/Library/PrivateFrameworks/CMCaptureCore.framework/Versions/A/CMCaptureCore
+       0x19d4e9000 -        0x19d55786f  libusrtcp.dylib (5812.121.1) <54F1B848-D6B1-3DB0-B640-FA6A86262C1D> /usr/lib/libusrtcp.dylib
+       0x19d558000 -        0x19daf97bf  libswiftCore.dylib (6.3.2 - 6.3.2.1.3) <7669D858-D332-36C7-9C6C-4564FFBEA8D2> /usr/lib/swift/libswiftCore.dylib
+       0x19dbad000 -        0x19dc0217f  libSessionUtility.dylib (398.601) <3D82E6A1-1D29-3274-84DD-BDF36B6F7962> /System/Library/PrivateFrameworks/AudioSession.framework/libSessionUtility.dylib
+       0x19dc03000 -        0x19ddd7c3f  com.apple.audio.toolbox.AudioToolbox (1.14 - 1.14) <B0ED86EE-4A99-3D39-AFC1-BC3361F630D8> /System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox
+       0x19ddd8000 -        0x19de58b7f  com.apple.audio.AudioSession (1.0 - 398.601) <23137B46-437B-382A-BF06-17C82F58149B> /System/Library/PrivateFrameworks/AudioSession.framework/Versions/A/AudioSession
+       0x19de59000 -        0x19de7239f  libAudioStatistics.dylib (262.601) <9AD96BE7-444B-3641-9B75-8F4EE1A686BF> /usr/lib/libAudioStatistics.dylib
+       0x19dee9000 -        0x19df0519b  libresolv.9.dylib (96) <90D545B0-52B4-335D-A075-4A7B83C01FC8> /usr/lib/libresolv.9.dylib
+       0x19df06000 -        0x19df187e7  libsasl2.2.dylib (215) <28BFB13B-08D2-3705-A634-B4E888613489> /usr/lib/libsasl2.2.dylib
+       0x19e101000 -        0x19e1e1337  libSMC.dylib (38) <CD66132B-7D67-36D2-82BC-FFFACBAAF05A> /usr/lib/libSMC.dylib
+       0x19e241000 -        0x19e24dc17  com.apple.NetAuth (6.2 - 6.2) <F039515C-B344-37B5-B705-E58B48AD3C5D> /System/Library/PrivateFrameworks/NetAuth.framework/Versions/A/NetAuth
+       0x19e25c000 -        0x19e269b1f  com.apple.perfdata (1.0 - 130) <63F6F6B4-A2A8-3647-BDEB-50508AE91B8F> /System/Library/PrivateFrameworks/perfdata.framework/Versions/A/perfdata
+       0x19e26a000 -        0x19e277c9f  libperfcheck.dylib (46) <F900A796-0FF7-3195-85CF-80D62DF5C477> /usr/lib/libperfcheck.dylib
+       0x19e278000 -        0x19e289187  com.apple.Kerberos (3.0 - 1) <D81F4821-8D01-394B-812B-657C3114A356> /System/Library/Frameworks/Kerberos.framework/Versions/A/Kerberos
+       0x19e28a000 -        0x19e2dbaaf  com.apple.GSS (4.0 - 2.0) <9149B4E1-8502-3A93-9944-61323F4725E1> /System/Library/Frameworks/GSS.framework/Versions/A/GSS
+       0x19e2dc000 -        0x19e2ecd6f  com.apple.CommonAuth (4.0 - 2.0) <B703DB83-34E2-3728-89DF-41421EC67747> /System/Library/PrivateFrameworks/CommonAuth.framework/Versions/A/CommonAuth
+       0x19e2ed000 -        0x19e3d101f  com.apple.MobileAssets (1.0 - 1837.121.1) <95D9C5B8-40A8-3F25-B1FC-C4468D133923> /System/Library/PrivateFrameworks/MobileAsset.framework/Versions/A/MobileAsset
+       0x19e464000 -        0x19e473160  com.apple.CorePhoneNumbers (1.0 - 1) <CF1CBC2C-A525-3C79-B709-D5C23B2CB33A> /System/Library/PrivateFrameworks/CorePhoneNumbers.framework/Versions/A/CorePhoneNumbers
+       0x1a004f000 -        0x1a0142a36  com.apple.combine (1.0 - 3023) <D757C287-429D-3F70-B903-C942A00F2DAA> /System/Library/Frameworks/Combine.framework/Versions/A/Combine
+       0x1a2390000 -        0x1a239086f  com.apple.Accelerate.vecLib (3.11 - vecLib 3.11) <46556F2E-DD6B-3A4A-B2A3-4F844ED123EC> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib
+       0x1a23b5000 -        0x1a23b598f  com.apple.CoreServices (1226 - 1226) <FF182FDE-8926-3DFB-8D12-C1258443F67F> /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices
+       0x1a2634000 -        0x1a2634417  com.apple.Accelerate (1.11 - Accelerate 1.11) <1DF31AEA-3D8E-382D-9493-D74635AA1CD4> /System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate
+       0x1a3530000 -        0x1a353f5df  com.apple.SymptomDiagnosticReporter (1.0 - 411.120.4) <FF9F1A47-EE31-3182-9AA1-4D325D6DA8A0> /System/Library/PrivateFrameworks/SymptomDiagnosticReporter.framework/Versions/A/SymptomDiagnosticReporter
+       0x1a3540000 -        0x1a356e25f  com.apple.PowerLog (1.0 - 1) <BE05FF5C-4DE3-3B2C-B20F-BC5D46938816> /System/Library/PrivateFrameworks/PowerLog.framework/Versions/A/PowerLog
+       0x1a357c000 -        0x1a362d6df  com.apple.DiscRecording (9.0.3 - 9030.4.5) <BCE71519-708B-3376-B013-2B691BD174AC> /System/Library/Frameworks/DiscRecording.framework/Versions/A/DiscRecording
+       0x1a362e000 -        0x1a365f137  com.apple.MediaKit (16 - 938) <A01852D0-D4E4-30EC-A47C-3B0AB6711F2F> /System/Library/PrivateFrameworks/MediaKit.framework/Versions/A/MediaKit
+       0x1a4121000 -        0x1a4137950  libswiftDispatch.dylib (1542.100.32) <460CFC58-0973-3A20-B504-A0A294C1E16D> /usr/lib/swift/libswiftDispatch.dylib
+       0x1a4482000 -        0x1a450ec3f  com.apple.BoardServices (1.0 - 732.1.1) <B4561AEC-EE52-3447-960B-4D2F2F3EF720> /System/Library/PrivateFrameworks/BoardServices.framework/Versions/A/BoardServices
+       0x1a454f000 -        0x1a455c53f  com.apple.GraphicsServices (1.0 - 1.0) <4236E533-C3F8-340F-A462-F15D599395A8> /System/Library/PrivateFrameworks/GraphicsServices.framework/Versions/A/GraphicsServices
+       0x1a4878000 -        0x1a4899e9f  com.apple.DebugSymbols (216 - 217) <13499229-A245-3C95-AC94-1DB8B274CF09> /System/Library/PrivateFrameworks/DebugSymbols.framework/Versions/A/DebugSymbols
+       0x1a489a000 -        0x1a49f6ddf  com.apple.CoreSymbolication (16.0 - 64575.53.2) <C2CC83D4-7E1C-3E78-AEC8-1ABDE74F9FAD> /System/Library/PrivateFrameworks/CoreSymbolication.framework/Versions/A/CoreSymbolication
+       0x1a49f7000 -        0x1a4a0109f  com.apple.CoreTime (334.0.16.3 - 334.0.16.3) <FD342B51-EA5D-388C-9BAB-29F7670FE3FB> /System/Library/PrivateFrameworks/CoreTime.framework/Versions/A/CoreTime
+       0x1a634f000 -        0x1a63c159f  com.apple.BackBoardServices (1.0 - 1.0) <DDC32AF8-8864-3DE0-A855-5283510925B9> /System/Library/PrivateFrameworks/BackBoardServices.framework/Versions/A/BackBoardServices
+       0x1a63c2000 -        0x1a63fd4ef  com.apple.LDAPFramework (2.4.28 - 194.5) <53F32E19-D2E6-3256-9206-75B92E519199> /System/Library/Frameworks/LDAP.framework/Versions/A/LDAP
+       0x1a63fe000 -        0x1a63ff7b7  com.apple.TrustEvaluationAgent (2.0 - 38) <B2593AAA-A99A-30C1-A0FC-3315ACC16951> /System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Versions/A/TrustEvaluationAgent
+       0x1a652d000 -        0x1a65e657f  com.apple.DiskImagesFramework (683.100.3 - 683.100.3) <C8288C8D-4483-3393-B249-E952FFAF1EBE> /System/Library/PrivateFrameworks/DiskImages.framework/Versions/A/DiskImages
+       0x1a6627000 -        0x1a663d5bf  com.apple.RemoteServiceDiscovery (1.0 - 219.120.2) <CA4D9399-0E89-3014-92DD-B722678ED9F6> /System/Library/PrivateFrameworks/RemoteServiceDiscovery.framework/Versions/A/RemoteServiceDiscovery
+       0x1a663e000 -        0x1a6653c3f  com.apple.xpc.RemoteXPC (1.0 - 3102.120.13) <8CA8360A-FE67-33A5-AEE4-097AEE5B945C> /System/Library/PrivateFrameworks/RemoteXPC.framework/Versions/A/RemoteXPC
+       0x1a66e8000 -        0x1a6768f43  libcurl.4.dylib (166.0.0.0.1) <2F97CC24-F631-37B1-83CA-54632BF597FE> /usr/lib/libcurl.4.dylib
+       0x1a676f000 -        0x1a67b225f  com.apple.AppSupport (1.0.0 - 29) <7410CCEF-077F-37FF-B0B0-5D65B0D2F66C> /System/Library/PrivateFrameworks/AppSupport.framework/Versions/A/AppSupport
+       0x1a6a83000 -        0x1a6a85f3f  com.apple.InternationalTextSearch (1.0 - 1) <F227A966-D677-379F-BAEF-89DC18A81AB7> /System/Library/PrivateFrameworks/InternationalTextSearch.framework/Versions/A/InternationalTextSearch
+       0x1a7056000 -        0x1a70563f7  libHeimdalProxy.dylib (88) <A963CA1C-050B-3E90-B2FF-D7989435DB5D> /System/Library/Frameworks/Kerberos.framework/Versions/A/Libraries/libHeimdalProxy.dylib
+       0x1a7081000 -        0x1a709fb9f  com.apple.StreamingZip (1.0 - 1) <F297C9A4-AEDF-3553-B20E-CD7DFC54CC0B> /System/Library/PrivateFrameworks/StreamingZip.framework/Versions/A/StreamingZip
+       0x1a70f9000 -        0x1a70fc6bf  libswiftObjectiveC.dylib (951.7) <32C98979-0F18-3513-AFAB-2F5D2B9ED0B9> /usr/lib/swift/libswiftObjectiveC.dylib
+       0x1a70fd000 -        0x1a711a6ff  libswiftos.dylib (1082) <49255E53-3F00-3F06-A64A-76A63C798956> /usr/lib/swift/libswiftos.dylib
+       0x1a8064000 -        0x1a80f285f  com.apple.proactive.support.ProactiveSupport (1.0 - 418.1) <29BBA828-5852-3A0C-94D9-C03990CB86CA> /System/Library/PrivateFrameworks/ProactiveSupport.framework/Versions/A/ProactiveSupport
+       0x1a81ef000 -        0x1a821329f  com.apple.ASEProcessing (1.55.0 - 1.55.0) <9271A817-7C78-3210-8B0C-91A552667200> /System/Library/PrivateFrameworks/ASEProcessing.framework/Versions/A/ASEProcessing
+       0x1a9472000 -        0x1a9540c1f  com.apple.audio.midi.CoreMIDI (2.0 - 88) <F649A68B-864A-3F02-959A-69FD9980B29C> /System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI
+       0x1aa180000 -        0x1aa18475f  com.apple.IOSurfaceAccelerator (1.0.0 - 1.0.0) <70103161-0443-3F67-85D7-BD25455F271F> /System/Library/PrivateFrameworks/IOSurfaceAccelerator.framework/Versions/A/IOSurfaceAccelerator
+       0x1af028000 -        0x1af03b9ff  com.apple.HID (1.0 - 1) <E5C2582B-2B2A-3B7E-A473-DF40A707C4C8> /System/Library/PrivateFrameworks/HID.framework/Versions/A/HID
+       0x1b3ae3000 -        0x1b3af21ff  com.apple.NetFS (6.0 - 4.0) <EC590F25-F5DD-35D6-A594-4BE577637264> /System/Library/Frameworks/NetFS.framework/Versions/A/NetFS
+       0x1b403e000 -        0x1b4040707  libswiftDarwin.dylib (377.120.8) <F2EED553-64EC-398C-98BA-32EFDFAE0FC3> /usr/lib/swift/libswiftDarwin.dylib
+       0x1b609e000 -        0x1b61874bf  libquic.dylib (5812.121.1) <18372066-7FBC-34AD-AD6B-A7D31A879F8D> /usr/lib/libquic.dylib
+       0x1b6193000 -        0x1b61bbeff  com.apple.private.SystemPolicy (1.0 - 1) <3B04FCE5-C2EF-3F95-94B5-C2E838F8F8F1> /System/Library/PrivateFrameworks/SystemPolicy.framework/Versions/A/SystemPolicy
+       0x1b7068000 -        0x1b70f6bff  com.apple.LoggingSupport (1.0 - 1861.120.4) <2619A5F3-D97D-3946-B49A-5FA3164FB197> /System/Library/PrivateFrameworks/LoggingSupport.framework/Versions/A/LoggingSupport
+       0x1b70f7000 -        0x1b7103acb  com.apple.MallocStackLogging (1.0 - 65000) <782A39D3-C9FD-3E0B-B8FB-26E5D749BE57> /System/Library/PrivateFrameworks/MallocStackLogging.framework/Versions/A/MallocStackLogging
+       0x1b7129000 -        0x1b7181b3f  libmis.dylib (463.100.17) <B0F26447-E3DF-33C0-AF33-1109BD0701EA> /usr/lib/libmis.dylib
+       0x1b7182000 -        0x1b7185c5f  com.apple.gpusw.GPURawCounter (34 - 34) <A0191D2E-4C57-30F7-A206-78FB4188D01E> /System/Library/PrivateFrameworks/GPURawCounter.framework/Versions/A/GPURawCounter
+       0x1b7186000 -        0x1b71a587f  libswiftCoreAudio.dylib (411.601) <23AF0BE1-B688-3E32-90BB-920D0C00036A> /usr/lib/swift/libswiftCoreAudio.dylib
+       0x1b71a6000 -        0x1b71ac327  libswiftCoreFoundation.dylib (2411) <4C233FFB-F11A-34AA-9515-74C21E8EE968> /usr/lib/swift/libswiftCoreFoundation.dylib
+       0x1b71b9000 -        0x1b7205843  libswiftXPC.dylib (128.120.2) <0AA69D52-271B-38E0-A156-8BD7F73A4C9C> /usr/lib/swift/libswiftXPC.dylib
+       0x1b7207000 -        0x1b72078a3  libswiftIOKit.dylib (1) <D47B9CC1-B622-31ED-8957-FA79ED1718CE> /usr/lib/swift/libswiftIOKit.dylib
+       0x1b9234000 -        0x1b926d2c7  libbootpolicy.dylib (289.100.5) <53AF23CF-CBCF-35E7-A3D6-1C4742A617AD> /usr/lib/libbootpolicy.dylib
+       0x1bacf8000 -        0x1bad0f88b  libswiftsimd.dylib (23) <C949C0B7-988E-3352-9778-3568FC2BC4EA> /usr/lib/swift/libswiftsimd.dylib
+       0x1bc41d000 -        0x1bc42637f  com.apple.IOAccelMemoryInfo (1.0 - 1) <3DFF5F1E-C080-3C9D-A8C5-3C56854BD24D> /System/Library/PrivateFrameworks/IOAccelMemoryInfo.framework/Versions/A/IOAccelMemoryInfo
+       0x1bdae0000 -        0x1bdae90be  libswiftCoreMIDI.dylib (6) <68160211-1089-3958-A8A1-3E8B3C389499> /usr/lib/swift/libswiftCoreMIDI.dylib
+       0x1be2cc000 -        0x1be2d2bbf  com.apple.MSUDataAccessor (1.0 - 1) <B73070EE-3FE8-354E-A3BB-84894636D3BA> /System/Library/PrivateFrameworks/MSUDataAccessor.framework/Versions/A/MSUDataAccessor
+       0x1be6f4000 -        0x1be756a5f  com.apple.SoftwareUpdateCoreSupport (1.0 - 1) <34E714DF-AC10-3E52-862E-7FD8AE96EFA7> /System/Library/PrivateFrameworks/SoftwareUpdateCoreSupport.framework/Versions/A/SoftwareUpdateCoreSupport
+       0x1c2218000 -        0x1c226f23f  com.apple.biome.BiomeFoundation (1.0 - 209.18) <6F0943D8-345B-328C-8A5E-8D10B3BC3CC3> /System/Library/PrivateFrameworks/BiomeFoundation.framework/Versions/A/BiomeFoundation
+       0x1c5147000 -        0x1c5154a1f  libswiftMetal.dylib (373.2) <16B01E1B-6BDD-3C6B-9A8B-495C3B661B9B> /usr/lib/swift/libswiftMetal.dylib
+       0x1c5155000 -        0x1c515be05  libswiftCompression.dylib (11) <5EA10BB9-2198-33D7-811A-BE5EAE0A2EED> /usr/lib/swift/libswiftCompression.dylib
+       0x1c6086000 -        0x1c6130d5f  libFDR.dylib (1499.100.48) <62340EBF-17DB-3393-9653-003A30263E5D> /usr/lib/libFDR.dylib
+       0x1c61b2000 -        0x1c677ce9f  com.apple.biome.BiomeStreams (1.0 - 209.18) <B05E6A84-BC87-3977-B790-2391073FF393> /System/Library/PrivateFrameworks/BiomeStreams.framework/Versions/A/BiomeStreams
+       0x1c6c50000 -        0x1c6c648ff  com.apple.SoftwareUpdateCoreConnect (1.0 - 1) <8B5F0FE6-EFC0-32B3-8414-6E67E97CCD87> /System/Library/PrivateFrameworks/SoftwareUpdateCoreConnect.framework/Versions/A/SoftwareUpdateCoreConnect
+       0x1c90a1000 -        0x1c910bc1f  com.apple.osanalytics.OSAnalytics (1.0 - 1) <D3398082-B264-37E9-B546-1BB0DE974E81> /System/Library/PrivateFrameworks/OSAnalytics.framework/Versions/A/OSAnalytics
+       0x1ca53b000 -        0x1ca53cf9f  libswiftQuartzCore.dylib (5) <481AAE69-579E-3DF4-B1F0-113E54B8EAA9> /usr/lib/swift/libswiftQuartzCore.dylib
+       0x1ca92e000 -        0x1ca9338e7  com.apple.kperf (1.0 - 1) <23264FF1-B323-3B46-893D-42378F45FE8A> /System/Library/PrivateFrameworks/kperf.framework/Versions/A/kperf
+       0x1caa45000 -        0x1caa4a63f  com.apple.MobileSystemServices (1.0 - 1) <05D57959-6BE2-3FFE-A842-09A3FA930624> /System/Library/PrivateFrameworks/MobileSystemServices.framework/Versions/A/MobileSystemServices
+       0x1cc036000 -        0x1cc05829f  libamsupport.dylib (434.120.4) <C01C56CE-81B4-308E-A1BE-07C445941133> /usr/lib/libamsupport.dylib
+       0x1cc434000 -        0x1cc4940bf  com.apple.biome.BiomePubSub (1.0 - 209.18) <5BA2374F-9154-3DC4-A761-D3C6E167F148> /System/Library/PrivateFrameworks/BiomePubSub.framework/Versions/A/BiomePubSub
+       0x1cc495000 -        0x1cc4d7fff  com.apple.biome.BiomeStorage (1.0 - 209.18) <A69679B4-A9DF-39B0-B361-F116246BB7D7> /System/Library/PrivateFrameworks/BiomeStorage.framework/Versions/A/BiomeStorage
+       0x1cefce000 -        0x1cefdd13f  libswiftUniformTypeIdentifiers.dylib (877.5.1) <BD304D00-8CE3-3528-914A-DBAD4831A95E> /usr/lib/swift/libswiftUniformTypeIdentifiers.dylib
+       0x1cefde000 -        0x1cf0a3a9b  libswiftAccelerate.dylib (77.100.2) <4A2ADA9C-22FB-307F-AA1E-1D85F1579BCF> /usr/lib/swift/libswiftAccelerate.dylib
+       0x1cf1f8000 -        0x1cf20911f  libpartition2_dynamic.dylib (3476.120.8.0.2) <B57303C4-A549-35C8-9857-DEAC6891A79D> /usr/lib/libpartition2_dynamic.dylib
+       0x1cf765000 -        0x1cf76ffdf  com.apple.AFKUser (1.0 - 1) <51F853F3-E890-3D4D-A00D-12C7869B9B22> /System/Library/PrivateFrameworks/AFKUser.framework/Versions/A/AFKUser
+       0x1d3159000 -        0x1d31ba75f  libswiftCoreMedia.dylib (3320.8.5.1) <1FA37857-B3AE-320D-A11A-675B3739BA08> /usr/lib/swift/libswiftCoreMedia.dylib
+       0x1d490c000 -        0x1d490dbbf  libswiftOSLog.dylib (10) <964AB4ED-4361-33BF-949F-C7DE591C5EBE> /usr/lib/swift/libswiftOSLog.dylib
+       0x1d89db000 -        0x1d8ae7d5f  com.apple.Symbolication (16.0 - 64575.70.1) <1BAEF090-27B4-316B-8C9F-E891180781AE> /System/Library/PrivateFrameworks/Symbolication.framework/Versions/A/Symbolication
+       0x1dd01d000 -        0x1dd02d3df  com.apple.OSLog (1.0 - 1861.120.4) <68746C62-44B2-377E-BB29-B0B4A6A92B5F> /System/Library/Frameworks/OSLog.framework/Versions/A/OSLog
+       0x1dd32f000 -        0x1dd44075f  com.apple.InternalSwiftProtobuf (1.0 - 1.26.0) <41595ABE-4110-3482-8DA3-839277732E08> /System/Library/PrivateFrameworks/InternalSwiftProtobuf.framework/Versions/A/InternalSwiftProtobuf
+       0x1dd506000 -        0x1dd5110bf  com.apple.HIDDisplay (1.0 - 1) <E74DCF87-47C7-326B-A77B-1CBB94583B79> /System/Library/PrivateFrameworks/HIDDisplay.framework/Versions/A/HIDDisplay
+       0x1e54f8000 -        0x1e54f8af3  com.apple.FeatureFlags (1.0 - 103) <9F17EE22-3F47-3F98-A9B9-1C46372AEE83> /System/Library/PrivateFrameworks/FeatureFlags.framework/Versions/A/FeatureFlags
+       0x1eec0b000 -        0x1eec0d5bf  com.apple.ConfigProfileHelper (18.0 - 1800) <097D7995-F903-3DA6-91D6-31952FBB2D32> /System/Library/PrivateFrameworks/ConfigProfileHelper.framework/Versions/A/ConfigProfileHelper
+       0x22f372000 -        0x22f3792a3  libCoreFSCache.dylib (352.1) <6B2BF8F5-A992-3C28-9BCE-CDC8E4D40E78> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreFSCache.dylib
+       0x22f37a000 -        0x22f37f947  libCoreVMClient.dylib (352.1) <5E0DFF0A-81BA-36FB-9AD5-E3494D15B2CA> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreVMClient.dylib
+       0x22f380000 -        0x22f3902b7  com.apple.opengl (23.1.1 - 23.1.1) <E473AA13-611E-32CB-A676-213173E3AA9E> /System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL
+       0x22f391000 -        0x22f3937bf  libCVMSPluginSupport.dylib (23.1.1) <B2CF6AE8-6BAA-3374-BF7E-311343B0104D> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCVMSPluginSupport.dylib
+       0x22f394000 -        0x22f39c4ff  libGFXShared.dylib (23.1.1) <C699C599-0DD8-302A-A96F-3C50B9BD5BC7> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGFXShared.dylib
+       0x22f39d000 -        0x22f3d054b  libGLImage.dylib (23.1.1) <FC8B70C2-0EAE-303D-AF43-459CA7FB4B15> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLImage.dylib
+       0x22f3d1000 -        0x22f40a5bf  libGLU.dylib (23.1.1) <04FFC1B1-DD4D-3355-8EBD-FEA62D339822> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLU.dylib
+       0x22f561000 -        0x22f56abc7  libGL.dylib (23.1.1) <110554B2-60B8-39FE-B33B-27CE9F4E5F05> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGL.dylib
+       0x2313fc000 -        0x23156ff1f  com.apple.ExtensionFoundation (97 - 97) <A3567BE3-4AA2-3554-81AE-FE7EF41E535B> /System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/ExtensionFoundation
+       0x2327e0000 -        0x232822a1f  com.apple.LightweightCodeRequirements (1.0 - 1) <DB4F053F-0498-30C7-B2B9-697925B9F03B> /System/Library/Frameworks/LightweightCodeRequirements.framework/Versions/A/LightweightCodeRequirements
+       0x233646000 -        0x2336641ff  com.apple.MPSBenchmarkLoop (1.0 - 1) <A8171300-A2FE-39A3-8166-5ED347A9CD56> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSBenchmarkLoop.framework/Versions/A/MPSBenchmarkLoop
+       0x233665000 -        0x233678e7f  com.apple.MPSFunctions (1.0 - 1) <C50883F0-037D-3888-BC83-5DC5EEE82345> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSFunctions.framework/Versions/A/MPSFunctions
+       0x233679000 -        0x23367e53f  com.apple.MPSHost (1.0 - 1) <7A6AC05D-88B2-31A8-A0A7-F876BF0451B1> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSHost.framework/Versions/A/MPSHost
+       0x236926000 -        0x236a924bf  com.apple.SwiftData (1.0 - 135) <69089200-C33B-348E-8E66-8C5954BCF335> /System/Library/Frameworks/SwiftData.framework/Versions/A/SwiftData
+       0x23d573000 -        0x23d587abf  com.apple.AppleDeviceQuerySupport (1.0 - 408.120.3) <B517FF44-3D3C-333E-BA06-5BF7F91B6D7E> /System/Library/PrivateFrameworks/AppleDeviceQuerySupport.framework/Versions/A/AppleDeviceQuerySupport
+       0x23dd03000 -        0x23dd7e1d6  com.apple.AppleKeyStore (1.0 - 1.0) <0DE316FC-3C90-3738-8C19-A74D6E247698> /System/Library/PrivateFrameworks/AppleKeyStore.framework/Versions/A/AppleKeyStore
+       0x23e6aa000 -        0x23e6c29df  com.apple.private.AppleMobileFileIntegrity-fmk (1.0 - 1) <9B11DD7D-75DD-3784-945A-411BAED10953> /System/Library/PrivateFrameworks/AppleMobileFileIntegrity.framework/Versions/A/AppleMobileFileIntegrity
+       0x23ebbc000 -        0x23ebce799  com.apple.AtomicsInternal (1.1.0 - 5026.5.5) <5BFF8B6A-704D-3822-804F-ED870A72A295> /System/Library/PrivateFrameworks/AtomicsInternal.framework/Versions/A/AtomicsInternal
+       0x23ec8b000 -        0x23ecaddff  com.apple.imgaudio.AudioAnalytics (1.0 - 1) <8B4F7F16-1296-3152-A4E2-A360ACAE9622> /System/Library/PrivateFrameworks/AudioAnalytics.framework/Versions/A/AudioAnalytics
+       0x23f2ef000 -        0x23f3377df  com.apple.BackBoardHIDEventFoundation (1.0 - 1) <0F0C872C-C531-3898-95BF-3BF1817C87FC> /System/Library/PrivateFrameworks/BackBoardHIDEventFoundation.framework/Versions/A/BackBoardHIDEventFoundation
+       0x23f3d0000 -        0x23f3e98df  com.apple.biome.BiomeDSL (1.0 - 209.18) <F43D5A2A-4470-3827-8CCD-3E7AAA76242E> /System/Library/PrivateFrameworks/BiomeDSL.framework/Versions/A/BiomeDSL
+       0x23f3ea000 -        0x23fc9c19f  com.apple.BiomeLibrary (274.57) <9C4145CD-3C99-35D4-930E-8F0BA4D34596> /System/Library/PrivateFrameworks/BiomeLibrary.framework/Versions/A/BiomeLibrary
+       0x23fc9d000 -        0x23fca2b5f  com.apple.biome.BiomeSync (1.0 - 209.18) <BD7C9096-8861-331A-BBD3-FC18BE64D611> /System/Library/PrivateFrameworks/BiomeSync.framework/Versions/A/BiomeSync
+       0x2412d3000 -        0x24136b8bf  com.apple.biome.CascadeSets (1.0 - 209.18) <137A490E-E366-31C3-A126-FDB5550738F7> /System/Library/PrivateFrameworks/CascadeSets.framework/Versions/A/CascadeSets
+       0x242723000 -        0x2428614ee  com.apple.CollectionsInternal (1.2.0 - 5026.5.5) <9691DBE8-E342-36B5-8BC3-65954843303A> /System/Library/PrivateFrameworks/CollectionsInternal.framework/Versions/A/CollectionsInternal
+       0x249dcc000 -        0x249ddf49f  com.apple.DeviceRecovery (1.0 - 1) <785D04A0-C0D8-3364-BDA5-560381C6553E> /System/Library/PrivateFrameworks/DeviceRecovery.framework/Versions/A/DeviceRecovery
+       0x24c06a000 -        0x24c06d2ff  com.apple.FontServices (1.0 - 1) <A46AB82E-AF94-37A8-A8D8-48B6689934EB> /System/Library/PrivateFrameworks/FontServices.framework/Versions/A/FontServices
+       0x24c06e000 -        0x24c15de2f  libXTFontStaticRegistryData.dylib (335.4.0.6) <9092FEA3-2DFB-32A9-BEFB-01B43E166C48> /System/Library/PrivateFrameworks/FontServices.framework/libXTFontStaticRegistryData.dylib
+       0x24c15f000 -        0x24c16bc9f  com.apple.FramePacing (1.0 - 1) <0CEB865C-17EB-3C26-B9C0-CE3689942DB2> /System/Library/PrivateFrameworks/FramePacing.framework/Versions/A/FramePacing
+       0x24d28d000 -        0x24d292f07  libGPUCompilerUtils.dylib (32023.884) <C4FEB8D0-1E65-3664-8CBE-0FFAB464AABC> /System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libGPUCompilerUtils.dylib
+       0x251700000 -        0x25173f797  libllvm-flatbuffers.dylib (32023.884) <DA37B086-97F7-3DC1-AA07-442AECCB1666> /System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libllvm-flatbuffers.dylib
+       0x25901e000 -        0x2591272df  com.apple.InstalledContentLibrary (1.0 - 1.0) <AEEEDDBF-FCD1-3251-B0E9-940CE296B1E1> /System/Library/PrivateFrameworks/InstalledContentLibrary.framework/Versions/A/InstalledContentLibrary
+       0x25ba49000 -        0x25c217cbf  com.apple.IntelligencePlatformLibrary (274.57) <A1865439-B63E-3211-A2C4-DAE7F7D25698> /System/Library/PrivateFrameworks/IntelligencePlatformLibrary.framework/Versions/A/IntelligencePlatformLibrary
+       0x25daf9000 -        0x25e18f923  com.apple.MIL (3520.4 - 3520.4.1) <43AB1D6B-D19B-3115-A2C0-25DF31A5786E> /System/Library/PrivateFrameworks/MIL.framework/Versions/A/MIL
+       0x262d05000 -        0x262d66abf  com.apple.MessageSecurity (1.0 - 195.121.2) <0BAED8A7-51DE-39EE-9686-893CE0916B1B> /System/Library/PrivateFrameworks/MessageSecurity.framework/Versions/A/MessageSecurity
+       0x267d66000 -        0x267d8fb1f  com.apple.OSEligibility (319.121.1) <5C282C8D-F611-3A3F-B0C2-A9F376FE029F> /System/Library/PrivateFrameworks/OSEligibility.framework/Versions/A/OSEligibility
+       0x2689f2000 -        0x268b0a85f  com.apple.ParsingInternal (0.0.1 - 5026.5.5) <7FD0C201-E1CC-3F69-AD54-681B3CD37313> /System/Library/PrivateFrameworks/ParsingInternal.framework/Versions/A/ParsingInternal
+       0x26be9f000 -        0x26bec0e1f  com.apple.accessibility.PhotosensitivityProcessing (1.0 - 1) <EA136E97-3E2F-371B-A65D-A0BD5E1898D8> /System/Library/PrivateFrameworks/PhotosensitivityProcessing.framework/Versions/A/PhotosensitivityProcessing
+       0x26c2b3000 -        0x26c2efa3c  com.apple.PoirotSQLite (1.0 - 1) <F6CD54D6-1342-3624-9949-5690E8135D66> /System/Library/PrivateFrameworks/PoirotSQLite.framework/Versions/A/PoirotSQLite
+       0x26c2f0000 -        0x26c35d25f  com.apple.PoirotSchematizer (1.0 - 1) <31B04A5B-1569-37D6-B5E3-22CA260A9A41> /System/Library/PrivateFrameworks/PoirotSchematizer.framework/Versions/A/PoirotSchematizer
+       0x26c35e000 -        0x26c393bff  com.apple.PoirotUDFs (1.0 - 1) <257AE39F-8DAA-36F7-A806-1A38920A0131> /System/Library/PrivateFrameworks/PoirotUDFs.framework/Versions/A/PoirotUDFs
+       0x26d52c000 -        0x26d66811f  com.apple.ProDisplayLibrary (10.4.28 - 10.4.28) <C91E3E87-39F7-3515-8D68-33537486959D> /System/Library/PrivateFrameworks/ProDisplayLibrary.framework/Versions/A/ProDisplayLibrary
+       0x26e622000 -        0x26e62a4df  com.apple.ReflectionInternal (1.0.0 - 5026.5.5) <EA5C8DB0-0187-3AB8-80B0-5AC888E8CDB1> /System/Library/PrivateFrameworks/ReflectionInternal.framework/Versions/A/ReflectionInternal
+       0x26f575000 -        0x26f5889d7  com.apple.RuntimeInternal (1.0.0 - 5026.5.5) <04ADBC99-92B0-32EE-98A8-A4D73DCCCE6C> /System/Library/PrivateFrameworks/RuntimeInternal.framework/Versions/A/RuntimeInternal
+       0x26f7c7000 -        0x26f834abf  com.apple.SILManager (53.19 - 53.19) <4D5E48C2-F64C-3E12-B831-9D3BAE05317F> /System/Library/PrivateFrameworks/SILManager.framework/Versions/A/SILManager
+       0x27aca2000 -        0x27acce4a1  com.apple.security.SwiftASN1Internal (1.0 - 1) <B9F3D5F5-9880-3CFB-B799-1A2DE78AD70B> /System/Library/PrivateFrameworks/SwiftASN1Internal.framework/Versions/A/SwiftASN1Internal
+       0x27e0f5000 -        0x27e1311df  com.apple.tightbeam (1.0 - 483.100.88) <AC90942B-457E-3814-959B-85EFAACBCA58> /System/Library/PrivateFrameworks/Tightbeam.framework/Versions/A/Tightbeam
+       0x282865000 -        0x2828662cf  com.apple.VideoToolboxParavirtualizationSupport (64.4.7 - 64.4.7) <C881C3D9-A5B6-36D5-B11A-4EE6D037DD24> /System/Library/PrivateFrameworks/VideoToolboxParavirtualizationSupport.framework/Versions/A/VideoToolboxParavirtualizationSupport
+       0x28cacc000 -        0x28cb6635f  libAppleArchive.dylib (450.100.4) <0FBEE8ED-BE69-3AC5-AC4E-6C28EEC29CF6> /usr/lib/libAppleArchive.dylib
+       0x28cc21000 -        0x28cc2b45f  libCoreEntitlements.dylib (80.100.6) <C9580199-FB51-35A3-AFCE-D4B3464E6E23> /usr/lib/libCoreEntitlements.dylib
+       0x28cf17000 -        0x28cf1e87f  libReverseProxyDevice.dylib (104.120.1.0.1) <37A5DD0C-9615-3BBD-8A88-0451A406D25F> /usr/lib/libReverseProxyDevice.dylib
+       0x28cf1f000 -        0x28cf26349  libRosetta.dylib (367.9) <8651ED4F-6506-3788-B56B-32EE414A85CA> /usr/lib/libRosetta.dylib
+       0x28cf8e000 -        0x28cf973ff  libTLE.dylib (80.100.6) <207A2987-1BD0-3E47-B72C-E81934A6C74C> /usr/lib/libTLE.dylib
+       0x28d793000 -        0x28d8a4b17  libcrypto.46.dylib (109.100.2) <F9685724-6622-3592-8336-B3811B583E83> /usr/lib/libcrypto.46.dylib
+       0x28d9df000 -        0x28d9fb762  libhvf.dylib (11) <43426C58-BE90-3643-9103-B9EE4A06A18A> /usr/lib/libhvf.dylib
+       0x28e332000 -        0x28e36a527  libssl.48.dylib (109.100.2) <83762FDF-B375-3BB1-B568-854F8F11CF89> /usr/lib/libssl.48.dylib
+       0x28e3a5000 -        0x28e3d316f  libswiftPrespecialized.dylib (0) <1CC9F48A-BC65-37E0-88A5-260C70D14A8F> /usr/lib/libswiftPrespecialized.dylib
+       0x28e66f000 -        0x28e681043  libswiftDistributed.dylib (6.3.2 - 6.3.2.1.3) <67A11C98-0E0D-3DF8-846F-34276C54ECF3> /usr/lib/swift/libswiftDistributed.dylib
+       0x28e698000 -        0x28e6a7ebc  libswiftObservation.dylib (6.3.2 - 6.3.2.1.3) <CE9EF53F-E72B-32EC-A1F9-8EBE59A4F1BA> /usr/lib/swift/libswiftObservation.dylib
+       0x28e7d4000 -        0x28e7e78ef  libswiftSynchronization.dylib (6.3.2 - 6.3.2.1.3) <1A965373-0DB6-3B50-BE38-52C30D67A090> /usr/lib/swift/libswiftSynchronization.dylib
+       0x28e7e8000 -        0x28e800e60  libswiftSystem.dylib (75) <A4F80949-97A7-3A1A-A340-45D2D7A5AB89> /usr/lib/swift/libswiftSystem.dylib
+       0x28e802000 -        0x28e81879f  libswiftVideoToolbox.dylib (3320.8.5.1) <3C381F76-0925-338E-BEDA-2ECB42333EBC> /usr/lib/swift/libswiftVideoToolbox.dylib
+       0x28e81a000 -        0x28e81a669  libswift_Builtin_float.dylib (6.3.2.1.3) <15ED1E36-16BC-327E-8FAA-9130DE11923C> /usr/lib/swift/libswift_Builtin_float.dylib
+       0x28e81b000 -        0x28e8a6095  libswift_Concurrency.dylib (6.3.2 - 6.3.2.1.3) <E3545AA1-FF13-3698-8657-91BB23002DF9> /usr/lib/swift/libswift_Concurrency.dylib
+       0x28e8a7000 -        0x28e8a9f83  libswift_DarwinFoundation1.dylib (377.120.8) <2601FA08-2913-3370-89B6-C67DC05AC892> /usr/lib/swift/libswift_DarwinFoundation1.dylib
+       0x28e8aa000 -        0x28e8aaeeb  libswift_DarwinFoundation2.dylib (377.120.8) <38242BFE-54C8-3838-AE88-0083F7328580> /usr/lib/swift/libswift_DarwinFoundation2.dylib
+       0x28e8ab000 -        0x28e8ab7a7  libswift_DarwinFoundation3.dylib (377.120.8) <6CFBAAE9-7293-3A51-83B9-E3988230EAC2> /usr/lib/swift/libswift_DarwinFoundation3.dylib
+       0x28e8ac000 -        0x28e94a49f  libswift_RegexParser.dylib (6.3.2 - 6.3.2.1.3) <2FED4499-861B-37B8-8C94-5ABC7FD49726> /usr/lib/swift/libswift_RegexParser.dylib
+       0x28e94b000 -        0x28e9d70cd  libswift_StringProcessing.dylib (6.3.2 - 6.3.2.1.3) <13999576-EB4F-3A0D-874F-A95AD5D7F296> /usr/lib/swift/libswift_StringProcessing.dylib
+       0x28eb3c000 -        0x28eb3fa4b  libsystem_darwindirectory.dylib (122) <CF277A2C-C818-3F16-8B3F-3C7B39FCD164> /usr/lib/system/libsystem_darwindirectory.dylib
+       0x28eb40000 -        0x28eb495d3  libsystem_eligibility.dylib (319.121.1) <DDAC0531-0262-3DDC-8EC8-80EB9438847A> /usr/lib/system/libsystem_eligibility.dylib
+       0x28eb4a000 -        0x28eb5188b  libsystem_sanitizers.dylib (26.1) <44C4234F-8B2D-38D3-A774-B4B3C75AF3A7> /usr/lib/system/libsystem_sanitizers.dylib
+       0x28eb52000 -        0x28eb52bb7  libsystem_trial.dylib (474.2.18.2) <68C583BA-AFF5-3916-86AE-6E38BFEF98D6> /usr/lib/system/libsystem_trial.dylib

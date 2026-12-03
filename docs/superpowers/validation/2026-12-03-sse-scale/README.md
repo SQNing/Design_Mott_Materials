@@ -15,7 +15,7 @@ benchmark CLI新增 `--sse-memory-mb`（默认仍4096MiB）和 `--order-momentum
 | N64加长SSE参考 | sse-reference-r1 | sse64-reference-r1.json / sse64-reference-r1-checkpoints | 完成，ok |
 | 4096站点方格 | sse-reference-r1 | sse4096-runtime.json / sse4096-runtime-checkpoints | 完成，ok；4worker恢复完全一致 |
 | 文献L30方格 | sse-reference-r2 | harada30.json / harada30-checkpoints | 完成，ok；文献差0.60/1.65个合并标准误 |
-| 独立N64 MPS精化 | candidate-mps-r1 | mps64-runtime.json / mps64-runtime-checkpoints | 运行中，见上一phase |
+| 独立N64 MPS精化 | candidate-mps-r1 | mps64-runtime.json / mps64-runtime-checkpoints | 后续完成，T=2/1均ok；完成态恢复相同 |
 
 r1源自已验收的combined2f82f04，仅增加SSE预算CLI；r2再增加动量CLI及相应错误提示。
 每个原始结果记录启动时源码哈希。活跃快照和检查点保持原样，后续CLI编辑不覆盖它们。
@@ -42,7 +42,9 @@ r1源自已验收的combined2f82f04，仅增加SSE预算CLI；r2再增加动量C
 预算通过的保守工作区为12,244,994,496字节，未缩短采样或放宽判据。
 
 `sse64-reference-prior-mps-comparison.json`只对照此前已完成的bond128/256 MPS，
-其T=1仍为inconclusive。新的bond512/1024结果尚未完成，不能用旧对照代替新精化。
+其T=1仍为inconclusive。新的bond512/1024结果随后独立完成，两个温度均ok；
+新对照为[N64最终比较](../2026-12-02-mps-runtime/n64/final/mps64-final-comparison.json)，
+四项E/C差异最大1.649个本次SSE标准误，旧文件继续保留原来的实验结论。
 
 ## 4096站点规模案例
 
@@ -102,7 +104,10 @@ N、beta或3。单分量约定由论文高温数据及式(9)识别；原文未�
 `28b687e`全部相同，没有任何CLI例外。`sse-scale-and-literature-summary.json`
 同时列出不同有限几何，只有同一N64模型的独立seed结果进入同模型误差比较。
 独立审查在studio2复算归一化与误差、核对输入/采样/88个源码哈希后给出Ready，
-见 `review/literature-ready.md`。F4d至此完成；N64 MPS第三轮仍单独进行。
+见 `review/literature-ready.md`。F4d在此完成；当时独立进行的N64 MPS第三轮随后也
+结束，两个温度均通过原判据，零新增步的完成态恢复一致。用本目录的预定SSE参考
+比较，四项E/C差异最大1.649个SSE标准误，见
+[N64最终验收](../2026-12-02-mps-runtime/n64/README.md)。
 
 ## 审查与复现工具
 

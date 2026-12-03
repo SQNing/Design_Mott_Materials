@@ -1,0 +1,74 @@
+{
+  "scope": "T/J=2 partial evidence only; no tensor evolution or active checkpoint reads",
+  "files": [
+    {
+      "file": "input.json",
+      "regular": true,
+      "nlink": 1,
+      "different_from_recorded_source_inode": true,
+      "hash_matches": true,
+      "size_matches": true,
+      "sha256": "c3e41578a1e7f41cc11e28cb9712b1f2953423bb1d767aef1e9453a58451c47f"
+    },
+    {
+      "file": "run-1.jls",
+      "regular": true,
+      "nlink": 1,
+      "different_from_recorded_source_inode": true,
+      "hash_matches": true,
+      "size_matches": true,
+      "sha256": "26c2c40730ec87f357b7ebc45e143dcfced6cf6508d195ab6a0220853ccba5b4"
+    },
+    {
+      "file": "run-2.jls",
+      "regular": true,
+      "nlink": 1,
+      "different_from_recorded_source_inode": true,
+      "hash_matches": true,
+      "size_matches": true,
+      "sha256": "993e7da6f820faeb483ee3b6fe4be7fd92104543f776c556d0eb405be9050f91"
+    },
+    {
+      "file": "run-3.jls",
+      "regular": true,
+      "nlink": 1,
+      "different_from_recorded_source_inode": true,
+      "hash_matches": true,
+      "size_matches": true,
+      "sha256": "f308468279d5e1ca037104e8d0f29a89b45760840f7ca3370da4bfe966dff8d2"
+    }
+  ],
+  "source_identity": "a7537cb1ca72163f05c7e922427550ee3fc6c4e42b2a31e2024a9cb2bf01ff75",
+  "source_count": 87,
+  "source_identity_verified_independently": true,
+  "time_differences": {
+    "energy_centered": 1.656355553358857e-05,
+    "heat_capacity": 1.166026087418004e-05,
+    "entropy": 4.084230607603878e-06,
+    "log_partition_function_centered": 4.197547159190407e-06
+  },
+  "bond_differences": {
+    "energy_centered": 1.831717282274603e-05,
+    "heat_capacity": 1.8222453121552462e-05,
+    "entropy": 6.2774755348327105e-06,
+    "log_partition_function_centered": 2.881110876540305e-06
+  },
+  "maximum_relative_discarded_norm": 1.7124301976423343e-11,
+  "maximum_norm_consistency_error": 2.057672838904538e-12,
+  "moment_roundoff_bound_per_site": 1.2452648390262676e-12,
+  "values": {
+    "energy_per_site": -0.6521844461521076,
+    "heat_capacity_per_site": 0.2768926794570774,
+    "entropy_per_site": 0.9406403214568025
+  },
+  "high_temperature_passed": true,
+  "run3_complete": false,
+  "run3_steps": 60,
+  "archive_hashes": {
+    "rows.json": "ac488794b2a1d337b8bd5e7c22e617a792795b2b6fc7ad2258362af1a4646cb2",
+    "read.log": "3ba67a717d9cf1f95a0bd45a67d6661c39175b969ff35b32ec380aa89735912b",
+    "copy-manifest.json": "e0b78973743349879d44df8275544e81e1e039d799b7f40d567e779f1a2855ae",
+    "temperature2-summary.json": "c3baaa7622cc74c408bf30a8dc5e9c198236bb9111699118467ea1f0f964ef59",
+    "incomplete-guard.json": "bf38a3e10805be24bf5ecdf49a6e631d02fffcc29b8783f3d99e06d8f12e665b"
+  }
+}

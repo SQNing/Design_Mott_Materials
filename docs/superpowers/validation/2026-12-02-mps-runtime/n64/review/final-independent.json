@@ -1,0 +1,156 @@
+{
+  "scope": "Actual final N64 arithmetic, hashes, completed restore and summary audit; no tensor evolution.",
+  "all_passed": true,
+  "source_identity": "a7537cb1ca72163f05c7e922427550ee3fc6c4e42b2a31e2024a9cb2bf01ff75",
+  "recorded_source_count": 88,
+  "reviewed_frozen_vs_current_differences": [
+    "benchmark",
+    "common/accurate_sums.py",
+    "quantum/dynamical_response.py",
+    "quantum/mpo_compiler.py",
+    "quantum/mps_dynamics.jl"
+  ],
+  "copy_checks": [
+    {
+      "file": "input.json",
+      "sha256": "c3e41578a1e7f41cc11e28cb9712b1f2953423bb1d767aef1e9453a58451c47f",
+      "independent_copy_and_source_match": true
+    },
+    {
+      "file": "run-1.jls",
+      "sha256": "26c2c40730ec87f357b7ebc45e143dcfced6cf6508d195ab6a0220853ccba5b4",
+      "independent_copy_and_source_match": true
+    },
+    {
+      "file": "run-2.jls",
+      "sha256": "993e7da6f820faeb483ee3b6fe4be7fd92104543f776c556d0eb405be9050f91",
+      "independent_copy_and_source_match": true
+    },
+    {
+      "file": "run-3.jls",
+      "sha256": "931066b64c9b5923a207967a6dfe997efa5624301246885f38be6f38253e0859",
+      "independent_copy_and_source_match": true
+    }
+  ],
+  "grid_identical_after_restore": true,
+  "original_steps": [
+    200,
+    0
+  ],
+  "restore_steps": [
+    0,
+    200
+  ],
+  "grid": [
+    {
+      "temperature": 2.0,
+      "values_per_site": {
+        "energy_per_site": -0.6521844461521076,
+        "heat_capacity_per_site": 0.2768926794570774,
+        "entropy_per_site": 0.9406403214568025,
+        "free_energy_per_site": -2.5334650890657127,
+        "log_partition_function_per_site": 1.2667325445328563
+      },
+      "time_differences": {
+        "energy_centered": 1.656355553358857e-05,
+        "heat_capacity": 1.166026087418004e-05,
+        "entropy": 4.084230607603878e-06,
+        "log_partition_function_centered": 4.197547159190407e-06
+      },
+      "bond_differences": {
+        "energy_centered": 1.831717282274603e-05,
+        "heat_capacity": 1.8222453121552462e-05,
+        "entropy": 6.2774755348327105e-06,
+        "log_partition_function_centered": 2.881110876540305e-06
+      },
+      "max_discard": 1.7124301976423343e-11,
+      "max_norm_error": 2.057672838904538e-12,
+      "moment_roundoff_per_site": 1.2452648390262676e-12,
+      "passed": true,
+      "summary_errors": {
+        "energy_per_site": 0.0,
+        "heat_capacity_per_site": 0.0,
+        "entropy_per_site": 0.0,
+        "free_energy_per_site": 0.0,
+        "log_partition_function_per_site": 0.0
+      },
+      "mps_minus_sse_over_sse_stderr": {
+        "energy_per_site": 1.2114287787036921,
+        "heat_capacity_per_site": -1.6488005488730209
+      }
+    },
+    {
+      "temperature": 1.0,
+      "values_per_site": {
+        "energy_per_site": -1.0528631144381015,
+        "heat_capacity_per_site": 0.5291104411864467,
+        "entropy_per_site": 0.6523737656264972,
+        "free_energy_per_site": -1.7052368800645987,
+        "log_partition_function_per_site": 1.7052368800645987
+      },
+      "time_differences": {
+        "energy_centered": 3.418982423530892e-05,
+        "heat_capacity": 1.133199191372114e-05,
+        "entropy": 1.3779168039018685e-05,
+        "log_partition_function_centered": 2.0410656196290233e-05
+      },
+      "bond_differences": {
+        "energy_centered": 5.097452975899586e-05,
+        "heat_capacity": 5.7587730509567336e-05,
+        "entropy": 3.0274905086447035e-05,
+        "log_partition_function_centered": 2.0699624672548822e-05
+      },
+      "max_discard": 3.262365710909876e-09,
+      "max_norm_error": 2.2153028795095642e-11,
+      "moment_roundoff_per_site": 7.67318968781596e-12,
+      "passed": true,
+      "summary_errors": {
+        "energy_per_site": 0.0,
+        "heat_capacity_per_site": 0.0,
+        "entropy_per_site": 0.0,
+        "free_energy_per_site": 0.0,
+        "log_partition_function_per_site": 0.0
+      },
+      "mps_minus_sse_over_sse_stderr": {
+        "energy_per_site": -0.8168447143613433,
+        "heat_capacity_per_site": -0.9793086805904633
+      }
+    }
+  ],
+  "original_wall_seconds": 45046.65981699992,
+  "restore_wall_seconds": 72.74502704199404,
+  "measured_region_fractions": {
+    "gate_build": 3.885061332663747e-05,
+    "local_contraction": 0.021670801336084036,
+    "factorization": 0.32544062949280184,
+    "checkpoint": 0.00042878525594021677,
+    "measurement": 0.023559589698920223,
+    "site_moves": 0.628861343602927
+  },
+  "measured_region_seconds": {
+    "gate_build": 1.746143791,
+    "local_contraction": 973.9958255189979,
+    "factorization": 14626.954013576984,
+    "checkpoint": 19.271786162999998,
+    "measurement": 1058.887563123,
+    "site_moves": 28264.22124407702
+  },
+  "process_peak_child_gib": 19.036911010742188,
+  "workspace_estimate_gib": 187.5322301387787,
+  "archive_hashes": {
+    "mps64-runtime.json": "0ea31ed4a9e3fb0d4b75e81275a10838c5f3d14cffa9c8e75047ac08810323b8",
+    "mps64-runtime.log": "e962c08e6bb9f21ef4ec45bd1e5a731e0a16dc1e16dc802fb424cc315d802fe5",
+    "mps64-resumed.json": "ed9c00178c9dc7e7beb1844df3b08a0e9a62d3a027b42def6dcb0168017b94a4",
+    "mps64-resumed.log": "77ca702008b600446769fcf97fb88663e2b6c990cb8db86d2087a59df1f64763",
+    "mps64-completion-audit.json": "afd9bb6301d0ff803b5ca44c325a47c0705b3da902c6a8b259667d9114ce9409",
+    "mps64-completion-source-audit.json": "97dc32302a104b70a4d8634d43ddd2266d0d1f56f13c9340ad61e5220c062d5f",
+    "mps64-final-comparison.json": "2f9bde77db9ed7696488f1880c24098605ad85d2a35279267c31f178f9bf3fe9",
+    "mps64-completion-metrics.json": "c1c55dc93a06c492c485594ad915ef171108dcc307167b3699807070c275d749",
+    "mps64-completed-checkpoints.json": "99591f4dfe2eac70e5f0ef653c7a183894eda3bea8d5940dc87dfceab6a11df8"
+  },
+  "checkpoint_archive_hashes": {
+    "rows.json": "777c1907e8f8de4ce9d65c212c916a983c70ab64c1ac7341180d420c2d601df0",
+    "read.log": "f2846dd3aa814433713e195e189f164ff27875a9dd588e666665678031f35253",
+    "copy-manifest.json": "da01fd56daa6f6c7e082309ac45d7813ab57c8843ff08e16b28ce0b825b721e5"
+  }
+}

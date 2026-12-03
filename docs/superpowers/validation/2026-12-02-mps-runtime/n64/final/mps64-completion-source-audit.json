@@ -1,0 +1,169 @@
+{
+  "scope": "The long run and completed restore use the original frozen snapshot. Four exact F5 source changes and one SSE-only benchmark CLI change separate it from the integrated source manifest. Thermal MPS files are identical. This is provenance verification, not a new execution of integrated main.",
+  "auditor_sha256": "d3d9fa6d6b8876a380f5adc36b57c98c14393903b43df3ff9f90413c8964ce2a",
+  "current_manifest": {
+    "scope": "Local hash metadata only; all numerical execution remains on studio2.",
+    "source_commit": "e4645b752b00fb30d8cb2f669a4fbfc09ed8269b",
+    "source_hashes": {
+      "benchmark": "d613359c14a109068616ae67679e6a03db3d555f7a5f3913a6c0c87febd97cb1",
+      "common/__init__.py": "17d1c9e1abd6a9647df5042154541a6188b594cc8d2202462ba706ee5e4681dd",
+      "common/accurate_sums.py": "d6c78610e5b0300f8125c2d255e8f504291a7037d85600698c14efa11550c43d",
+      "common/bond_orbits.py": "c0a218c73973a9b01f0eb024737289a92ac41e83290314153ca5acab9a38eab0",
+      "common/bravais_kpaths.py": "2a7f54d6bb67679962f0cfaef432da46c6d24617ca1d052b1bb68ecf23203183",
+      "common/canonical_hamiltonian.py": "0cd9deba8324fb1be987fccfee0e48b643f9fea31cd661932d602cbb11d1e1d4",
+      "common/canonicalize_pseudospin_bond_orbits.py": "c88d901c4bd7e1e681b24b20623e7607fdfacdad99116ab2ea89eeab5abea723",
+      "common/classical_bond_label_resolution.py": "638e13d40193e7299126b93d9fa2a8eab545aecf3ad6c27e2eebb8ade64cc7f4",
+      "common/classical_contract_resolution.py": "5ef81e1838b6b348e8d858632a68f245fa314ce9b2becd7eb86dcb54cdfcb8d1",
+      "common/classical_output_compatibility.py": "a9f170cd9939a8bfbbfb86464afae91f12a640754525c10bd6697e3bdf996e3d",
+      "common/classical_reference_payloads.py": "1927ed64972d049ee9663b83f66b3b606c69565bfbf8b78eea74a45ba5b529a2",
+      "common/classical_solver_bond_label_routing.py": "d9aae640b8fda613bf43704899dc5a5bb90a34e4128a9808be90528e9ea47446",
+      "common/classical_state_result.py": "87e7552505ea6403cd76e41f3a4966a650c42775040e5c7ee7095b99e9d1488e",
+      "common/cpn_classical_state.py": "c59e93a7897f0069759964d2f7bd402f6a79093ad98dd8a8e11fd1cb75150d64",
+      "common/cpn_local_observables.py": "3ff21dedbfc4a51977e15a1e2440dd96c128bb07a82e0894579d9aecf7e0f856",
+      "common/cpn_magnetic_supercell.py": "36b0e1ec450382adf0562604b8c249acc4299c3aa76aa24f5cb11085574b6adf",
+      "common/cpn_pair_model.py": "310ad9fcfcfc99f9522ebe23a3b27675ec887c55f1ae6e09a33adc23f55fb8a0",
+      "common/document_reader_downstream_orchestration.py": "ee8e54d12d7284df94371d2ace49cd9efbc14a0a3fce24416c6525d2d31f8515",
+      "common/downstream_stage_execution.py": "048d3f29159ce3c69cb1ecfaedd7babb7c53a3c96f12edfdd9934d9a7e8d975a",
+      "common/downstream_stage_routing.py": "b2d504112022493b101115847bac576ba640cfd755ab39f41791f08c310a38b0",
+      "common/fei2_official_sunny_reproduction.py": "32fe7e394d79f46984cdc91ebb6fc61f6f83d8949dc4d1c000f99465d1714bd9",
+      "common/finite_size_scaling.py": "6d3759a426c5335ac0daec2ff6876b4ee7abaed63d823ca262eefb1006a92b3e",
+      "common/hamiltonian_symmetry_action.py": "3e1f2db92ecac3477aa75b8860ff373fb068b5d8a91ac6b82379473db2ae83f3",
+      "common/hamiltonian_symmetry_gate.py": "01986c91974bffd188867f83d7d74676cf922188ec7b515f237f70e9cc36059d",
+      "common/infer_many_body_hr_pair_identity_from_structure.py": "c975623c59ba407bb78f26604c458c901eabd4813e0537fbaa353da7ef2cddad",
+      "common/julia_environment.py": "7badb6c0fe815a09947adb87cdb129b9b9b87f8cf90b096f091f9c673caa2038",
+      "common/lattice_geometry.py": "3ba9a8ffadd74cbf07e108ee6c141b7f36de89f07c1ef5e0aba2e89f38bb3acd",
+      "common/lattice_structure_builder.py": "98173238cc6ec0142ca903c531540f1739e01b95115b14b9488e0ab4c89216d2",
+      "common/lattice_term_contract.py": "f4851f684164469dec26fef6313c2e055ff714cb54690b21b1d612e30de1fb22",
+      "common/lswt_failure_analysis.py": "641d05807d0fa1e0bcca39cf1f95ba2d402b453cb050a9bd295465b1db54931d",
+      "common/many_body_hr_orbital_to_atom_mapping.py": "dbfac235434132e2d3170baf8ce335ac6d569ba7354abfecb51b268067f821e0",
+      "common/many_body_hr_pair_identity_sidecar.py": "813689224f73b534f4388e4f1f9fa233f302c4886104cd877b736db8830b08ee",
+      "common/mc_statistics.py": "151728e1e436e6529343445ae0e7b42db5355a0389bc6c9d3ceb736412a37028",
+      "common/model_analysis.py": "1bfeb2bb342a0603253faec2792958cc2d16d6cacdaebf859bb8b608df6274e5",
+      "common/onsite_terms.py": "3ef3525b42cd960756ef2b9e1bbbb81663d601a7c639e0d3445a544e600a27ba",
+      "common/operator_family_symmetry.py": "c760637505f4baeb46de96d057b650e20977e0eae03cb998a73855b3e20190cb",
+      "common/orbital_representation.py": "30cd4f708410a308811a9fd72ffcfe7f607dc72e7b7d4df123b3f2a9d439739d",
+      "common/physical_observables.py": "08fcbc29fd81cf9ac34b3659adab671854628f51e8bea70953e7a88865c1e9ca",
+      "common/pseudospin_orbital_conventions.py": "d8d037057ac0b9c1ad179c046d9dd9eb4309d855b507360ce7ac5b66d4127603",
+      "common/pseudospin_orbital_onsite_adapter.py": "e0ff4dc87c3e2f2c93f763233d8ab8215a7371206eb6730386a0f54c16a7acf2",
+      "common/quadratic_phase_dressing.py": "51708db425df57f9fbd195a6e62e4d15a8a088da4291e3f18f52ef7687016fac",
+      "common/quantum_method_routing.py": "388834f5bbd251dccfbcd2347feeb213d863ec40a84c27be222d504735ed8f65",
+      "common/realize_pseudospin_bond_blocks.py": "0f622ae846f3a25c7b29020073145b1fb0bbffbfc580bc554cb95357f93fbfe1",
+      "common/rotating_frame_consistency.py": "9f3b435cffe0f21e79a133cfcaf33f2ab5f7f5a9474d9aaef0a1ea060cc31a6b",
+      "common/rotating_frame_metadata.py": "f4b121ab2bce4d4e473eb37221c2ba400ae79b54f53f7e74b353756d7d2523f0",
+      "common/rotating_frame_realization.py": "e40108dbc3340faf3d884512faddf9b4f5e456179be3ccf526fa2a0677b616a9",
+      "common/solver_capability_registry.py": "11041fba3fc50064c127eb8f8060655a1eb0b1421bdf7678827d156ca05917e5",
+      "common/spin_only_onsite_adapter.py": "97961195d3ff4cbb152a01023db8601801e1ac8ba632393fc7d71e506f538096",
+      "common/sunny_bond_adapter.py": "9fbc0b44fd9f697eba38ee2b5ea99076efbe3465af3fdba96594af6b6bacf71d",
+      "common/symmetry_explanations.py": "f0b715d8d86aa6b0dd2297efe45bdda4f07cedb8fcd7dc6d51e4301e6a8922dd",
+      "common/term_attachment_builder.py": "c276767635a2b2e11c135416e164912c3dadb119fe8b9bff14ea91eba01390bc",
+      "quantum/__init__.py": "2b28d6d92570ea5a4880421caa7cf1400b778a441e86fd279fed956a133e9081",
+      "quantum/charge_mps.jl": "f6c879f412a39e98f4dba7b19c05268161db6cc40f96288831cd4318b11b49e5",
+      "quantum/discrete_sectors.py": "456962b757c618d0996d21c13b74a9def1c231bc6ac41c218fe728baa0c8f17d",
+      "quantum/dmrg_driver.py": "74a42901a8d7d1ab6a057a93eb0e93b9ea33387d9f81a8a8f14a580315bcaa26",
+      "quantum/dynamical_response.py": "5547910c76b8275e51ed4863e9ce7811612602f208c7feaab8db040a8993e411",
+      "quantum/ed_observables.py": "7d5e4d653f17be941483dc31e86bf270b0c21082f9816b92892b2b0891c14b92",
+      "quantum/ed_sectors.py": "9d52c934b4ef511fb94654284cc2ee7724768b9e03a595562a43eaf272958517",
+      "quantum/ed_solver.py": "e847e5cf6fe3dcb32c28900261a283350bca658b8b8d5198c737e6914958fda9",
+      "quantum/eigenstate_analysis.py": "bec4dd8dd81144138c73111a616386b35ebea573736d8a335e475b5c575ac1f7",
+      "quantum/eigenstate_operators.py": "6b03523e67c12b4a615875e41b16ea24ad5af8d7e2fe6640af618ea8aaf5eeb2",
+      "quantum/finite_groups.py": "4beee36d36a2925ae66b1acc25815cd2b64ada41549deca97b030470eca2427a",
+      "quantum/ftlm.py": "dde40e85174d7b7d8fe677d2e2af5d6045fc5f7bfcbc79841e45d3a70ca7cdda",
+      "quantum/local_matrix_products.jl": "f3b3ad3cc6a798d8adac43803d0411bf1fa96b3e50f3837f8a7c9b6cfda281d1",
+      "quantum/mixed_symmetry.py": "f0e0a21419166fc053c40d90a81f98416e88cb3b54afa02a07cf6b884340f48f",
+      "quantum/mpo_compiler.py": "a47e028eb250e8d875f3a84e152d5ea530e4b8745d2c0429171e17d55808dd1e",
+      "quantum/mps_charges.py": "1abb3b23e00e5e1c820dc31afcc2451dadc976d1ee2ed1913a0607413c6473a5",
+      "quantum/mps_dynamics.jl": "1fc8da96ca8e2425e10632b1300fdc3a54108a3159e92d70e478118ac5a86720",
+      "quantum/mps_runtime.py": "1428abbd843e61c554a27ec7ead75b605394365bb61d2f321f2469699a44c268",
+      "quantum/netket_sampling.py": "48ee1f6bf310f29f6a606a787a4441ad81cde213185aa0ce7319eca980eb1773",
+      "quantum/product_sectors.py": "48ea7626631c17a510fd267a094e9f90cc099537bc605b4138c0fe755560320e",
+      "quantum/retained_ed.py": "814e022eddd85d1b44f7a1c4bf81c6519ddfe125a14ee25fb91d3b7630be8f38",
+      "quantum/retained_operators.py": "c4ada3c5c397e63cb3dc34025b5db8fe003f4ed26300fd0adb43151e94850644",
+      "quantum/run_dmrg_itensor.jl": "dd916a17615597065cfd9040ef833969f6e493d2f96ce1e0ee674178b13e62c7",
+      "quantum/run_thermal_mps.jl": "904ffb8ac980a690272e8214fb8ba7c820fe239bf3e781f8dfd1b52330b4cf8c",
+      "quantum/run_vmc_netket.py": "76f21f5a6ee37dc1cbeda609c0b808081835ffa56b7de37997d8ac2bb75d7e3f",
+      "quantum/sector_properties.py": "6968bb93ea9a82016a459e147847e682ec33a20a96ef884c1753e779eb05f244",
+      "quantum/sse_driver.py": "3109a27c4493715402f2ef012d59cc8ecd09c0f1f0bd39aaa4d8d1a1cddada32",
+      "quantum/sse_multilevel.py": "e6aa0bb36f78446d11b82b9404f29ef9754d48c81a6f30a2d6396cd38d5941c9",
+      "quantum/sse_qmc.py": "77477070cdf06133a9bdc135f5af1f1288e8228dbee1986b7f08bce63bb98919",
+      "quantum/sse_runtime.py": "2059718664b609922c8eca45507d167624da94757ddd86e857a56ff89ad558d6",
+      "quantum/thermal_checkpoint.jl": "41f093b5112dd57ddf10f6205f947bd3070178b15abdff5bd367d94a38eab07b",
+      "quantum/thermal_cli.py": "9c0b7836b549888a720ec4fa76fe0fec55a411b8d5d9352d28df8fdacbe17d9a",
+      "quantum/thermal_driver.py": "e1b038d45ee9de1f31bde2cef68be25612b0adf72ef70fa75d6f1c2cb9240554",
+      "quantum/thermal_hamiltonian.py": "378703733abd7d6b51aceeb5417c3cb3c5ee78f264a92b5075fd203d9a315246",
+      "quantum/thermal_mps.py": "9cb88a5f4e13f16c8e606ea3c58f0f259e702fb9d163db13c79198204ae2d2a2",
+      "quantum/thermal_trace.py": "18651c82dd7fe6827e2f3938597d61dc4b4c7abc0cd74d87cd6c6a0eddaf0c42",
+      "quantum/vmc_driver.py": "b2ebb5cf47fc2ca09980041e1d6dbf6540c41a5a5ff17cd0190a78baf331c302"
+    }
+  },
+  "current_manifest_sha256": "5a489995a33bb69e9e85e76cd17fcdaa63ed2682d5059ccfbc36f8f1ce4092d8",
+  "previous_integration_audit_sha256": "523bbc2bc1b95918d5a95c1c30ca326192fea529c30568bdec0bf4c575358751",
+  "previous_integration_evidence": {
+    "source_commit": "2f82f04",
+    "passed": 8,
+    "deselected": 2,
+    "seconds": 548.54,
+    "log": "combined-integration.log",
+    "log_sha256": "b3d35b9f17c880744aab15f16e2c828d96e809d6bfacbf4b75a96ab61313410a",
+    "excluded_scope": "The two real process-interruption tests passed separately before integration."
+  },
+  "records": [
+    {
+      "path": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-runtime.json",
+      "sha256": "0ea31ed4a9e3fb0d4b75e81275a10838c5f3d14cffa9c8e75047ac08810323b8",
+      "scripts_root": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/candidate-mps-r1/translation-invariant-spin-model-simplifier/scripts",
+      "source_count": 88,
+      "all_frozen_sources_match": true,
+      "reviewed_integration_differences": {
+        "quantum/mpo_compiler.py": {
+          "frozen": "f722ef94407112182134f931f05b6d8c31a02f3239d744a8bc7d98cdcc10dc7d",
+          "integrated": "a47e028eb250e8d875f3a84e152d5ea530e4b8745d2c0429171e17d55808dd1e"
+        },
+        "quantum/dynamical_response.py": {
+          "frozen": "76e0a29ab8eac17c7ee379f8de4be6966d3fa9992f6bea5114265d65e5a1ae25",
+          "integrated": "5547910c76b8275e51ed4863e9ce7811612602f208c7feaab8db040a8993e411"
+        },
+        "common/accurate_sums.py": {
+          "frozen": "ea03ba5aae21eb3376edba752887e7a718fd6bb2b3c13bff599547ea6da22a23",
+          "integrated": "d6c78610e5b0300f8125c2d255e8f504291a7037d85600698c14efa11550c43d"
+        },
+        "quantum/mps_dynamics.jl": {
+          "frozen": "2cd79e90d0fcf036b7c698fe892fecc30fa990f7e0fcc297ae12735a76509f3b",
+          "integrated": "1fc8da96ca8e2425e10632b1300fdc3a54108a3159e92d70e478118ac5a86720"
+        },
+        "benchmark": {
+          "frozen": "69e71b47ccf1c4dbaeda5ebcfb52e08495adb6468e4b678d2b77c16cac4c6179",
+          "integrated": "d613359c14a109068616ae67679e6a03db3d555f7a5f3913a6c0c87febd97cb1"
+        }
+      }
+    },
+    {
+      "path": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-resumed.json",
+      "sha256": "ed9c00178c9dc7e7beb1844df3b08a0e9a62d3a027b42def6dcb0168017b94a4",
+      "scripts_root": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/candidate-mps-r1/translation-invariant-spin-model-simplifier/scripts",
+      "source_count": 88,
+      "all_frozen_sources_match": true,
+      "reviewed_integration_differences": {
+        "quantum/mpo_compiler.py": {
+          "frozen": "f722ef94407112182134f931f05b6d8c31a02f3239d744a8bc7d98cdcc10dc7d",
+          "integrated": "a47e028eb250e8d875f3a84e152d5ea530e4b8745d2c0429171e17d55808dd1e"
+        },
+        "quantum/dynamical_response.py": {
+          "frozen": "76e0a29ab8eac17c7ee379f8de4be6966d3fa9992f6bea5114265d65e5a1ae25",
+          "integrated": "5547910c76b8275e51ed4863e9ce7811612602f208c7feaab8db040a8993e411"
+        },
+        "common/accurate_sums.py": {
+          "frozen": "ea03ba5aae21eb3376edba752887e7a718fd6bb2b3c13bff599547ea6da22a23",
+          "integrated": "d6c78610e5b0300f8125c2d255e8f504291a7037d85600698c14efa11550c43d"
+        },
+        "quantum/mps_dynamics.jl": {
+          "frozen": "2cd79e90d0fcf036b7c698fe892fecc30fa990f7e0fcc297ae12735a76509f3b",
+          "integrated": "1fc8da96ca8e2425e10632b1300fdc3a54108a3159e92d70e478118ac5a86720"
+        },
+        "benchmark": {
+          "frozen": "69e71b47ccf1c4dbaeda5ebcfb52e08495adb6468e4b678d2b77c16cac4c6179",
+          "integrated": "d613359c14a109068616ae67679e6a03db3d555f7a5f3913a6c0c87febd97cb1"
+        }
+      }
+    }
+  ]
+}

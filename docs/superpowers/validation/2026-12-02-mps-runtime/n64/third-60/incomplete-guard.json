@@ -1,0 +1,8 @@
+{
+  "scope": "Actual three-run rows still have incomplete run3. They must be rejected before final-result loading.",
+  "auditor_sha256": "311644c691b04d35df3fcb6f17fb0c9ab70a913af74bba25efbe3772cbb06130",
+  "returncode": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-final-audit-tools/audit_completion.py\", line 118, in <module>\n    main()\n    ~~~~^^\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-final-audit-tools/audit_completion.py\", line 33, in main\n    require(all(run['complete'] for run in runs.values()), 'all refinement runs must be complete')\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-final-audit-tools/audit_completion.py\", line 16, in require\n    raise ValueError(message)\nValueError: all refinement runs must be complete\n",
+  "output_written": false,
+  "passed": true
+}

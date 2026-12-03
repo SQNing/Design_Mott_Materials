@@ -80,5 +80,14 @@ reported discrepancies, not a new acceptance threshold, seed-selection rule
 or claim of paper-level precision. Both source conventions/finite-size caveats
 remain. All88 recorded hashes match frozenr2 and integrated main28b687e.
 This literature acceptance is F4d; the N64 bond1024 run remains independent.
-Independent review is Ready after separate studio2 postprocessing and all88
-hash checks. Integrate the completed F4d evidence into local main, without a push.
+
+Subsequent N64 closure: all three MPS runs completed, both temperatures pass
+the original criteria, and the complete grid is identical after a zero-new-step
+restore. Comparison with this predeclared SSE reference has a maximum E/C
+difference of 1.649 SSE standard errors. See the N64 MPS completion plan and
+`../validation/2026-12-02-mps-runtime/n64/README.md` for the actual final data.
+F4d independent review was Ready after separate studio2 postprocessing and all
+88 hash checks. Its evidence was merged into local main at e4645b7 before the
+user's subsequent N64 completion/push instruction. The current authorized
+boundary is to commit and merge the completed N64 closure, push main, then stop;
+see `2026-12-03-n64-mps-completion.md`.

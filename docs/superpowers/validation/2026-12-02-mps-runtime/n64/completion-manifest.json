@@ -1,0 +1,223 @@
+{
+  "scope": "Reviewed N64 acceptance and report closure. Product numerical source files are unchanged; frozen benchmark provenance is recorded separately. This list excludes itself. Large tensor checkpoints remain on studio2.",
+  "created_at_utc": "2026-12-03T02:32:32.744183+00:00",
+  "phase_base_commit": "e4645b752b00fb30d8cb2f669a4fbfc09ed8269b",
+  "phase_branch": "codex/n64-mps-completion",
+  "numerical_review": "Ready",
+  "documentation_review": "Ready",
+  "artifacts": [
+    {
+      "path": "docs/solver-capabilities-and-benchmarks.md",
+      "bytes": 25682,
+      "sha256": "d744dcff08c60207a7dfba2dc9d4c1d8c14e60aa127883c7211043e8ddd8f33e"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-02-scalable-runtime-and-response.md",
+      "bytes": 10953,
+      "sha256": "461546e83974a7a6aa337e4970b36e487fac0bedad8fc63bf4750f64b4ea545b"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-03-sse-reference-and-scale.md",
+      "bytes": 6265,
+      "sha256": "79f2475d2a190ad4a8fb971f9dc9c8316fa2424e1c8ed2e62fb9114b0c32efb0"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/README.md",
+      "bytes": 9093,
+      "sha256": "ad4395da8a9cfb8feeb3bf2a7cfa881a81dcb0356cf7bac6e7b1ecebfdafe957"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/README.md",
+      "bytes": 16822,
+      "sha256": "eac9a1ce2a16d07f60450191cab953cadf1cd638a0ac0ab1f429989b6dc2f56f"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-03-sse-scale/README.md",
+      "bytes": 9554,
+      "sha256": "2a8765f5448f68d4bed0f1683ceb0c4f3612d7cf03f02b50cf3f27913de84b5d"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-03-n64-mps-completion.md",
+      "bytes": 5164,
+      "sha256": "ba10daec8926ae584a675509e5d532dc5b231a6279525da75a01237e0237e07c"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/audit_completion.py",
+      "bytes": 8615,
+      "sha256": "311644c691b04d35df3fcb6f17fb0c9ab70a913af74bba25efbe3772cbb06130"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/audit_sources.py",
+      "bytes": 3628,
+      "sha256": "d3d9fa6d6b8876a380f5adc36b57c98c14393903b43df3ff9f90413c8964ce2a"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/summarize_completion.py",
+      "bytes": 4567,
+      "sha256": "5ec4d756169451bc286b2a3e87571e2224db9b106bb5ff997877bc61369a15bf"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/completion-commands.md",
+      "bytes": 6353,
+      "sha256": "6fa19bbfc443827314d67d43eb64954d0cc3364554326184a13695ed10a7c164"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/completion-incomplete-guard.json",
+      "bytes": 996,
+      "sha256": "dacd7950596607647afa4beac2f7d79c90df50283603bea96a082a117caac644"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/completion-source-manifest.json",
+      "bytes": 9465,
+      "sha256": "5a489995a33bb69e9e85e76cd17fcdaa63ed2682d5059ccfbc36f8f1ce4092d8"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/third-run-sample.txt",
+      "bytes": 141930,
+      "sha256": "2fba3be9a4172d9bff0558ab36f2839e0974117a190f0b8b81affaac95668811"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/third-run-sample-65.txt",
+      "bytes": 168726,
+      "sha256": "b70f4ba5c58b221e8029281c3e61beac26e185d07019e68e6b06b45806dde6ce"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/review/preparation-ready.md",
+      "bytes": 1846,
+      "sha256": "f3c525dca0ac3c9293f700adf2d7a39526deb5e3a3f2ce903d3cd01bcc2cbb80"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/review/probe.py",
+      "bytes": 4881,
+      "sha256": "f550be961baac9509b0ec727aeff35277ef42d21243515d6cbea9f97d3272c01"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/review/probe-results.json",
+      "bytes": 1717,
+      "sha256": "4f7a2fce69d65cbbc8df08afac1c98481fffc6fd6380f79dd3b8b65ff1fc4dd9"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/review/third60_check.py",
+      "bytes": 4352,
+      "sha256": "a26879fd53026bcc3ac179f09a588a96620103b9ccac34f81381d589387daadf"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/review/third60-independent.json",
+      "bytes": 2701,
+      "sha256": "5217ba87f2fbf436a64ecee18705b1236b813069d596c8d470d3fc43166ccbe5"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/review/final_check.py",
+      "bytes": 9863,
+      "sha256": "b98b64392ba5028b281ef2216c4b9b041f2be80d02ec1a4125d5650e38198731"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/review/final-independent.json",
+      "bytes": 6008,
+      "sha256": "032f8b145ee8a80d8a732be13fd1fd7205d1c22d0594ebf528f91078da58f8f9"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/review/final-ready.md",
+      "bytes": 1803,
+      "sha256": "a9f8c2723a1d8d5c8a4919e02f0623823c096909c729c73ecd8bc44660dc38d4"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/review/docs-ready.md",
+      "bytes": 1116,
+      "sha256": "093a048c80a18332b1ae3e2b87e1ffa42ad0badd6cf3d48e0e4abb808c773d4d"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/third-60/copy-manifest.json",
+      "bytes": 2273,
+      "sha256": "e0b78973743349879d44df8275544e81e1e039d799b7f40d567e779f1a2855ae"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/third-60/incomplete-guard.json",
+      "bytes": 1064,
+      "sha256": "bf38a3e10805be24bf5ecdf49a6e631d02fffcc29b8783f3d99e06d8f12e665b"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/third-60/read.log",
+      "bytes": 7640,
+      "sha256": "3ba67a717d9cf1f95a0bd45a67d6661c39175b969ff35b32ec380aa89735912b"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/third-60/rows.json",
+      "bytes": 7639,
+      "sha256": "ac488794b2a1d337b8bd5e7c22e617a792795b2b6fc7ad2258362af1a4646cb2"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/third-60/temperature2-summary.json",
+      "bytes": 1656,
+      "sha256": "c3baaa7622cc74c408bf30a8dc5e9c198236bb9111699118467ea1f0f964ef59"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/final/mps64-runtime.json",
+      "bytes": 44164,
+      "sha256": "0ea31ed4a9e3fb0d4b75e81275a10838c5f3d14cffa9c8e75047ac08810323b8"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/final/mps64-runtime.log",
+      "bytes": 201,
+      "sha256": "e962c08e6bb9f21ef4ec45bd1e5a731e0a16dc1e16dc802fb424cc315d802fe5"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/final/mps64-resumed.json",
+      "bytes": 44158,
+      "sha256": "ed9c00178c9dc7e7beb1844df3b08a0e9a62d3a027b42def6dcb0168017b94a4"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/final/mps64-resumed.log",
+      "bytes": 977,
+      "sha256": "77ca702008b600446769fcf97fb88663e2b6c990cb8db86d2087a59df1f64763"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/final/mps64-completion-audit.json",
+      "bytes": 4117,
+      "sha256": "afd9bb6301d0ff803b5ca44c325a47c0705b3da902c6a8b259667d9114ce9409"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/final/mps64-completion-source-audit.json",
+      "bytes": 13873,
+      "sha256": "97dc32302a104b70a4d8634d43ddd2266d0d1f56f13c9340ad61e5220c062d5f"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/final/mps64-final-comparison.json",
+      "bytes": 41336,
+      "sha256": "2f9bde77db9ed7696488f1880c24098605ad85d2a35279267c31f178f9bf3fe9"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/final/mps64-completion-metrics.json",
+      "bytes": 6229,
+      "sha256": "c1c55dc93a06c492c485594ad915ef171108dcc307167b3699807070c275d749"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/final/mps64-completed-checkpoints.json",
+      "bytes": 1200,
+      "sha256": "99591f4dfe2eac70e5f0ef653c7a183894eda3bea8d5940dc87dfceab6a11df8"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/final/checkpoints/copy-manifest.json",
+      "bytes": 2283,
+      "sha256": "da01fd56daa6f6c7e082309ac45d7813ab57c8843ff08e16b28ce0b825b721e5"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/final/checkpoints/read.log",
+      "bytes": 8659,
+      "sha256": "f2846dd3aa814433713e195e189f164ff27875a9dd588e666665678031f35253"
+    },
+    {
+      "path": "docs/superpowers/validation/2026-12-02-mps-runtime/n64/final/checkpoints/rows.json",
+      "bytes": 8658,
+      "sha256": "777c1907e8f8de4ce9d65c212c916a983c70ab64c1ac7341180d420c2d601df0"
+    }
+  ],
+  "raw_executed_script_preservation": {
+    "paths": [
+      "docs/superpowers/validation/2026-12-02-mps-runtime/n64/review/probe.py",
+      "docs/superpowers/validation/2026-12-02-mps-runtime/n64/review/third60_check.py",
+      "docs/superpowers/validation/2026-12-02-mps-runtime/n64/review/final_check.py"
+    ],
+    "scope": "These copied review scripts retain their exact executed bytes, including one extra blank line at EOF. All other paths use the default Git whitespace check; these three disable only blank-at-eof, preserving all other whitespace checks."
+  }
+}

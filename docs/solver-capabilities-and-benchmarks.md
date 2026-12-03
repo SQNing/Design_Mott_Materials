@@ -4,7 +4,7 @@
 DMRG/VMC 几何与扇区修正、一般局域混合对称、跨 sector 态性质、通用有限温与
 MPS 纯化及 GSWT 零模处理。后续补齐虚电荷物理算符、守恒荷 MPS 和多能级 SSE。
 已完成的计算阶段均经过独立复核，并合并到各仓库的本地 `main`；数值验证全部
-在 `studio2` 运行。最近的运行能力、修正响应及规模扩展只合并本地，没有新推送。
+在 `studio2` 运行。本文列出实际功能与验证范围；各阶段提交及远端同步状态以Git记录为准。
 
 ## 原子 ED 与晶格 ED
 
@@ -122,6 +122,13 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 使用实数状态和门，复数观测量仍保留。实/复运算在近简并Schmidt截断边界可能选择不同
 保留子空间；只有原有细化与截断诊断通过才称为可用结果，运行时间缩短本身不证明收敛。
 
+自旋1周期链N64的三组独立精化已实际完成，T/J=2和1均通过原1e-4/site的经验精化
+以及1e-8截断/范数判据。最高精化的低温E/N=-1.052863114、C/N=0.529110441；
+四项E/C与独立SSE参考相差至多1.649个SSE标准误。原任务45046.660秒，最大Julia
+子进程RSS约19.037GiB；完成态恢复72.745秒、零新增/200恢复步，完整grid完全一致。
+这不是严格误差界、热力学极限证明或任意同尺寸模型的成本保证。数据与来源见
+[N64最终验收](superpowers/validation/2026-12-02-mps-runtime/n64/README.md)。
+
 完整的 Python/JSON 例子见
 [通用有限温与 Hamiltonian 采样](../translation-invariant-spin-model-simplifier/reference/quantum-thermal.md)。
 
@@ -152,7 +159,8 @@ TPQ 分别报告随机向量统计误差、Krylov 收敛诊断和浮点精度限
 | 二能级四站点 SSE，两个温度 | QuSpin 全谱热迹 | E/C 最大偏差 1.52 个标准误差 |
 | 多能级 SSE：S=1 N6、S=3/2 N4 | 独立 QuSpin 完整谱热迹 | 首轮最大3.16个标准误差；S=1独立种子加长最大1.12个标准误差，全部原始记录保留 |
 | 自旋1周期链N64，首轮SSE与守恒荷MPS | MPS bond128/256、步长0.025/0.0125 | T=2的MPS通过精化检查，E/C差1.10/1.68个原SSE标准误差；T=1未收敛，整次MPS保持inconclusive |
-| 同一N64周期链，独立种子加长SSE参考 | 原参考及独立链诊断 | T=2/1的E/N=-0.652707672±0.000431908 / -1.052604828±0.000316200；最大split-Rhat1.0000194；新bond512/1024 MPS仍待完整精化 |
+| 同一N64周期链，独立种子加长SSE参考 | 原参考及独立链诊断 | T=2/1的E/N=-0.652707672±0.000431908 / -1.052604828±0.000316200；最大split-Rhat1.0000194；随后用于下行已完成的MPS对照 |
+| 同一N64周期链，MPS bond512/1024，步长0.025/0.0125 | 原始三组row独立复算及预定SSE参考 | T=2/1均ok，最大每站点精化差5.75877e-5；四项E/C最大差1.649个SSE标准误；零新增步的完成态恢复grid完全一致 |
 | 自旋1 SSE，16x16周期方格，T/J=2 | 完整顶点/trace、独立链分块诊断 | E/N=-1.397960±0.001445；最终补偿测量复跑约552秒、135MB RSS |
 | 同一256站点 SSE，串行/4 worker/完成态恢复 | 完整 scientific grid 逐项比较 | 科学结果完全相同；545.479/134.873/0.854秒，单次并行加速4.044倍 |
 | S=1 MPS N4，旧/新/检查点/恢复，允许完整Schmidt秩 | 独立81维完整谱Gibbs热迹，严格旧新对照 | 四轮均ok；E/C/S每站点误差≤8.60e-6/4.40e-6/5.38e-6；旧新差≤9.24e-14，恢复grid完全相同 |
@@ -198,6 +206,7 @@ SrMnO3 输入验证 N=2/3/4 的 45/120/210 个态。
 | SSE规模与参考精度 / F4c | [4096站点及恢复、N64加长参考、源码审计与独立复审](superpowers/validation/2026-12-03-sse-scale/README.md) | [实际计算命令](superpowers/validation/2026-12-03-sse-scale/commands.md) |
 | SSE文献对照 / F4d | [900站点固定样本与论文表格对照](superpowers/validation/2026-12-03-sse-scale/harada30-comparison.json) | [归一化、误差及限制](superpowers/validation/2026-12-03-sse-scale/README.md#文献的同尺寸同温度对照) |
 | MPS 运行能力 / F4b | [49项相关回归、重启专项、严格控制与独立复审](superpowers/validation/2026-12-02-mps-runtime/README.md) | [旧新、保存及恢复 benchmark](../translation-invariant-spin-model-simplifier/scripts/quantum/benchmarks/mps_runtime_scaling.py) |
+| N64 MPS规模验收 / F4b后续 | [三组完成、两温度ok、独立复算及完成态恢复](superpowers/validation/2026-12-02-mps-runtime/n64/README.md) | [复现、恢复与独立SSE比较命令](superpowers/validation/2026-12-02-mps-runtime/n64/completion-commands.md) |
 | 修正算符动力学 / F5 | [104项相关测试、最终相位专项及独立复审](superpowers/validation/2026-12-02-dressed-response/README.md) | [TFIM修正响应 benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/dressed_response_benchmark.py) |
 | GSWT 零模 / 本次 phase | [回归、装配误差与文献模型](superpowers/validation/2026-12-02-gswt/README.md) | [GSWT benchmark](../translation-invariant-spin-model-simplifier/scripts/validation/gswt_goldstone_benchmark.py) |
 

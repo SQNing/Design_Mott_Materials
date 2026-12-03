@@ -1,0 +1,54 @@
+{
+  "copied_at_utc": "2026-12-02T21:35:17.363434+00:00",
+  "scope": "Immutable ordinary file copies. Run3 incomplete; no overall convergence conclusion.",
+  "observed_progress_before": {
+    "next_beta_index": 2,
+    "pid": 2059,
+    "steps": 60,
+    "run": 3,
+    "interval_steps_done": 20,
+    "complete": false
+  },
+  "observed_progress_after": {
+    "next_beta_index": 2,
+    "pid": 2059,
+    "steps": 60,
+    "run": 3,
+    "interval_steps_done": 20,
+    "complete": false
+  },
+  "files": [
+    {
+      "source": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-progress-audit-initial/input.json",
+      "copy": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-progress-third-60/input.json",
+      "bytes": 68970,
+      "sha256": "c3e41578a1e7f41cc11e28cb9712b1f2953423bb1d767aef1e9453a58451c47f",
+      "source_inode": 7381875,
+      "source_mtime_ns": 1796226689972572442
+    },
+    {
+      "source": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-runtime-checkpoints/run-1.jls",
+      "copy": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-progress-third-60/run-1.jls",
+      "bytes": 173588990,
+      "sha256": "26c2c40730ec87f357b7ebc45e143dcfced6cf6508d195ab6a0220853ccba5b4",
+      "source_inode": 7376021,
+      "source_mtime_ns": 1796224272591729951
+    },
+    {
+      "source": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-runtime-checkpoints/run-2.jls",
+      "copy": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-progress-third-60/run-2.jls",
+      "bytes": 172905774,
+      "sha256": "993e7da6f820faeb483ee3b6fe4be7fd92104543f776c556d0eb405be9050f91",
+      "source_inode": 7394317,
+      "source_mtime_ns": 1796233624702997512
+    },
+    {
+      "source": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-runtime-checkpoints/run-3.jls",
+      "copy": "/Users/zhanghuanli/.codex-validation/scalable-quantum-runtime-cFzyIs/mps64-progress-third-60/run-3.jls",
+      "bytes": 575572873,
+      "sha256": "f308468279d5e1ca037104e8d0f29a89b45760840f7ca3370da4bfe966dff8d2",
+      "source_inode": 7396986,
+      "source_mtime_ns": 1796243024732632412
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "status": "partial",
+  "scope": "All three refinements have completed beta=.5. Run3 beta=1 remains incomplete; this is not overall acceptance or a final result record.",
+  "source_validation": {
+    "source_identity_verified": true,
+    "identity": "a7537cb1ca72163f05c7e922427550ee3fc6c4e42b2a31e2024a9cb2bf01ff75",
+    "source_file_count": 87,
+    "manifest_sha256": "eb6c3f977bf889d9a96e59177244bafecacff5f32b0216ebd078c96dd0c33559"
+  },
+  "copy_hashes_verified": true,
+  "temperature": 2.0,
+  "time_step_differences_per_site": {
+    "energy_centered": 1.656355553358857e-05,
+    "heat_capacity": 1.166026087418004e-05,
+    "entropy": 4.084230607603878e-06,
+    "log_partition_function_centered": 4.197547159190407e-06
+  },
+  "bond_refinement_differences_per_site": {
+    "energy_centered": 1.831717282274603e-05,
+    "heat_capacity": 1.8222453121552462e-05,
+    "entropy": 6.2774755348327105e-06,
+    "log_partition_function_centered": 2.881110876540305e-06
+  },
+  "maximum_relative_discarded_norm": 1.7124301976423343e-11,
+  "maximum_norm_consistency_error": 2.057672838904538e-12,
+  "moment_roundoff_bound_per_site": 1.2452648390262676e-12,
+  "this_temperature_passes_unchanged_criteria": true,
+  "bond_refined_values": {
+    "energy_per_site": -0.6521844461521076,
+    "heat_capacity_per_site": 0.2768926794570774,
+    "entropy_per_site": 0.9406403214568025
+  },
+  "original_parameters": {
+    "betas": [
+      0.5,
+      1.0
+    ],
+    "cutoff": 1e-12,
+    "truncation_tolerance": 1e-08,
+    "maxdim": 512,
+    "refined_maxdim": 1024,
+    "beta_step": 0.025,
+    "seed": 41031,
+    "basis_samples": 0,
+    "convergence_tolerance": 0.0001
+  }
+}

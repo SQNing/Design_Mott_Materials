@@ -1,0 +1,34 @@
+{
+  "scope": "The completed restore did not modify the original input or three completed checkpoint files. Snapshot copies and guarded-reader digests match.",
+  "files": [
+    {
+      "file": "input.json",
+      "sha256": "c3e41578a1e7f41cc11e28cb9712b1f2953423bb1d767aef1e9453a58451c47f",
+      "source_and_copy_match_after_restore": true,
+      "reader_digest_matches": null,
+      "independent_regular_copy": true
+    },
+    {
+      "file": "run-1.jls",
+      "sha256": "26c2c40730ec87f357b7ebc45e143dcfced6cf6508d195ab6a0220853ccba5b4",
+      "source_and_copy_match_after_restore": true,
+      "reader_digest_matches": true,
+      "independent_regular_copy": true
+    },
+    {
+      "file": "run-2.jls",
+      "sha256": "993e7da6f820faeb483ee3b6fe4be7fd92104543f776c556d0eb405be9050f91",
+      "source_and_copy_match_after_restore": true,
+      "reader_digest_matches": true,
+      "independent_regular_copy": true
+    },
+    {
+      "file": "run-3.jls",
+      "sha256": "931066b64c9b5923a207967a6dfe997efa5624301246885f38be6f38253e0859",
+      "source_and_copy_match_after_restore": true,
+      "reader_digest_matches": true,
+      "independent_regular_copy": true
+    }
+  ],
+  "passed": true
+}

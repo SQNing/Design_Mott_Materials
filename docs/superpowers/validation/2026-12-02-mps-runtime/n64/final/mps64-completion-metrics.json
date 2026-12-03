@@ -1,0 +1,166 @@
+{
+  "scope": "Derived report of already audited finite-periodic N64 data. SSE standard errors do not bound MPS bias; refinement differences are empirical diagnostics. Shared host load and different work exclude controlled speedup claims. Stored tensor sizes exclude solver temporaries and process runtime.",
+  "summarizer_sha256": "5ec4d756169451bc286b2a3e87571e2224db9b106bb5ff997877bc61369a15bf",
+  "input_sha256": {
+    "result": "0ea31ed4a9e3fb0d4b75e81275a10838c5f3d14cffa9c8e75047ac08810323b8",
+    "audit": "afd9bb6301d0ff803b5ca44c325a47c0705b3da902c6a8b259667d9114ce9409",
+    "comparison": "2f9bde77db9ed7696488f1880c24098605ad85d2a35279267c31f178f9bf3fe9"
+  },
+  "status": "ok",
+  "parameters": {
+    "betas": [
+      0.5,
+      1.0
+    ],
+    "beta_step": 0.025,
+    "maxdim": 512,
+    "refined_maxdim": 1024,
+    "cutoff": 1e-12,
+    "convergence_tolerance": 0.0001,
+    "truncation_tolerance": 1e-08,
+    "basis_samples": 0,
+    "seed": 41031
+  },
+  "ensemble": "full_gibbs",
+  "original_wall_seconds": 45046.65981699992,
+  "restored_wall_seconds": 72.74502704199404,
+  "total_cpu_seconds": 179565.744332,
+  "parent_peak_rss_bytes": 67141632,
+  "largest_child_peak_rss_bytes": 20440727552,
+  "largest_child_peak_rss_gib": 19.036911010742188,
+  "estimated_workspace_bytes": 201361198848,
+  "estimated_workspace_gib": 187.5322301387787,
+  "original_new_steps": 200,
+  "restored_new_steps": 0,
+  "restored_steps": 200,
+  "restored_grid_identical": true,
+  "measured_region_seconds": {
+    "gate_build": 1.746143791,
+    "local_contraction": 973.9958255189979,
+    "factorization": 14626.954013576984,
+    "checkpoint": 19.271786162999998,
+    "measurement": 1058.887563123,
+    "site_moves": 28264.22124407702
+  },
+  "measured_region_fractions": {
+    "gate_build": 3.885061332663747e-05,
+    "local_contraction": 0.021670801336084036,
+    "factorization": 0.32544062949280184,
+    "checkpoint": 0.00042878525594021677,
+    "measurement": 0.023559589698920223,
+    "site_moves": 0.628861343602927
+  },
+  "region_timing_scope": "cumulative measured backend regions, including prior checkpoints; regions exclude Julia startup and do not sum to process wall time",
+  "grid": [
+    {
+      "temperature": 2.0,
+      "beta": 0.5,
+      "values_per_site": {
+        "energy_per_site": -0.6521844461521076,
+        "heat_capacity_per_site": 0.2768926794570774,
+        "entropy_per_site": 0.9406403214568025,
+        "log_partition_function_per_site": 1.2667325445328563,
+        "free_energy_per_site": -2.5334650890657127
+      },
+      "time_step_differences_per_site": {
+        "energy_centered": 1.656355553358857e-05,
+        "heat_capacity": 1.166026087418004e-05,
+        "entropy": 4.084230607603878e-06,
+        "log_partition_function_centered": 4.197547159190407e-06
+      },
+      "bond_refinement_differences_per_site": {
+        "energy_centered": 1.831717282274603e-05,
+        "heat_capacity": 1.8222453121552462e-05,
+        "entropy": 6.2774755348327105e-06,
+        "log_partition_function_centered": 2.881110876540305e-06
+      },
+      "maximum_relative_discarded_norm": 1.7124301976423343e-11,
+      "maximum_norm_consistency_error": 2.057672838904538e-12,
+      "moment_roundoff_bound_per_site": 1.2452648390262676e-12,
+      "sse_comparison": {
+        "energy_per_site": {
+          "mps_value": -0.6521844461521076,
+          "sse_value": -0.6527076721191414,
+          "sse_stderr": 0.00043190815360494273,
+          "mps_minus_sse": 0.0005232259670338024,
+          "difference_over_sse_stderr": 1.2114287787036921,
+          "mps_refinement_difference": 1.831717282274603e-05
+        },
+        "heat_capacity_per_site": {
+          "mps_value": 0.2768926794570774,
+          "sse_value": 0.2807767391557654,
+          "sse_stderr": 0.002355688018992232,
+          "mps_minus_sse": -0.0038840596986879916,
+          "difference_over_sse_stderr": -1.6488005488730209,
+          "mps_refinement_difference": 1.8222453121552462e-05
+        }
+      },
+      "sse_diagnostics_passed": true,
+      "maximum_bond_dimensions": [
+        381,
+        333,
+        434
+      ],
+      "state_tensor_bytes": [
+        92121040,
+        64690864,
+        111979664
+      ]
+    },
+    {
+      "temperature": 1.0,
+      "beta": 1.0,
+      "values_per_site": {
+        "energy_per_site": -1.0528631144381015,
+        "heat_capacity_per_site": 0.5291104411864467,
+        "entropy_per_site": 0.6523737656264972,
+        "log_partition_function_per_site": 1.7052368800645987,
+        "free_energy_per_site": -1.7052368800645987
+      },
+      "time_step_differences_per_site": {
+        "energy_centered": 3.418982423530892e-05,
+        "heat_capacity": 1.133199191372114e-05,
+        "entropy": 1.3779168039018685e-05,
+        "log_partition_function_centered": 2.0410656196290233e-05
+      },
+      "bond_refinement_differences_per_site": {
+        "energy_centered": 5.097452975899586e-05,
+        "heat_capacity": 5.7587730509567336e-05,
+        "entropy": 3.0274905086447035e-05,
+        "log_partition_function_centered": 2.0699624672548822e-05
+      },
+      "maximum_relative_discarded_norm": 3.262365710909876e-09,
+      "maximum_norm_consistency_error": 2.2153028795095642e-11,
+      "moment_roundoff_bound_per_site": 7.67318968781596e-12,
+      "sse_comparison": {
+        "energy_per_site": {
+          "mps_value": -1.0528631144381015,
+          "sse_value": -1.0526048278808597,
+          "sse_stderr": 0.0003162003165359871,
+          "mps_minus_sse": -0.0002582865572418047,
+          "difference_over_sse_stderr": -0.8168447143613433,
+          "mps_refinement_difference": 5.097452975899586e-05
+        },
+        "heat_capacity_per_site": {
+          "mps_value": 0.5291104411864467,
+          "sse_value": 0.5340660874820982,
+          "sse_stderr": 0.005060351647923239,
+          "mps_minus_sse": -0.0049556462956514835,
+          "difference_over_sse_stderr": -0.9793086805904633,
+          "mps_refinement_difference": 5.7587730509567336e-05
+        }
+      },
+      "sse_diagnostics_passed": true,
+      "maximum_bond_dimensions": [
+        512,
+        512,
+        1024
+      ],
+      "state_tensor_bytes": [
+        173826232,
+        173143016,
+        664004976
+      ]
+    }
+  ]
+}
