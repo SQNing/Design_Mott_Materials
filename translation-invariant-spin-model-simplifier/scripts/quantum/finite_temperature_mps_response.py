@@ -151,9 +151,11 @@ def mps_finite_temperature_response(model, request, *, script=None, julia_cmd=No
     grid = np.asarray(settings["frequency_grid"], float)
     gamma = float((settings.get("broadening") or {}).get("gamma", 0.1))
     sources = raw.get("q_points", [])
-    # The gate anchors add a constant phase exp(i*w0*t) to the raw correlation.
-    # Its magnitude is calibrated on the q=0 conserved mode (total M_z commutes
-    # with H, so its exact correlation is time independent) and applied to all q.
+    # The gate anchors add one global phase to every q.  Calibrating it on the
+    # q=0 conserved mode (whose exact correlation is time independent) makes
+    # that mode elastic, which is the only convention-independent anchor
+    # available; the plan-log_scale sum is returned as a diagnostic but does not
+    # reproduce the applied coefficient for mixed onsite/pair plans.
     slope, reference_q = _anchor_phase_per_step(sources, dt)
     points = []
     for source, q in zip(sources, payload["q_points"]):
