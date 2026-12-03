@@ -229,3 +229,14 @@
 （周期键展开或 onsite 处理），而不是 thermal MPS 物理。下一步：对比
 `compile_retained_operators` 与手工 terms 的键数/矩阵，修正驱动器编译后
 重跑 q=0/q=1/2 有限温谱。
+
+### Phase 6/7：项编译无重复，差异在 JSON 载荷解码（2026-12-04 第八轮）
+
+- `compile_retained_operators` 对 4 站点周期链给出 **8 项**（4 个 onsite，norm
+  0.1414；4 个 pair，norm 0.866），与手工 terms 完全一致；
+- `prepare_local_purification` 的输入/输出项数相同（8→8），**没有周期键重复**；
+- 因此驱动器路径（−1.0887）与手工 terms 路径（−0.865/−0.879，与精确 Gibbs
+  差 1e-5）之差只剩**JSON 载荷的解码/使用**：同一物理项经
+  `_pack`→JSON→Julia `decode_matrix` 后行为不同（重点核对 real/imag 的嵌套
+  列表形状、`dims` 与 `kron(factor, I)` 的配合）。
+  下一步：把两条路径的 Julia 端 terms 打印并逐项比较（矩阵元素级）。
