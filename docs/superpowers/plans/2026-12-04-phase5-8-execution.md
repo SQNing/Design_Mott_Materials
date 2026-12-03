@@ -98,9 +98,22 @@
 - 任务 1（精确基准）已完成首版：`quantum/finite_temperature_response.py`
   （有限温 Lehmann S(q,ω,T)、精确详细平衡、显式维数上限），
   `scripts/tests/test_finite_temperature_response.py` 2 passed。
-- 任务 2（纯化 MPS 实时演化）：未开始，下一步接 `run_thermal_mps.jl` /
-  `mps_dynamics.jl` 的 purification 实时演化与频域展宽，并与任务 1 的
-  精确 Lehmann 谱对照。
+- 任务 2（纯化 MPS 实时演化）：设计已确定，待实现。
+  1. 纯化态：`run_thermal_mps.jl` 的 `ThermalPurified` 每站点维数 d²
+     （physical ⊗ ancilla），已有 `bell_product` 初态与虚时冷却 checkpoint；
+  2. 实时演化：`mps_dynamics.jl` 的 gate 构造目前按物理 d 维写成
+     d×d，需要为双站点新增 **U_phys ⊗ I_anc**（d² 维）gates，
+     只演化 physical 因子（ancilla 不动）；
+  3. 关联：seed = O_q |ψ(β)⟩（O 只作用 physical 因子），
+     C_q(t) = ⟨ψ(β)|O_q† e^{-iHt} O_q|ψ(β)⟩，MPS 重叠直接计算；
+  4. 谱：S(q,ω) = Σ_t e^{iωt} C_q(t) 频域展宽；与任务 1 的
+     `finite_temperature_response` 在同一小体系（如 4 站点 XXZ/Heisenberg，
+     d=2 或 3）对照，误差随 χ_max、dt 收敛；
+  5. 详细平衡：在谱峰处检验 S(-q,-ω)=e^{-βω}S(q,ω)，并与精确 Lehmann
+     极点级结果对照。
+  实现位置：新增 `quantum/run_thermal_mps_dynamics.jl`（或扩展
+  `mps_dynamics.jl` 支持 `dims` 向量）＋ Python 驱动
+  `quantum/finite_temperature_mps_response.py`。
 
 ## Phase 7–8（未开始）
 
