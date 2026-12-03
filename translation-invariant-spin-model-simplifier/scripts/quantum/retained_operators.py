@@ -66,8 +66,8 @@ class RetainedOperators:
 
 def compile_retained_operators(model, shape, *, boundary="periodic", max_memory_mb=512):
     d, shape, basis_count, site_count = retained_layout(model, shape)
-    if boundary != "periodic":
-        raise ValueError("retained-local boundary unsupported: only periodic is connected")
+    if boundary not in {"periodic", "open"}:
+        raise ValueError("retained-local boundary unsupported: must be periodic or open")
     memory = positive(max_memory_mb, "max_memory_mb") * 1024 ** 2
     cell_count = math.prod(shape)
     estimated = 512 * site_count + 256 * cell_count * len(model.get("terms", []))
@@ -103,7 +103,7 @@ def compile_retained_operators(model, shape, *, boundary="periodic", max_memory_
                     raise ValueError("operator translation must contain integers: " + ref)
                 shifts.append(int(x))
             members.append((site, tuple(shifts)))
-        if arity == 2 and members[0][0] == members[1][0] and all(
+        if boundary == "periodic" and arity == 2 and members[0][0] == members[1][0] and all(
                 (a - b) % length == 0 for a, b, length in zip(members[0][1], members[1][1], shape)):
             raise ValueError("quantum periodic images collapse onto one site; enlarge the supercell")
         support = tuple(members)
@@ -125,10 +125,19 @@ def compile_retained_operators(model, shape, *, boundary="periodic", max_memory_
     for cell in itertools.product(*(range(n) for n in shape)):
         for members, matrix in local_terms.items():
             sites = []
+            outside = False
             for site, shift in members:
-                x, y, z = ((c + t) % length for c, t, length in zip(cell, shift, shape))
+                raw_coords = tuple(c + t for c, t in zip(cell, shift))
+                if boundary == "open":
+                    if any(v < 0 or v >= length for v, length in zip(raw_coords, shape)):
+                        outside = True
+                        break
+                    x, y, z = raw_coords
+                else:
+                    x, y, z = (v % length for v, length in zip(raw_coords, shape))
                 sites.append(((x * shape[1] + y) * shape[2] + z) * basis_count + site)
-            expanded.append((tuple(sites), matrix))
+            if not outside:
+                expanded.append((tuple(sites), matrix))
     return RetainedOperators(d, shape, basis_count, site_count, expanded, mapping,
                              onsite_count, pair_count, estimated)
 

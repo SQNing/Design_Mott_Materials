@@ -142,7 +142,7 @@ def test_retained_vmc_underoptimization_stays_inconclusive(tmp_path):
 @pytest.mark.parametrize("settings,reason", [
     ({"spin": 1}, "representation"),
     ({"sz_total": 0}, "representation"),
-    ({"boundary": "open"}, "boundary"),
+    ({"boundary": "twisted"}, "boundary"),
     ({"vmc_n_iter": 0}, "vmc_n_iter"),
     ({"observables": ["correlations"]}, "operator"),
     ({"ansatz": "jastrow"}, "ansatz"),

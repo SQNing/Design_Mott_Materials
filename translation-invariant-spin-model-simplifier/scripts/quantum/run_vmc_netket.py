@@ -37,8 +37,16 @@ def _spin_matrices(spin):
 def build_hamiltonian(nk, spec):
     if spec["format"] == "spinforge-local-operators/v1":
         # State labels are retained-basis indices, not magnetic quantum numbers.
+        constraint = None
+        if spec.get("charge_symmetry"):
+            from quantum.netket_sampling import GeneralChargeConstraint
+            cs = spec["charge_symmetry"]
+            constraint = GeneralChargeConstraint(
+                cs["charge_tables"], cs["totals"], cs.get("initial_states") or ()
+            )
         hilbert = nk.hilbert.HomogeneousHilbert(
-            nk.utils.StaticRange(0, 1, spec["local_dim"]), N=spec["site_count"])
+            nk.utils.StaticRange(0, 1, spec["local_dim"]), N=spec["site_count"],
+            constraint=constraint)
         matrices = {key: np.asarray(value["real"]) + 1j * np.asarray(value["imag"])
                     for key, value in spec["operator_matrices"].items()}
         ha = nk.operator.LocalOperator(hilbert, dtype=complex, mel_cutoff=0.0)
@@ -125,8 +133,12 @@ def sampling_diagnostics(method, samples, chains, r_hat=None, tau_corr=None):
 def physical_measurements(nk, state, hilbert, plan, method):
     from common.physical_observables import query_matrix
     values, errors, checks = [], [], []
+    is_full_sum = isinstance(state, nk.vqs.FullSumState)
+    unconstrained_full = (
+        is_full_sum and not getattr(hilbert, "constrained", False)
+    )
     full_state = (np.asarray(state.to_array()).reshape((plan["local_dimension"],) * plan["site_count"])
-                  if isinstance(state, nk.vqs.FullSumState) else None)
+                  if unconstrained_full else None)
     for query in plan["queries"]:
         matrix = query_matrix(query)
         if full_state is not None:
@@ -147,77 +159,121 @@ def physical_measurements(nk, state, hilbert, plan, method):
             stats = state.expect(nk.operator.LocalOperator(hilbert, operator, query["sites"],
                                                            dtype=complex, mel_cutoff=0.0))
             value += factor * float(np.real(stats.mean))
-            stderr = float(np.real(stats.error_of_mean))
-            error += stderr ** 2
-            r_hat, tau = float(np.real(stats.R_hat)), float(np.real(stats.tau_corr))
-            diagnostic = sampling_diagnostics(method, int(state.n_samples), int(state.sampler.n_chains), r_hat, tau)
-            diagnostic["verified"] = bool(diagnostic["verified"] and np.isfinite(stderr))
-            parts.append({**diagnostic, "component": name,
-                          "r_hat": r_hat if np.isfinite(r_hat) else None,
-                          "tau_corr": tau if np.isfinite(tau) else None})
+            if is_full_sum:
+                parts.append({"component": name, "verified": True, "scope": "exact ansatz expectation"})
+            else:
+                stderr = float(np.real(stats.error_of_mean))
+                error += stderr ** 2
+                r_hat, tau = float(np.real(stats.R_hat)), float(np.real(stats.tau_corr))
+                diagnostic = sampling_diagnostics(method, int(state.n_samples), int(state.sampler.n_chains), r_hat, tau)
+                diagnostic["verified"] = bool(diagnostic["verified"] and np.isfinite(stderr))
+                parts.append({**diagnostic, "component": name,
+                              "r_hat": r_hat if np.isfinite(r_hat) else None,
+                              "tau_corr": tau if np.isfinite(tau) else None})
         values.append({"real": value.real, "imag": value.imag})
         errors.append(float(np.sqrt(error)))
         checks.append({"verified": all(part["verified"] for part in parts), "estimators": parts})
     return values, errors, checks
 
 
-def main():
-    with open(sys.argv[1], encoding="utf-8") as handle:
-        spec = json.load(handle)
-    params = spec["parameters"]
-    import netket as nk
+def _build_model(nk, spec, params):
+    import jax
+    import jax.numpy as jnp
+    import flax.linen as nn
 
-    hilbert, ha, dtype = build_hamiltonian(nk, spec)
-    n = spec["site_count"]
-
-    # Complex parameters are mandatory: antiferromagnetic sign structure
-    # (Marshall) is learnable with complex weights, while a positive ansatz
-    # falls into zero-variance excited-state traps (verified on the N=8
-    # chain: real Jastrow/RBM pin to E=-1.0, an eigenvalue, instead of
-    # E0=-3.651). Complex costs ~2x parameters and is harmless for
-    # stoquastic models, so we use it unconditionally.
     ansatz = params.get("ansatz", "rbm")
+    holomorphic = True
     if ansatz == "jastrow":
-        model = nk.models.Jastrow(param_dtype=complex)
+        base = nk.models.Jastrow(param_dtype=complex)
     elif ansatz == "rbm":
-        model = nk.models.RBM(alpha=int(params.get("rbm_alpha", 2)),
-                              param_dtype=complex)
+        base = nk.models.RBM(alpha=int(params.get("rbm_alpha", 2)), param_dtype=complex)
     elif ansatz == "rbm_multival":
-        model = nk.models.RBMMultiVal(n_classes=spec["local_dim"],
-                                     alpha=int(params.get("rbm_alpha", 2)), param_dtype=complex)
+        base = nk.models.RBMMultiVal(
+            n_classes=spec["local_dim"], alpha=int(params.get("rbm_alpha", 2)), param_dtype=complex
+        )
+    elif ansatz == "mlp":
+        hidden = tuple(int(h) for h in params.get("mlp_hidden_dims", [2 * spec["site_count"], spec["site_count"]]))
+        base = nk.models.MLP(hidden_dims=hidden, param_dtype=complex, output_activation=None)
+    elif ansatz == "rbm_modphase":
+        base = nk.models.RBMModPhase(alpha=int(params.get("rbm_alpha", 2)), param_dtype=float)
+        holomorphic = False
     else:
         raise ValueError("unknown ansatz: %s" % ansatz)
 
-    # FullSumState optimizes exact ansatz expectations; ExactSampler instead
-    # draws independent samples from an enumerated distribution. Neither
-    # computes the ground state by diagonalizing the Hamiltonian.
-    sampler_choice = params.get("sampler", "auto")
-    exact_threshold = int(params.get("exact_threshold", 20000))
-    use_exact = (sampler_choice == "exact"
-                 or (sampler_choice == "auto"
-                     and hilbert.is_indexable and hilbert.n_states <= exact_threshold))
-    full_sum = sampler_choice == "full_sum"
+    sym = spec.get("space_symmetry")
+    if not sym:
+        return base, holomorphic
+
+    perms = tuple(tuple(int(i) for i in p) for p in sym["group_perms"])
+    chars_conj = tuple(complex(c["real"], -c["imag"]) for c in sym["group_chars"])
+
+    class SymmetrizedAnsatz(nn.Module):
+        base_model: nn.Module
+        perms_tuple: tuple
+        chars_conj_tuple: tuple
+
+        @nn.compact
+        def __call__(self, x):
+            perm_arr = jnp.asarray(self.perms_tuple, dtype=jnp.int32)  # (|G|, N)
+            chars = jnp.asarray(self.chars_conj_tuple, dtype=jnp.complex128)  # (|G|,)
+            # Apply every group permutation to the last axis of x
+            x_perm = jnp.take(x, perm_arr, axis=-1)  # (..., |G|, N)
+            # Move |G| to leading axis for clean evaluation
+            x_g = jnp.moveaxis(x_perm, -2, 0)  # (|G|, ..., N)
+            log_vals = jax.vmap(self.base_model)(x_g)  # (|G|, ...)
+            shift = jnp.max(log_vals.real, axis=0, keepdims=True)
+            weights = chars.reshape((-1,) + (1,) * (log_vals.ndim - 1))
+            summed = jnp.sum(weights * jnp.exp(log_vals - shift), axis=0)
+            return jnp.squeeze(shift, axis=0) + jnp.log(summed) - jnp.log(len(self.perms_tuple))
+
+    return SymmetrizedAnsatz(base, perms, chars_conj), holomorphic
+
+
+def _run_one_restart(nk, hilbert, ha, model, spec, params, run_seed, holomorphic, full_sum, use_exact):
+    import jax.numpy as jnp
+
+    n = spec["site_count"]
+    has_charge = bool(spec.get("charge_symmetry"))
     if full_sum:
-        vstate = nk.vqs.FullSumState(hilbert, model, seed=int(params.get("seed", 0)), chunk_size=128)
+        vstate = nk.vqs.FullSumState(hilbert, model, seed=run_seed, chunk_size=128)
     elif use_exact:
         sampler = nk.sampler.ExactSampler(hilbert)
-    elif spec.get("conserve_sz"):
-        from quantum.netket_sampling import SpinRedistributionRule
-        sampler = nk.sampler.MetropolisSampler(hilbert,rule=SpinRedistributionRule(spec["local_dim"]),
-            n_chains=int(params.get("n_chains",16)))
+        vstate = nk.vqs.MCState(
+            sampler, model, chunk_size=128,
+            n_samples=int(params.get("n_samples", 2048)), seed=run_seed
+        )
     else:
-        sampler = nk.sampler.MetropolisLocal(hilbert,
-                                             n_chains=int(params.get("n_chains", 16)))
-    if not full_sum:
-        vstate = nk.vqs.MCState(sampler, model, chunk_size=128,
-                                n_samples=int(params.get("n_samples", 2048)),
-                                seed=int(params.get("seed", 0)))
+        n_chains = int(params.get("n_chains", 16))
+        if has_charge:
+            from quantum.netket_sampling import GeneralChargeExchangeRule
+            rule = GeneralChargeExchangeRule(
+                spec["local_dim"],
+                spec["charge_symmetry"]["charge_tables"],
+                spec["charge_symmetry"].get("initial_states") or (),
+            )
+            sampler = nk.sampler.MetropolisSampler(hilbert, rule=rule, n_chains=n_chains)
+        elif spec.get("conserve_sz"):
+            from quantum.netket_sampling import SpinRedistributionRule
+            sampler = nk.sampler.MetropolisSampler(
+                hilbert, rule=SpinRedistributionRule(spec["local_dim"]), n_chains=n_chains
+            )
+        else:
+            sampler = nk.sampler.MetropolisLocal(hilbert, n_chains=n_chains)
+        vstate = nk.vqs.MCState(
+            sampler, model, chunk_size=128,
+            n_samples=int(params.get("n_samples", 2048)), seed=run_seed
+        )
+        if has_charge and spec["charge_symmetry"].get("initial_states"):
+            init_pool = np.asarray(spec["charge_symmetry"]["initial_states"], dtype=vstate.sampler_state.σ.dtype)
+            chosen = init_pool[np.arange(n_chains) % len(init_pool)]
+            vstate.sampler_state = vstate.sampler_state.replace(σ=jnp.asarray(chosen))
 
     optimizer = nk.optimizer.Sgd(learning_rate=float(params.get("learning_rate", 0.02)))
-    sr = nk.optimizer.SR(qgt=nk.optimizer.qgt.QGTOnTheFly, holomorphic=True,
-                         diag_shift=float(params.get("sr_diag_shift", 0.01)))
-    driver = nk.driver.VMC(ha, optimizer, variational_state=vstate,
-                           preconditioner=sr)
+    sr = nk.optimizer.SR(
+        qgt=nk.optimizer.qgt.QGTOnTheFly, holomorphic=holomorphic,
+        diag_shift=float(params.get("sr_diag_shift", 0.01))
+    )
+    driver = nk.driver.VMC(ha, optimizer, variational_state=vstate, preconditioner=sr)
 
     n_iter = int(params.get("n_iter", 300))
     energies = []
@@ -232,14 +288,14 @@ def main():
             if stats is None:
                 stats = vstate.expect(ha)
             energies.append(float(np.real(stats.mean)))
-            print("iter %d: E = %.10f" % (step, energies[-1]), file=sys.stderr)
+            print("iter %d (seed %d): E = %.10f" % (step, run_seed, energies[-1]), file=sys.stderr)
         return True
 
     driver.run(n_iter, callback=log_energy)
 
     if not full_sum:
         vstate.n_samples = int(params.get("final_samples", 8192))
-        vstate.reset()  # draw a fresh measurement batch after the final update
+        vstate.reset()
     final = vstate.expect(ha)
     final_energy = float(np.real(final.mean))
     final_variance = float(np.real(final.variance))
@@ -249,11 +305,82 @@ def main():
     method = "full_sum" if full_sum else "exact" if use_exact else "metropolis"
     r_hat = None if full_sum else float(np.real(final.R_hat))
     tau_corr = None if full_sum else float(np.real(final.tau_corr))
-    sampling_check = sampling_diagnostics(method, 0 if full_sum else int(vstate.n_samples),
-        0 if full_sum else int(vstate.sampler.n_chains), r_hat, tau_corr)
-    optimized = bool(np.isfinite(final_energy) and np.isfinite(final_variance)
-                     and np.isfinite(energy_err) and final_variance < var_tol)
-    converged = optimized and sampling_check["verified"]
+    sampling_check = sampling_diagnostics(
+        method, 0 if full_sum else int(vstate.n_samples),
+        0 if full_sum else int(vstate.sampler.n_chains), r_hat, tau_corr
+    )
+    optimized = bool(
+        np.isfinite(final_energy) and np.isfinite(final_variance)
+        and np.isfinite(energy_err) and final_variance < var_tol
+    )
+    return {
+        "vstate": vstate, "seed": run_seed, "energy": final_energy,
+        "variance": final_variance, "energy_err": energy_err,
+        "energies": energies, "r_hat": r_hat, "tau_corr": tau_corr,
+        "sampling_check": sampling_check, "optimized": optimized,
+        "converged": optimized and sampling_check["verified"], "method": method,
+    }
+
+
+def main():
+    with open(sys.argv[1], encoding="utf-8") as handle:
+        spec = json.load(handle)
+    params = spec["parameters"]
+    import netket as nk
+
+    hilbert, ha, dtype = build_hamiltonian(nk, spec)
+    n = spec["site_count"]
+    ansatz = params.get("ansatz", "rbm")
+    model, holomorphic = _build_model(nk, spec, params)
+
+    sampler_choice = params.get("sampler", "auto")
+    exact_threshold = int(params.get("exact_threshold", 20000))
+    use_exact = (sampler_choice == "exact"
+                 or (sampler_choice == "auto"
+                     and hilbert.is_indexable and hilbert.n_states <= exact_threshold))
+    full_sum = sampler_choice == "full_sum"
+
+    base_seed = int(params.get("seed", 0))
+    n_restarts = max(1, int(params.get("restarts", 1)))
+    runs = []
+    for idx in range(n_restarts):
+        run_seed = base_seed + 1009 * idx
+        runs.append(_run_one_restart(nk, hilbert, ha, model, spec, params, run_seed, holomorphic, full_sum, use_exact))
+
+    # Select lowest-energy variational state (preferring converged + sampling-verified runs)
+    def rank_key(r):
+        return (
+            0 if r["converged"] else (1 if r["optimized"] else 2),
+            r["energy"] if np.isfinite(r["energy"]) else float("inf"),
+        )
+
+    best = min(runs, key=rank_key)
+    vstate = best["vstate"]
+    final_energy = best["energy"]
+    final_variance = best["variance"]
+    energy_err = best["energy_err"]
+    energies = best["energies"]
+    r_hat = best["r_hat"]
+    tau_corr = best["tau_corr"]
+    sampling_check = best["sampling_check"]
+    optimized = best["optimized"]
+    converged = best["converged"]
+    method = best["method"]
+
+    restart_summary = [
+        {
+            "seed": r["seed"],
+            "energy": r["energy"],
+            "energy_per_site": r["energy"] / n,
+            "energy_stderr": r["energy_err"],
+            "variance": r["variance"],
+            "optimization_converged": r["optimized"],
+            "sampling_verified": r["sampling_check"]["verified"],
+        }
+        for r in runs
+    ]
+    finite_e = [r["energy"] for r in runs if np.isfinite(r["energy"])]
+    restart_spread = float(max(finite_e) - min(finite_e)) if len(finite_e) > 1 else 0.0
 
     observables = None
     if params.get("observables", True) and spec["format"] == "spinforge-local-operators/v1":
@@ -303,10 +430,14 @@ def main():
             "tau_corr": tau_corr if tau_corr is not None and np.isfinite(tau_corr) else None,
             "convergence": sampling_check,
             "error_scope": "Sampling uncertainty only; excludes ansatz and optimization bias.",
-            "transition_rule":("pair-sum-redistribution-on-connected-proposal-chain" if
+            "transition_rule":("general-charge-pair-exchange" if
+                not full_sum and not use_exact and spec.get("charge_symmetry") else
+                "pair-sum-redistribution-on-connected-proposal-chain" if
                 not full_sum and not use_exact and spec.get("conserve_sz") else
                 "local-state-update" if not full_sum and not use_exact else "explicit-state-enumeration"),
         },
+        "restarts": restart_summary,
+        "restart_energy_spread": restart_spread,
         "observables": observables,
         "physical_values": physical_values,
         "physical_standard_errors": physical_errors,

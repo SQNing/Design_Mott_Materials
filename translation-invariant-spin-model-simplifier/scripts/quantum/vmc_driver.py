@@ -22,6 +22,7 @@ import math
 import subprocess
 import tempfile
 from pathlib import Path
+import numpy as np
 
 from quantum.ed_solver import solve_quantum_low_energy
 from quantum.mpo_compiler import compile_opsum, retained_operator_spec
@@ -44,35 +45,131 @@ _NETKET_VERSION_CACHE = None
 _RETAINED_SETTINGS = {
     "supercell_shape", "boundary", "backend", "seed", "max_memory_mb", "observables",
     "spin", "spin_length", "sz_total", "momentum", "compare_sectors", "ansatz",
-    "rbm_alpha", "vmc_sampler", "vmc_exact_threshold", "vmc_n_iter", "vmc_n_samples",
-    "vmc_final_samples", "vmc_n_chains", "vmc_learning_rate", "vmc_sr_diag_shift",
-    "vmc_variance_tol", "vmc_timeout_seconds", "crosscheck", "crosscheck_tolerance",
-    "observable_momenta",
+    "rbm_alpha", "mlp_hidden_dims", "vmc_restarts", "vmc_sampler", "vmc_exact_threshold",
+    "vmc_n_iter", "vmc_n_samples", "vmc_final_samples", "vmc_n_chains",
+    "vmc_learning_rate", "vmc_sr_diag_shift", "vmc_variance_tol", "vmc_timeout_seconds",
+    "crosscheck", "crosscheck_tolerance", "observable_momenta",
+    "charge_sectors", "symmetry_sector",
 }
+
+_RETAINED_ANSATZE = {"rbm", "rbm_multival", "mlp", "rbm_modphase"}
+_SPIN_ANSATZE = _RETAINED_ANSATZE | {"jastrow"}
+
+
+def _compile_vmc_space_symmetry(sym_spec, terms, n, d, memory_mb):
+    """Certify pure site-permutation spatial symmetry generators and build 1D character group table."""
+    from quantum.discrete_sectors import parse_generators, certify_generators
+    from research.contracts import restore_complex
+
+    generators = parse_generators(sym_spec, n, d)
+    certs = certify_generators(terms, d, generators)
+    gen_chars = restore_complex(sym_spec.get("characters") or {})
+    if not isinstance(gen_chars, dict):
+        raise ValueError("VMC symmetry_sector characters must be a dict mapping generator names to unit-modulus 1D characters")
+    parsed_gens = []
+    for name, sites, local_perm, local_phases in generators:
+        if not np.array_equal(local_perm, np.arange(d)) or np.max(abs(local_phases - 1.0)) > 1e-10:
+            raise ValueError("VMC spatial symmetry projection currently supports pure site-permutation generators")
+        chi = complex(gen_chars.get(name, 1.0))
+        if not np.isfinite(chi.real) or not np.isfinite(chi.imag) or abs(abs(chi) - 1.0) > 1e-10:
+            raise ValueError(f"VMC symmetry character for {name} must have unit modulus")
+        parsed_gens.append((sites.astype(int), chi))
+
+    # Build group closure of (site_perm, 1D character)
+    max_order = sym_spec.get("max_group_order", 256)
+    identity = tuple(range(n))
+    elements = {identity: 1.0 + 0.0j}
+    frontier = [identity]
+    while frontier:
+        nxt = []
+        for perm in frontier:
+            chi_a = elements[perm]
+            for g_sites, chi_b in parsed_gens:
+                prod = tuple(int(g_sites[perm[i]]) for i in range(n))
+                chi_prod = chi_a * chi_b
+                if prod in elements:
+                    if abs(elements[prod] - chi_prod) > 1e-8:
+                        raise ValueError("supplied 1D characters are inconsistent with the symmetry group relations")
+                else:
+                    elements[prod] = chi_prod
+                    nxt.append(prod)
+                    if max_order is not None and len(elements) > max_order:
+                        raise ValueError(f"VMC symmetry group exceeds max_group_order={max_order}")
+        frontier = nxt
+
+    perms_list = [list(p) for p in elements.keys()]
+    chars_list = [{"real": float(c.real), "imag": float(c.imag)} for c in elements.values()]
+    return {
+        "group_order": len(perms_list),
+        "group_perms": perms_list,
+        "group_chars": chars_list,
+        "certificates": certs,
+    }
+
+
+def _find_valid_charge_states(n, d, charges, totals, max_states=32):
+    """Find up to ``max_states`` valid product configurations in the target charge sector via DP."""
+    k = len(charges)
+    zero = (0,) * k
+    suffix = [None] * (n + 1)
+    suffix[n] = {zero}
+    for i in range(n - 1, -1, -1):
+        cur = set()
+        for rem in suffix[i + 1]:
+            for digit in range(d):
+                cur.add(tuple(rem[a] + charges[a][i][digit] for a in range(k)))
+        suffix[i] = cur
+    if totals not in suffix[0]:
+        raise ValueError("selected VMC charge sector is empty")
+    found = []
+    path = [0] * n
+    def dfs(i, rem):
+        if len(found) >= max_states:
+            return
+        if i == n:
+            found.append(list(path))
+            return
+        for digit in range(d):
+            nxt = tuple(rem[a] - charges[a][i][digit] for a in range(k))
+            if nxt in suffix[i + 1]:
+                path[i] = digit
+                dfs(i + 1, nxt)
+                if len(found) >= max_states:
+                    return
+    dfs(0, totals)
+    return found
 
 
 def compile_retained_vmc(model, request):
-    """Finite-graph full local operators; no spin mapping or ED size restriction."""
+    """Finite-graph full local operators; supports open/periodic, general charges, and spatial symmetry."""
     unknown = set(request) - _RETAINED_SETTINGS
     if unknown:
         raise ValueError("unsupported retained-local VMC settings: " + ",".join(sorted(unknown)))
     if any(request.get(k) is not None for k in ("spin", "spin_length", "sz_total", "momentum")) or request.get("compare_sectors"):
         raise ValueError("retained-local VMC needs an explicit charge/spin representation; none is inferred")
+    boundary = request.get("boundary", "periodic")
+    if boundary not in {"periodic", "open"}:
+        raise ValueError("VMC boundary must be periodic or open")
     requested = request.get("observables", True)
     if not isinstance(requested, bool) and (not isinstance(requested, (list, tuple)) or
             any(k not in {"local_density_matrices"} | PHYSICAL_NAMES for k in requested)):
         raise ValueError("retained-local observable operator required or unsupported")
-    if request.get("ansatz", "rbm") not in {"rbm", "rbm_multival"}:
-        raise ValueError("retained-local ansatz must be rbm or rbm_multival (complex multivalue RBM)")
+    ansatz = request.get("ansatz", "rbm")
+    if ansatz not in _RETAINED_ANSATZE:
+        raise ValueError("retained-local ansatz must be one of: " + ", ".join(sorted(_RETAINED_ANSATZE)))
     choice = request.get("vmc_sampler", "auto")
     if choice not in {"auto", "full_sum", "metropolis", "exact"}:
         raise ValueError("vmc_sampler must be auto, full_sum, metropolis, or exact")
     if not isinstance(request.get("crosscheck", False), bool):
         raise ValueError("crosscheck must be boolean")
-    for key, default in (("rbm_alpha", 2), ("vmc_exact_threshold", 20000),
+    for key, default in (("rbm_alpha", 2), ("vmc_restarts", 1), ("vmc_exact_threshold", 20000),
                          ("vmc_n_iter", 300), ("vmc_n_samples", 2048),
                          ("vmc_final_samples", 8192), ("vmc_n_chains", 16)):
         integer(request.get(key, default), key, 1)
+    if "mlp_hidden_dims" in request:
+        hd = request["mlp_hidden_dims"]
+        if not isinstance(hd, (list, tuple)) or not hd or any(isinstance(x, bool) or not isinstance(x, int) or x < 1 for x in hd):
+            raise ValueError("mlp_hidden_dims must be a nonempty list of positive integers")
     integer(request.get("seed", 0), "seed")
     for key, default in (("vmc_learning_rate", .02), ("vmc_sr_diag_shift", .01),
                          ("vmc_variance_tol", 1e-3),
@@ -82,8 +179,27 @@ def compile_retained_vmc(model, request):
         positive(request["vmc_timeout_seconds"],"vmc_timeout_seconds")
     memory = positive(request.get("max_memory_mb", 512), "max_memory_mb") * 1024 ** 2
     operators = compile_retained_operators(model, request.get("supercell_shape"),
-        boundary=request.get("boundary", "periodic"), max_memory_mb=memory / 1024 ** 2)
+        boundary=boundary, max_memory_mb=memory / 1024 ** 2)
     n, d = operators.site_count, operators.local_dimension
+    charge_spec = None
+    if request.get("charge_sectors") is not None:
+        from quantum.product_sectors import charge_labels, certify_charges
+        records = request["charge_sectors"]
+        if not isinstance(records, list) or not records:
+            raise ValueError("charge_sectors must be a nonempty list")
+        charges, totals = charge_labels(records, n, d, operators.basis_count)
+        certs = certify_charges(operators.terms, d, charges, records)
+        init_states = _find_valid_charge_states(n, d, charges, totals, max_states=max(32, int(request.get("vmc_n_chains", 16))))
+        charge_spec = {
+            "names": [r["name"] for r in records],
+            "totals": list(totals),
+            "charge_tables": charges,
+            "certificates": certs,
+            "initial_states": init_states,
+        }
+    space_sym = None
+    if request.get("symmetry_sector") is not None:
+        space_sym = _compile_vmc_space_symmetry(request["symmetry_sector"], operators.terms, n, d, memory / 1024 ** 2)
     threshold = int(request.get("vmc_exact_threshold", 20000))
     # Do not exponentiate an unbounded user-supplied size or call n_states on
     # Hilbert spaces too large to enumerate. Sampling needs neither operation.
@@ -118,7 +234,7 @@ def compile_retained_vmc(model, request):
         estimated += 64 * states * (n_inputs + hidden)
     if estimated > memory:
         raise ValueError("retained-local VMC workspace exceeds max_memory_mb before allocation")
-    physical = prepare_physical_measurement(model, {**request, "max_memory_mb": (memory - estimated) / 1024 ** 2})
+    physical = prepare_physical_measurement(model, {**request, "max_memory_mb": (memory - estimated) / 1024 ** 2}) if boundary == "periodic" else None
     if physical:
         estimated += physical["estimated_workspace_bytes"]
         query_connections = max(d ** len(q["sites"]) for q in physical["queries"])
@@ -127,8 +243,9 @@ def compile_retained_vmc(model, request):
                       64 * min(batch, 128) * query_connections * (n_inputs + hidden))
         if estimated > memory:
             raise ValueError("retained-local VMC physical measurement workspace exceeds max_memory_mb")
-    spec = retained_operator_spec(operators, list(range(n)), "finite_periodic_graph")
+    spec = retained_operator_spec(operators, list(range(n)), "finite_" + boundary + "_graph")
     spec.update(estimated_workspace_bytes=estimated, units=model.get("units", {}),
+                boundary=boundary, charge_symmetry=charge_spec, space_symmetry=space_sym,
                 vmc_sampler=choice, variational_parameter_count=parameters, physical_measurement=physical)
     return spec
 
@@ -223,8 +340,9 @@ def compile_spin_vmc(system,request):
                 raise ValueError("NetKet constrained index enumeration workspace exceeds max_memory_mb")
     alpha=integer(request.get("rbm_alpha",2),"rbm_alpha",1)
     ansatz=request.get("ansatz","rbm")
-    if ansatz not in {"rbm","rbm_multival","jastrow"}:
+    if ansatz not in _SPIN_ANSATZE:
         raise ValueError("unknown VMC ansatz")
+    integer(request.get("vmc_restarts",1),"vmc_restarts",1)
     inputs=n*d if ansatz=="rbm_multival" else n
     hidden=alpha*inputs
     parameters=(inputs+1)*hidden+inputs if ansatz!="jastrow" else n*n
@@ -318,10 +436,13 @@ def solve_quantum_vmc(system, request):
         return {"status": "invalid_request", "task": "quantum_vmc_ground_state",
                 "blocker": str(exc)}
     n = spec["site_count"]
-    ansatz = "rbm_multival" if retained else str(request.get("ansatz", "rbm"))
+    requested_ansatz = str(request.get("ansatz", "rbm"))
+    ansatz = "rbm_multival" if (retained and requested_ansatz == "rbm") else requested_ansatz
     spec["parameters"] = {
         "ansatz": ansatz,
         "rbm_alpha": int(request.get("rbm_alpha", 2)),
+        "mlp_hidden_dims": list(request["mlp_hidden_dims"]) if "mlp_hidden_dims" in request else [2 * n, n],
+        "restarts": int(request.get("vmc_restarts", 1)),
         "sampler": spec.get("vmc_sampler", str(request.get("vmc_sampler", "auto"))),
         "exact_threshold": int(request.get("vmc_exact_threshold", 20000)),
         "n_iter": int(request.get("vmc_n_iter", 300)),
@@ -404,8 +525,15 @@ def solve_quantum_vmc(system, request):
             "estimated_workspace_bytes": spec["estimated_workspace_bytes"]} if retained else {"spin": spin}),
         "input_payload_path": str(payload_path),
         "supercell_shape": spec["supercell_shape"],
+        "boundary": spec.get("boundary", "periodic"),
         "site_count": n,
         "conserve_sz": spec["conserve_sz"],
+        "charge_symmetry": ({k: v for k, v in spec["charge_symmetry"].items() if k not in {"charge_tables", "initial_states"}}
+                            if spec.get("charge_symmetry") else None),
+        "space_symmetry": ({"group_order": spec["space_symmetry"]["group_order"], "certificates": spec["space_symmetry"]["certificates"]}
+                           if spec.get("space_symmetry") else None),
+        "restarts": result.get("restarts"),
+        "restart_energy_spread": result.get("restart_energy_spread", 0.0),
         "has_u1_symmetry":spec.get("has_u1_symmetry"),"sz_total":spec.get("sz_total"),
         "site_order":spec["mps_order"],
         "estimated_workspace_bytes":spec["estimated_workspace_bytes"],

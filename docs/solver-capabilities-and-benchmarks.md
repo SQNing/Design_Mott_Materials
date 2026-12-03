@@ -254,3 +254,10 @@ Goldstone 点的非正规动力学矩阵。未增大物理稳定性容差，也�
 动力学的有限簇、截断、时间步和谱展宽误差，以及临界标度的尺寸区间、指数和修正
 形式仍需针对研究问题检查。此次接口和 benchmark 不等价于自动确认任意模型的
 普适类、材料模型精度或热力学极限。
+
+## 2026-12-04 后续四阶段增强（studio2 验证）
+
+- **Phase 1（有限温 MPS 共享 Swap 层与 O(1) 正交中心范数优化）**：距离为 2 的次近邻门按奇偶分组共享单层相邻 swap 并合并中间互易层，N=16 自旋-1 折叠链总区域耗时提速 **1.72×**（`site_moves` 提速 **2.53×**），累计截断损失下降 21%–49%，41 项 MPS/检查点测试全部通过。见 [2026-12-04-mps-swap-opt](superpowers/validation/2026-12-04-mps-swap-opt/README.md)。
+- **Phase 2（有限温 exact/TPQ 公开入口对称性分块）**：`thermal_driver` 接通 `charge_sectors`、`conserved_charges` 与 `symmetry_sector`（含非阿贝尔群行分解），N=6 自旋-1 链（729 维 → 84 块、最大块 24 维）对照未分块精确热迹最大误差 `6.217e-15`，56 项回归测试全部通过。见 [2026-12-04-thermal-sectors](superpowers/validation/2026-12-04-thermal-sectors/README.md)。
+- **Phase 3（虚电荷修正算符 SSE 估计器与跨 sector 动力学）**：二能级与多能级 SSE 支持实对角 `bond_corrections` 增量测量（非对角仍明确拒绝）；`product_sectors` 接通跨 sector Lanczos 动力学（支持自动分桶与显式 `target_charge_sectors`），对照全空间 ED 谱密度误差 `<1e-11`，108 项专项与回归测试全部通过。见 [2026-12-04-dressed-sse-and-sector-dynamics](superpowers/validation/2026-12-04-dressed-sse-and-sector-dynamics/README.md)。
+- **Phase 4（VMC 增强）**：接通 `boundary="open"`、一般整数 `charge_sectors`（`GeneralChargeConstraint` + `GeneralChargeExchangeRule`）、纯站点置换 `symmetry_sector` 1D 特征标投影、`mlp`/`rbm_modphase` 试探态及 `vmc_restarts` 多初态优化，20 项真实 NetKet 测试全部通过。见 [2026-12-04-vmc-enhancements](superpowers/validation/2026-12-04-vmc-enhancements/README.md)。
