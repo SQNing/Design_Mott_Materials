@@ -139,3 +139,21 @@
 指数标量不能用一个全局数概括。下一步改为**无锚点 gate**：每项先平移使其
 最小特征值为零、总平移量作为已知常数频率偏移单独扣除；并先用随机全态
 验证单步 Trotter 与精确 `e^{-iH dt}` 的一致性，再回到纯化响应。
+
+### Phase 6 任务 2：ITensor API 兼容性调查（2026-12-04 第三轮）
+
+干净环境中验证 gate 应用的尝试遇到本机 ITensorMPS 版本的 API 差异，需要
+在下一轮用官方示例逐个确认：
+
+- `apply(::ITensor, ::ITensor)` 返回 `nothing`（不能用于两体门）；
+- `MPS(sites, vector; cutoff, maxdim)` 与 `MPS(ComplexF64, sites, states)` 都
+  不把整条波函数当作输入（后者按"每站点局部态"解释）；
+- `array(::MPS)` / `Array(::MPS, sites...)` 均无方法；
+- 因此"单步 Trotter vs 精确 e^{-iHdt}"的随机全态验证需要先找到
+  "从稠密向量构造 MPS / 从 MPS 取稠密向量"的正确入口（可能要用
+  `MPS(sites, v)` 的旧签名或 `ITensorMPS.randomMPS` + 手动缩并）。
+
+下一轮策略：先在 `scripts/quantum/tests/` 里写一个最小 ITensor 冒烟测试
+（构造 product MPS、应用 1/2 站点门、与 2×2/4×4 稠密矩阵元比较），把 API
+用法固定下来，再回到纯化实时演化；若该版本确实缺少所需入口，则改用
+`evolve_step!` 的既有路径 + 解析扣除总平移（无锚点 gate 方案）。
