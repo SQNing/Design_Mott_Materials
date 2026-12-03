@@ -90,6 +90,20 @@
   3. 把 χ(T)+S(q)+谱权重合并进 `run_e2e.py` 的一键流程与报告；
   4. 收口后进入 Phase 6（有限温 Lehmann / 有限温 MPS 动力学 / 详细平衡）。
 
+## 总状态（2026-12-04 最终整理）
+
+| 阶段 | 交付 | 验证记录 |
+| --- | --- | --- |
+| Step 0 | 两仓库 `origin/main` 同步 | — |
+| Phase 5 | order 0/2 导出、交接校验、经典/GSWT、χ(T)、ED 谱权重、一键 e2e | `validation/2026-12-04-phase5-material-e2e` |
+| Phase 6 | 有限温 Lehmann + 极点表 + 详细平衡；纯化 MPS 实时演化内核认证 | `validation/2026-12-04-phase6-finite-t-response` |
+| Phase 7 | 受挫 J1–J2 VMC ansatz 对比、4×4、N=16 链低温 MPS/SSE、2×4 梯子 MPS vs ED | `validation/2026-12-04-phase7-vmc-frustrated` |
+| Phase 8 | 非对称键（DMI/手性）、强耦合分母预警 + 四阶余项估计 | dft2model 提交 `aa33ccb`、`f369b5d` |
+
+已知非阻塞遗留：Phase 6 任务 2 的有限 q 谱形对照；Phase 7 的周期梯子
+SSE（多子晶格胞内键）、W^II/TDVP 与 GCNN（计划中为条件项）；Phase 8 的
+显式双二次/环交换项。
+
 ## Phase 5：已完成（2026-12-04）
 一键流程验收通过，证据见
 `docs/superpowers/validation/2026-12-04-phase5-material-e2e/`（含 artifacts）。
