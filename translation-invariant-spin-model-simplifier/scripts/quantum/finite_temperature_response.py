@@ -112,8 +112,10 @@ def finite_temperature_response(model, request):
             beta = 1.0 / temperature
             boltzmann = np.exp(-beta * energies)
             probabilities = boltzmann / boltzmann.sum()
-            spectrum = _broaden(grid, (probabilities[:, None] * weight_q).ravel(),
-                                omega.ravel(), gamma)
+            weights_flat = (probabilities[:, None] * weight_q).ravel()
+            spectrum = _broaden(grid, weights_flat, omega.ravel(), gamma)
+            poles = [{"omega": float(o), "weight": float(wt)}
+                     for o, wt in zip(omega.ravel(), weights_flat) if wt > 0.0]
             spectrum_minus = _broaden(grid, (probabilities[:, None] * weight_minus).ravel(),
                                       (-omega).ravel(), gamma)
             # Exact detailed balance reduces to the conjugate symmetry of the
@@ -142,6 +144,7 @@ def finite_temperature_response(model, request):
                 "pole_detailed_balance_max_relative_error": worst,
                 "broadened_detailed_balance_max_relative_error": broadened_error,
                 "spectrum": spectrum.tolist(),
+                "poles": poles,
                 "spectrum_at_minus_q_negated": spectrum_minus.tolist(),
                 "thermodynamic_weight": float(np.sum(probabilities[:, None] * weight_q,
                                                      axis=0).sum()),
