@@ -193,6 +193,7 @@ def compile_sse(model, request):
     # omitted partition weight (not arbitrary unbounded observable moments).
     offsets, slopes = np.zeros(n),np.zeros(n)
     moment_values=np.zeros((n,d))
+    bond_corrections=[]
     identifier = request.get("observable_id")
     component = request.get("component")
     definition = None
@@ -204,29 +205,46 @@ def compile_sse(model, request):
         moment_values[:]=float(request['spin'])-np.arange(d)
         definition={"observable_id":"spin","component":"z","units":"hbar","coordinate_frame":"global_cartesian"}
     elif identifier is not None:
+        from common.physical_observables import physical_local_terms
         block = validate_physical_observables(model)
         records = [op for op in (block or {}).get("operators",[]) if op["observable_id"]==identifier]
         if not records: raise ValueError("SSE requested physical observable is missing")
-        if any(op.get("bond_corrections") for op in records):
-            raise ValueError("SSE response estimator does not support bond-corrected observables; use exact/TPQ/MPS physical measurements")
-        for ci in range(math.prod(operators.shape)):
+        has_bond_corrections = any(op.get("bond_corrections") for op in records)
+        for ci, cell in enumerate(itertools.product(*(range(s) for s in operators.shape))):
             for op in records:
                 if component not in op["components"]: raise ValueError("SSE requires an explicit physical component")
-                matrix = np.asarray(op["matrices"][op["components"].index(component)],complex)
-                if np.any(matrix.imag) or np.any(matrix-np.diag(np.diag(matrix))):
-                    raise ValueError("SSE response estimator requires a real diagonal supplied observable")
-                site = ci*operators.basis_count+op["site"]
-                diagonal=matrix.diagonal().real
-                if multilevel:
-                    origin=float(diagonal[0])
-                    offsets[site]=origin if origin and np.all((diagonal/origin>=.5)&(diagonal/origin<=2.)) else 0.
-                    moment_values[site]=diagonal-offsets[site]
+                axis = op["components"].index(component)
+                anchor = ci*operators.basis_count+op["site"]
+                if has_bond_corrections:
+                    local_terms = physical_local_terms(op, cell, operators.shape, operators.basis_count)[axis]
                 else:
-                    offsets[site]=diagonal.mean()
-                    slopes[site]=(matrix[0,0].real-matrix[1,1].real)/2
-                selected.append(site)
+                    local_terms = [((anchor,), np.asarray(op["matrices"][axis], complex))]
+                onsite_diag = np.zeros(d, float)
+                for support, raw_mat in local_terms:
+                    matrix = np.asarray(raw_mat, complex)
+                    if np.any(matrix.imag) or np.any(matrix-np.diag(np.diag(matrix))):
+                        raise ValueError("SSE response estimator requires real diagonal supplied observables and bond corrections")
+                    diag = matrix.diagonal().real
+                    if len(support) == 1 and support[0] == anchor:
+                        onsite_diag += diag
+                    elif len(support) == 1:
+                        bond_corrections.append({"anchor": int(anchor), "sites": [int(support[0])], "diag": diag.tolist()})
+                    elif len(support) == 2:
+                        bond_corrections.append({"anchor": int(anchor), "sites": [int(support[0]), int(support[1])], "diag": diag.reshape(d, d).tolist()})
+                    else:
+                        raise ValueError("SSE bond-corrected observable supports at most 2-site terms")
+                if multilevel:
+                    origin=float(onsite_diag[0])
+                    offsets[anchor]=origin if origin and np.all((onsite_diag/origin>=.5)&(onsite_diag/origin<=2.)) else 0.
+                    moment_values[anchor]=onsite_diag-offsets[anchor]
+                else:
+                    offsets[anchor]=onsite_diag.mean()
+                    slopes[anchor]=(onsite_diag[0]-onsite_diag[1])/2
+                    moment_values[anchor]=onsite_diag-offsets[anchor]
+                selected.append(anchor)
         definition={k:records[0][k] for k in ("observable_id","units","coordinate_frame")}
-        definition.update(component=component,projection=[r.get("projection",{}) for r in records])
+        definition.update(component=component,projection=[r.get("projection",{}) for r in records],
+                          has_bond_corrections=has_bond_corrections)
     elif component is not None or "order_momentum" in request or request.get("correlation_pairs"):
         raise ValueError("SSE physical measurements require observable_id and component; no moment inferred")
     q = np.asarray(request.get("order_momentum",[0,0,0]),float)
@@ -234,10 +252,11 @@ def compile_sse(model, request):
     positions = [np.asarray(cell)+np.asarray(site["position"]) for cell in itertools.product(
         *(range(s) for s in operators.shape)) for site in model["lattice_structure"]["basis_sites"]]
     phases = np.exp(2j*np.pi*np.asarray(positions)@q)
-    if multilevel:
+    if multilevel or bond_corrections:
         # Fourth moments are sampled explicitly; reject an overflowing unit
         # scale before the worker instead of emitting nonfinite statistics.
-        magnitude=math.fsum(float(np.max(abs(row)))+abs(float(offset)) for row,offset in zip(moment_values,offsets))
+        bond_mag = math.fsum(float(np.max(abs(np.asarray(b["diag"], float)))) for b in bond_corrections)
+        magnitude=math.fsum([bond_mag, *(float(np.max(abs(row)))+abs(float(offset)) for row,offset in zip(moment_values,offsets))])
         if not math.isfinite(magnitude) or magnitude>np.finfo(float).max**.25/4:
             raise ValueError('SSE moment units overflow fourth-moment estimators; rescale the supplied observable')
     pairs = request.get("correlation_pairs",[])
@@ -264,6 +283,7 @@ def compile_sse(model, request):
         "expansion_tail_bound":tail,"expansion_poisson_mean_bound":mu,"estimated_workspace_bytes":estimated,
         "loop_updates":integer(request.get("loop_updates",n),"loop_updates",1),
         "moment_offsets":offsets,"moment_slopes":slopes,"order_phases":phases,"order_momentum":q.tolist(),
+        "bond_corrections":bond_corrections,
         "correlation_pairs":pairs,"physical_definition":definition,"measured_site_count":len(selected),
         "sampling":sampling,"runtime":runtime,"temperatures":temperature,"rhat_limit":rhat,"min_effective":effective,
         "model_hash":hashlib.sha256(json.dumps(json_safe(model),sort_keys=True).encode()).hexdigest(),
@@ -272,6 +292,8 @@ def compile_sse(model, request):
 
 
 def _constant_columns(plan):
+    if plan.get("bond_corrections"):
+        return {0,1} if not plan["kernels"] else set()
     if plan['algorithm']=='multilevel_directed_loop':
         from quantum.sse_multilevel import constant_columns
         return constant_columns(plan)

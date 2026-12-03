@@ -87,7 +87,7 @@ def prepare_dynamics(model, request, *, backend, dimension=None, remaining_memor
     if not isinstance(setting, dict):
         raise ValueError("dynamics must specify an observable, component, momenta, frequency_grid and broadening")
     common = {"observable_id", "component", "momenta", "frequency_grid", "broadening", "convergence_tolerance"}
-    allowed = common | ({"lanczos_steps", "lanczos_tolerance"} if backend == "ed" else
+    allowed = common | ({"lanczos_steps", "lanczos_tolerance", "target_charge_sectors"} if backend == "ed" else
                         {"time_step", "time_steps", "maxdim", "cutoff", "truncation_tolerance"})
     if set(setting) - allowed:
         raise ValueError("unsupported dynamics settings: " + ",".join(sorted(set(setting) - allowed)))
@@ -133,8 +133,10 @@ def prepare_dynamics(model, request, *, backend, dimension=None, remaining_memor
     tolerance = positive(setting.get("convergence_tolerance", 1e-6), "dynamics convergence_tolerance")
     params = {"convergence_tolerance": tolerance}
     if backend == "ed":
-        params["lanczos_steps"] = min(integer(setting.get("lanczos_steps", 128), "lanczos_steps", 1), dimension)
+        params["lanczos_steps"] = min(integer(setting.get("lanczos_steps", 128), "lanczos_steps", 1), max(1, dimension))
         params["lanczos_tolerance"] = positive(setting.get("lanczos_tolerance", 1e-12), "lanczos_tolerance")
+        if "target_charge_sectors" in setting:
+            params["target_charge_sectors"] = setting["target_charge_sectors"]
         estimated = 64 * dimension * (params["lanczos_steps"] + 8) + 64 * params["lanczos_steps"]**2
     else:
         if shape[1:] != (1, 1):
@@ -258,6 +260,211 @@ def ed_dynamical_response(plan, hamiltonian, psi, energy, ground_converged):
         point["converged"] &= ground_converged and sum_error <= 1e-9 * max(1., equal_time) and negative >= -1e-8*max(1., abs(energy))
         points.append({"q": q, "expectation": json_safe(mean+fourier_identity(plan,q)),
                        'centered_expectation':json_safe(mean),'identity_offset':json_safe(fourier_identity(plan,q)), **point})
+    result.update(q_points=points, status="ok" if all(p["converged"] for p in points) else "inconclusive")
+    return result
+
+
+def _sparse_apply_fourier(terms_q, src_states, src_codes, psi, d, powers):
+    """Apply Fourier operator O(q) to a sector state vector without allocating d**N."""
+    n = src_states.shape[1]
+    nz_src = np.flatnonzero(abs(psi) > 0)
+    if not len(nz_src):
+        return {}
+    dst = {}
+    for sites, matrix in terms_q:
+        rr, cc = np.nonzero(matrix)
+        if not len(rr):
+            continue
+        local = np.zeros(len(nz_src), int)
+        for site in sites:
+            local = local * d + src_states[nz_src, site]
+        for r, c in zip(rr, cc):
+            hits = nz_src[local == c]
+            if not len(hits):
+                continue
+            r_digs, c_digs = [], []
+            a, b = int(r), int(c)
+            for _ in sites:
+                r_digs.append(a % d); c_digs.append(b % d)
+                a //= d; b //= d
+            delta = 0
+            for site, ad, bd in zip(sites, r_digs[::-1], c_digs[::-1]):
+                delta += (ad - bd) * int(powers[site])
+            coeff = complex(matrix[r, c])
+            for idx in hits:
+                code = int(src_codes[idx]) + delta
+                dst[code] = dst.get(code, 0.0j) + coeff * complex(psi[idx])
+    return {k: v for k, v in dst.items() if abs(v) > 0}
+
+
+def _code_charges(code, n, d, charges):
+    if not charges:
+        return ()
+    digs = [0] * n
+    rem = int(code)
+    for i in range(n - 1, -1, -1):
+        digs[i] = rem % d
+        rem //= d
+    return tuple(sum(charges[a][i][digs[i]] for i in range(n)) for a in range(len(charges)))
+
+
+def sector_dynamical_response(plan, operators, src_states, src_codes, src_hamiltonian_shifted, src_offset,
+                              psi, energy, ground_converged, *, charges, charge_names, src_totals, memory_mb):
+    """Cross-sector Lanczos dynamical response without allocating a d**N Hilbert vector."""
+    from quantum.ed_sectors import state_powers
+    from quantum.product_sectors import product_basis, product_matrix
+
+    d, n = plan["local_dimension"], plan["site_count"]
+    powers = state_powers(n, d)
+    grid = np.asarray(plan["frequency_grid"], float)
+    gamma = plan["broadening"]["gamma"]
+    params = plan["parameters"]
+    explicit_targets = params.get("target_charge_sectors")
+    allowed_targets = None
+    if explicit_targets is not None:
+        if not isinstance(explicit_targets, list) or not explicit_targets:
+            raise ValueError("dynamics target_charge_sectors must be a nonempty list of charge-total dicts")
+        allowed_targets = set()
+        for rec in explicit_targets:
+            if not isinstance(rec, dict) or set(rec) != set(charge_names):
+                raise ValueError("each target_charge_sectors entry must specify every conserved charge name: " + ",".join(charge_names))
+            allowed_targets.add(tuple(int(rec[name]) for name in charge_names))
+
+    # Cache target sector bases & sparse Hamiltonians across q-points
+    sector_cache = {
+        src_totals: (src_states, src_codes, src_hamiltonian_shifted, src_offset)
+    }
+
+    def get_target_sector(totals):
+        if totals not in sector_cache:
+            t_states, t_codes, _ = product_basis(n, d, charges, totals, memory_mb)
+            t_h, _ = product_matrix(operators.terms, t_states, t_codes, d, memory_mb)
+            sector_cache[totals] = (t_states, t_codes, t_h, 0.0)
+        return sector_cache[totals]
+
+    result = response_metadata(plan, "sector_full_reorthogonalized_lanczos", energy, ground_converged)
+    result["source_charges"] = dict(zip(charge_names, src_totals))
+    points = []
+
+    for q in plan["momenta"]:
+        terms_q, scalar_q = fourier_decomposition(plan, q)
+        dst_map = _sparse_apply_fourier(terms_q, src_states, src_codes, psi, d, powers)
+
+        # Bucket non-zero amplitudes by target charge sector
+        buckets = {}
+        for code, amp in dst_map.items():
+            tgt = _code_charges(code, n, d, charges)
+            buckets.setdefault(tgt, {})[code] = amp
+
+        # Elastic expectation <psi|O(q)|psi> comes strictly from the source sector
+        mean = 0.0j
+        if src_totals in buckets:
+            src_bucket = buckets[src_totals]
+            src_vec = np.zeros(len(src_codes), complex)
+            for code, amp in src_bucket.items():
+                pos = int(np.searchsorted(src_codes, code))
+                if pos < len(src_codes) and int(src_codes[pos]) == code:
+                    src_vec[pos] = amp
+            mean = complex(np.vdot(psi, src_vec))
+            src_connected = src_vec - mean * psi
+        else:
+            src_connected = np.zeros(len(src_codes), complex)
+
+        total_norm_sq = sum(abs(amp) ** 2 for amp in dst_map.values())
+        equal_time = max(0.0, float(total_norm_sq - abs(mean) ** 2))
+
+        total_spectrum = np.zeros(len(grid), float)
+        all_poles = []
+        all_weights = []
+        channels = []
+        all_ok = True
+        excluded_weight = 0.0
+
+        for tgt in sorted(buckets.keys()):
+            if tgt == src_totals:
+                seed_vec = src_connected
+                ch_weight = float(np.vdot(seed_vec, seed_vec).real)
+                if allowed_targets is not None and tgt not in allowed_targets:
+                    excluded_weight += ch_weight
+                    continue
+                if ch_weight == 0.0:
+                    continue
+                _, _, h_mat, h_off = sector_cache[tgt]
+                shift_e = energy - h_off
+                steps_here = min(params["lanczos_steps"], len(seed_vec))
+                ch = lanczos_response(
+                    lambda v, hm=h_mat, se=shift_e: hm @ v - se * v,
+                    seed_vec, grid, gamma,
+                    max_steps=steps_here,
+                    tolerance=params["lanczos_tolerance"],
+                    convergence_tolerance=params["convergence_tolerance"],
+                )
+            else:
+                ch_bucket = buckets[tgt]
+                ch_weight = float(sum(abs(v) ** 2 for v in ch_bucket.values()))
+                if allowed_targets is not None and tgt not in allowed_targets:
+                    excluded_weight += ch_weight
+                    continue
+                if ch_weight == 0.0:
+                    continue
+                t_states, t_codes, h_mat, h_off = get_target_sector(tgt)
+                seed_vec = np.zeros(len(t_codes), complex)
+                for code, amp in ch_bucket.items():
+                    pos = int(np.searchsorted(t_codes, code))
+                    if pos < len(t_codes) and int(t_codes[pos]) == code:
+                        seed_vec[pos] = amp
+                shift_e = energy - h_off
+                steps_here = min(params["lanczos_steps"], len(seed_vec))
+                ch = lanczos_response(
+                    lambda v, hm=h_mat, se=shift_e: hm @ v - se * v,
+                    seed_vec, grid, gamma,
+                    max_steps=steps_here,
+                    tolerance=params["lanczos_tolerance"],
+                    convergence_tolerance=params["convergence_tolerance"],
+                )
+            total_spectrum += np.asarray(ch["spectral_density"], float)
+            all_poles.extend(ch["poles"])
+            all_weights.extend(ch["pole_weights"])
+            all_ok = all_ok and ch["converged"]
+            channels.append({
+                "target_charges": dict(zip(charge_names, tgt)),
+                "dimension": len(seed_vec),
+                "weight": ch_weight,
+                "pole_weight_sum": ch["pole_weight_sum"],
+                "converged": ch["converged"],
+                "diagnostics": ch["diagnostics"],
+            })
+
+        pole_weight_sum = float(sum(all_weights))
+        sum_error = abs((pole_weight_sum + excluded_weight) - equal_time)
+        negative = min(all_poles, default=0.0)
+        converged_q = bool(
+            all_ok
+            and ground_converged
+            and sum_error <= 1e-9 * max(1.0, equal_time)
+            and negative >= -1e-8 * max(1.0, abs(energy))
+        )
+        points.append({
+            "q": q,
+            "expectation": json_safe(mean + scalar_q),
+            "centered_expectation": json_safe(mean),
+            "identity_offset": json_safe(scalar_q),
+            "converged": converged_q,
+            "poles": all_poles,
+            "pole_weights": all_weights,
+            "pole_weight_sum": pole_weight_sum,
+            "excluded_channel_weight": excluded_weight,
+            "spectral_density": total_spectrum.tolist(),
+            "channels": channels,
+            "sum_rule": {
+                "equal_time_connected": equal_time,
+                "pole_weight_sum": pole_weight_sum,
+                "excluded_channel_weight": excluded_weight,
+                "absolute_error": sum_error,
+                "finite_grid_integral": float(_integral(total_spectrum, grid)),
+            },
+        })
+
     result.update(q_points=points, status="ok" if all(p["converged"] for p in points) else "inconclusive")
     return result
 

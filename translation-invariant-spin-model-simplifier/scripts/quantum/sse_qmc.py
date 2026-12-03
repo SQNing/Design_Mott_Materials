@@ -138,21 +138,66 @@ def _measurement(spins, positions, codes, bond_ids, kernels, plan):
     offsets, slopes = plan["moment_offsets"], plan["moment_slopes"]
     local = offsets + slopes*(1-2*spins)
     coefficients = np.asarray(plan.get("order_phases", np.ones(len(spins))), complex)
+    bond_terms = plan.get("bond_corrections") or []
     # A known identity component cancels exactly in connected response. Keep
     # it out of both uniform Kubo terms to avoid catastrophic cancellation;
     # the physical mean is restored in the driver. Order/correlations retain
     # their explicitly requested unconnected physical operators.
-    moment, ordered = float(np.sum(slopes*(1-2*spins))), coefficients @ local
-    sums = np.zeros(6)
-    for vertex in range(max(1, n)):
-        sums += [moment, moment**2, moment**4, abs(moment), abs(ordered)**2, abs(ordered)**4]
-        if n:
-            for leg, site in enumerate(kernels[bond_ids[vertex]]["sites"]):
-                old = (int(codes[vertex]) >> leg) & 1
-                new = (int(codes[vertex]) >> (2+leg)) & 1
-                change = 2*slopes[site]*(old-new)
-                moment += change
-                ordered += coefficients[site]*change
+    moment = float(np.sum(slopes*(1-2*spins)))
+    if bond_terms:
+        state = spins.copy()
+        by_site = [[] for _ in range(len(spins))]
+        compiled_bonds = []
+        for idx, rec in enumerate(bond_terms):
+            anchor = int(rec["anchor"])
+            sites = tuple(int(s) for s in rec["sites"])
+            diag = np.asarray(rec["diag"], float)
+            compiled_bonds.append((anchor, sites, diag))
+            for s in sites:
+                by_site[s].append(idx)
+            val = float(diag[state[sites[0]]] if len(sites) == 1 else diag[state[sites[0]], state[sites[1]]])
+            local[anchor] += val
+            moment += val
+        ordered = coefficients @ local
+        sums = np.zeros(6)
+        for vertex in range(max(1, n)):
+            sums += [moment, moment**2, moment**4, abs(moment), abs(ordered)**2, abs(ordered)**4]
+            if n:
+                changed = []
+                affected = set()
+                for leg, site in enumerate(kernels[bond_ids[vertex]]["sites"]):
+                    old = (int(codes[vertex]) >> leg) & 1
+                    new = (int(codes[vertex]) >> (2+leg)) & 1
+                    if old != new:
+                        changed.append((site, old, new))
+                        affected.update(by_site[site])
+                for bidx in affected:
+                    anchor, bs, diag = compiled_bonds[bidx]
+                    old_v = float(diag[state[bs[0]]] if len(bs) == 1 else diag[state[bs[0]], state[bs[1]]])
+                    moment -= old_v
+                    ordered -= coefficients[anchor] * old_v
+                for site, old, new in changed:
+                    state[site] = new
+                    change = 2*slopes[site]*(old-new)
+                    moment += change
+                    ordered += coefficients[site]*change
+                for bidx in affected:
+                    anchor, bs, diag = compiled_bonds[bidx]
+                    new_v = float(diag[state[bs[0]]] if len(bs) == 1 else diag[state[bs[0]], state[bs[1]]])
+                    moment += new_v
+                    ordered += coefficients[anchor] * new_v
+    else:
+        ordered = coefficients @ local
+        sums = np.zeros(6)
+        for vertex in range(max(1, n)):
+            sums += [moment, moment**2, moment**4, abs(moment), abs(ordered)**2, abs(ordered)**4]
+            if n:
+                for leg, site in enumerate(kernels[bond_ids[vertex]]["sites"]):
+                    old = (int(codes[vertex]) >> leg) & 1
+                    new = (int(codes[vertex]) >> (2+leg)) & 1
+                    change = 2*slopes[site]*(old-new)
+                    moment += change
+                    ordered += coefficients[site]*change
     mean, square, fourth, absolute, order2, order4 = sums/max(1, n)
     beta = plan["beta"]
     # Imaginary-time Kubo integral for diagonal M, including nonconserved M.

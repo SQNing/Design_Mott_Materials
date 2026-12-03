@@ -212,8 +212,6 @@ def prepare_product_ed(model,request,*,operators=None,spin_context=None,_return_
         raise ValueError("product-sector ED requires a Python ED method")
     if request.get("boundary","periodic")!="periodic":
         raise ValueError("product-sector ED currently compiles periodic finite cells")
-    if request.get("dynamics"):
-        raise ValueError("dynamics between charge sectors requires explicit target-sector operators")
     kinds=request.get("observables") or []
     from common.physical_observables import PHYSICAL_NAMES,prepare_physical_measurement
     if kinds is True:kinds=["gaps","local_density_matrices"]
@@ -221,8 +219,8 @@ def prepare_product_ed(model,request,*,operators=None,spin_context=None,_return_
         raise ValueError("unsupported product-sector observable names")
     options=analysis_options(request,retained=True)
     only=request.get("eigenvalues_only",False)
-    if not isinstance(only,bool) or only and (options is not None or set(kinds)-{"gaps"} or request.get("eigenstate_transitions") is not None):
-        raise ValueError("eigenvalues_only must be boolean and cannot request state properties")
+    if not isinstance(only,bool) or only and (options is not None or set(kinds)-{"gaps"} or request.get("eigenstate_transitions") is not None or request.get("dynamics")):
+        raise ValueError("eigenvalues_only must be boolean and cannot request state properties or dynamics")
     positive(request.get("tolerance",1e-10),"tolerance")
     integer(request.get("maxiter",1000),"maxiter",1)
     integer(request.get("seed",0),"seed")
@@ -287,8 +285,16 @@ def prepare_product_ed(model,request,*,operators=None,spin_context=None,_return_
     if physical:extra+=physical['estimated_workspace_bytes']
     transitions=transition_options(request.get('eigenstate_transitions'),operators,memory-(persistent+extra)/1024**2)
     if transitions:extra+=transitions['estimated_bytes']
+    dynamics_plan=None
+    if request.get('dynamics'):
+        if model is None:
+            raise ValueError('product-sector dynamics requires a canonical model with explicit physical_observables')
+        from quantum.dynamical_response import prepare_dynamics
+        dynamics_plan=prepare_dynamics(model,request,backend='ed',dimension=len(states),
+            remaining_memory_mb=max(memory-(persistent+extra)/1024**2,1e-30))
+        if dynamics_plan:extra+=dynamics_plan['estimated_workspace_bytes']
     persistent+=extra
-    retain_vectors=not only and bool(options or set(kinds)-{'gaps'} or transitions or _return_state_data)
+    retain_vectors=not only and bool(options or set(kinds)-{'gaps'} or transitions or dynamics_plan or _return_state_data)
     total_selected=sum(q.shape[1] for _,q in blocks)
     limit=request.get("max_dimension")
     if limit is not None:
@@ -321,7 +327,9 @@ def prepare_product_ed(model,request,*,operators=None,spin_context=None,_return_
             "blocks":blocks,"group":group,"certificates":certificates,
             "estimated_workspace_bytes":int(peak),"options":options,"observables":kinds,
             "total_selected":total_selected,"analysis_operators":analysis_operators,
-            "physical_plan":physical,"transitions":transitions,"resident_bytes":persistent,'spin_context':spin_context,
+            "physical_plan":physical,"transitions":transitions,"dynamics_plan":dynamics_plan,
+            "charges":charges,"charge_names":[r["name"] for r in records],"src_totals":totals,
+            "resident_bytes":persistent,'spin_context':spin_context,
             'retain_vectors':retain_vectors}
 
 
@@ -467,7 +475,7 @@ def solve_product_ed(model,request,*,operators=None,_return_state_data=False,spi
                   "certificates":prepared["certificates"],"operators":operator_diagnostics,
                   "resolution_attempts":resolution_attempts}
     observables=None
-    if prepared["observables"]:
+    if prepared["observables"] or prepared["dynamics_plan"]:
         static={"energy":{"total":values[0] if values else None,"per_site":values[0]/n if values else None}}
         if "gaps" in prepared["observables"]:
             static["gaps"]={"definition":"E[level]-E[0] across the selected charge/irrep blocks",
@@ -481,7 +489,17 @@ def solve_product_ed(model,request,*,operators=None,_return_state_data=False,spi
             "static":static,"dynamic":{"status":"deferred","reason":"explicit inter-sector actions required"}}
     transition_result=evaluate_transitions(model,request,operators,prepared,records,remaining,
         source_converged=converged) if prepared['transitions'] else None
-    result={"status":"ok" if converged and (transition_result is None or transition_result['status']=='ok') else "inconclusive","method":"product-charge-irrep-ed",
+    dynamics_result=None
+    if prepared['dynamics_plan'] and records:
+        from quantum.dynamical_response import sector_dynamical_response
+        dynamics_result=sector_dynamical_response(
+            prepared['dynamics_plan'],operators,states,prepared['codes'],h,offset,
+            records[0]['_vector'],records[0]['energy'],bool(converged),
+            charges=prepared['charges'],charge_names=prepared['charge_names'],
+            src_totals=prepared['src_totals'],memory_mb=max(remaining,float(request.get('max_memory_mb',512))/2))
+        if observables is not None:
+            observables['dynamic']={'response':dynamics_result}
+    result={"status":"ok" if converged and (transition_result is None or transition_result['status']=='ok') and (dynamics_result is None or dynamics_result['status']=='ok') else "inconclusive","method":"product-charge-irrep-ed",
         "local_dimension":d,"site_count":n,"supercell_shape":list(operators.shape),"boundary":"periodic",
         "hilbert_dimension":d**n,"sector":{"basis_kind":"charge+irrep" if prepared["group"] else "charge",
             "sector_dimension":prepared["total_selected"],"charge_basis_dimension":len(states),"hilbert_dimension":d**n,
@@ -495,6 +513,7 @@ def solve_product_ed(model,request,*,operators=None,_return_state_data=False,spi
         "observables":observables,
         "physical_observables":records[0].get('physical_observables') if records else None,
         "eigenstate_transitions":transition_result,
+        "dynamics":dynamics_result,
         "state_labels":[{"energy":r["energy"],"quantum_numbers":r["quantum_numbers"],"irrep":r["irrep"]} for r in records],
         "ground_state_properties":records[0].get("properties") if records else None,
         "estimated_workspace_bytes":prepared["estimated_workspace_bytes"],"term_mapping":operators.term_mapping,

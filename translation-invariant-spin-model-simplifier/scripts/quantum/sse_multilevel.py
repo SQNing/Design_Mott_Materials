@@ -182,11 +182,25 @@ def _measurement(spins,codes,bond_ids,kernels,plan):
     count=len(codes);values=plan['moment_values'];offsets=plan['moment_offsets']
     coefficients=np.asarray(plan.get('order_phases',np.ones(len(spins))),complex)
     local=values[np.arange(len(spins)),spins]+offsets
+    bond_terms=plan.get('bond_corrections') or []
     moment_parts=[];ordered_real=[];ordered_imag=[];integral=[]
     for site,digit in enumerate(spins):
         _add_partial(moment_parts,values[site,digit])
         for value in (offsets[site],values[site,digit]):
             z=coefficients[site]*value
+            _add_partial(ordered_real,z.real);_add_partial(ordered_imag,z.imag)
+    if bond_terms:
+        state=spins.copy()
+        by_site=[[] for _ in range(len(spins))]
+        compiled_bonds=[]
+        for idx,rec in enumerate(bond_terms):
+            anchor=int(rec['anchor']);bs=tuple(int(s) for s in rec['sites'])
+            diag=np.asarray(rec['diag'],float)
+            compiled_bonds.append((anchor,bs,diag))
+            for s in bs:by_site[s].append(idx)
+            val=float(diag[state[bs[0]]] if len(bs)==1 else diag[state[bs[0]],state[bs[1]]])
+            local[anchor]+=val
+            _add_partial(moment_parts,val);z=coefficients[anchor]*val
             _add_partial(ordered_real,z.real);_add_partial(ordered_imag,z.imag)
     divisor=max(1,count);averages=[[0.,[]] for _ in range(5)]
     for vertex in range(divisor):
@@ -198,12 +212,34 @@ def _measurement(spins,codes,bond_ids,kernels,plan):
         for accumulator,value in zip(averages,(moment**2,moment**4,abs(moment),abs(ordered)**2,abs(ordered)**4)):
             _add_positive(accumulator,value)
         if count:
-            for leg,site in enumerate(kernels[bond_ids[vertex]]['sites']):
-                # Add new and -old separately: their rounded difference may
-                # already have lost a physically represented small term.
-                for value in (-values[site,codes[vertex,leg]],values[site,codes[vertex,2+leg]]):
-                    _add_partial(moment_parts,value);z=coefficients[site]*value
+            if bond_terms:
+                changed=[];affected=set()
+                for leg,site in enumerate(kernels[bond_ids[vertex]]['sites']):
+                    old=int(codes[vertex,leg]);new=int(codes[vertex,2+leg])
+                    if old!=new:
+                        changed.append((site,old,new));affected.update(by_site[site])
+                for bidx in affected:
+                    anchor,bs,diag=compiled_bonds[bidx]
+                    old_v=float(diag[state[bs[0]]] if len(bs)==1 else diag[state[bs[0]],state[bs[1]]])
+                    _add_partial(moment_parts,-old_v);z=coefficients[anchor]*(-old_v)
                     _add_partial(ordered_real,z.real);_add_partial(ordered_imag,z.imag)
+                for site,old,new in changed:
+                    state[site]=new
+                    for value in (-values[site,old],values[site,new]):
+                        _add_partial(moment_parts,value);z=coefficients[site]*value
+                        _add_partial(ordered_real,z.real);_add_partial(ordered_imag,z.imag)
+                for bidx in affected:
+                    anchor,bs,diag=compiled_bonds[bidx]
+                    new_v=float(diag[state[bs[0]]] if len(bs)==1 else diag[state[bs[0]],state[bs[1]]])
+                    _add_partial(moment_parts,new_v);z=coefficients[anchor]*new_v
+                    _add_partial(ordered_real,z.real);_add_partial(ordered_imag,z.imag)
+            else:
+                for leg,site in enumerate(kernels[bond_ids[vertex]]['sites']):
+                    # Add new and -old separately: their rounded difference may
+                    # already have lost a physically represented small term.
+                    for value in (-values[site,codes[vertex,leg]],values[site,codes[vertex,2+leg]]):
+                        _add_partial(moment_parts,value);z=coefficients[site]*value
+                        _add_partial(ordered_real,z.real);_add_partial(ordered_imag,z.imag)
     mean=math.fsum(integral)/divisor
     square,fourth,absolute,order2,order4=(scale*(math.fsum(parts)/divisor) for scale,parts in averages)
     beta=plan['beta'];kubo=beta*((count/(count+1))*mean**2+square/(count+1)) if count else beta*square
