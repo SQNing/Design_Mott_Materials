@@ -212,3 +212,20 @@
 对 e^{-iδH}）只覆盖了 pair 类；下一步逐项检查 `build_step_plan` 对
 **onsite 与 pair 项**的系数（delta/4 vs delta/2、forward/reverse 次数），
 确认所有项在一步内累计指数都恰为 δ，再用 e^{-β_eff H} 拟合反推 β_eff。
+
+### Phase 6/7：纯化冷却本身精确；问题在驱动器的项编译（2026-12-04 第七轮）
+
+直接用同一套 `build_step_plan`/`evolve_step!` 冷却 4 站点周期链（β=1，δ=0.05）：
+
+| 体系 | MPS ⟨H⟩ | 仓库精确 Gibbs |
+| --- | ---: | ---: |
+| 纯 Heisenberg 环 | −0.865096 | −0.865082 |
+| 再加 `0.2·S_z` onsite | −0.878769 | −0.878755 |
+
+相对误差约 1e-5 —— **冷却路径本身是精确的**（此前"过冷到 −1.0887"的结论来自
+`prepare_local_purification` 驱动路径）。
+
+因此剩余问题是**驱动器把 canonical 模型编译成纯化 terms 时的重复/权重**
+（周期键展开或 onsite 处理），而不是 thermal MPS 物理。下一步：对比
+`compile_retained_operators` 与手工 terms 的键数/矩阵，修正驱动器编译后
+重跑 q=0/q=1/2 有限温谱。
