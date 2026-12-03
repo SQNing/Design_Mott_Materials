@@ -76,6 +76,20 @@
 | P5-c | spinforge | `scripts/e2e/phase5_chain.py`（handoff + 有限温 χ(T)） |
 | P5-d | 两仓库 | 经典/GSWT/谱权重 + 一键脚本 + validation 报告 |
 
+## 进度更新（2026-12-04 第二轮）
+
+- **已完成并推送**：dft2model `a78a62b`、spinforge `3dd3887`。
+- order 0 vs 2 的 q 依赖结构因子对照已完成（见 validation 记录）：
+  修正在 q=0 严格抵消，有限 q 权重压低 0.09–0.27%。
+- 有限温 order-2 测量阻断已解除（`observable_components` 分量筛选）。
+- **下一步（Phase 5 收口）**：
+  1. 用模型自身的 M_z 本征矢显式构造 G 型 Néel 局域射线，作为
+     `general_spectral_weights` 的 stationary reference（当前自动精化分支
+     报 `spectral weights require a stationary harmonic reference`）；
+  2. 在 Γ–X–M–R–Γ 上做裸/修正谱权重对照；
+  3. 把 χ(T)+S(q)+谱权重合并进 `run_e2e.py` 的一键流程与报告；
+  4. 收口后进入 Phase 6（有限温 Lehmann / 有限温 MPS 动力学 / 详细平衡）。
+
 ## Phase 6–8（未开始）
 
 按 Antigravity 会话的既定条目执行，详见会话末尾的 Phase 5–8 计划文本。
