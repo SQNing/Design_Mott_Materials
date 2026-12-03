@@ -194,6 +194,10 @@ def _build_model(nk, spec, params):
     elif ansatz == "mlp":
         hidden = tuple(int(h) for h in params.get("mlp_hidden_dims", [2 * spec["site_count"], spec["site_count"]]))
         base = nk.models.MLP(hidden_dims=hidden, param_dtype=complex, output_activation=None)
+        # Elementwise activations make the complex-parameter MLP non-holomorphic;
+        # a holomorphic QGT metric is then wrong and the optimizer stalls at the
+        # random initialization (observed: E/N stuck at the trivial-state value).
+        holomorphic = False
     elif ansatz == "rbm_modphase":
         base = nk.models.RBMModPhase(alpha=int(params.get("rbm_alpha", 2)), param_dtype=float)
         holomorphic = False
