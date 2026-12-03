@@ -11,42 +11,23 @@
 # with O_q acting on the physical factor only.
 include(joinpath(@__DIR__, "run_thermal_mps.jl"))
 
-function apply_site_gates!(psi, terms, sites, dims, coeff, chi, cutoff)
-    # Symmetric second-order product formula about the midpoint: every term is
-    # applied forward and then in reverse order with the same coefficient, so
-    # one call advances by 2*coeff.  Each gate carries the scalar anchor of its
-    # exponential; the accumulated log_scale is returned so the caller can
-    # remove the phase (real time) or log weight (imaginary time).
-    log_scale = 0.0
-    for pass in 1:2
-        order = pass == 1 ? terms : Iterators.reverse(terms)
-        for term in order
-            indices = sort(Int.(term.sites) .+ 1)
-            built = make_gate(term, sites, dims, coeff, nothing)
-            log_scale += built.log_scale
-            if length(indices) == 1
-                site = indices[1]
-                tensor = noprime(psi[site] * built.gate)
-                psi[site] = tensor
-                normalize!(psi)
-            else
-                psi = apply_contiguous_gate!(psi, built, indices, chi, cutoff)
-            end
-        end
-    end
-    return psi, log_scale
-end
-
 function cool_to_beta!(psi, terms, sites, dims, beta, step, chi, cutoff)
     remaining = beta
     while remaining > 1e-12
         delta = min(step, remaining)
-        psi, log_scale = apply_site_gates!(psi, terms, sites, dims, delta / 2, chi, cutoff)
-        # Both passes together advance by delta; the anchor scalar is exact.
-        psi = psi / exp(-log_scale)
+        plan = build_step_plan(terms, sites, dims, delta, nothing)
+        evolve_step!(psi, plan, chi, cutoff)
         remaining -= delta
     end
     return psi
+end
+
+function real_time_step!(psi, terms, sites, dims, dt, chi, cutoff)
+    # The thermal plan builder produces the symmetric second-order product
+    # formula; a complex time step turns the same gates into e^{-iH dt}.
+    plan = build_step_plan(terms, sites, dims, im * dt, nothing)
+    log_delta, _, _, _ = evolve_step!(psi, plan, chi, cutoff)
+    return log_delta
 end
 
 function observable_mpo(record, sites, dims, tag)
@@ -96,16 +77,14 @@ function run_purification_dynamics(payload)
         expectation = inner(psi', observable, psi)
         seed = add(applied, -expectation * psi; cutoff = 0.0)
         weight = norm(seed)^2
-        reference = apply(observable, psi; cutoff = 0.0)
         normalize!(seed)
         state = copy(seed)
         correlation = ComplexF64[]
-        push!(correlation, inner(reference, seed))
+        push!(correlation, weight * inner(seed, seed))
         phase = 0.0
         for k in 1:steps
-            state, log_scale = apply_site_gates!(state, terms, sites, dims, im * dt / 2, chi, cutoff)
-            phase += log_scale
-            push!(correlation, exp(phase) * inner(reference, state))
+            phase += real_time_step!(state, terms, sites, dims, dt, chi, cutoff)
+            push!(correlation, weight * exp(-phase) * inner(seed, state))
         end
         push!(results, Dict("q" => q, "weight" => weight,
                             "correlation" => [complex_record(z) for z in correlation],
