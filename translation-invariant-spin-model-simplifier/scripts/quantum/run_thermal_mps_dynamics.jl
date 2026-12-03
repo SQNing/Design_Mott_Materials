@@ -68,6 +68,7 @@ function run_purification_dynamics(payload)
 
     psi = bell_product(sites, dims)
     psi = cool_to_beta!(psi, terms, sites, dims, beta, beta_step, chi, cutoff)
+    hamiltonian = build_mpo(terms, sites, dims)
 
     results = Any[]
     for (q_index, q) in enumerate(payload.q_points)
@@ -83,8 +84,11 @@ function run_purification_dynamics(payload)
         push!(correlation, weight * inner(seed, seed))
         phase = 0.0
         for k in 1:steps
-            phase += real_time_step!(state, terms, sites, dims, dt, chi, cutoff)
-            push!(correlation, weight * exp(-phase) * inner(seed, state))
+            # Only the imaginary part of the accumulated gate scalar is a
+            # physical phase; the real part is the per-gate norm bookkeeping
+            # (the gates renormalize the MPS) and must not decay C(t).
+            phase += imag(real_time_step!(state, terms, sites, dims, dt, chi, cutoff))
+            push!(correlation, weight * exp(im * phase) * inner(seed, state))
         end
         push!(results, Dict("q" => q, "weight" => weight,
                             "correlation" => [complex_record(z) for z in correlation],
@@ -92,7 +96,8 @@ function run_purification_dynamics(payload)
                             "beta" => beta, "bond_dimension" => maxlinkdim(state)))
     end
     return Dict("status" => "ok", "site_count" => n, "local_dimensions" => dims,
-                "beta" => beta, "q_points" => results)
+                "beta" => beta, "energy" => real(inner(psi', hamiltonian, psi)),
+                "q_points" => results)
 end
 
 payload = JSON3.read(read(ARGS[1], String))

@@ -120,5 +120,6 @@ def mps_finite_temperature_response(model, request, *, script=None, julia_cmd=No
                        "correlation": source["correlation"],
                        "response": transformed})
     return {"status": raw.get("status"), "beta": raw.get("beta"),
+            "energy": raw.get("energy"),
             "time_step": dt, "time_steps": payload["parameters"]["time_steps"],
             "q_points": points}
