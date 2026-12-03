@@ -27,6 +27,29 @@ def _pack(matrix):
     return {"real": matrix.real.tolist(), "imag": matrix.imag.tolist()}
 
 
+def _folded_order(n):
+    """Site order that turns the periodic wrap-around bond into a short one.
+
+    Mirrors the thermal-MPS benchmark ordering: the last bond of a periodic
+    chain is moved from the ``long`` gate layer (distance >= 3) into the
+    near/next-nearest layers, where the product formula's coefficients are
+    validated against exact evolution.
+    """
+    out = []
+    low, high = 0, n - 1
+    while low <= high:
+        out.append(low)
+        if low != high:
+            out.append(high)
+        low += 1
+        high -= 1
+    return out
+
+
+def _remap(sites, permutation):
+    return [int(permutation[int(site)]) for site in sites]
+
+
 def build_payload(model, request, script_dir=None):
     from quantum.dynamical_response import fourier_identity, fourier_terms, prepare_dynamics
     from quantum.retained_operators import compile_retained_operators
@@ -34,7 +57,10 @@ def build_payload(model, request, script_dir=None):
     shape = [int(x) for x in request["supercell_shape"]]
     memory = float(request.get("max_memory_mb", 2048))
     operators = compile_retained_operators(model, shape, max_memory_mb=memory)
-    terms = [{"sites": [int(s) for s in sites], "matrix": _pack(matrix)}
+    n_sites = int(operators.site_count)
+    order = _folded_order(n_sites)
+    permutation = {old: new for new, old in enumerate(order)}
+    terms = [{"sites": _remap(sites, permutation), "matrix": _pack(matrix)}
              for sites, matrix in operators.terms]
 
     settings = request.get("dynamics") or {}
@@ -45,7 +71,7 @@ def build_payload(model, request, script_dir=None):
     if dynamics is None:
         raise ValueError("MPS response requires a dynamics request")
     momenta = [list(map(float, q)) for q in dynamics["momenta"]]
-    fourier = [{"terms": [{"sites": [int(s) for s in sites], "matrix": _pack(matrix)}
+    fourier = [{"terms": [{"sites": _remap(sites, permutation), "matrix": _pack(matrix)}
                           for sites, matrix in fourier_terms(dynamics, q)],
                 "identity_offset": complex(fourier_identity(dynamics, q))}
                for q in momenta]
