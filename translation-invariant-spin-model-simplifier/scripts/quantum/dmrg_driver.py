@@ -44,6 +44,12 @@ def _julia_command():
     """(command_prefix, env_extra, available, detail) for the DMRG Julia route."""
     probe = probe_julia_environment()
     override = os.environ.get("SPINFORGE_JULIA_CMD") or os.environ.get("DESIGN_MOTT_JULIA_CMD")
+    if override:
+        # An explicit interpreter override is used verbatim: it must supply its
+        # own --project and compilation flags.  This lets a caller opt into
+        # precompiled modules (the default route disables them, which costs a
+        # full ITensor recompilation on every invocation).
+        return (shlex.split(override), {}, probe["available"], probe["detail"])
     if probe["source"] == "project-wrapper":
         # The wrapper selects the project via SPINFORGE_JULIA_PROJECT.
         return ([probe["command"]], {"SPINFORGE_JULIA_PROJECT": str(_DMRG_ENV)},
