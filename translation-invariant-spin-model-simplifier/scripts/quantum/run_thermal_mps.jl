@@ -59,7 +59,7 @@ function bell_product(sites,dims; element_type=ComplexF64)
     return psi
 end
 
-function make_gate(term,sites,dims,delta,charge;real_only=false)
+function make_gate(term,sites,dims,coeff,charge;real_only=false)
     indices=Int.(term.sites).+1
     h=decode_matrix(term.matrix;real_only=real_only)
     groups=Dict{Tuple,Vector{Int}}()
@@ -73,13 +73,12 @@ function make_gate(term,sites,dims,delta,charge;real_only=false)
     end
     blocks=[(rows,eigen(Hermitian(h[rows,rows]))) for rows in values(groups)]
     anchor=minimum(minimum(spectrum.values) for (_,spectrum) in blocks)
-    # Each half sweep evolves beta/4. Local anchors prevent exponential
-    # overflow; their exact scalar factors enter log normalization below.
-    # Exponentiate each exact charge block separately. A dense degenerate
-    # eigensolver can otherwise introduce forbidden roundoff matrix elements.
+    # Local anchors prevent exponential overflow; their exact scalar factors
+    # enter log normalization below. Exponentiate each exact charge block
+    # separately so a dense degenerate eigensolver cannot mix sectors.
     matrix=zeros(eltype(h),size(h))
     for (rows,spectrum) in blocks
-        matrix[rows,rows]=spectrum.vectors*Diagonal(exp.(-delta/4*(spectrum.values.-anchor)))*spectrum.vectors'
+        matrix[rows,rows]=spectrum.vectors*Diagonal(exp.(-coeff*(spectrum.values.-anchor)))*spectrum.vectors'
     end
     tensor_indices=vcat([prime(sites[i]) for i in indices],[dag(sites[i]) for i in indices])
     tensor=ITensor(eltype(h),tensor_indices...)
@@ -98,52 +97,209 @@ function make_gate(term,sites,dims,delta,charge;real_only=false)
             tensor[(tensor_indices[k]=>values[k] for k in eachindex(values))...]=matrix[row,col]
         end
     end
-    return (gate=tensor,indices=sort(indices),log_scale=-delta*anchor/2)
+    return (gate=tensor,indices=sort(indices),log_scale=-2*coeff*anchor)
 end
 
-function checked_gate(psi,gate,chi,cutoff;timing=nothing)
-    maxdiscard=0.;cumulative=0.;consistency=0.
-    function check_norm(expected,observed)
-        expected>0 && isfinite(expected) || error("invalid pre-truncation norm; reduce mps_beta_step")
-        observed>0 && isfinite(observed) || error("invalid truncated norm; refine step or bond controls")
-        discard=max(0.,(expected-observed)/expected)
-        maxdiscard=max(maxdiscard,discard);cumulative+=discard
-        consistency=max(consistency,max(0.,(observed-expected)/expected))
-    end
-    indices=gate.indices
-    separated=length(indices)==2 && indices[2]-indices[1]>1
-    if separated
-        started=time_ns()
-        before=norm(psi)^2
-        psi=ITensorMPS.movesites(psi,[indices[2]],[indices[1]+1];cutoff=cutoff,maxdim=chi)
-        check_norm(before,norm(psi)^2)
-        active=[indices[1],indices[1]+1]
-        !isnothing(timing) && (timing["site_moves"]+=(time_ns()-started)/1e9)
+function record_norm_check(expected,observed,maxdiscard,cumulative,consistency)
+    expected>0 && isfinite(expected) || error("invalid pre-truncation norm; reduce mps_beta_step")
+    observed>0 && isfinite(observed) || error("invalid truncated norm; refine step or bond controls")
+    discard=max(0.,(expected-observed)/expected)
+    return max(maxdiscard,discard),cumulative+discard,max(consistency,max(0.,(observed-expected)/expected))
+end
+
+function swap_adjacent!(psi,j,chi,cutoff;ortho="right",timing=nothing)
+    started=time_ns()
+    orthogonalize!(psi,j)
+    phi=psi[j]*psi[j+1]
+    expected=norm(phi)^2
+    s_next=siteind(psi,j+1)
+    u_inds=j>1 ? [linkind(psi,j-1),s_next] : [s_next]
+    U,S,V=svd(phi,u_inds...;cutoff=cutoff,maxdim=chi,lefttags=tags(linkind(psi,j)))
+    if ortho=="right"
+        psi[j]=U;psi[j+1]=S*V
+        ITensorMPS.setleftlim!(psi,j);ITensorMPS.setrightlim!(psi,j+2)
+        oc=j+1
     else
-        active=indices
+        psi[j]=U*S;psi[j+1]=V
+        ITensorMPS.setleftlim!(psi,j-1);ITensorMPS.setrightlim!(psi,j+1)
+        oc=j
     end
-    # The gate is now contiguous. Its exact physical norm change is computed
-    # before any SVD; only the subsequent norm loss is truncation.
-    started=time_ns();orthogonalize!(psi,first(active));phi=psi[first(active)]
-    for i in active[2:end];phi*=psi[i];end
-    evolved=apply(gate.gate,phi);expected=norm(evolved)^2
+    observed=norm(psi[oc])^2
+    maxdiscard,cumulative,consistency=record_norm_check(expected,observed,0.,0.,0.)
+    psi[oc]./=sqrt(observed)
+    !isnothing(timing) && (timing["site_moves"]+=(time_ns()-started)/1e9)
+    return log(observed),maxdiscard,cumulative,consistency
+end
+
+function apply_contiguous_gate!(psi,gate,active,chi,cutoff;ortho="right",timing=nothing)
+    maxdiscard=0.;cumulative=0.;consistency=0.
+    started=time_ns()
+    p=first(active)
+    orthogonalize!(psi,p)
+    if length(active)==1
+        evolved=apply(gate.gate,psi[p])
+        expected=norm(evolved)^2
+        !isnothing(timing) && (timing["local_contraction"]+=(time_ns()-started)/1e9)
+        maxdiscard,cumulative,consistency=record_norm_check(expected,expected,0.,0.,0.)
+        psi[p]=evolved./sqrt(expected)
+        return log(expected)+gate.log_scale,maxdiscard,cumulative,consistency
+    end
+    phi=psi[p]*psi[p+1]
+    evolved=apply(gate.gate,phi)
+    expected=norm(evolved)^2
     !isnothing(timing) && (timing["local_contraction"]+=(time_ns()-started)/1e9)
     started=time_ns()
-    if length(active)==1
-        psi[first(active)]=evolved
-    else
-        replacebond!(psi,first(active),evolved;cutoff=cutoff,maxdim=chi,ortho="left",normalize=false)
-    end
-    check_norm(expected,norm(psi)^2)
+    rb_ortho=(ortho=="right") ? "left" : "right"
+    replacebond!(psi,p,evolved;cutoff=cutoff,maxdim=chi,ortho=rb_ortho,normalize=false)
+    oc=(ortho=="right") ? (p+1) : p
+    observed=norm(psi[oc])^2
+    maxdiscard,cumulative,consistency=record_norm_check(expected,observed,0.,0.,0.)
+    psi[oc]./=sqrt(observed)
     !isnothing(timing) && (timing["factorization"]+=(time_ns()-started)/1e9)
-    if separated
-        started=time_ns()
-        before=norm(psi)^2
-        psi=ITensorMPS.movesites(psi,[indices[1]+1],[indices[2]];cutoff=cutoff,maxdim=chi)
-        check_norm(before,norm(psi)^2)
-        !isnothing(timing) && (timing["site_moves"]+=(time_ns()-started)/1e9)
+    return log(observed)+gate.log_scale,maxdiscard,cumulative,consistency
+end
+
+function apply_long_gate!(psi,gate,chi,cutoff;timing=nothing)
+    indices=gate.indices
+    left,right=indices[1],indices[2]
+    log_delta=0.;maxdiscard=0.;cumulative=0.;consistency=0.
+    # Move site at `right` leftwards to `left+1` via adjacent swaps.
+    for pos in (right-1):-1:(left+1)
+        dl,md,cs,nc=swap_adjacent!(psi,pos,chi,cutoff;ortho="left",timing=timing)
+        log_delta+=dl;maxdiscard=max(maxdiscard,md);cumulative+=cs;consistency=max(consistency,nc)
     end
-    return psi,maxdiscard,cumulative,consistency
+    dl,md,cs,nc=apply_contiguous_gate!(psi,gate,[left,left+1],chi,cutoff;ortho="right",timing=timing)
+    log_delta+=dl;maxdiscard=max(maxdiscard,md);cumulative+=cs;consistency=max(consistency,nc)
+    # Restore site from `left+1` back to `right`.
+    for pos in (left+1):(right-1)
+        dl,md,cs,nc=swap_adjacent!(psi,pos,chi,cutoff;ortho="right",timing=timing)
+        log_delta+=dl;maxdiscard=max(maxdiscard,md);cumulative+=cs;consistency=max(consistency,nc)
+    end
+    return log_delta,maxdiscard,cumulative,consistency
+end
+
+function apply_swap_layer!(psi,swaps,chi,cutoff;direction=:ltr,timing=nothing)
+    log_delta=0.;maxdiscard=0.;cumulative=0.;consistency=0.
+    ordered=(direction==:ltr) ? swaps : reverse(swaps)
+    ortho=(direction==:ltr) ? "right" : "left"
+    for pos in ordered
+        dl,md,cs,nc=swap_adjacent!(psi,pos,chi,cutoff;ortho=ortho,timing=timing)
+        log_delta+=dl;maxdiscard=max(maxdiscard,md);cumulative+=cs;consistency=max(consistency,nc)
+    end
+    return log_delta,maxdiscard,cumulative,consistency
+end
+
+function apply_contiguous_layer!(psi,entries,chi,cutoff;direction=:ltr,timing=nothing)
+    log_delta=0.;maxdiscard=0.;cumulative=0.;consistency=0.
+    ordered=(direction==:ltr) ? entries : reverse(entries)
+    ortho=(direction==:ltr) ? "right" : "left"
+    for entry in ordered
+        dl,md,cs,nc=apply_contiguous_gate!(psi,entry.gate,entry.active,chi,cutoff;ortho=ortho,timing=timing)
+        log_delta+=dl;maxdiscard=max(maxdiscard,md);cumulative+=cs;consistency=max(consistency,nc)
+    end
+    return log_delta,maxdiscard,cumulative,consistency
+end
+
+function build_step_plan(terms,sites,dims,delta,charge;real_only=false)
+    near_terms=Any[];nnn_a_terms=Any[];nnn_b_terms=Any[];long_terms=Any[]
+    for term in terms
+        idx=sort(Int.(term.sites).+1)
+        if length(idx)==1 || idx[2]-idx[1]==1
+            push!(near_terms,(term,idx))
+        elseif length(idx)==2 && idx[2]-idx[1]==2
+            if mod(idx[1]-1,4) in (0,1)
+                push!(nnn_a_terms,(term,idx))
+            else
+                push!(nnn_b_terms,(term,idx))
+            end
+        else
+            push!(long_terms,(term,idx))
+        end
+    end
+    sort!(near_terms,by=x->(first(x[2]),last(x[2])))
+    sort!(nnn_a_terms,by=x->first(x[2]))
+    sort!(nnn_b_terms,by=x->first(x[2]))
+
+    swaps_a=sort(unique([4*div(idx[1]-1,4)+2 for (_,idx) in nnn_a_terms]))
+    swaps_b=sort(unique([4*div(idx[1]-3,4)+4 for (_,idx) in nnn_b_terms]))
+
+    function active_after_swaps(idx,group)
+        if group==:a
+            # Swaps are at (4k+2, 4k+3): (4k+1,4k+3)->(4k+1,4k+2), (4k+2,4k+4)->(4k+3,4k+4)
+            return mod(idx[1]-1,4)==0 ? [idx[1],idx[1]+1] : [idx[1]+1,idx[1]+2]
+        else
+            # Swaps are at (4k+4, 4k+5): (4k+3,4k+5)->(4k+3,4k+4), (4k+4,4k+6)->(4k+5,4k+6)
+            return mod(idx[1]-1,4)==2 ? [idx[1],idx[1]+1] : [idx[1]+1,idx[1]+2]
+        end
+    end
+
+    near_gates=[(gate=make_gate(t,sites,dims,delta/4,charge;real_only=real_only),active=idx) for (t,idx) in near_terms]
+    # Check if middle layer can be fused into a single delta/2 pass (all active pairs distinct => mutually commuting).
+    can_fuse_b=isempty(long_terms) && !isempty(nnn_b_terms) &&
+        length(unique([active_after_swaps(idx,:b) for (_,idx) in nnn_b_terms]))==length(nnn_b_terms)
+    can_fuse_a=isempty(long_terms) && isempty(nnn_b_terms) && !isempty(nnn_a_terms) &&
+        length(unique([active_after_swaps(idx,:a) for (_,idx) in nnn_a_terms]))==length(nnn_a_terms)
+
+    a_coeff=can_fuse_a ? delta/2 : delta/4
+    b_coeff=can_fuse_b ? delta/2 : delta/4
+    nnn_a_gates=[(gate=make_gate(t,sites,dims,a_coeff,charge;real_only=real_only),active=active_after_swaps(idx,:a))
+                 for (t,idx) in nnn_a_terms]
+    nnn_b_gates=[(gate=make_gate(t,sites,dims,b_coeff,charge;real_only=real_only),active=active_after_swaps(idx,:b))
+                 for (t,idx) in nnn_b_terms]
+    long_gates=[make_gate(t,sites,dims,delta/4,charge;real_only=real_only) for (t,_) in long_terms]
+
+    return (near=near_gates,nnn_a=nnn_a_gates,swaps_a=swaps_a,fuse_a=can_fuse_a,
+            nnn_b=nnn_b_gates,swaps_b=swaps_b,fuse_b=can_fuse_b,long=long_gates)
+end
+
+function evolve_step!(psi,plan,chi,cutoff;timing=nothing)
+    log_delta=0.;maxdiscard=0.;cumulative=0.;consistency=0.;maxbond=maxlinkdim(psi)
+    function accum(dl,md,cs,nc)
+        log_delta+=dl;maxdiscard=max(maxdiscard,md);cumulative+=cs;consistency=max(consistency,nc)
+        maxbond=max(maxbond,maxlinkdim(psi))
+    end
+    # Forward half-sweep
+    !isempty(plan.near) && accum(apply_contiguous_layer!(psi,plan.near,chi,cutoff;direction=:ltr,timing=timing)...)
+    if !isempty(plan.nnn_a)
+        accum(apply_swap_layer!(psi,plan.swaps_a,chi,cutoff;direction=:ltr,timing=timing)...)
+        accum(apply_contiguous_layer!(psi,plan.nnn_a,chi,cutoff;direction=:rtl,timing=timing)...)
+        if !plan.fuse_a
+            accum(apply_swap_layer!(psi,plan.swaps_a,chi,cutoff;direction=:ltr,timing=timing)...)
+        else
+            # Fused middle layer: restore immediately and finish step with reverse near.
+            accum(apply_swap_layer!(psi,plan.swaps_a,chi,cutoff;direction=:ltr,timing=timing)...)
+        end
+    end
+    if !isempty(plan.nnn_b)
+        accum(apply_swap_layer!(psi,plan.swaps_b,chi,cutoff;direction=:ltr,timing=timing)...)
+        accum(apply_contiguous_layer!(psi,plan.nnn_b,chi,cutoff;direction=:rtl,timing=timing)...)
+        if plan.fuse_b
+            accum(apply_swap_layer!(psi,plan.swaps_b,chi,cutoff;direction=:ltr,timing=timing)...)
+        else
+            accum(apply_swap_layer!(psi,plan.swaps_b,chi,cutoff;direction=:ltr,timing=timing)...)
+        end
+    end
+    if !isempty(plan.long)
+        for gate in plan.long
+            accum(apply_long_gate!(psi,gate,chi,cutoff;timing=timing)...)
+        end
+        for gate in reverse(plan.long)
+            accum(apply_long_gate!(psi,gate,chi,cutoff;timing=timing)...)
+        end
+    end
+    # Backward half-sweep (reverse order for strict 2nd-order symmetry)
+    if !isempty(plan.nnn_b) && !plan.fuse_b
+        accum(apply_swap_layer!(psi,plan.swaps_b,chi,cutoff;direction=:rtl,timing=timing)...)
+        accum(apply_contiguous_layer!(psi,plan.nnn_b,chi,cutoff;direction=:ltr,timing=timing)...)
+        accum(apply_swap_layer!(psi,plan.swaps_b,chi,cutoff;direction=:rtl,timing=timing)...)
+    end
+    if !isempty(plan.nnn_a) && !plan.fuse_a
+        accum(apply_swap_layer!(psi,plan.swaps_a,chi,cutoff;direction=:rtl,timing=timing)...)
+        accum(apply_contiguous_layer!(psi,plan.nnn_a,chi,cutoff;direction=:ltr,timing=timing)...)
+        accum(apply_swap_layer!(psi,plan.swaps_a,chi,cutoff;direction=:rtl,timing=timing)...)
+    end
+    !isempty(plan.near) && accum(apply_contiguous_layer!(psi,plan.near,chi,cutoff;direction=:rtl,timing=timing)...)
+    return log_delta,maxdiscard,cumulative,consistency,maxbond
 end
 
 function one_run(payload,sites,H,observables,step_factor,chi,cutoff,run,versions;measure_samples=false)
@@ -184,18 +340,14 @@ function one_run(payload,sites,H,observables,step_factor,chi,cutoff,run,versions
             coarse_steps=max(1,ceil(Int,(beta-previous)/Float64(parameters.beta_step)))
             steps=coarse_steps*step_factor;delta=(beta-previous)/steps
             started=time_ns()
-            gates=[make_gate(term,sites,dims,delta,charge;real_only=real_only) for term in payload.terms]
-            sequence=vcat(gates,reverse(gates))
+            plan=build_step_plan(payload.terms,sites,dims,delta,charge;real_only=real_only)
             timing["gate_build"]+=(time_ns()-started)/1e9
             for step_index in (already+1):steps
-                for gate in sequence
-                    psi,discard,discarded_sum,consistency=checked_gate(psi,gate,chi,cutoff;timing=timing)
-                    observed=norm(psi)^2
-                    maxdiscard=max(maxdiscard,discard);cumulative+=discarded_sum
-                    norm_consistency=max(norm_consistency,consistency)
-                    lognorm+=log(observed)+gate.log_scale
-                    normalize!(psi);maxbond=max(maxbond,maxlinkdim(psi))
-                end
+                dl,discard,discarded_sum,consistency,step_bond=evolve_step!(psi,plan,chi,cutoff;timing=timing)
+                lognorm+=dl
+                maxdiscard=max(maxdiscard,discard);cumulative+=discarded_sum
+                norm_consistency=max(norm_consistency,consistency)
+                maxbond=max(maxbond,step_bond)
                 steps_done+=1
                 if !isnothing(checkpoint_path(payload,run)) && steps_done%Int(payload.runtime.checkpoint_interval)==0
                     save(beta_index,step_index)
