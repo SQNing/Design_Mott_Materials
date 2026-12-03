@@ -342,3 +342,17 @@ t=0 处 0.189 vs 0.420 的差异说明**我手写的稠密参考又错了一次*
   该路线已多次产生假信号，**建议改用 ITensor 自身的 `MPO`→稠密张量
   收缩**（`Array`/`combinedind`）来做参考，或直接用精确 Lehmann 极点表
   （Phase 6 任务 1）作为唯一参考。
+
+### Phase 7 梯子对照：多子晶格装配受阻（2026-12-04）
+
+- 2-leg 梯子（2×8，J∥=J⊥=1）的 MPS 侧已跑（`/tmp/ladder_test.log`）；
+- SSE 参考侧需要 **2 basis site 的多子晶格模型**，但 canonical 编译器对
+  rung 键 `(source 0 → target 1, translation [0,0,0])` 报
+  `canonical-term-identity-unresolved`；加入 `magnetic_sites` 后
+  `normalize_cpn_pair_model` 已经能生成两个 basis site，但键身份仍未解析，
+  说明**胞内跨子晶格键**在规范编译里需要额外声明（可能是 bond_orbits 或
+  不同的 translation 约定）。
+- 下一步：读 `_compile_representative_bond_term`/`_bond_cluster` 对
+  source≠target 且 translation=0 的处理，或改用 leg/rung 可区分的
+  translation 约定（例如把 rung 表达为 target 在另一个 basis site 的同
+  translation 键）。
