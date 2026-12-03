@@ -86,10 +86,10 @@ spin-1 Heisenberg 链 N=16，`T/J=0.5`（β=2）：
   （150 迭代，2048 采样）得到 `E/N = -0.490758`（相对误差 7.16%，
   方差 1.257，inconclusive），说明 16 站点链路可用但收敛需要长时间
   预算（预计数小时/ansatz），后续用更长时间片或更高效采样规划。
-- 低温有限温 MPS 对照（spin-1 链 N=16、T/J=0.5）已启动：仓库 Julia 包装器
-  固定使用 `--compiled-modules=no --pkgimages=no`，每次调用都要冷启动
-  重编译（实测 >30 分钟），这是 Phase 7 大尺度计算的主要摩擦点，后续考虑
-  预热编译缓存或显式覆盖该标志。
+- 低温有限温 MPS 对照（spin-1 链 N=16、T/J=0.5）已完成，见上表；仓库
+  Julia 包装器原先固定使用 `--compiled-modules=no --pkgimages=no`，每次
+  调用都要冷启动重编译（实测 >30 分钟）。已改为 `SPINFORGE_JULIA_CMD`
+  按原样使用（提交 `67c66cc`），配合预编译包装器把启动降到秒级。
 
 ## 复现
 
@@ -105,8 +105,7 @@ PYTHONPATH=. /opt/homebrew/anaconda3/bin/python /tmp/vmc_bench33.py .
 - `SPINFORGE_JULIA_CMD` 现在按原样使用（提交 `67c66cc`），可用保留
   compiled modules/pkgimages 的包装器（`julia-fast.sh`）把每次调用的
   >30 分钟冷启动降到秒级。
-- 正在用"单步虚时演化 vs 精确 `e^{-δH}`"的 2 站点纯化对照来独立校验
-  thermal MPS 的 gate 标量处理；当前脚手架得到 overlap≈0.49，尚未判定是
-  参考哈密顿量的数字化顺序问题还是 gate 约定问题（仓库热力学测试本身仍
-  通过，故优先怀疑对照参考的构造）。低温 N=16、T/J=0.5 的 MPS/SSE 数值
-  仍在运行。
+- 单步对照已用仓库自身 MPO 作稠密参考完成：虚时一步与 `exp(-δH)` 差
+  2.2e-16，实时多步与 `exp(-i dt H)` 的 overlap = 1.0（仅全局相位，闭式
+  为计划层 log_scale 之和的两倍）；此前 overlap≈0.49 是我手写稠密参考的
+  数字化顺序错误。低温 N=16、T/J=0.5 的 MPS/SSE 对照已完成（见上表）。
