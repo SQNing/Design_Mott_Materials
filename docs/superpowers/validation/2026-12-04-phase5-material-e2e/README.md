@@ -48,8 +48,15 @@
   落到亚稳螺旋，而不是简单立方 G 型 Néel。**已知问题**：自动精化不应在没有
   分支对照时替换掉解析锚点对应的基态。
 - GSWT（python 后端，无 Sunny 依赖）：`status = inconclusive`，
-  `2` 个 q 点、`289` 行色散。q 路径解析对 3D 立方晶格仍需补全
-  （Γ–X–M–R–Γ），目前不足以做谱权重对照。
+  `2` 个 q 点、`289` 行色散。q 路径解析对 3D 立方晶格仍需补全。
+- 谱权重（`lswt.general_spectral_weights`）在有真实材料的算符块上可以
+  进入，但要求**平稳的谐波参考态**：自动精化得到的亚稳螺旋给出
+  `spectral weights require a stationary harmonic reference`；
+  直接以 2×2×2 求解（`classical_model.json` + `solve_sun_gswt_classical_ground_state`）
+  得到 −7.12 meV/site 的另一个分支，谱权重报
+  `paired gapless modes lack a finite positive-norm harmonic vacuum`。
+  下一步：用模型自身的 M_z 本征矢显式构造 G 型 Néel 局域射线，
+  作为 stationary reference，再做裸/修正谱权重对照。
 
 ## 4. 有限温热力学与磁化率
 
@@ -67,12 +74,26 @@ order 0（裸投影磁矩）：
 | 0.7 | 30708.257 | 0.1503 | 0.1539 |
 | 0.5 | 30708.227 | 0.1518 | 0.1135 |
 
-**已知问题**：order 2 的同一测量被
-`physical observable workspace exceeds max_memory_mb` 拒绝。原因是含
-`bond_corrections` 的关联测量把每个 4 站点查询按稠密 `d^8` 存储估值，
-8 站点 × 3 分量的 300 个配对查询估到 ~490 GB（实际数据远小于此）。
-需要（下一轮）：给测量入口加分量筛选（只测 z 分量），或按真实稀疏度
-修正该预估。
+**已解除**：order 2 的同一测量原先被
+`physical observable workspace exceeds max_memory_mb` 拒绝（含
+`bond_corrections` 的关联测量按稠密 `d^8` 估值，8 站点 × 3 分量估到
+~490 GB）。现在测量入口支持 `observable_components`，只测 z 分量后
+同一 TPQ 设置可跑通（`status = ok`）。
+
+### order 0 vs order 2：q 依赖的连通结构因子
+
+TPQ，2×2×2，T = 2 meV / 1 meV，z 分量，同一随机种子（噪声在差里抵消）：
+
+| q（原胞倒格坐标） | order 0 | order 2 | 相对差 |
+| --- | ---: | ---: | ---: |
+| (0, 0, 0) | 0.467730 / 0.184712 | 0.467730 / 0.184712 | 0（修正在此通道完全抵消） |
+| (1/2, 0, 0) | 1.440007 / 1.357567 | 1.438698 / 1.356333 | −0.09% |
+| (1/2, 1/2, 0) | 2.856696 / 2.748223 | 2.851503 / 2.743227 | −0.18% |
+| (1/2, 1/2, 1/2) Néel | 27.483756 / 27.450735 | 27.408831 / 27.375900 | −0.27% |
+
+物理结论：虚电荷修正把有限 q 的磁谱权重压低约 0.1–0.3%，且在
+q = 0 的均匀通道严格抵消——这是双站点修正的锚点/方向结构决定的，
+不是数值噪声。Néel 峰 S(π,π,π) ≈ 27.5 与 G 型反铁磁基态一致。
 
 ## 5. 复现
 
