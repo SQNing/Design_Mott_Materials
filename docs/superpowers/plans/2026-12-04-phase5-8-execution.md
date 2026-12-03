@@ -1,0 +1,81 @@
+# Phase 5–8 执行状态（承接 Antigravity 会话 d6346c45）
+
+本文件是跨轮次的工作状态记录：每轮结束时更新「已完成 / 进行中 / 下一步」，
+使工作在会话中断后可以原地续做。执行约束来自用户：
+
+- **所有计算只在 `studio2` 上通过 ssh 执行**（本地 Mac 只做编辑与检查）；
+- 每个 Phase 验收通过后**分阶段 commit**；
+- 计划来源：Antigravity 会话 `d6346c45-9cad-4441-b254-7d7380f5f26f`
+  （Step 0 → Phase 5 真实材料闭环 → Phase 6 有限温动力学/INS-RIXS →
+  Phase 7 二维/受挫与大尺度 → Phase 8 dft2model 物理边界）。
+
+远端工作目录：`/Users/zhanghuanli/.codex-validation/phase5-e2e/`
+（`spinforge/` 与 `dft2model/` 两个仓库的 rsync 快照）。
+
+## Step 0：基线同步（已完成）
+
+- `spinforge` 本地 `main` 领先的 4 个提交（`d308059..0c6e3ed`）已于
+  2026-12-04 推送到 `origin/main`（`SQNing/Design_Mott_Materials`），
+  对齐为 `0/0`。
+- `dft2model` 与 `origin/main` 同步。
+
+## Phase 5：真实材料端到端闭环（进行中）
+
+### 已完成
+
+1. **远端环境**：`studio2` 上 Python 3.14.6（`/opt/homebrew/anaconda3/bin/python`）、
+   Julia 1.12.5、pytest 9.0.3 可用；两个仓库已 rsync 到
+   `phase5-e2e/{spinforge,dft2model}`。
+2. **dft2model 侧**（`examples/srmno3_mott/`）：
+   - 新增 `srmno3_common.py`：把磁矩一阶算符 `M = g S`（g=2，μ_B）注入
+     config（`moment_onebody`），并统一 `export_effective_model`。
+   - 新增 `run_e2e.py`：同一份 `SrMnO3_hr.dat` 分别以
+     `observable_order=0/2` 导出 → 校验两阶 Hamiltonian 完全一致
+     （键矩阵差 < 1e-12 meV）、裸磁矩一致、order-2 双站点修正条数。
+   - `observable_order=2` 的 `observable_memory_mb` 显式给 4096 MB
+     （pair workspace 估计 1.35 GB）。
+3. **修复真实 Wannier 输入上 order-2 的阻断性缺陷**：
+   `observable_dressing.second_order_transform` 的「retained basis 必须是
+   unperturbed Hamiltonian 不变本征基」检查，在**简并保留流形**（SrMnO3 的
+   S=3/2 四重态，四个能量完全相等）上被自身的舍入噪声误伤：
+   componentwise `tolerance*action_scale` 在 action scale 趋零的元素上与
+   1e-15 量级舍入比较，误判为基矢错误。修复为
+   `tolerance*action_scale + 64*eps*max(action_scale)` 的舍入下限，并在
+   diagnostics 中记录 `eigen_roundoff_floor`。局域 `d=4` 简并流形不再被误拒。
+4. **spinforge 侧**（`scripts/e2e/phase5_chain.py`）：
+   - 直接消费 dft2model 的 `effective_model.json`（走 public
+     `normalize_cpn_pair_model` + `compile_canonical_hamiltonian`，
+     无需手写 lattice-term-contract）。
+   - 输出 handoff 事实：局部维数（4 → S=3/2）、键表、磁矩分量/单位/
+     坐标系、双站点修正条数与范数比、投影类型。
+   - 有限温入口：`solve_generic_thermodynamics`（exact/TPQ）+ 物理算符，
+     从 q=0 连通结构因子提取均匀磁化率 χ(T)。
+
+### 进行中 / 已知问题
+
+- **order-2 导出很慢**：pair 空间 `C(20,6)=38760`，6 条键 × 16 列
+  LSMR，目前单次导出已跑到 10+ 分钟（studio2 上并行）。这是 Phase 5 需要
+  记录的摩擦点；后续可考虑按键分块并行或用 charged-sector 公式替代
+  doubling 构造。
+- 待办：order-2 导出完成后
+  1. 跑 dft2model 全量测试 + 二聚体 benchmark（确认修复无回归）；
+  2. 用 `phase5_chain.py` 对 order 0/2 各跑一遍有限温，得到 χ(T) 对照；
+  3. 补经典基态（G 型 Néel，解析锚点 3(c − J S²)）；
+  4. 补 GSWT 谱与谱权重（`lswt/build_python_glswt_payload` +
+     `run_python_glswt_driver`，用 `general_spectral_weights` 带
+     `physical_observables` 做裸/修正谱权重对照）；
+  5. 一键脚本 + `docs/superpowers/validation/2026-12-04-phase5-material-e2e/README.md`
+     物理对照报告。
+
+### 提交计划（每阶段 studio2 验收后）
+
+| 阶段 | 仓库 | 内容 |
+| --- | --- | --- |
+| P5-a | dft2model | 简并流形舍入下限修复 + 单测/benchmark 证据 |
+| P5-b | dft2model | `srmno3_common.py` + `run_e2e.py`（order 0/2 导出与交接校验） |
+| P5-c | spinforge | `scripts/e2e/phase5_chain.py`（handoff + 有限温 χ(T)） |
+| P5-d | 两仓库 | 经典/GSWT/谱权重 + 一键脚本 + validation 报告 |
+
+## Phase 6–8（未开始）
+
+按 Antigravity 会话的既定条目执行，详见会话末尾的 Phase 5–8 计划文本。
