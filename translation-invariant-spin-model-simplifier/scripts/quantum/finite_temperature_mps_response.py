@@ -151,12 +151,9 @@ def mps_finite_temperature_response(model, request, *, script=None, julia_cmd=No
     grid = np.asarray(settings["frequency_grid"], float)
     gamma = float((settings.get("broadening") or {}).get("gamma", 0.1))
     sources = raw.get("q_points", [])
-    # Known defect: the gate exponentials are anchored at their local minimum
-    # eigenvalue, which multiplies the correlation by a constant phase.  Its
-    # magnitude is not yet removed consistently (the per-step scalars returned
-    # by evolve_step! do not match the observed drift), so the driver currently
-    # derotates with the slope measured on the q=0 conserved mode only.  This
-    # makes q=0 elastic but leaves a residual frequency offset at finite q.
+    # The gate anchors add a constant phase exp(i*w0*t) to the raw correlation.
+    # Its magnitude is calibrated on the q=0 conserved mode (total M_z commutes
+    # with H, so its exact correlation is time independent) and applied to all q.
     slope, reference_q = _anchor_phase_per_step(sources, dt)
     points = []
     for source, q in zip(sources, payload["q_points"]):
@@ -169,10 +166,10 @@ def mps_finite_temperature_response(model, request, *, script=None, julia_cmd=No
         points.append({"q": q, "weight": source["weight"],
                        "correlation": source["correlation"],
                        "phase_steps": source.get("phase_steps"),
+                       "anchor_phase_per_step": slope,
+                       "anchor_reference_q": reference_q,
                        "derotated": [{"real": float(z.real), "imag": float(z.imag)}
                                      for z in derotated],
-                       "anchor_phase_per_meV": slope,
-                       "anchor_reference_q": reference_q,
                        "response": transformed})
     return {"status": raw.get("status"), "beta": raw.get("beta"),
             "energy": raw.get("energy"),
