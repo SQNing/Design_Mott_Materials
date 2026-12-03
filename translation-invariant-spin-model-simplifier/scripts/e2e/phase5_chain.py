@@ -251,6 +251,11 @@ def main():
                         help="measure only these moment components (e.g. z)")
     parser.add_argument("--momenta", type=float, nargs="+", default=None,
                         help="flat list of q points, three numbers each")
+    parser.add_argument("--spectral", action="store_true",
+                        help="also run the exact ED-Lanczos spectral weights")
+    parser.add_argument("--spectral-only", action="store_true")
+    parser.add_argument("--spectral-lanczos", type=int, default=80)
+    parser.add_argument("--spectral-gamma", type=float, default=0.1)
     parser.add_argument("--skip-gswt", action="store_true")
     parser.add_argument("--classical-starts", type=int, default=4)
     parser.add_argument("--supercell-promotion", choices=["auto", "none"], default="none",
@@ -282,6 +287,22 @@ def main():
             components=args.components,
             momenta=([args.momenta[i:i + 3] for i in range(0, len(args.momenta), 3)]
                      if args.momenta else None),
+        )
+    if args.spectral or args.spectral_only:
+        from e2e.spectral_ed import spectral_weights
+        import numpy as _np
+        q = ([args.momenta[i:i + 3] for i in range(0, len(args.momenta), 3)]
+             if args.momenta else [[0.0, 0.0, 0.0], [0.5, 0.0, 0.0],
+                                   [0.5, 0.5, 0.0], [0.5, 0.5, 0.5]])
+        result["spectral"] = spectral_weights(
+            model,
+            supercell=args.supercell,
+            component=(args.components[0] if args.components else "z"),
+            momenta=q,
+            grid=_np.linspace(0.0, 4.0, 401),
+            gamma=args.spectral_gamma,
+            lanczos_steps=args.spectral_lanczos,
+            memory_mb=args.memory_mb,
         )
     (out / "spinforge_result.json").write_text(
         json.dumps(result, indent=2, default=str), encoding="utf-8")

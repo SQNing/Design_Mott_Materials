@@ -26,7 +26,7 @@ _SETTINGS = {
     "supercell_shape", "max_dimension", "quantum_method", "method", "backend",
     "spin", "spin_length", "sz_total", "momentum", "compare_sectors", "boundary",
     "eigenvalues", "eigenvalues_only", "tolerance", "maxiter", "seed", "max_memory_mb", "observables",
-    "entanglement_cut", "observable_momenta",
+    "entanglement_cut", "observable_momenta", "observable_components",
     "dynamics", "eigenstate_analysis",
     "charge_sectors", "symmetry_sector", "eigenstate_transitions",
 }

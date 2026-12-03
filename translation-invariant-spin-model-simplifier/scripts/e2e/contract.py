@@ -28,6 +28,34 @@ def _dense(matrix):
     return np.array([[_entry(v) for v in row] for row in matrix])
 
 
+def _serialize_pair(matrix):
+    """Classical builders expect explicit real/imag components per element."""
+    rows = []
+    for row in matrix:
+        out = []
+        for value in row:
+            if isinstance(value, dict):
+                if value.get("kind") == "complex":
+                    out.append({"real": float(value["re"]), "imag": float(value["im"])})
+                else:
+                    out.append({"real": float(value.get("real", 0.0)),
+                                "imag": float(value.get("imag", 0.0))})
+            else:
+                number = complex(value)
+                out.append({"real": number.real, "imag": number.imag})
+        rows.append(out)
+    return rows
+
+
+def _canonical_bond_terms(payload, dimension):
+    return [{"source": int(term.get("source", 0)),
+             "target": int(term.get("target", 0)),
+             "translation": [int(x) for x in term["translation"]],
+             "matrix_shape": list(term.get("matrix_shape") or [dimension, dimension]),
+             "pair_matrix": _serialize_pair(term["pair_matrix"])}
+            for term in payload.get("bond_terms") or []]
+
+
 def lower_cpn_pair_model(payload):
     d = int(payload["local_dimension"])
     structure = payload.get("structure") or {}
@@ -117,4 +145,7 @@ def lower_cpn_pair_model(payload):
         "solver_request": {"task": "classical_ground_state"},
         "parameters": {},
         "provenance": provenance,
+        # The classical/local-ray builders realize cpn bond terms verbatim when
+        # the payload carries them and the model label says cpn_pair_model.
+        "bond_terms": _canonical_bond_terms(payload, d),
     }
