@@ -198,6 +198,28 @@ def _build_model(nk, spec, params):
         # a holomorphic QGT metric is then wrong and the optimizer stalls at the
         # random initialization (observed: E/N stuck at the trivial-state value).
         holomorphic = False
+    elif ansatz == "mlp_modphase":
+        # Two real MLPs (log-modulus and phase) avoid the collapsing complex
+        # MLP: elementwise activations never act on complex logits.
+        hidden = tuple(int(h) for h in params.get("mlp_hidden_dims", [2 * spec["site_count"], spec["site_count"]]))
+
+        class _RealHead(nn.Module):
+            @nn.compact
+            def __call__(self, x):
+                x = x.astype(jnp.float64)
+                for width in hidden:
+                    x = jax.nn.tanh(nn.Dense(width)(x))
+                return nn.Dense(1)(x)[..., 0]
+
+        class _MLPModPhase(nn.Module):
+            @nn.compact
+            def __call__(self, x):
+                modulus = _RealHead()(x)
+                phase = _RealHead()(x)
+                return modulus + 1j * phase
+
+        base = _MLPModPhase()
+        holomorphic = False
     elif ansatz == "rbm_modphase":
         base = nk.models.RBMModPhase(alpha=int(params.get("rbm_alpha", 2)), param_dtype=float)
         holomorphic = False

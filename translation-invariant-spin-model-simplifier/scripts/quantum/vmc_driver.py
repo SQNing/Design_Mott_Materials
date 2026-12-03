@@ -52,7 +52,7 @@ _RETAINED_SETTINGS = {
     "charge_sectors", "symmetry_sector",
 }
 
-_RETAINED_ANSATZE = {"rbm", "rbm_multival", "mlp", "rbm_modphase"}
+_RETAINED_ANSATZE = {"rbm", "rbm_multival", "mlp", "mlp_modphase", "rbm_modphase"}
 _SPIN_ANSATZE = _RETAINED_ANSATZE | {"jastrow"}
 
 
