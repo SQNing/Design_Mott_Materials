@@ -82,3 +82,14 @@ OPENBLAS_NUM_THREADS=1 \
 SPINFORGE_NETKET_PYTHON=/Users/zhanghuanli/.codex-validation/vmc-env323/bin/python \
 PYTHONPATH=. /opt/homebrew/anaconda3/bin/python /tmp/vmc_bench33.py .
 ```
+
+## 附：Julia 快速路径与虚时单步对照（2026-12-04）
+
+- `SPINFORGE_JULIA_CMD` 现在按原样使用（提交 `67c66cc`），可用保留
+  compiled modules/pkgimages 的包装器（`julia-fast.sh`）把每次调用的
+  >30 分钟冷启动降到秒级。
+- 正在用"单步虚时演化 vs 精确 `e^{-δH}`"的 2 站点纯化对照来独立校验
+  thermal MPS 的 gate 标量处理；当前脚手架得到 overlap≈0.49，尚未判定是
+  参考哈密顿量的数字化顺序问题还是 gate 约定问题（仓库热力学测试本身仍
+  通过，故优先怀疑对照参考的构造）。低温 N=16、T/J=0.5 的 MPS/SSE 数值
+  仍在运行。
