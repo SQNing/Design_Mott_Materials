@@ -136,3 +136,32 @@ PYTHONPATH=. /opt/homebrew/anaconda3/bin/python e2e/phase5_chain.py \
 3. 有限温：解除 order-2 关联测量的 workspace 阻断（分量筛选或修正预估），
    完成 order 0 vs 2 的 χ(T) 定量对比；
 4. 端到端一键脚本 + 物理对照报告合并到 `run_e2e.py` 的默认流程。
+
+## 7. 一键流程验收（2026-12-04，studio2）
+
+`run_e2e.py` 在 `studio2` 上一次跑通：两阶导出 → 交接一致性 → 经典 + python
+GSWT → 有限温 χ(T) → T=0 ED-Lanczos 谱权重 → 对照报告。
+
+```bash
+cd .../dft2model/examples/srmno3_mott
+SPINFORGE_ROOT=.../spinfo rge python run_e2e.py --out .../out/e2e_full
+```
+
+产物已归档：[e2e-report.md](artifacts/e2e-report.md)、
+[e2e_summary.json](artifacts/e2e_summary.json)。要点：
+
+- 交接：Hamiltonian 差 `0.0`，修正条数 `0/6`，修正/裸算子范数比 `1.929e-03`；
+- 谱权重（T=0）：`1.391293 → 1.390028`（−0.091%）、`2.845020 → 2.839848`（−0.182%）、
+  `27.291060 → 27.216660`（−0.273%），极点能量不变；
+- χ_z(T) 在 q=0 两阶完全一致（0.292819/0.258866/0.229754/0.202860/0.157262/
+  0.092527/0.023075），与"均匀通道修正抵消"的结论一致；
+- 全程无人工干预，报告自动生成。
+
+Phase 5 验收完成。遗留说明（不是阻断项）：
+
+1. CLI 自动磁性超胞精化会选到 5×5×1 的亚稳螺旋分支；直接以 2×2×2
+   求解得到解析 Néel 锚点 `-11.3945 meV/site`。建议后续给精化加显式开关，
+   而不是让自动分支替换用户请求的超胞。
+2. 谐波 GSWT 谱权重对无能隙 Goldstone 参考明确不支持，已用精确 ED-Lanczos
+   路线替代本次材料的谱权重。
+

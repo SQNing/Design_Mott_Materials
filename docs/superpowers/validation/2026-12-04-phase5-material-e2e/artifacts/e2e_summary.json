@@ -1,0 +1,233 @@
+{
+  "material": "SrMnO3",
+  "source": "HamiltonIO_test_data/Wannier90/SrMnO3 (public QE+Wannier90 data)",
+  "handoff_checks": {
+    "hamiltonian_pair_matrix_max_abs_diff": 0.0,
+    "hamiltonian_onsite_max_abs_diff": 0.0,
+    "bare_moment_max_abs_diff": 0.0,
+    "order2_bond_corrections": 6,
+    "order0_bond_corrections": 0
+  },
+  "0": {
+    "J_meV": 0.8440341613154101,
+    "c_meV": -1.8990768629596735,
+    "residual_meV": 3.3584246494910985e-15,
+    "corrections": 0,
+    "correction_over_bare": 0.0,
+    "spectral": [
+      {
+        "q": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pole_weight_sum": 5.524330535423283e-13,
+        "dominant_energy": 90.03799469998735,
+        "dominant_weight": 8.188871291834394e-14
+      },
+      {
+        "q": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "pole_weight_sum": 1.391292925187151,
+        "dominant_energy": 8.570888511759389,
+        "dominant_weight": 1.3667048848433503
+      },
+      {
+        "q": [
+          0.5,
+          0.5,
+          0.0
+        ],
+        "pole_weight_sum": 2.845019859316936,
+        "dominant_energy": 8.517633368310856,
+        "dominant_weight": 2.8429177272881203
+      },
+      {
+        "q": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "pole_weight_sum": 27.291060060046885,
+        "dominant_energy": 1.3025764671814002,
+        "dominant_weight": 27.237338721346614
+      }
+    ],
+    "thermal": [
+      {
+        "temperature": 4.0,
+        "chi": 0.29281861153667305,
+        "energy_per_site": 30709.835062358125
+      },
+      {
+        "temperature": 2.5,
+        "chi": 0.258866089107648,
+        "energy_per_site": 30708.795594291092
+      },
+      {
+        "temperature": 1.6,
+        "chi": 0.22975426155773843,
+        "energy_per_site": 30708.42421314355
+      },
+      {
+        "temperature": 1.0,
+        "chi": 0.20286018163042646,
+        "energy_per_site": 30708.298449999635
+      },
+      {
+        "temperature": 0.6,
+        "chi": 0.15726173249653846,
+        "energy_per_site": 30708.24065394339
+      },
+      {
+        "temperature": 0.4,
+        "chi": 0.09252693730240652,
+        "energy_per_site": 30708.211747964677
+      },
+      {
+        "temperature": 0.25,
+        "chi": 0.023075447551218264,
+        "energy_per_site": 30708.1960889265
+      }
+    ],
+    "classical": {
+      "energy_total_meV": -51.53182094566866,
+      "method": "sun-gswt-classical-variational",
+      "supercell_shape": [
+        5,
+        5,
+        1
+      ],
+      "ordering": {
+        "dominant_projector_q": [
+          0.2,
+          0.8,
+          0.0
+        ],
+        "dominant_projector_weight": 0.0012935318626838997,
+        "kind": "commensurate-supercell",
+        "supercell_shape": [
+          5,
+          5,
+          1
+        ],
+        "uniform_projector_q_weight": 0.3096529795578564
+      },
+      "manifold": "CP^(N-1)"
+    }
+  },
+  "2": {
+    "J_meV": 0.8440341613154101,
+    "c_meV": -1.8990768629596735,
+    "residual_meV": 3.3584246494910985e-15,
+    "corrections": 6,
+    "correction_over_bare": 0.0019289999994826057,
+    "spectral": [
+      {
+        "q": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pole_weight_sum": 5.524330535423287e-13,
+        "dominant_energy": 90.03799469998785,
+        "dominant_weight": 8.188871291834733e-14
+      },
+      {
+        "q": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "pole_weight_sum": 1.390028055438472,
+        "dominant_energy": 8.570888511759017,
+        "dominant_weight": 1.3654623688835619
+      },
+      {
+        "q": [
+          0.5,
+          0.5,
+          0.0
+        ],
+        "pole_weight_sum": 2.839848035007586,
+        "dominant_energy": 8.517633368309756,
+        "dominant_weight": 2.837749724343135
+      },
+      {
+        "q": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "pole_weight_sum": 27.2166603336027,
+        "dominant_energy": 1.3025764672034144,
+        "dominant_weight": 27.16308544772852
+      }
+    ],
+    "thermal": [
+      {
+        "temperature": 4.0,
+        "chi": 0.2928186115366731,
+        "energy_per_site": 30709.835062358125
+      },
+      {
+        "temperature": 2.5,
+        "chi": 0.25886608910764825,
+        "energy_per_site": 30708.795594291092
+      },
+      {
+        "temperature": 1.6,
+        "chi": 0.22975426155773843,
+        "energy_per_site": 30708.42421314355
+      },
+      {
+        "temperature": 1.0,
+        "chi": 0.20286018163042696,
+        "energy_per_site": 30708.298449999635
+      },
+      {
+        "temperature": 0.6,
+        "chi": 0.15726173249653846,
+        "energy_per_site": 30708.24065394339
+      },
+      {
+        "temperature": 0.4,
+        "chi": 0.09252693730240513,
+        "energy_per_site": 30708.211747964677
+      },
+      {
+        "temperature": 0.25,
+        "chi": 0.023075447551220485,
+        "energy_per_site": 30708.1960889265
+      }
+    ],
+    "classical": {
+      "energy_total_meV": -51.53182094566866,
+      "method": "sun-gswt-classical-variational",
+      "supercell_shape": [
+        5,
+        5,
+        1
+      ],
+      "ordering": {
+        "dominant_projector_q": [
+          0.2,
+          0.8,
+          0.0
+        ],
+        "dominant_projector_weight": 0.0012935318626838997,
+        "kind": "commensurate-supercell",
+        "supercell_shape": [
+          5,
+          5,
+          1
+        ],
+        "uniform_projector_q_weight": 0.3096529795578564
+      },
+      "manifold": "CP^(N-1)"
+    }
+  }
+}
