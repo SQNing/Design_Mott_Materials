@@ -114,6 +114,13 @@
   实现位置：新增 `quantum/run_thermal_mps_dynamics.jl`（或扩展
   `mps_dynamics.jl` 支持 `dims` 向量）＋ Python 驱动
   `quantum/finite_temperature_mps_response.py`。
+  进度：两条脚本已实现并跑通（等时权重与精确 Gibbs 一致到 5e-5），但实时
+  关联仍带一个常数频率偏移。2026-12-04 诊断：对冻结模型（4 站点，
+  β=1，q=0/0.5）扫描解析锚点和 A∈{0,±1.7,±3.4} 去旋转后，各 q 的主峰
+  一致落在 1.8–2.0 meV 附近；q=0 的均匀模**不是**常数（与 [ΣM_z,H]=0
+  矛盾），说明实时演化本身没有按预期只作用在 physical 因子上。下一步的
+  决定性检查：逐步测量 MPS 的 ⟨M_z⟩ 与方差随时间的漂移，以及把 gate 张量
+  的因子顺序（physical⊗ancilla vs ancilla⊗physical）显式打印核对。
 
 ## Phase 7–8（未开始）
 
