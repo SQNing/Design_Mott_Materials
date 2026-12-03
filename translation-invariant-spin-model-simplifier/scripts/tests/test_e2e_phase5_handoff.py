@@ -86,3 +86,24 @@ def test_contract_lowering_refuses_non_scalar_onsite():
     payload["onsite_terms"][0]["payload"]["matrix"] = _encoded(np.diag([1.0, -1.0]))
     with pytest.raises(SystemExit):
         lower_cpn_pair_model(payload)
+
+
+def test_observable_component_selection_shrinks_the_measurement_plan():
+    """Dressed 4-site correlations are only affordable when components are selected."""
+    from common.canonical_hamiltonian import compile_canonical_hamiltonian
+    from common.cpn_pair_model import normalize_cpn_pair_model
+    from common.physical_observables import prepare_physical_measurement
+
+    model = compile_canonical_hamiltonian(normalize_cpn_pair_model(_cpn_payload()))
+    request = {
+        "observables": ["physical_observables", "physical_correlations"],
+        "supercell_shape": [2, 1, 1],
+        "max_memory_mb": 1e6,
+        "observable_components": ["z"],
+    }
+    plan = prepare_physical_measurement(model, request)
+    assert plan is not None
+    assert plan["groups"]
+    assert all(group["components"] == ["z"] for group in plan["groups"])
+    with pytest.raises(ValueError, match="observable_components"):
+        prepare_physical_measurement(model, {**request, "observable_components": ["w"]})

@@ -10,7 +10,8 @@ _GENERIC={"temperatures","betas","thermal_method","max_memory_mb","max_dimension
     "random_samples","krylov_steps","krylov_tolerance","thermal_exact_threshold",
     "basis_samples","return_probabilities","seed"}
 _SETTINGS=_GENERIC|MPS_SETTINGS|{"supercell_shape","boundary","backend","quantum_method","method","spin",
-    "task","symmetry_repair","observables","observable_momenta","sse_settings","symmetry_sector"}
+    "task","symmetry_repair","observables","observable_momenta","observable_components",
+    "sse_settings","symmetry_sector"}
 
 
 def uses_generic_thermal(request,*,retained=False):

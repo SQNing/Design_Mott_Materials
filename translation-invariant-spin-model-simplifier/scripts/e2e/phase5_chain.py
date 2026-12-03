@@ -104,38 +104,60 @@ def handoff_summary(payload, model):
     }
 
 
-def _uniform_susceptibility(row, component_index=2):
-    """chi = beta * S_connected(q=0) for the zz component (per spin)."""
+def _uniform_susceptibility(row, component="z"):
+    """chi = beta * S_connected(q=0) for the requested moment component."""
     beta = float(row["beta"])
     for operator in row.get("physical_observables", {}).get("operators", []):
+        components = list(operator.get("components") or [])
+        if not components:
+            continue
+        index = components.index(component) if component in components else len(components) - 1
         for factor in operator.get("structure_factors", []):
             if list(factor["q"]) != [0, 0, 0]:
                 continue
             matrix = matrix_from_payload(factor["connected_matrix"])
+            value = float(np.real(matrix[index, index]))
             return {
                 "beta": beta,
                 "temperature": 1.0 / beta,
-                "chi_uniform": beta * float(np.real(matrix[component_index, component_index])),
-                "S_connected_zz_q0": float(np.real(matrix[component_index, component_index])),
+                "component": components[index],
+                "chi_uniform": beta * value,
+                "S_connected_q0": value,
                 "units": factor.get("units"),
             }
     return None
 
 
+def _structure_factors(row, component="z"):
+    out = []
+    for operator in row.get("physical_observables", {}).get("operators", []):
+        components = list(operator.get("components") or [])
+        if not components:
+            continue
+        index = components.index(component) if component in components else len(components) - 1
+        for factor in operator.get("structure_factors", []):
+            matrix = matrix_from_payload(factor["connected_matrix"])
+            out.append({"q": list(factor["q"]),
+                        "connected": float(np.real(matrix[index, index]))})
+    return out
+
+
 def finite_temperature(model, *, supercell, temperatures, method, memory_mb,
-                       krylov_steps, samples, seed=0):
+                       krylov_steps, samples, seed=0, components=None, momenta=None):
     from quantum.thermal_driver import solve_generic_thermodynamics
     request = {
         "supercell_shape": [int(x) for x in supercell],
         "temperatures": [float(t) for t in temperatures],
         "quantum_method": method,
         "observables": ["physical_observables", "physical_correlations"],
-        "observable_momenta": [[0.0, 0.0, 0.0]],
+        "observable_momenta": [list(q) for q in (momenta or [[0.0, 0.0, 0.0]])],
         "max_memory_mb": float(memory_mb),
         "krylov_steps": int(krylov_steps),
         "random_samples": int(samples),
         "seed": int(seed),
     }
+    if components:
+        request["observable_components"] = list(components)
     result = solve_generic_thermodynamics(model, request)
     rows = []
     for row in result.get("grid", []):
@@ -146,18 +168,21 @@ def finite_temperature(model, *, supercell, temperatures, method, memory_mb,
             "heat_capacity_per_site": row.get("heat_capacity_per_site"),
             "entropy_per_site": row.get("entropy_per_site"),
             "susceptibility": _uniform_susceptibility(row),
+            "structure_factors": _structure_factors(row),
         })
     return {
         "method": result.get("method_selection"),
         "status": result.get("status"),
         "supercell_shape": list(supercell),
         "site_count": result.get("site_count"),
+        "observable_components": list(components) if components else None,
         "rows": rows,
         "limitations": result.get("limitations"),
     }
 
 
-def run_classical_gswt(payload, outdir, *, supercell, starts=4, run_gswt=True, seed=0):
+def run_classical_gswt(payload, outdir, *, supercell, starts=4, run_gswt=True, seed=0,
+                       promotion="none"):
     """Classical ground state (+ optional python GSWT) through the public CLI."""
     from cli.solve_pseudospin_orbital_pipeline import solve_from_parsed_payload
     from e2e.contract import lower_cpn_pair_model
@@ -174,6 +199,7 @@ def run_classical_gswt(payload, outdir, *, supercell, starts=4, run_gswt=True, s
         run_gswt=bool(run_gswt),
         gswt_backend="python",
         run_thermodynamics=False,
+        supercell_promotion_policy=str(promotion),
     )
     def _read(name):
         path = outdir / "classical" / name
@@ -221,8 +247,14 @@ def main():
     parser.add_argument("--random-samples", type=int, default=32)
     parser.add_argument("--skip-thermal", action="store_true")
     parser.add_argument("--skip-classical", action="store_true")
+    parser.add_argument("--components", nargs="+", default=None,
+                        help="measure only these moment components (e.g. z)")
+    parser.add_argument("--momenta", type=float, nargs="+", default=None,
+                        help="flat list of q points, three numbers each")
     parser.add_argument("--skip-gswt", action="store_true")
     parser.add_argument("--classical-starts", type=int, default=4)
+    parser.add_argument("--supercell-promotion", choices=["auto", "none"], default="none",
+                        help="auto may replace the requested supercell with a metastable branch")
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -236,7 +268,8 @@ def main():
             payload, out,
             supercell=args.supercell,
             starts=args.classical_starts,
-            run_gswt=not args.skip_gswt)
+            run_gswt=not args.skip_gswt,
+            promotion=args.supercell_promotion)
     if not args.skip_thermal:
         result["finite_temperature"] = finite_temperature(
             model,
@@ -246,6 +279,9 @@ def main():
             memory_mb=args.memory_mb,
             krylov_steps=args.krylov_steps,
             samples=args.random_samples,
+            components=args.components,
+            momenta=([args.momenta[i:i + 3] for i in range(0, len(args.momenta), 3)]
+                     if args.momenta else None),
         )
     (out / "spinforge_result.json").write_text(
         json.dumps(result, indent=2, default=str), encoding="utf-8")

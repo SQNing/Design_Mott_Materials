@@ -160,6 +160,31 @@ def prepare_physical_measurement(model, request):
     if (not isinstance(block, dict) or block.get('schema_version') != 'local-observables/v1'
             or not isinstance(block.get('operators'), list) or not block['operators']):
         raise ValueError('physical observables require a local-observables/v1 operator list')
+    components_requested = request.get("observable_components")
+    if components_requested is not None:
+        if (not isinstance(components_requested, (list, tuple)) or not components_requested
+                or any(not isinstance(c, str) or not c for c in components_requested)):
+            raise ValueError("observable_components must be a nonempty list of component names")
+        wanted = set(components_requested)
+        selected = []
+        for op in block["operators"]:
+            keep = [i for i, c in enumerate(op.get("components") or []) if c in wanted]
+            if not keep:
+                continue
+            filtered = dict(op)
+            filtered["components"] = [op["components"][i] for i in keep]
+            filtered["matrices"] = [op["matrices"][i] for i in keep]
+            if op.get("bond_corrections"):
+                filtered["bond_corrections"] = [
+                    {**correction,
+                     "matrices": [correction["matrices"][i] for i in keep]}
+                    for correction in op["bond_corrections"]]
+            selected.append(filtered)
+        if not selected:
+            raise ValueError("observable_components selected no supplied observable components")
+        block = {"schema_version": block["schema_version"], "operators": selected}
+        model = {**model, "physical_observables": block}
+
     correlations = not isinstance(requested, bool) and "physical_correlations" in requested
     q_points = np.asarray(request.get("observable_momenta", []), dtype=float)
     if q_points.size:
