@@ -24,7 +24,14 @@ function apply_site_gates!(psi, terms, sites, dims, coeff, chi, cutoff)
             indices = sort(Int.(term.sites) .+ 1)
             built = make_gate(term, sites, dims, coeff, nothing)
             log_scale += built.log_scale
-            psi = apply_contiguous_gate!(psi, built.gate, indices, chi, cutoff)
+            if length(indices) == 1
+                site = indices[1]
+                tensor = noprime(psi[site] * built.gate)
+                psi[site] = tensor
+                normalize!(psi)
+            else
+                psi = apply_contiguous_gate!(psi, built, indices, chi, cutoff)
+            end
         end
     end
     return psi, log_scale

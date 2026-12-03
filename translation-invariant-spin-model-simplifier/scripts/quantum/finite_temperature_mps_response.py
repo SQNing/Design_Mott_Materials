@@ -40,7 +40,7 @@ def build_payload(model, request, script_dir=None):
     settings = request.get("dynamics") or {}
     dynamics = prepare_dynamics(
         model, {"supercell_shape": shape, "max_memory_mb": memory,
-                "dynamics": {**settings, "backend": "mps"}},
+                "dynamics": dict(settings)},
         backend="mps", remaining_memory_mb=memory)
     if dynamics is None:
         raise ValueError("MPS response requires a dynamics request")
