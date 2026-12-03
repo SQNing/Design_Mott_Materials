@@ -1,0 +1,62 @@
+# Phase 7：受挫 J1–J2 方格 VMC 基准（首轮）
+
+日期：2026-12-04  
+运行主机：`studio2`（NetKet 3.23.0 / JAX 0.10.2 / Python 3.14 venv
+`/Users/zhanghuanli/.codex-validation/vmc-env323`）  
+参考环境与 Phase 4 validation 一致；驱动通过 `SPINFORGE_NETKET_PYTHON`
+指向该解释器。
+
+## 环境结论（供后续复现）
+
+1. NetKet 3.23.0 + JAX **0.12.1**（3.14 默认）在 QGT on-the-fly 的
+   `_chunk_utils` 处崩溃；3.23.0 + **0.10.2** 正常。
+2. NetKet 3.13（Python 3.9）缺 `HomogeneousHilbert(constraint=)`，不可用。
+3. SR 的 QGT 分块 `chunk_size=128` 要求总采样数被 128 整除
+   （`n_samples=4096, n_chains=16` 可用；`n_chains=24` → 4104 会报
+   `first dimension of x must be divisible by chunk_size`）。
+
+## 模型与参考
+
+- J1–J2 方格反铁磁，`J1 = 1`、`J2 = 0.5`（最大受挫点），周期边界；
+- 精确 ED（`retained-local-arpack-arnoldi`）：
+  - 3×3（9 站点，dim 512）：`E/N = -0.38716676388491783`；
+  - 4×4（16 站点，dim 65536，converged）：`E/N = -0.528620209462171`。
+- 4×4 上单 ansatz 900 迭代 × 16 站点耗时超过 30 分钟/个，因此**ansatz
+  对比在 3×3 上完成**；4×4 只保留 ED 参考与大尺寸后续计划。
+
+## 3×3 ansatz 对比（exact 采样，`vmc_restarts=2`，600 迭代）
+
+| ansatz | E/N | 与 ED 相对误差 | 最小方差 | 状态 |
+| --- | ---: | ---: | ---: | --- |
+| `rbm`（rbm_multival） | -0.386788 | **0.098%** | 0.0051 | ok（converged） |
+| `rbm_modphase` | -0.376226 | 2.83% | 0.110 | inconclusive（欠优化） |
+| `mlp`（hidden [32,16]） | -0.027778 | 92.8% | 2.625 | inconclusive（未优化） |
+
+加大预算后（`mlp` 2000 迭代 / lr 0.05 / [64,32]，`rbm_modphase` 2000 迭代）：
+
+| ansatz | E/N | 相对误差 | 最小方差 | 结论 |
+| --- | ---: | ---: | ---: | --- |
+| `mlp` | -0.138889 | 64.1% | 2.25 | 仍停在近似随机初态，需专项排查 |
+| `rbm_modphase` | -0.379189 | 2.06% | 0.078 | 有改善但方差未达阈值 |
+
+## 结论与后续
+
+- **RBM 在这个受挫基准上表现最好**（0.1% 精度、方差达标），可直接作为
+  Phase 7 的参考 ansatz；
+- `rbm_modphase` 需要更长优化/调参才能达到可比精度；
+- `mlp` 在 3×3 受挫模型上**无法优化**（能量停留在随机初态附近），虽然
+  Phase 4 的 `test_phase4_vmc_enhancements.py` 中 MLP 用例仍通过（2 passed）。
+  这指向 MLP 的初始化/学习率对该模型不敏感，或 Phase 4 MLP 路径在该
+  配置下有缺陷，**待专项排查**（下一步：对比 full-sum 与 Metropolis 下的
+  MLP 梯度、检查输出层缩放）。
+- 大尺寸（4×4 及以上）受限于 CPU 上的 QGT 开销，需在后续轮次用更长
+  时间片或减少迭代/采样规划。
+
+## 复现
+
+```bash
+cd /Users/zhanghuanli/.codex-validation/phase5-e2e/spinfo rge/translation-invariant-spin-model-simplifier/scripts
+OPENBLAS_NUM_THREADS=1 \
+SPINFORGE_NETKET_PYTHON=/Users/zhanghuanli/.codex-validation/vmc-env323/bin/python \
+PYTHONPATH=. /opt/homebrew/anaconda3/bin/python /tmp/vmc_bench33.py .
+```
