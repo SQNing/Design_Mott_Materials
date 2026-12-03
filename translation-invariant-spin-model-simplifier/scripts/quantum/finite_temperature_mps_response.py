@@ -161,9 +161,7 @@ def mps_finite_temperature_response(model, request, *, script=None, julia_cmd=No
     for source, q in zip(sources, payload["q_points"]):
         correlation = np.asarray([complex(c["real"], c["imag"])
                                   for c in source["correlation"]])
-        steps = np.asarray(source.get("phase_steps") or [], float)
-        cumulative = np.concatenate(([0.0], np.cumsum(steps)))[:len(correlation)]
-        derotated = correlation * np.exp(1j * cumulative)
+        derotated = correlation * np.exp(-1j * slope * np.arange(len(correlation)) * dt)
         transformed = response_from_correlation(
             [{"real": float(z.real), "imag": float(z.imag)} for z in derotated],
             dt, grid, gamma)
