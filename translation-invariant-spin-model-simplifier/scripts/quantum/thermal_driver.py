@@ -10,14 +10,14 @@ _GENERIC={"temperatures","betas","thermal_method","max_memory_mb","max_dimension
     "random_samples","krylov_steps","krylov_tolerance","thermal_exact_threshold",
     "basis_samples","return_probabilities","seed"}
 _SETTINGS=_GENERIC|MPS_SETTINGS|{"supercell_shape","boundary","backend","quantum_method","method","spin",
-    "task","symmetry_repair","observables","observable_momenta","sse_settings"}
+    "task","symmetry_repair","observables","observable_momenta","sse_settings","symmetry_sector"}
 
 
 def uses_generic_thermal(request,*,retained=False):
     """New default; preserve explicit legacy FTLM/TPQ integration requests."""
     if retained or set(request)&MPS_SETTINGS or any(k in request for k in ("quantum_method","thermal_method","basis_samples",
             "return_probabilities","random_samples","krylov_steps","thermal_exact_threshold",
-            "charge_sectors","conserved_charges","sse_settings")):
+            "charge_sectors","conserved_charges","symmetry_sector","sse_settings")):
         return True
     if request.get("method") in {"ftlm","tpq","both"}:
         return False
@@ -86,12 +86,22 @@ def prepare_thermal(model,request):
     if method=='purification':method='mps'
     if method not in {"auto","exact","tpq","mps"}:
         raise ValueError("generic quantum_method must be auto, exact, tpq or mps; use explicit SSE route for sse")
-    if method in {'exact','tpq'} and set(request)&MPS_SETTINGS:
+    mps_only=MPS_SETTINGS-{'charge_sectors','conserved_charges'}
+    if method in {'exact','tpq'} and set(request)&mps_only:
         raise ValueError('MPS controls require quantum_method mps or auto')
     charge_requested=bool(set(request)&{'charge_sectors','conserved_charges'})
-    if method=='mps' or charge_requested:
+    sym_requested=request.get('symmetry_sector') is not None
+    if method=='mps' and sym_requested:
+        raise ValueError('MPS purification does not support discrete symmetry_sector; use exact or tpq')
+    use_sector_trace=(method in {'exact','tpq'} and (charge_requested or sym_requested)) or (method=='auto' and sym_requested)
+    if (method=='mps' or charge_requested) and not use_sector_trace:
         unused=set(request)&{'random_samples','krylov_steps','krylov_tolerance','thermal_exact_threshold','sse_settings'}
         if unused:raise ValueError('explicit MPS does not use these TPQ/SSE controls: '+','.join(sorted(unused)))
+    if use_sector_trace:
+        if set(request)&mps_only:
+            raise ValueError('symmetry-blocked exact/TPQ does not use MPS controls')
+        if request.get('sse_settings'):
+            raise ValueError('symmetry-blocked exact/TPQ does not use SSE controls')
     options_request={k:v for k,v in request.items() if k in _GENERIC}
     options_request["thermal_method"]='auto' if method=='mps' else method
     options=thermal_options(options_request); memory=options["memory"]/1024**2
@@ -147,6 +157,11 @@ def prepare_thermal(model,request):
     from quantum.mps_runtime import MPS_RUNTIME_SETTINGS,runtime_options
     explicit_mps_runtime=bool(set(request)&MPS_RUNTIME_SETTINGS)
     if explicit_mps_runtime:runtime_options(request)
+    if use_sector_trace:
+        if explicit_sse_runtime:raise ValueError('SSE runtime controls require selecting the SSE backend')
+        if explicit_mps_runtime:raise ValueError('MPS runtime controls require selecting the MPS backend')
+        from quantum.thermal_sectors import prepare_sector_thermal
+        return prepare_sector_thermal(model,request,spaces=spaces,d=d,shape=shape,n=n,selection=selection)
     if method=='mps' or charge_requested:
         if explicit_sse_runtime:raise ValueError('SSE runtime controls require selecting the SSE backend')
         return _prepare_model_mps(model,request,spaces,d,shape,n,selection)
@@ -208,6 +223,9 @@ def solve_generic_thermodynamics(model,request):
     if plan["method"]=="sse":
         from quantum.sse_driver import solve_sse
         result=solve_sse(model,plan["sse_request"])
+    elif plan['method'] in {'sector_exact','sector_tpq'}:
+        from quantum.thermal_sectors import solve_sector_thermodynamics
+        result=solve_sector_thermodynamics(plan)
     elif plan['method']=='mps':
         from quantum.thermal_mps import run_purification
         timeout=None if request.get('mps_timeout_seconds') is None else positive(request['mps_timeout_seconds'],'mps_timeout_seconds')
