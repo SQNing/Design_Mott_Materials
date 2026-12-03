@@ -156,12 +156,14 @@ def mps_finite_temperature_response(model, request, *, script=None, julia_cmd=No
     # that mode elastic, which is the only convention-independent anchor
     # available; the plan-log_scale sum is returned as a diagnostic but does not
     # reproduce the applied coefficient for mixed onsite/pair plans.
-    slope, reference_q = _anchor_phase_per_step(sources, dt)
+    slope, reference_q = _anchor_phase_per_step(sources, dt)  # diagnostic only
     points = []
     for source, q in zip(sources, payload["q_points"]):
         correlation = np.asarray([complex(c["real"], c["imag"])
                                   for c in source["correlation"]])
-        derotated = correlation * np.exp(-1j * slope * np.arange(len(correlation)) * dt)
+        steps = np.asarray(source.get("phase_steps") or [], float)
+        cumulative = np.concatenate(([0.0], np.cumsum(steps)))[:len(correlation)]
+        derotated = correlation * np.exp(1j * cumulative)
         transformed = response_from_correlation(
             [{"real": float(z.real), "imag": float(z.imag)} for z in derotated],
             dt, grid, gamma)
