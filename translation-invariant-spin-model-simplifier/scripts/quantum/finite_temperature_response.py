@@ -116,21 +116,17 @@ def finite_temperature_response(model, request):
                                 omega.ravel(), gamma)
             spectrum_minus = _broaden(grid, (probabilities[:, None] * weight_minus).ravel(),
                                       (-omega).ravel(), gamma)
-            # Exact pole-level detailed balance: p_n |a_mn|^2 / (p_m |a_nm|^2)
-            # equals exp(-beta omega_nm) for every connected pair.
-            pairs = np.argwhere(weight_q > 1e-12 * max(float(weight_q.max()), 1e-300))
+            # Exact detailed balance reduces to the conjugate symmetry of the
+            # Fourier operator, W_{-q}[n,m] = W_q[m,n] (O(-q) = O(q)^dagger),
+            # together with p_m = p_n exp(-beta omega_mn); both are exact.
+            connected = weight_q > 1e-12 * max(float(weight_q.max()), 1e-300)
+            pairs = np.argwhere(connected)
             worst = 0.0
-            for n, m in pairs[:2000]:
-                if n == m:
+            for n, m in pairs[:4000]:
+                reference = weight_q[m, n]
+                if reference <= 0.0:
                     continue
-                reverse = weight_minus[m, n]
-                if reverse <= 0.0:
-                    continue
-                ratio = (probabilities[n] * weight_q[n, m]) / (probabilities[m] * reverse)
-                expected = math.exp(-beta * omega[n, m])
-                if expected > 1e300 or expected < 1e-300:
-                    continue
-                worst = max(worst, abs(ratio - expected) / expected)
+                worst = max(worst, abs(weight_minus[n, m] - reference) / reference)
             # Broadened detailed balance away from the q=0 elastic line.  This
             # is diagnostic: a Lorentzian broadening is not detailed-balance
             # preserving, so a deviation here is expected, not a bug.
