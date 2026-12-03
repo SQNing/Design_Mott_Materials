@@ -90,6 +90,18 @@
   3. 把 χ(T)+S(q)+谱权重合并进 `run_e2e.py` 的一键流程与报告；
   4. 收口后进入 Phase 6（有限温 Lehmann / 有限温 MPS 动力学 / 详细平衡）。
 
-## Phase 6–8（未开始）
+## Phase 5：已完成（2026-12-04）
+一键流程验收通过，证据见
+`docs/superpowers/validation/2026-12-04-phase5-material-e2e/`（含 artifacts）。
+
+## Phase 6：进行中
+- 任务 1（精确基准）已完成首版：`quantum/finite_temperature_response.py`
+  （有限温 Lehmann S(q,ω,T)、精确详细平衡、显式维数上限），
+  `scripts/tests/test_finite_temperature_response.py` 2 passed。
+- 任务 2（纯化 MPS 实时演化）：未开始，下一步接 `run_thermal_mps.jl` /
+  `mps_dynamics.jl` 的 purification 实时演化与频域展宽，并与任务 1 的
+  精确 Lehmann 谱对照。
+
+## Phase 7–8（未开始）
 
 按 Antigravity 会话的既定条目执行，详见会话末尾的 Phase 5–8 计划文本。
