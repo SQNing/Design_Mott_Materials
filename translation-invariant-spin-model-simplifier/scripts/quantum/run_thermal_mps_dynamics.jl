@@ -83,16 +83,20 @@ function run_purification_dynamics(payload)
         correlation = ComplexF64[]
         push!(correlation, weight * inner(seed, seed))
         phase = 0.0
+        phase_steps = Float64[]
         for k in 1:steps
             # Only the imaginary part of the accumulated gate scalar is a
             # physical phase; the real part is the per-gate norm bookkeeping
             # (the gates renormalize the MPS) and must not decay C(t).
-            phase += imag(real_time_step!(state, terms, sites, dims, dt, chi, cutoff))
-            push!(correlation, weight * exp(im * phase) * inner(seed, state))
+            raw_delta = real_time_step!(state, terms, sites, dims, dt, chi, cutoff)
+            phase += imag(raw_delta)
+            push!(phase_steps, imag(raw_delta))
+            push!(correlation, weight * inner(seed, state))
         end
         push!(results, Dict("q" => q, "weight" => weight,
                             "correlation" => [complex_record(z) for z in correlation],
                             "time_step" => dt, "time_steps" => steps,
+                            "phase_steps" => phase_steps,
                             "beta" => beta, "bond_dimension" => maxlinkdim(state)))
     end
     return Dict("status" => "ok", "site_count" => n, "local_dimensions" => dims,

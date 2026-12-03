@@ -106,6 +106,33 @@ def response_from_correlation(correlation, dt, grid, gamma, window="hann"):
             "time_step": dt, "time_steps": len(correlation) - 1, "window": window}
 
 
+def _anchor_phase_per_step(points, dt):
+    """Estimate the constant gate-anchor phase from the q=0 uniform mode.
+
+    The gate exponentials are anchored at their local minimum eigenvalue, which
+    multiplies the correlation by a constant phase exp(-i a t).  For a conserved
+    uniform mode (total M_z for an SU(2)-symmetric Hamiltonian) the exact
+    correlation is time independent, so its measured phase slope *is* the
+    anchor offset.  Derotating every q by the same slope removes it exactly.
+    Returns (slope, reference_q).
+    """
+    candidates = [point for point in points
+                  if max(abs(q) for q in point["q"]) == 0.0]
+    reference = candidates[0] if candidates else points[0]
+    correlation = np.asarray([complex(c["real"], c["imag"])
+                              for c in reference["correlation"]])
+    magnitude = np.abs(correlation)
+    if magnitude[0] == 0.0:
+        return 0.0, reference["q"]
+    keep = magnitude > 0.2 * magnitude[0]
+    times = np.arange(len(correlation)) * dt
+    if keep.sum() < 3:
+        return 0.0, reference["q"]
+    phase = np.unwrap(np.angle(correlation[keep]))
+    slope = float(np.polyfit(times[keep], phase, 1)[0])
+    return slope, reference["q"]
+
+
 def mps_finite_temperature_response(model, request, *, script=None, julia_cmd=None):
     payload, dynamics = build_payload(model, request)
     raw = run_julia(payload, script=script, julia_cmd=julia_cmd)
@@ -113,11 +140,22 @@ def mps_finite_temperature_response(model, request, *, script=None, julia_cmd=No
     dt = float(settings["time_step"])
     grid = np.asarray(settings["frequency_grid"], float)
     gamma = float((settings.get("broadening") or {}).get("gamma", 0.1))
+    sources = raw.get("q_points", [])
+    slope, reference_q = _anchor_phase_per_step(sources, dt)
     points = []
-    for source, q in zip(raw.get("q_points", []), payload["q_points"]):
-        transformed = response_from_correlation(source["correlation"], dt, grid, gamma)
+    for source, q in zip(sources, payload["q_points"]):
+        correlation = np.asarray([complex(c["real"], c["imag"])
+                                  for c in source["correlation"]])
+        derotated = correlation * np.exp(-1j * slope * np.arange(len(correlation)) * dt)
+        transformed = response_from_correlation(
+            [{"real": float(z.real), "imag": float(z.imag)} for z in derotated],
+            dt, grid, gamma)
         points.append({"q": q, "weight": source["weight"],
                        "correlation": source["correlation"],
+                       "derotated": [{"real": float(z.real), "imag": float(z.imag)}
+                                     for z in derotated],
+                       "anchor_phase_per_meV": slope,
+                       "anchor_reference_q": reference_q,
                        "response": transformed})
     return {"status": raw.get("status"), "beta": raw.get("beta"),
             "energy": raw.get("energy"),
