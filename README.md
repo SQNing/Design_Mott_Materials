@@ -8,9 +8,11 @@ coverage, measured errors and remaining limitations.
 
 For cross-repository agent orchestration (Wannier intake -> dft2model downfolding
 -> solver routing -> thermodynamics/INS -> cross-check reports), use the
-[mott-agent-kit](mott-agent-kit/README.md).  Probe the local backends with
-`python mott-agent-kit/scripts/doctor.py --json`; the kit's [AGENTS.md](mott-agent-kit/AGENTS.md)
-carries the fail-closed physics rules and the five-stage gates.
+[mott-agent-kit](mott-agent-kit/README.md), also published at
+<https://github.com/correlated-insulator-lab/mott-agent-kit>.  Probe the local
+backends with `python mott-agent-kit/scripts/doctor.py --json`; the kit's
+[AGENTS.md](mott-agent-kit/AGENTS.md) carries the fail-closed physics rules and
+the five-stage gates.
 
 Current classical-stage highlights:
 
