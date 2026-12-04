@@ -12,6 +12,8 @@
 | Phase 7 受挫 J1–J2 VMC + 低温 MPS/SSE | ✅（W^II/TDVP 与 GCNN 未开展） | [2026-12-04-phase7-vmc-frustrated](2026-12-04-phase7-vmc-frustrated/README.md) |
 | Phase 8 dft2model 物理边界 | ✅（高阶仅误差量级估计） | 提交 `aa33ccb`、`f369b5d` |
 | 独立核验（task-419） | ✅ 测试 4+6 通过；SSE vs 精确 ED 在 3 个温度均 ≤1σ | [2026-12-04-independent-verification](2026-12-04-independent-verification/README.md) |
+| Phase 10 二维/长程演化 | ✅ gate 后端 2×8/4×8 留档；TDVP 契约（开链可用、周期失败） | [2026-12-04-phase10-2d-evolution](2026-12-04-phase10-2d-evolution/README.md) |
+| Phase 11 真实材料 INS | ✅ SrMnO3 order0/2 的 χ(T) 与 S_perp 对比（slab 截断已注明） | [2026-12-04-phase11-real-material-ins](2026-12-04-phase11-real-material-ins/README.md) |
 
 ## 主要交付物
 

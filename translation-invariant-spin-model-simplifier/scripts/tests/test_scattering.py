@@ -9,7 +9,14 @@ import pytest
 SCRIPTS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SCRIPTS))
 
-from quantum.scattering import transverse_projector, transverse_spectrum, unit_wavevector, write_spectrum_table
+from quantum.scattering import (
+    finite_temperature_ins,
+    transverse_projector,
+    transverse_spectrum,
+    unit_wavevector,
+    write_ins_json,
+    write_spectrum_table,
+)
 
 
 def test_projector_is_idempotent_and_transverse():
@@ -41,3 +48,75 @@ def test_spectrum_table_roundtrip(tmp_path):
     assert lines[0] == "omega,S_perp"
     assert len(lines) == 5
     assert lines[1].startswith("0.0,")
+
+
+def _fake_model(components=("x", "y", "z")):
+    return {"physical_observables": {"operators": [{
+        "observable_id": "magnetic_moment", "components": list(components),
+        "matrices": [None] * len(components),
+    }]}}
+
+
+def _fake_response(grid, spectra_by_component):
+    # finite_temperature_response is monkeypatched; return the flat schema.
+    def fake(model, request):
+        component = request["component"]
+        values = spectra_by_component[component]
+        return {"q_points": [{
+            "q": request["momenta"][0],
+            "temperatures": [{"temperature": request["temperatures"][0],
+                              "spectrum": values}],
+        }]}
+    return fake
+
+
+def test_ins_projects_the_diagonal_components(monkeypatch):
+    import quantum.finite_temperature_response as module
+    grid = [0.0, 1.0, 2.0]
+    monkeypatch.setattr(module, "finite_temperature_response",
+                        _fake_response(grid, {"x": [1.0, 1.0, 1.0],
+                                              "y": [2.0, 2.0, 2.0],
+                                              "z": [3.0, 3.0, 3.0]}))
+    request = {"temperatures": [4.0], "momenta": [[0.0, 0.0, 1.0]],
+               "frequency_grid": grid, "observable_id": "magnetic_moment"}
+    payload = finite_temperature_ins(_fake_model(), request)
+    # q || z: x and y contribute with weight 1, z drops out.
+    assert np.allclose(payload["q_points"][0]["temperatures"][0]["s_perp"], 3.0)
+    assert payload["components"] == ["x", "y", "z"]
+
+
+def test_ins_rejects_zero_q_by_default(monkeypatch):
+    import quantum.finite_temperature_response as module
+    grid = [0.0, 1.0]
+    monkeypatch.setattr(module, "finite_temperature_response",
+                        _fake_response(grid, {"x": [1.0, 1.0], "y": [1.0, 1.0], "z": [1.0, 1.0]}))
+    request = {"temperatures": [4.0], "momenta": [[0.0, 0.0, 0.0]],
+               "frequency_grid": grid, "observable_id": "magnetic_moment"}
+    with pytest.raises(ValueError):
+        finite_temperature_ins(_fake_model(), request)
+
+
+def test_ins_zero_q_mean_fallback(monkeypatch):
+    import quantum.finite_temperature_response as module
+    grid = [0.0, 1.0]
+    monkeypatch.setattr(module, "finite_temperature_response",
+                        _fake_response(grid, {"x": [1.0, 1.0], "y": [2.0, 2.0], "z": [3.0, 3.0]}))
+    request = {"temperatures": [4.0], "momenta": [[0.0, 0.0, 0.0]],
+               "frequency_grid": grid, "observable_id": "magnetic_moment"}
+    payload = finite_temperature_ins(_fake_model(), request, on_zero_q="mean")
+    assert np.allclose(payload["q_points"][0]["temperatures"][0]["s_perp"], 2.0)
+
+
+def test_ins_requires_matching_components():
+    request = {"temperatures": [4.0], "momenta": [[0.5, 0.0, 0.0]],
+               "frequency_grid": [0.0, 1.0], "observable_id": "moment"}
+    with pytest.raises(ValueError):
+        finite_temperature_ins(_fake_model(components=("a", "b")), request)
+
+
+def test_ins_json_roundtrip(tmp_path):
+    payload = {"q_points": [], "components": ["z"]}
+    path = write_ins_json(tmp_path / "ins.json", payload)
+    import json
+    assert path.exists()
+    assert json.loads(path.read_text(encoding="utf-8"))["components"] == ["z"]

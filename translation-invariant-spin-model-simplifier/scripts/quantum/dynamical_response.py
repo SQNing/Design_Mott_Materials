@@ -88,7 +88,8 @@ def prepare_dynamics(model, request, *, backend, dimension=None, remaining_memor
         raise ValueError("dynamics must specify an observable, component, momenta, frequency_grid and broadening")
     common = {"observable_id", "component", "momenta", "frequency_grid", "broadening", "convergence_tolerance"}
     allowed = common | ({"lanczos_steps", "lanczos_tolerance", "target_charge_sectors"} if backend == "ed" else
-                        {"time_step", "time_steps", "maxdim", "cutoff", "truncation_tolerance"})
+                        {"time_step", "time_steps", "maxdim", "cutoff", "truncation_tolerance",
+                         "allow_multidimensional_mps"})
     if set(setting) - allowed:
         raise ValueError("unsupported dynamics settings: " + ",".join(sorted(set(setting) - allowed)))
     d, shape, basis_count, n = retained_layout(model, request.get("supercell_shape"))
@@ -139,8 +140,15 @@ def prepare_dynamics(model, request, *, backend, dimension=None, remaining_memor
             params["target_charge_sectors"] = setting["target_charge_sectors"]
         estimated = 64 * dimension * (params["lanczos_steps"] + 8) + 64 * params["lanczos_steps"]**2
     else:
-        if shape[1:] != (1, 1):
-            raise ValueError("MPS dynamics currently supports finite chains with shape[1:]=[1,1]")
+        # The purification-MPS worker orders the cluster sites along one MPS
+        # chain and applies long-range bond gates with site moves, so it works
+        # for any supercell; the default stays chain-only and multi-dimensional
+        # clusters must opt in explicitly so the existing chain path is
+        # untouched.
+        if shape[1:] != (1, 1) and not setting.get("allow_multidimensional_mps"):
+            raise ValueError(
+                "MPS dynamics supports finite chains with shape[1:]=[1,1]; "
+                "pass allow_multidimensional_mps=True for multi-dimensional clusters")
         params.update(time_step=positive(setting.get("time_step", .05), "dynamics time_step"),
             time_steps=integer(setting.get("time_steps", 100), "dynamics time_steps", 1),
             maxdim=integer(setting.get("maxdim", request.get("dmrg_maxdim", 200)), "dynamics maxdim", 1),
