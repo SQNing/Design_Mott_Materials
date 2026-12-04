@@ -348,7 +348,9 @@ function one_run(payload,sites,H,observables,step_factor,chi,cutoff,run,versions
                 tau=(beta-previous)/2
                 steps=max(1,ceil(Int,tau/Float64(parameters.beta_step)))
                 delta_beta=(beta-previous)/steps
-                warmup=min(Int(get(parameters,:tdvp_warmup_steps,2)), max(0,steps-1))
+                # Only the product initial state (bond dimension 1) needs the
+                # gate warm-up; once the MPS is entangled, TDVP can take over.
+                warmup=maxlinkdim(psi)==1 ? min(Int(get(parameters,:tdvp_warmup_steps,2)), max(0,steps-1)) : 0
                 if warmup>0
                     plan=build_step_plan(payload.terms,sites,dims,delta_beta,charge;real_only=real_only)
                     for _ in 1:warmup

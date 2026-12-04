@@ -11,7 +11,9 @@ sys.path.insert(0, str(SCRIPTS))
 
 from quantum.dsqss_driver import (
     compile_dsqss_inputs,
+    kpoint_grid,
     parse_dsqss_log,
+    parse_structure_factor,
     spin_operators,
     xxz_decomposition,
 )
@@ -56,13 +58,35 @@ def test_chain_compiles_to_dsqss_inputs():
     model = _chain_model()
     compiled = compile_dsqss_inputs(model, {"supercell_shape": [4, 1, 1],
                                             "temperatures": [1.0, 2.0]})
-    assert compiled["site_count"] == 4
-    assert len(compiled["bonds"]) == 4  # periodic chain: 4 bonds
-    assert compiled["bonds"][0][2] == 0
+    assert compiled["site_count"] == 4  # 4 cells x 1 basis site
+    unitcell = compiled["unitcell"]
+    assert len(unitcell["sites"]) == 1
+    assert len(unitcell["bonds"]) == 1  # one representative bond per cell
+    bond = unitcell["bonds"][0]
+    assert bond["offset"] == [1, 0, 0] and bond["type"] == 0
+    assert compiled["lattice_parameter"]["L"] == [4, 1, 1]
+    assert compiled["lattice_parameter"]["bc"] == [True, True, True]
     # H = +S.S corresponds to DSQSS Jz = Jxy = -1
     assert abs(compiled["hamiltonian"]["Jz"][0] + 1.0) < 1e-12
     assert abs(compiled["hamiltonian"]["Jxy"][0] + 1.0) < 1e-12
     assert compiled["local_dimension"] == 2 and compiled["spin"] == 0.5
+
+
+def test_kpoint_grid_maps_to_reciprocal_lattice_units():
+    grid = kpoint_grid([4, 4, 1], [2, 2, 0])
+    assert [0.0, 0.0, 0.0] in grid
+    assert [0.5, 0.0, 0.0] in grid
+    assert all(abs(k[2]) < 1e-12 for k in grid)
+
+
+def test_parse_structure_factor(tmp_path):
+    path = tmp_path / "sf.dat"
+    path.write_text("R C0t0 = 1.325e-03 1.409e-04\nR C0t1 = 1.300e-03 1.400e-04\n"
+                    "R C1t0 = 7.352e-02 3.180e-04\n", encoding="utf-8")
+    entries = parse_structure_factor(path)
+    assert abs(entries[(0, 0)][0] - 1.325e-3) < 1e-12
+    assert abs(entries[(1, 0)][0] - 7.352e-2) < 1e-12
+    assert len(entries) == 3
 
 
 def test_parse_dsqss_log_reads_value_error_rows(tmp_path):

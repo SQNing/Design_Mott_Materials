@@ -149,44 +149,54 @@ def isotropic_decomposition(matrix, spin_operators_dict):
     return coefficient, residual, offset
 
 
-def cluster_terms(model, shape, boundary="open"):
-    """Site-indexed (sites, matrix) terms of the finite cluster."""
-    from quantum.retained_operators import compile_retained_operators
-    operators = compile_retained_operators(model, list(shape), boundary=boundary,
-                                           max_memory_mb=8192)
-    return operators
+def _model_dimension(model):
+    spaces = (model.get("local_hilbert") or {}).get("classical_spaces") or {}
+    dimensions = {int(s.get("dimension")) for s in spaces.values() if s.get("kind")}
+    if len(dimensions) != 1:
+        raise ValueError("DSQSS backend requires one common local dimension")
+    return dimensions.pop()
 
 
-def _site_positions(model, shape, basis_count):
-    positions = []
-    for cell in np.ndindex(*shape):
-        for basis in range(basis_count):
-            position = model["lattice_structure"]["basis_sites"][basis].get("position") or [0.0, 0.0, 0.0]
-            positions.append([float(cell[i] + position[i]) for i in range(3)])
-    return positions
+def _member(cluster):
+    site = int(cluster.get("site"))
+    translation = cluster.get("translation") or [0, 0, 0]
+    if not isinstance(translation, (list, tuple)) or len(translation) != 3:
+        raise ValueError("operator translation must be a three-vector")
+    return site, [int(x) for x in translation]
 
 
 def compile_dsqss_inputs(model, request):
-    """Build the DSQSS std.toml dictionary for every temperature."""
+    """Build the DSQSS std.toml dictionary for every temperature.
+
+    The model is encoded as a real lattice: the unitcell holds the model's
+    basis sites and one bond per representative term (with the target cell
+    offset), and DSQSS expands it with ``L = supercell_shape`` and periodic
+    boundaries.  Unlike the earlier flattened encoding this keeps the winding
+    number meaningful (spin stiffness ``rhos``) and allows momentum-resolved
+    structure factors ``S(k, tau)``.
+    """
     if model.get("schema_version") != _SCHEMA:
         raise ValueError("DSQSS backend requires a validated canonical Hamiltonian")
-    shape = tuple(int(x) for x in request["supercell_shape"])
+    shape = [int(x) for x in request["supercell_shape"]]
+    if len(shape) != 3 or any(n < 1 for n in shape):
+        raise ValueError("supercell_shape must be three positive integers")
     temperatures = [float(t) for t in request["temperatures"]]
     boundary = str(request.get("boundary", "periodic"))
     processors = int(request.get("processes", 4))
     parameters = request.get("dsqss") or {}
     seed = int(parameters.get("seed", 31415))
-    nset = int(parameters.get("nset", 5))
-    npre = int(parameters.get("npre", 100))
-    ntherm = int(parameters.get("ntherm", 100))
-    nmcs = int(parameters.get("nmcs", 100))
-
-    operators = cluster_terms(model, shape, boundary)
-    dimension = operators.local_dimension
-    if dimension < 2:
-        raise ValueError("DSQSS spin models need local dimension 2S+1 >= 2")
+    dimension = _model_dimension(model)
     spin = 0.5 * (dimension - 1)
-    positions = _site_positions(model, shape, operators.basis_count)
+
+    structure = model.get("lattice_structure") or {}
+    basis_sites = structure.get("basis_sites") or []
+    if not basis_sites:
+        raise ValueError("DSQSS backend requires explicit lattice basis sites")
+    positions = []
+    for entry in basis_sites:
+        position = entry.get("position") or [0.0, 0.0, 0.0]
+        positions.append([float(x) for x in position])
+    lattice_vectors = structure.get("lattice_vectors") or [[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0]]
 
     spin_operators_model, _g, source = model_spin_operators(model, dimension)
     if source == "observable":
@@ -199,21 +209,29 @@ def compile_dsqss_inputs(model, request):
     pair_constant = 0.0
     bond_types = {}
     bonds = []
-    for sites, matrix in operators.terms:
-        matrix = np.asarray(matrix, complex)
-        sites = tuple(int(site) for site in sites)
-        if len(sites) == 1:
+    for term in model.get("terms", []):
+        family = term.get("operator_family")
+        cluster = term.get("cluster") or []
+        matrix = np.asarray(term.get("coefficient"), dtype=complex)
+        if family == "local_operator_matrix":
+            if len(cluster) != 1:
+                raise ValueError("local operator term must reference one site")
             mean = float(np.trace(matrix).real / dimension)
             if np.linalg.norm(matrix - mean * np.eye(dimension)) > 1e-9:
                 raise ValueError("DSQSS backend supports scalar onsite terms only")
             onsite_constant += mean
             continue
-        if len(sites) != 2:
+        if family != "pair_matrix" or len(cluster) != 2:
             raise ValueError("DSQSS backend supports one- and two-body terms only")
+        site_a, shift_a = _member(cluster[0])
+        site_b, shift_b = _member(cluster[1])
+        offset = [int(y) - int(x) for x, y in zip(shift_a, shift_b)]
+        if boundary == "periodic":
+            for delta, length in zip(offset, shape):
+                if delta != 0 and length == 1:
+                    raise ValueError("supercell collapses a periodic bond; enlarge the supercell")
         if source == "observable":
-            # fit in the model's own moment basis; J is the spin-spin coupling
             coefficient, residual, pair_offset = isotropic_decomposition(matrix, spin_operators_model)
-            pair_constant += pair_offset
             if residual > 1e-6:
                 raise ValueError("DSQSS backend supports isotropic Heisenberg pair terms only "
                                  "(relative residual %.2e in the moment basis)" % residual)
@@ -221,52 +239,73 @@ def compile_dsqss_inputs(model, request):
             key = (round(-J, 10), round(-J, 10))
         else:
             jz, jxy, residual, pair_offset = xxz_decomposition(matrix, dimension)
-            pair_constant += pair_offset
             if residual > _MAX_RESIDUAL:
-                raise ValueError(
-                    "DSQSS backend supports XXZ pair terms only (relative residual %.2e)" % residual)
+                raise ValueError("DSQSS backend supports XXZ pair terms only "
+                                 "(relative residual %.2e)" % residual)
             key = (round(-jz, 10), round(-jxy, 10))
+        pair_constant += pair_offset
         if key not in bond_types:
             bond_types[key] = len(bond_types)
-        bonds.append((sites[0], sites[1], bond_types[key]))
+        bonds.append({"source": site_a, "target": site_b,
+                      "offset": offset, "type": bond_types[key]})
     if not bonds:
         raise ValueError("DSQSS backend requires at least one two-body term")
 
-    # All bonds are explicit inside the single unitcell (including the wrap
-    # bonds for a periodic cluster), so no boundary crossing is declared.
-    bc = [False, False, False]
-    lattice_vectors = (model.get("lattice_structure") or {}).get("lattice_vectors") \
-        or [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
-    keys = list(bond_types)
-    # DSQSS' XXZ model stores H = -Jz Sz Sz - Jxy (Sx Sx + Sy Sy); the fitted
-    # coefficients were already converted to these parameters above.
-    hamiltonian = {
-        "model": "spin", "M": int(2 * spin),
-        "Jz": [jz for jz, _ in keys], "Jxy": [jxy for _, jxy in keys], "h": 0.0,
+    unitcell = {
+        "sites": [{"siteid": index, "type": 0, "coord": position}
+                  for index, position in enumerate(positions)],
+        "bonds": [dict(bond, bondid=index) for index, bond in enumerate(bonds)],
     }
+    repeated = [True, True, True] if boundary == "periodic" else [False, False, False]
+    kpoints = request.get("kpoints")
+    if kpoints is not None:
+        steps = [int(x) for x in (kpoints.get("ksteps") or [])]
+        if len(steps) != 3:
+            raise ValueError("kpoints.ksteps must contain three integers")
+        kpoints = {"ksteps": steps}
     return {
-        "site_count": operators.site_count, "local_dimension": dimension,
-        "spin": spin, "positions": positions, "bonds": bonds,
-        "bond_keys": keys, "boundary": boundary,
+        "site_count": int(np.prod(shape)) * len(positions),
+        "local_dimension": dimension,
+        "spin": spin,
+        "unitcell": unitcell,
+        "basis_count": len(positions),
         "lattice_parameter": {
-            "name": "spinforge-cluster", "dim": 3,
-            "L": [1, 1, 1], "bc": bc,
+            "name": "spinforge-lattice", "dim": 3,
+            "L": [int(n) for n in shape], "bc": repeated,
             "basis": [[float(v) for v in row] for row in lattice_vectors],
         },
-        "hamiltonian": hamiltonian,
+        "hamiltonian": {"model": "spin", "M": int(2 * spin),
+                        "Jz": [jz for jz, _ in bond_types],
+                        "Jxy": [jxy for _, jxy in bond_types], "h": 0.0},
         "energies": {
             "beta": [1.0 / temperature for temperature in temperatures],
             "temperatures": temperatures,
-            "parameters": {"nset": nset, "npre": npre, "ntherm": ntherm,
-                           "nmcs": nmcs, "seed": seed},
+            "ntau": int(parameters.get("ntau", 10)),
+            "parameters": {"nset": int(parameters.get("nset", 5)),
+                           "npre": int(parameters.get("npre", 100)),
+                           "ntherm": int(parameters.get("ntherm", 100)),
+                           "nmcs": int(parameters.get("nmcs", 100)),
+                           "seed": seed},
         },
+        "kpoints": kpoints,
         "processors": processors,
         # The pair-matrix identity part is a genuine constant of the spin
         # Hamiltonian (the Schrieffer-Wolff "c" term); the scalar onsite part is
         # the charge-energy reference that the spin model drops.
-        "energy_offset_meV_per_site": pair_constant / max(operators.site_count, 1),
-        "dropped_onsite_constant_meV_per_site": onsite_constant / max(operators.site_count, 1),
+        "energy_offset_meV_per_site": pair_constant / max(len(positions), 1),
+        "dropped_onsite_constant_meV_per_site": onsite_constant / max(len(positions), 1),
     }
+
+
+def kpoint_grid(shape, ksteps):
+    """Reciprocal-lattice k points generated by DSQSS for the given steps."""
+    steps = [max(1, int(step)) for step in (ksteps or [0, 0, 0])]
+    ranges = []
+    for length, step in zip(shape, steps):
+        actual = step if step > 0 else max(1, length // 2)
+        ranges.append(list(range(0, length // 2 + 1, actual)))
+    return [[ranges[axis][index[axis]] / float(shape[axis]) for axis in range(3)]
+            for index in np.ndindex(*(len(r) for r in ranges))]
 
 
 def _fmt(value):
@@ -279,35 +318,43 @@ def _fmt(value):
 
 def _write_std_toml(path, compiled, beta, seed):
     lattice = compiled["lattice_parameter"]
-    sites = compiled["positions"]
-    bonds = compiled["bonds"]
+    unitcell = compiled["unitcell"]
     hamiltonian = compiled["hamiltonian"]
     parameters = compiled["energies"]["parameters"]
     lines = ["[parameter]", "beta = %s" % _fmt(beta),
              "nset = %d" % parameters["nset"], "npre = %d" % parameters["npre"],
              "ntherm = %d" % parameters["ntherm"], "nmcs = %d" % parameters["nmcs"],
+             "ntau = %d" % compiled["energies"]["ntau"],
              "seed = %d" % (seed + int(1e6 * beta)),
              'latfile = "lattice.xml"', 'algfile = "algorithm.xml"',
-             'outfile = "dsqss.log"', 'sfoutfile = "sf.dat"', 'ckoutfile = "ck.dat"',
-             "", "[lattice.parameter]", 'name = "%s"' % lattice["name"],
-             "dim = %d" % lattice["dim"],
-             "L = [%s]" % ", ".join(str(int(v)) for v in lattice["L"]),
-             "bc = [%s]" % ", ".join("true" if v else "false" for v in lattice["bc"]),
-             "basis = [%s]" % ", ".join(
-                 "[%s]" % ", ".join(_fmt(v) for v in row) for row in lattice["basis"]),
-             "", "[lattice.unitcell]"]
-    for site, position in enumerate(sites):
-        lines += ["[[lattice.unitcell.sites]]", "siteid = %d" % site, "type = 0",
-                  "coord = [%s]" % ", ".join(_fmt(v) for v in position)]
-    for index, (source, target, kind) in enumerate(bonds):
-        lines += ["[[lattice.unitcell.bonds]]", "bondid = %d" % index, "type = %d" % kind,
-                  "source = { siteid = %d }" % source,
-                  "target = { siteid = %d, offset = [0, 0, 0] }" % target]
+             'outfile = "dsqss.log"', 'sfoutfile = "sf.dat"', 'ckoutfile = "ck.dat"']
+    if compiled.get("kpoints") is not None:
+        lines.append('wvfile = "wv.xml"')
+    lines += ["", "[lattice.parameter]", 'name = "%s"' % lattice["name"],
+              "dim = %d" % lattice["dim"],
+              "L = [%s]" % ", ".join(str(int(v)) for v in lattice["L"]),
+              "bc = [%s]" % ", ".join("true" if v else "false" for v in lattice["bc"]),
+              "basis = [%s]" % ", ".join(
+                  "[%s]" % ", ".join(_fmt(v) for v in row) for row in lattice["basis"]),
+              "", "[lattice.unitcell]"]
+    for site in unitcell["sites"]:
+        lines += ["[[lattice.unitcell.sites]]", "siteid = %d" % site["siteid"],
+                  "type = %d" % site["type"],
+                  "coord = [%s]" % ", ".join(_fmt(v) for v in site["coord"])]
+    for bond in unitcell["bonds"]:
+        lines += ["[[lattice.unitcell.bonds]]", "bondid = %d" % bond["bondid"],
+                  "type = %d" % bond["type"],
+                  "source = { siteid = %d }" % bond["source"],
+                  "target = { siteid = %d, offset = [%s] }"
+                  % (bond["target"], ", ".join(str(int(v)) for v in bond["offset"]))]
     lines += ["", "[hamiltonian]", 'model = "%s"' % hamiltonian["model"],
               "M = %d" % hamiltonian["M"],
               "Jz = [%s]" % ", ".join(_fmt(v) for v in hamiltonian["Jz"]),
               "Jxy = [%s]" % ", ".join(_fmt(v) for v in hamiltonian["Jxy"]),
               "h = %s" % _fmt(hamiltonian["h"])]
+    if compiled.get("kpoints") is not None:
+        steps = compiled["kpoints"]["ksteps"]
+        lines += ["", "[kpoints]", "ksteps = [%s]" % ", ".join(str(int(v)) for v in steps)]
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -328,6 +375,27 @@ def parse_dsqss_log(path):
             except ValueError:
                 continue
     return values
+
+
+def parse_structure_factor(path):
+    """Parse the ``C<k>t<t> = value error`` rows of a DSQSS sf.dat file."""
+    entries = {}
+    file_path = Path(path)
+    if not file_path.is_file():
+        return entries
+    for line in file_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        parts = line.replace("=", " = ").split()
+        if len(parts) >= 4 and parts[0] == "R":
+            parts = parts[1:]
+        if len(parts) >= 4 and parts[0].startswith("C") and parts[1] == "=":
+            name = parts[0]
+            try:
+                index = name.index("t")
+                kindex, tindex = int(name[1:index]), int(name[index + 1:])
+                entries[(kindex, tindex)] = (float(parts[2]), float(parts[3]))
+            except (ValueError, IndexError):
+                continue
+    return entries
 
 
 def solve_dsqss(model, request):
@@ -388,7 +456,15 @@ def solve_dsqss(model, request):
             "susceptibility_stderr": values.get("xmzu", (None, None))[1],
             "magnetization": values.get("amzu", (None, None))[0],
             "structure_factor_uniform": values.get("smzu", (None, None))[0],
+            "spin_stiffness": values.get("rhos", (None, None))[0],
+            "spin_stiffness_stderr": values.get("rhos", (None, None))[1],
         })
+        if compiled.get("kpoints") is not None:
+            entries = parse_structure_factor(run_dir / "sf.dat")
+            if entries:
+                rows[-1]["structure_factor"] = {
+                    "%d,%d" % key: {"value": value, "stderr": error}
+                    for key, (value, error) in sorted(entries.items())}
     return {
         "status": "ok", "task": "quantum_thermodynamics",
         "method": "dsqss-dla",
@@ -399,10 +475,15 @@ def solve_dsqss(model, request):
         "local_dimension": compiled["local_dimension"],
         "spin": compiled["spin"],
         "supercell_shape": list(request["supercell_shape"]),
-        "boundary": compiled["boundary"],
+        "boundary": "periodic" if compiled["lattice_parameter"]["bc"][0] else "open",
+        "kpoints": ([{"k": list(k)} for k in kpoint_grid(
+            compiled["lattice_parameter"]["L"], (compiled.get("kpoints") or {}).get("ksteps"))]
+            if compiled.get("kpoints") is not None else None),
         "energy_offset_meV_per_site": compiled["energy_offset_meV_per_site"],
         "dropped_onsite_constant_meV_per_site": compiled["dropped_onsite_constant_meV_per_site"],
-        "bond_types": [{"Jz": jz, "Jxy": jxy} for jz, jxy in compiled["bond_keys"]],
+        "bond_types": [{"Jz": jz, "Jxy": jxy}
+                       for jz, jxy in zip(compiled["hamiltonian"]["Jz"],
+                                          compiled["hamiltonian"]["Jxy"])],
         "rows": rows,
         "workdir": str(workdir),
     }

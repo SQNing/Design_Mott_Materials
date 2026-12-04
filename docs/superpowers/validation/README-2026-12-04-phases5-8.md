@@ -15,7 +15,8 @@
 | Phase 10 二维/长程演化 | ✅ gate 后端 2×8/4×8 留档；TDVP 契约（开链可用、周期失败） | [2026-12-04-phase10-2d-evolution](2026-12-04-phase10-2d-evolution/README.md) |
 | Phase 11 真实材料 INS | ✅ SrMnO3 order0/2 的 χ(T) 与 S_perp 对比（slab 截断已注明） | [2026-12-04-phase11-real-material-ins](2026-12-04-phase11-real-material-ins/README.md) |
 | Phase 12 GPU 触发 VMC | ✅ 设备探测/上报 + `require_gpu` 拒绝路径（本机无 GPU；触发条件已文档化） | [2026-12-04-phase12-gpu-trigger](2026-12-04-phase12-gpu-trigger/README.md) |
-| Phase 13 DSQSS QMC | ✅ DSQSS v2.0.4+MPI 部署、canonical→DLA 适配层、链/2D 交叉核验 ≤2σ、SrMnO3 3D T_N≈4.3 meV | [2026-12-04-phase13-dsqss](2026-12-04-phase13-dsqss/README.md) |
+| Phase 13 DSQSS QMC | ✅ DSQSS v2.0.4+MPI 部署、真实晶格编码适配层（自旋刚度/动量结构因子可用）、链/2D 交叉核验 ≤2σ、SrMnO3 3D 用 L·ρ_s 交点定 T_N=4.44±0.10 meV | [2026-12-04-phase13-dsqss](2026-12-04-phase13-dsqss/README.md) |
+| Phase 14 3D INS (SAC) | ✅ SAC+MaxEnt 反演器、对精确 Lehmann 谱矩 3%、DSQSS S(k,τ) 0.5σ、SrMnO3 3D S(K,τ)+SAC 演示 | [2026-12-04-phase14-sac-ins](2026-12-04-phase14-sac-ins/README.md) |
 
 ## 主要交付物
 
