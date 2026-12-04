@@ -1,14 +1,22 @@
 # Finite-temperature real-time response from a purification MPS.
 #
-# The purification lives on "ThermalPurified" sites of dimension d^2
-# (physical-major, ancilla-minor).  Imaginary-time gates cool the infinite-
-# temperature Bell product to |psi(beta)>; real-time gates are the same local
-# U_phys (x) I_anc operators with an imaginary coefficient, so the ancilla is
-# a spectator.  The response is
+# The purification is |psi(beta)> = sum_n exp(-beta E_n/2) |n>|n> / sqrt(Z) and
+# lives on "ThermalPurified" sites of dimension d^2 (physical-major,
+# ancilla-minor).  The finite-temperature correlation
 #
-#     C_q(t) = <psi(beta)| O_q^dag e^{-iHt} O_q |psi(beta)>
+#     C_q(t) = <O_q^dag(t) O_q> = Tr(e^{-beta H} O_q^dag(t) O_q) / Z
 #
-# with O_q acting on the physical factor only.
+# is obtained by evolving with the *doubled* Hamiltonian H_phys - H_anc
+# (physical forward, ancilla backward):
+#
+#     C_q(t) = <psi| O_q exp(-i (H_phys - H_anc) t) O_q |psi>
+#
+# so the ancilla is not a spectator.  Skipping the ancilla backward evolution
+# would instead build sum_{n,m} p_n |O_mn|^2 exp(-i E_m t), which is not the
+# thermal response.  Every gate below is therefore
+# exp(-i coeff (h_phys - h_anc)) built directly from the local term matrix; no
+# eigenvalue anchor is subtracted, so no spurious global phase is introduced
+# and the accumulated gate scalar is exactly zero.
 include(joinpath(@__DIR__, "run_thermal_mps.jl"))
 
 function cool_to_beta!(psi, terms, sites, dims, beta, step, chi, cutoff)
@@ -22,34 +30,67 @@ function cool_to_beta!(psi, terms, sites, dims, beta, step, chi, cutoff)
     return psi
 end
 
-function plan_anchor_phase(plan)
-    """Per-step gate-anchor phase, measured against exact e^{-iHdt}.
+function _digits(x::Int, k::Int, d::Int)
+    return [(x ÷ d^(k - i)) % d for i in 1:k]
+end
 
-    Every gate exponential is anchored at its local minimum eigenvalue, which
-    contributes a scalar exp(+coeff*a).  The forward and reverse passes apply
-    each gate twice; summing the plan's log_scales and doubling reproduces the
-    exact phase (validated on a 2-site purification: -2*imag(sum) = -0.075 per
-    step at dt=0.05 vs the dense e^{-iHdt} reference).
-    """
-    total = 0.0 + 0.0im
-    for entry in vcat(plan.near, plan.nnn_a, plan.nnn_b)
-        total += entry.gate.log_scale
+function doubled_term_matrix(h::Matrix, d::Int, k::Int)
+    # h is the d^k x d^k physical operator on k sites.  The returned matrix
+    # acts on the MPS basis |p_1,a_1,...>,|p_k,a_k> as h_phys - h_anc.
+    physical = d^k
+    total = physical * physical
+    matrix = zeros(ComplexF64, total, total)
+    for p in 0:(physical - 1), q in 0:(physical - 1),
+        a in 0:(physical - 1), b in 0:(physical - 1)
+        pd, qd = _digits(p, k, d), _digits(q, k, d)
+        ad, bd = _digits(a, k, d), _digits(b, k, d)
+        row = 0
+        col = 0
+        for i in 1:k
+            row = row * d * d + (pd[i] * d + ad[i])
+            col = col * d * d + (qd[i] * d + bd[i])
+        end
+        matrix[row + 1, col + 1] +=
+            h[p + 1, q + 1] * (a == b ? 1.0 : 0.0) -
+            (p == q ? 1.0 : 0.0) * h[a + 1, b + 1]
     end
-    for entry in plan.long
-        total += entry.log_scale
+    return matrix
+end
+
+function term_gate(term, sites, dims, coeff)
+    indices = Int.(term.sites) .+ 1
+    k = length(indices)
+    local_dims = unique(dims[indices])
+    length(local_dims) == 1 || error("mixed local dimensions in one term are unsupported")
+    d = local_dims[1]
+    h = decode_matrix(term.matrix)
+    matrix = doubled_term_matrix(h, d, k)
+    unitary = exp(-im * coeff * matrix)
+    row_indices = [prime(sites[i]) for i in indices]
+    column_indices = [sites[i] for i in indices]
+    tensor = ITensor(unitary, row_indices..., column_indices...)
+    return (gate = tensor, indices = sort(indices), log_scale = 0.0 + 0.0im)
+end
+
+function apply_doubled_gate!(psi, term, sites, dims, coeff, chi, cutoff)
+    gate = term_gate(term, sites, dims, coeff)
+    if length(gate.indices) == 1
+        return apply_contiguous_gate!(psi, gate, gate.indices, chi, cutoff)
     end
-    return 2.0 * imag(total)
+    return apply_long_gate!(psi, gate, chi, cutoff)
 end
 
 function real_time_step!(psi, terms, sites, dims, dt, chi, cutoff)
-    # The thermal plan builder produces the symmetric second-order product
-    # formula; a complex time step turns the same gates into e^{-iH dt}.
-    plan = build_step_plan(terms, sites, dims, im * dt, nothing)
-    log_delta, _, _, _, _ = evolve_step!(psi, plan, chi, cutoff)
-    # The applied gate scalars accumulate into evolve_step!'s log_delta; its
-    # imaginary part is exactly half the global phase drift measured against
-    # exact e^{-iHdt} (2-site check: imag=0.0375, measured drift -0.075).
-    return 2.0 * imag(log_delta)
+    # Symmetric (second order) product formula: half the terms forward, then the
+    # same half steps in reverse order.
+    for term in terms
+        apply_doubled_gate!(psi, term, sites, dims, dt / 2, chi, cutoff)
+    end
+    for term in reverse(terms)
+        apply_doubled_gate!(psi, term, sites, dims, dt / 2, chi, cutoff)
+    end
+    normalize!(psi)
+    return nothing
 end
 
 function observable_mpo(record, sites, dims, tag)
@@ -102,24 +143,19 @@ function run_purification_dynamics(payload)
         weight = norm(seed)^2
         normalize!(seed)
         state = copy(seed)
-        correlation = ComplexF64[]
-        push!(correlation, weight * inner(seed, seed))
-        phase = 0.0
-        phase_steps = Float64[]
-        for k in 1:steps
-            # Only the imaginary part of the accumulated gate scalar is a
-            # physical phase; the real part is the per-gate norm bookkeeping
-            # (the gates renormalize the MPS) and must not decay C(t).
-            anchor = real_time_step!(state, terms, sites, dims, dt, chi, cutoff)
-            phase += anchor
-            push!(phase_steps, anchor)
+        correlation = ComplexF64[weight * inner(seed, state)]
+        norm_steps = Float64[]
+        for _ in 1:steps
+            real_time_step!(state, terms, sites, dims, dt, chi, cutoff)
+            push!(norm_steps, abs(norm(state) - 1.0))
             push!(correlation, weight * inner(seed, state))
         end
         push!(results, Dict("q" => q, "weight" => weight,
                             "correlation" => [complex_record(z) for z in correlation],
                             "time_step" => dt, "time_steps" => steps,
-                            "phase_steps" => phase_steps,
-                            "anchor_phase_total" => phase,
+                            "phase_steps" => Float64[],
+                            "anchor_phase_total" => 0.0,
+                            "norm_steps" => norm_steps,
                             "beta" => beta, "bond_dimension" => maxlinkdim(state)))
     end
     return Dict("status" => "ok", "site_count" => n, "local_dimensions" => dims,

@@ -8,7 +8,7 @@
 | Step 0 基线同步 | ✅ | `origin/main` 与本地一致（两仓库 `0/0`） |
 | Phase 5 真实材料端到端 | ✅ | [2026-12-04-phase5-material-e2e](2026-12-04-phase5-material-e2e/README.md) |
 | Phase 6 任务 1 有限温 Lehmann + 详细平衡 | ✅ | [2026-12-04-phase6-finite-t-response](2026-12-04-phase6-finite-t-response/README.md) |
-| Phase 6 任务 2 纯化 MPS 实时动力学 | 内核已认证；有限 q 谱形遗留 | 同上 |
+| Phase 6 任务 2 纯化 MPS 实时动力学 | ✅（双倍哈密顿量演化；q=1/2 C(t) 距离 1e-4） | 同上 |
 | Phase 7 受挫 J1–J2 VMC + 低温 MPS/SSE | ✅（W^II/TDVP 与 GCNN 未开展） | [2026-12-04-phase7-vmc-frustrated](2026-12-04-phase7-vmc-frustrated/README.md) |
 | Phase 8 dft2model 物理边界 | ✅（高阶仅误差量级估计） | 提交 `aa33ccb`、`f369b5d` |
 | 独立核验（task-419） | ✅ 测试 4+6 通过；SSE vs 精确 ED 在 3 个温度均 ≤1σ | [2026-12-04-independent-verification](2026-12-04-independent-verification/README.md) |
@@ -28,8 +28,8 @@
 
 ## 已知遗留（不阻塞，记录在案）
 
-1. Phase 6 任务 2：有限 q 的谱形/峰位仍与精确 Lehmann 有偏差（等时权重、
-   演化器与热态均已验证）；下一步为 seed 方向与两条路线算符顺序的逐项核对。
+1. ~~Phase 6 任务 2 有限 q 谱形~~：已修复（ancilla 反向演化 + 正确步长 +
+   相位处理），见 Phase 6 记录。
 2. Phase 7：`W^II`/TDVP 长程门升级与 NetKet GCNN 试探态未开展；
    4×4 VMC 收敛需更长预算。
 3. Phase 8：四阶部分为量级估计，显式双二次/环交换项未实现。

@@ -45,11 +45,22 @@ def _julia_command():
     probe = probe_julia_environment()
     override = os.environ.get("SPINFORGE_JULIA_CMD") or os.environ.get("DESIGN_MOTT_JULIA_CMD")
     if override:
-        # An explicit interpreter override is used verbatim: it must supply its
-        # own --project and compilation flags.  This lets a caller opt into
-        # precompiled modules (the default route disables them, which costs a
-        # full ITensor recompilation on every invocation).
-        return (shlex.split(override), {}, probe["available"], probe["detail"])
+        # A wrapper *script* (shebang line) is used verbatim: it selects its own
+        # project and compilation flags.  A bare interpreter path, however, must
+        # still be given the DMRG project, otherwise the caller silently loses
+        # the environment and ITensors cannot be loaded.
+        parts = shlex.split(override)
+        script = False
+        try:
+            with open(parts[0], "rb") as handle:
+                script = handle.read(2) == b"#!"
+        except OSError:
+            script = False
+        if script:
+            return (parts, {}, probe["available"], probe["detail"])
+        parts += ["--project=%s" % _DMRG_ENV, "--startup-file=no",
+                  "--history-file=no", "--compiled-modules=no", "--pkgimages=no"]
+        return (parts, {}, probe["available"], probe["detail"] + " (override)")
     if probe["source"] == "project-wrapper":
         # The wrapper selects the project via SPINFORGE_JULIA_PROJECT.
         return ([probe["command"]], {"SPINFORGE_JULIA_PROJECT": str(_DMRG_ENV)},

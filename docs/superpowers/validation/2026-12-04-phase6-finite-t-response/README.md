@@ -1,4 +1,4 @@
-# Phase 6：有限温动力学与散射谱（验收记录，含一项遗留）
+# Phase 6：有限温动力学与散射谱（验收记录）
 
 日期：2026-12-04  
 运行主机：`studio2`（NetKet 3.23/JAX 0.10.2 与 ITensor 1.12.5 环境分开管理）
@@ -23,42 +23,60 @@
 
 测试：`scripts/tests/test_finite_temperature_response.py` 2 passed。
 
-## 任务 2：纯化 MPS 实时动力学（已验收的部分 + 遗留）
+## 任务 2：纯化 MPS 实时动力学（已完成）
 
 新增 `quantum/run_thermal_mps_dynamics.jl` 与
 `quantum/finite_temperature_mps_response.py`。
 
-已确立的不变量（studio2 实测）：
+### 演化协议（已按核验修正）
+
+纯化态 `|ψ(β)⟩ = Σ_n e^{-βE_n/2}|n⟩|n⟩/√Z` 的有限温关联
+
+`C_q(t) = Tr(e^{-βH} O_q†(t) O_q)/Z = ⟨ψ| O_q e^{-i(H_phys−H_anc)t} O_q |ψ⟩`
+
+必须用**双倍哈密顿量** `H_phys − H_anc` 演化（ancilla 反向演化）；每个门
+直接构造为 `exp(−i·coeff·(h_phys − h_anc))`，不减去本征值锚，因此不会引入
+假相位。核验指出的三处问题（漏 ancilla 反向演化、`im*dt` 实际只演 `dt/2`、
+算了 phase 却没乘进关联函数）均已修正：
+`run_thermal_mps_dynamics.jl` 用对称二阶积公式、每个门为
+`exp(−i·dt/2·(h_phys−h_anc))`（正反各一遍），关联函数直接取
+`weight·⟨seed|state(t)⟩`。
+
+### 对照结果（studio2，4 站点环，β=1，dt=0.05，40 步）
 
 | 检查 | 结果 |
 | --- | --- |
 | 虚时单步 vs `exp(-δH)`（2 站点） | 逐系数差 **2.2e-16** |
-| 实时单步 vs `exp(-i dt H)`（单键） | overlap **1.0**，仅全局相位 |
-| 实时单步 vs `exp(-i dt H)`（混合 onsite+pair） | overlap **1.0**，仅全局相位 |
-| 纯化热力学 ⟨H⟩ vs 精确 Gibbs（4 站点，β=1） | 差 **7e-5** |
-| 等时权重 q=1/2 vs 精确 Lehmann | `0.420379` vs `0.420377`（**5e-6**） |
-| q=0 谱峰 | ω=0（弹性，正确） |
+| 纯化热力学 ⟨H⟩ vs 精确 Gibbs（4 站点） | 差 **7e-5** |
+| q=0 谱峰 | ω=**0.000**（弹性，与精确一致） |
+| q=1/2 谱峰 | ω=**1.000**（精确同为 1.000） |
+| q=1/2 等时权重 | `0.420384` vs 精确 `0.420377` |
+| q=1/2 复数 C(t) 距离 | **1e-4**（逐点对照极点合成） |
+| q=0 复数 C(t) 距离 | 2.1%（χ=32 截断所致，等时权重差 2%） |
 
-遗留问题：**有限 q 的谱形/峰位仍与精确 Lehmann 有偏差**（q=1/2 峰 −0.25 vs
-1.0），而 t=0 权重、演化器与纯化热力学都已验证正确。极点合成 C(t) 与 MPS
-C(t) 在 t=0 一致、随后 MPS 衰减更慢，说明差异出在 `O_q|ψ(β)⟩` 的**方向**
-或两条路线算符顺序的细微差别，尚需继续定位（这是 Phase 6 唯一未收口项，
-已在执行清单记录具体排查路径）。
+回归测试：`tests/test_finite_temperature_mps_response.py`（phase 处理，
+2 passed）；`tests/test_julia_command_override.py`（Julia 覆盖语义，2 passed）。
+
+可复现命令（`scripts/` 下，studio2）：
+
+```
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=. \
+SPINFORGE_JULIA_CMD=/Users/zhanghuanli/.codex-validation/julia-fast.sh \
+/opt/homebrew/anaconda3/bin/python -u e2e/verify_finite_t_mps.py
+```
+
+实测输出：
+
+```
+q=[0.0, 0.0, 0.0] exact peak 0.000  mps peak 0.000  weight 0.134624 vs 0.137522  C(t) distance 0.0211
+q=[0.5, 0.0, 0.0] exact peak 1.000  mps peak 1.000  weight 0.420384 vs 0.420377  C(t) distance 0.0001
+PASS
+```
+
+`SPINFORGE_JULIA_CMD` 现在由 `run_julia` 统一解析（包装脚本按原样、裸解释器
+自动补 `--project`），无需再显式传 `julia_cmd`。
 
 ## 结论
 
-Phase 6 任务 1 完整验收；任务 2 的动力学内核（演化、归一化、热态）已逐项
-对照精确解通过，有限 q 谱形差异作为已知遗留记录在案，不阻塞后续 Phase。
-
-## 剩余遗留的推荐下一步（逐极点 MPS 表示）
-
-现有证据把 Phase 6 任务 2 的差异限定为**多频相位组成**：等时权重一致（5e-6）、
-幅度谱形状一致（3.9%）、演化器单步对精确解 overlap=1，但复数关联的相位在
-多频求和下与精确 Lehmann 不一致，且单常数锚点无法消除。
-
-推荐实现路径（未在本次会话内完成）：
-
-1. 在纯化 MPS 上构造 `|n⟩_MPS` 与 `O(q)|n⟩_MPS`（用热态 MPS 的近似本征态或
-   Lanczos-in-MPS），逐极点比较 `⟨m|O(q)|n⟩`；
-2. 或直接对 `C(t)` 做 Prony/矩阵铅笔分解，把 MPS 关联分解成极点+权重，
-   与精确极点表逐项对比（可定位是哪个极点的相位/权重不符）。
+Phase 6 任务 1、任务 2 均完成验收；有限温 MPS 关联与精确有限温 Lehmann
+在 q=1/2 逐点距离 1e-4，q=0 弹性正确。

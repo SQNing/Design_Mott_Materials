@@ -3,14 +3,18 @@
 Pipeline: compile the retained-local model into purification form
 (physical-major d^2 sites), build the response MPO for O(q) with the same
 Fourier machinery as the zero-temperature path, cool the Bell product to
-|psi(beta)> with imaginary-time gates, evolve O_q|psi> with e^{-iHt} (ancilla
-as spectator), and Fourier-transform C_q(t) onto a frequency grid.
+|psi(beta)> with imaginary-time gates, evolve O_q|psi> with the doubled
+Hamiltonian e^{-i(H_phys - H_anc)t} (the ancilla is NOT a spectator: its
+backward evolution is what turns the weights into the finite-temperature
+correlation), and Fourier-transform C_q(t) onto a frequency grid.
 
 The exact reference for small clusters is
 ``quantum.finite_temperature_response.finite_temperature_response``.
 """
 
 import json
+import os
+import shlex
 import math
 import subprocess
 import tempfile
@@ -99,12 +103,24 @@ def build_payload(model, request, script_dir=None):
 
 def run_julia(payload, *, script=None, julia_cmd=None, timeout=3600):
     script = Path(script or SCRIPTS / "quantum" / "run_thermal_mps_dynamics.jl")
-    julia = (julia_cmd or "julia").split()
+    if julia_cmd:
+        julia = shlex.split(julia_cmd)
+        environment = None
+    else:
+        # Respect SPINFORGE_JULIA_CMD (wrapper scripts verbatim, bare
+        # interpreters with the DMRG project) instead of assuming a bare
+        # ``julia`` on PATH.
+        from quantum.dmrg_driver import _julia_command
+        prefix, extra, available, _detail = _julia_command()
+        julia = prefix if available else ["julia"]
+        environment = dict(os.environ)
+        environment.update(extra)
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "payload.json"
         path.write_text(json.dumps(payload), encoding="utf-8")
         proc = subprocess.run([*julia, str(script), str(path)],
-                              capture_output=True, text=True, timeout=timeout)
+                              capture_output=True, text=True, timeout=timeout,
+                              env=environment)
     if proc.returncode:
         raise RuntimeError(f"purification dynamics failed ({proc.returncode}):\n{proc.stderr[-4000:]}")
     return json.loads(proc.stdout)
@@ -177,17 +193,20 @@ def mps_finite_temperature_response(model, request, *, script=None, julia_cmd=No
     grid = np.asarray(settings["frequency_grid"], float)
     gamma = float((settings.get("broadening") or {}).get("gamma", 0.1))
     sources = raw.get("q_points", [])
-    # The gate anchors add one global phase to every q.  Calibrating it on the
-    # q=0 conserved mode (whose exact correlation is time independent) makes
-    # that mode elastic, which is the only convention-independent anchor
-    # available; the plan-log_scale sum is returned as a diagnostic but does not
-    # reproduce the applied coefficient for mixed onsite/pair plans.
+    # The worker evolves the doubled Hamiltonian H_phys - H_anc with gates built
+    # directly from exp(-i coeff (h_phys - h_anc)), so no eigenvalue anchor is
+    # subtracted and no global phase accumulates.  When the worker does report
+    # per-step phases (older payloads), the correlation is derotated by them.
     slope, reference_q = _anchor_phase_per_step(sources, dt)  # diagnostic only
     points = []
     for source, q in zip(sources, payload["q_points"]):
         correlation = np.asarray([complex(c["real"], c["imag"])
                                   for c in source["correlation"]])
-        derotated = correlation * np.exp(-1j * slope * np.arange(len(correlation)) * dt)
+        steps = _phase_from_steps(source)
+        if steps.size and np.any(np.abs(steps) > 1e-12):
+            derotated = _derotate(correlation, steps)
+        else:
+            derotated = correlation
         transformed = response_from_correlation(
             [{"real": float(z.real), "imag": float(z.imag)} for z in derotated],
             dt, grid, gamma)

@@ -34,7 +34,34 @@ test_finite_temperature_response.py: 2 passed
 "SSE 偏差 7.5%"来自采样不足的临时运行（`measurement_interval=5` + 短
 burn-in），已更正。
 
-## 4. 由核验驱动的改动
+## 4. 第二轮复核：两项硬伤修复（2026-12-04）
+
+复核指出首次修复只覆盖了 SSE 误判一项，另两项未动，现已完成：
+
+### 4.1 Phase 6 实时动力学（`run_thermal_mps_dynamics.jl`）
+
+- **ancilla 反向演化**：改为双倍哈密顿量 `H_phys − H_anc`，每个门直接构造
+  `exp(−i·coeff·(h_phys − h_anc))`（1 站点 4×4、2 站点 16×16）；
+- **步长**：对称二阶积公式，正反两遍 `dt/2`，不再出现“只演 dt/2”；
+- **相位**：门不再减本征值锚 ⇒ 不产生假相位，关联函数直接取
+  `weight·⟨seed|state(t)⟩`；带有 `phase_steps` 的旧载荷仍由驱动去旋转。
+
+对照精确有限温 Lehmann（4 站点环，β=1，dt=0.05）：
+q=1/2 峰位 1.000（精确 1.000）、C(t) 逐点距离 **1e-4**、等时权重
+0.420384 vs 0.420377；q=0 峰位 0.000（弹性）。
+回归测试：`tests/test_finite_temperature_mps_response.py`（2 passed）。
+可复现命令与实测输出（PASS，q=1/2 距离 1e-4）记录在
+Phase 6 记录的末尾；整套 `scripts/tests` 在 studio2 上 11 passed。
+
+### 4.2 `dmrg_driver.py` 裸解释器路径
+
+`SPINFORGE_JULIA_CMD` 指向**裸 `julia` 路径**（无 shebang）时补回
+`--project=<DMRG env> --startup-file=no --history-file=no
+--compiled-modules=no --pkgimages=no`；指向**带 shebang 的包装脚本**时仍按
+原样使用（由包装器自己选择 project 与编译标志）。回归测试
+`tests/test_julia_command_override.py`（2 passed）。
+
+## 5. 由此前的核验驱动的改动
 
 - 新增回归测试 `scripts/tests/test_sse_exact_consistency.py`（N=8、β=1，
   要求 SSE 与精确 ED 差不超过 3σ；studio2 实测 4.9 s 通过）；
