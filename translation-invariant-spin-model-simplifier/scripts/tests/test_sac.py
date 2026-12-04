@@ -61,6 +61,8 @@ def test_sac_recovers_two_well_resolved_peaks():
     assert abs(peaks[1] - 3.0) < 0.3
     assert result["chi_square_per_point"] < 4.0
     assert abs(sum(amplitude) - 0.5) < 0.1
+    assert len(result["amplitude_stderr"]) == len(omega)
+    assert np.all(np.asarray(result["amplitude_stderr"]) >= 0.0)
 
 
 def test_sac_rejects_bad_inputs():

@@ -177,7 +177,13 @@ def sac_solve(tau, values, errors, omega_grid, beta, n_delta=None,
         anneal_acceptance.append(accepted / max(sweeps_per_anneal, 1))
     metropolize(theta_end, n_thermalize)
     _, samples = metropolize(theta_end, n_samples, record=True)
-    amplitude = np.mean(samples, axis=0) if samples else np.zeros(n_omega)
+    if samples:
+        stacked = np.asarray(samples, dtype=float)
+        amplitude = stacked.mean(axis=0)
+        amplitude_stderr = stacked.std(axis=0, ddof=1) / math.sqrt(len(samples))
+    else:
+        amplitude = np.zeros(n_omega)
+        amplitude_stderr = np.zeros(n_omega)
     prediction = forward_spectrum(tau, omega_grid, amplitude, beta)
     if covariance is None:
         final_chi2 = float(np.sum(((prediction - values) / errors) ** 2))
@@ -196,6 +202,7 @@ def sac_solve(tau, values, errors, omega_grid, beta, n_delta=None,
         "theta_schedule": schedule.tolist(),
         "acceptance": anneal_acceptance,
         "n_samples": len(samples),
+        "amplitude_stderr": amplitude_stderr.tolist(),
     }
 
 
