@@ -29,7 +29,12 @@
 - 单步对 `e^{-iHdt}` 的 overlap >0.999（与已有单步验证同标准）；
 - 周期梯子单次运行 <10 分钟。
 
-## 现状结论
+## 现状结论（2026-12-04 更新）
 
-本阶段未实施（需要 ITensorTDVP 新依赖与较大重构），已在 Phase 7 validation
-与执行清单中记录为条件项。
+- **gate 后端已经可以支撑二维条带**：2×8 周期梯子 χ=64 用时 489 s、4×8 开边界
+  条带 χ=16 用时 47 s（见 `validation/2026-12-04-phase10-2d-evolution`）。
+- **TDVP 后端已接入但不可用于周期/长程 MPO**：开边界近邻纯化链与 gate 一致
+  （~1e-6），周期环偏差 3.2e-2 且不随 χ/dt 收敛；契约脚本
+  `scripts/e2e/verify_tdvp.py` 固化了边界。
+- W^II 特有的 long-layer 优化未单独实现；若需要突破周期条带的 long-gate
+  成本，建议自实现 two-site TDVP sweep（而非依赖 ITensorMPS 的 `tdvp`）。
