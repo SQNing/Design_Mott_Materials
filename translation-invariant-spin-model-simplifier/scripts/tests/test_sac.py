@@ -8,7 +8,12 @@ import numpy as np
 SCRIPTS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SCRIPTS))
 
-from quantum.sac import bosonic_kernel, forward_spectrum, sac_solve
+from quantum.sac import (
+    bosonic_kernel,
+    estimate_covariance,
+    forward_spectrum,
+    sac_solve,
+)
 
 
 def test_kernel_is_symmetric_in_tau():
@@ -68,3 +73,49 @@ def test_sac_rejects_bad_inputs():
         pass
     else:
         raise AssertionError("zero errors must be rejected")
+
+
+def test_covariance_support_matches_diagonal_limit():
+    beta, ntau = 10.0, 40
+    tau = np.arange(ntau) * beta / ntau
+    omega = np.linspace(0.02, 6.0, 301)
+    spectrum = np.zeros_like(omega)
+    spectrum[np.argmin(np.abs(omega - 0.5))] = 0.3
+    spectrum[np.argmin(np.abs(omega - 3.0))] = 0.2
+    values = forward_spectrum(tau, omega, spectrum, beta)
+    rng = np.random.default_rng(5)
+    errors = 1e-3 * np.abs(values) + 1e-6
+    data = values + rng.normal(0.0, errors)
+    diagonal = sac_solve(tau, data, errors, omega, beta, seed=1, n_delta=10,
+                         n_anneal=20, sweeps_per_anneal=100, n_samples=800,
+                         n_thermalize=50, theta_end=0.02)
+    covariance = np.diag(errors ** 2)
+    correlated = sac_solve(tau, data, errors, omega, beta, seed=1, n_delta=10,
+                           n_anneal=20, sweeps_per_anneal=100, n_samples=800,
+                           n_thermalize=50, theta_end=0.02, covariance=covariance)
+    assert correlated["chi_square_per_point"] < 5.0
+    amplitude = np.asarray(correlated["amplitude"])
+    assert abs(float(amplitude.sum()) - 0.5) < 0.15
+
+
+def test_estimate_covariance_shrinks_to_the_diagonal():
+    rng = np.random.default_rng(2)
+    runs = rng.normal(0.0, 1.0, size=(6, 5))
+    covariance = estimate_covariance(runs)
+    assert covariance.shape == (5, 5)
+    assert np.allclose(covariance, covariance.T)
+    eigenvalues = np.linalg.eigvalsh(covariance)
+    assert np.all(eigenvalues > -1e-12)
+
+
+def test_covariance_rejects_bad_shape():
+    tau = np.array([0.0, 0.5, 1.0])
+    values = np.ones(3)
+    errors = np.full(3, 0.1)
+    try:
+        sac_solve(tau, values, errors, np.linspace(0.1, 2.0, 8), 2.0,
+                  covariance=np.eye(2))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("wrong covariance shape must be rejected")

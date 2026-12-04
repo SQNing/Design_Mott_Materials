@@ -56,10 +56,42 @@ def _chi_square(prediction, values, errors):
     return float(np.dot(residual, residual))
 
 
-def _best_weights(kernel, positions, values, errors):
+def _whiten(kernel, values, errors, covariance=None):
+    """Return (design, target) with the noise metric applied.
+
+    With diagonal errors this divides by ``errors``; with a full covariance
+    matrix ``C`` it multiplies by the inverse Cholesky factor of ``C`` so that
+    the residual chi^2 is ``r^T C^{-1} r``.
+    """
+    if covariance is None:
+        return kernel / errors[:, None], values / errors
+    covariance = np.asarray(covariance, dtype=float)
+    if covariance.shape != (len(values), len(values)):
+        raise ValueError("covariance must be a square matrix matching the data length")
+    jitter = 1e-10 * float(np.trace(covariance)) / len(values)
+    factor = np.linalg.cholesky(covariance + jitter * np.eye(len(values)))
+    inverse = np.linalg.solve(factor, np.eye(len(values)))
+    return inverse @ kernel, inverse @ values
+
+
+def estimate_covariance(runs):
+    """Sample covariance across independent (nrun, ntau) QMC data sets.
+
+    A small shrinkage towards the diagonal keeps the matrix positive definite
+    when the number of runs is only moderately larger than ``ntau``.
+    """
+    runs = np.asarray(runs, dtype=float)
+    if runs.ndim != 2 or runs.shape[0] < 2:
+        raise ValueError("estimate_covariance needs a (nrun >= 2, ntau) array")
+    covariance = np.cov(runs, rowvar=False)
+    diagonal = np.diag(np.diag(covariance))
+    shrinkage = 1.0 / max(runs.shape[0], 1)
+    covariance = (1.0 - shrinkage) * covariance + shrinkage * diagonal
+    return covariance
+
+
+def _best_weights(design, target):
     """Non-negative least-squares weights for fixed delta positions."""
-    design = kernel[:, positions] / errors[:, None]
-    target = values / errors
     weights, _residual = scipy.optimize.nnls(design, target)
     return weights
 
@@ -71,16 +103,21 @@ def _chi_square_for(kernel, positions, weights, values, errors):
 
 
 def sac_solve(tau, values, errors, omega_grid, beta, n_delta=None,
-              n_anneal=40, sweeps_per_anneal=40, n_samples=400, seed=0,
-              theta_start=None, theta_end=0.05):
-    """Sample ``A(omega) >= 0`` reproducing ``G(tau)`` within ``errors``.
+              n_anneal=40, sweeps_per_anneal=40, n_samples=2000, n_thermalize=200,
+              seed=0, theta_start=None, theta_end=0.05, covariance=None):
+    """Sample ``A(omega) >= 0`` reproducing ``G(tau)`` within the noise model.
 
     The amplitudes are optimized exactly (non-negative least squares) for each
     configuration of delta positions, so the Metropolis walk only explores the
-    positions; this is far more robust than moving amplitudes stochastically
-    and keeps the chi^2 criterion meaningful.  The returned spectrum is the
-    average histogram of positions weighted by their best-fit amplitudes over
-    the configurations sampled at low annealing temperature.
+    positions.  Only the final (lowest-temperature) annealing stage is used for
+    the reported spectrum -- the "Sandvik isotherm": after annealing we
+    equilibrate ``n_thermalize`` sweeps at ``theta_end`` and then average
+    ``n_samples`` consecutive sweeps, instead of mixing intermediate anneal
+    temperatures into the average.
+
+    ``errors`` is the diagonal noise (per tau point); pass ``covariance`` (a
+    full ``ntau x ntau`` matrix, e.g. from :func:`estimate_covariance`) to use
+    the correlated chi^2 ``r^T C^{-1} r`` instead.
     """
     tau = np.asarray(tau, dtype=float)
     values = np.asarray(values, dtype=float)
@@ -88,7 +125,7 @@ def sac_solve(tau, values, errors, omega_grid, beta, n_delta=None,
     omega_grid = np.asarray(omega_grid, dtype=float)
     if not (len(tau) == len(values) == len(errors)):
         raise ValueError("tau, values and errors must have the same length")
-    if np.any(errors <= 0) or not np.all(np.isfinite(errors)):
+    if covariance is None and (np.any(errors <= 0) or not np.all(np.isfinite(errors))):
         raise ValueError("errors must be positive and finite")
     if np.any(np.diff(omega_grid) <= 0) or len(omega_grid) < 4:
         raise ValueError("omega_grid must be strictly increasing with >= 4 points")
@@ -97,61 +134,73 @@ def sac_solve(tau, values, errors, omega_grid, beta, n_delta=None,
     n_delta = max(2, min(n_delta, n_omega))
 
     kernel = bosonic_kernel(tau, omega_grid, beta)
-    # The symmetric kernel already enforces G(tau) = G(beta - tau); do not
-    # reflect the data through a missing beta endpoint (that would bias tau=0).
-    symmetric_values = values
+    design, target = _whiten(kernel, values, errors, covariance)
 
     rng = np.random.default_rng(seed)
     positions = np.sort(rng.choice(n_omega, size=n_delta, replace=False))
-    weights = _best_weights(kernel, positions, symmetric_values, errors)
-    current_energy = _chi_square_for(kernel, positions, weights, symmetric_values, errors)
+    weights = _best_weights(design[:, positions], target)
+    current_energy = float(np.sum((design[:, positions] @ weights - target) ** 2))
     if theta_start is None:
         theta_start = max(2.0, current_energy / max(len(values), 1))
     schedule = np.geomspace(max(theta_start, theta_end), theta_end, n_anneal)
-    samples = []
-    acceptance = []
-    for theta in schedule:
+    anneal_acceptance = []
+
+    def metropolize(theta, sweeps, record=False):
+        nonlocal positions, weights, current_energy
         accepted = 0
-        for _sweep in range(sweeps_per_anneal):
+        snapshots = []
+        for _sweep in range(sweeps):
             index = int(rng.integers(n_delta))
             old_position = positions[index]
             new_position = int(rng.integers(n_omega))
             if new_position == old_position:
-                continue
-            positions[index] = new_position
-            trial_weights = _best_weights(kernel, positions, symmetric_values, errors)
-            trial_energy = _chi_square_for(kernel, positions, trial_weights,
-                                           symmetric_values, errors)
-            delta = trial_energy - current_energy
-            if delta <= 0.0 or rng.random() < math.exp(-delta / (2.0 * theta)):
-                current_energy = trial_energy
-                weights = trial_weights
-                accepted += 1
+                trial_energy = current_energy
             else:
-                positions[index] = old_position
-        acceptance.append(accepted / max(sweeps_per_anneal, 1))
-        histogram = np.zeros(n_omega)
-        np.add.at(histogram, positions, weights)
-        samples.append(histogram)
-    final_runs = max(1, n_samples // max(sweeps_per_anneal, 1))
-    amplitude = np.mean(samples[-final_runs:], axis=0)
+                positions[index] = new_position
+                trial_weights = _best_weights(design[:, positions], target)
+                trial_energy = float(np.sum((design[:, positions] @ trial_weights - target) ** 2))
+                delta = trial_energy - current_energy
+                if delta <= 0.0 or rng.random() < math.exp(-delta / (2.0 * theta)):
+                    current_energy = trial_energy
+                    weights = trial_weights
+                    accepted += 1
+                else:
+                    positions[index] = old_position
+            if record:
+                histogram = np.zeros(n_omega)
+                np.add.at(histogram, positions, weights)
+                snapshots.append(histogram)
+        return accepted, snapshots
+
+    for theta in schedule:
+        accepted, _ = metropolize(theta, sweeps_per_anneal)
+        anneal_acceptance.append(accepted / max(sweeps_per_anneal, 1))
+    metropolize(theta_end, n_thermalize)
+    _, samples = metropolize(theta_end, n_samples, record=True)
+    amplitude = np.mean(samples, axis=0) if samples else np.zeros(n_omega)
     prediction = forward_spectrum(tau, omega_grid, amplitude, beta)
-    final_chi2 = _chi_square(prediction, symmetric_values, errors)
+    if covariance is None:
+        final_chi2 = float(np.sum(((prediction - values) / errors) ** 2))
+    else:
+        inverse = np.linalg.inv(np.asarray(covariance, dtype=float))
+        residual = prediction - values
+        final_chi2 = float(residual @ inverse @ residual)
     return {
         "omega": omega_grid.tolist(),
         "amplitude": amplitude.tolist(),
         "prediction": prediction.tolist(),
-        "data": symmetric_values.tolist(),
+        "data": values.tolist(),
         "chi_square": final_chi2,
         "chi_square_per_point": final_chi2 / len(values),
         "n_delta": n_delta,
         "theta_schedule": schedule.tolist(),
-        "acceptance": acceptance,
+        "acceptance": anneal_acceptance,
+        "n_samples": len(samples),
     }
 
 
 def maxent_solve(tau, values, errors, omega_grid, beta, default=None,
-                 alpha_schedule=None, target_chi2=None):
+                 alpha_schedule=None, target_chi2=None, covariance=None):
     """Deterministic maximum-entropy inversion (Bryan's algorithm).
 
     Minimizes ``chi^2/2 - alpha S(A)`` over ``A(omega) >= 0`` for a decreasing
@@ -168,8 +217,7 @@ def maxent_solve(tau, values, errors, omega_grid, beta, default=None,
     beta = float(beta)
     ntau = len(values)
     kernel = bosonic_kernel(tau, omega_grid, beta)
-    scaled_kernel = kernel / errors[:, None]
-    scaled_data = values / errors
+    scaled_kernel, scaled_data = _whiten(kernel, values, errors, covariance)
     if default is None:
         default = np.full(len(omega_grid),
                           float(np.mean(values)) * beta / max(len(omega_grid), 1))

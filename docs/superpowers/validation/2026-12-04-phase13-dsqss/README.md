@@ -1,4 +1,4 @@
-# Phase 13：第三方 QMC 引擎 DSQSS 部署与交叉核验（进行中记录）
+# Phase 13：第三方 QMC 引擎 DSQSS 部署与交叉核验（含 T_N 刚度判据与真实晶格编码）
 
 日期：2026-12-04  
 主机：`studio2`（Apple Silicon，32 核，OpenMPI 5.0.10 位于 `/opt/homebrew/bin`）
