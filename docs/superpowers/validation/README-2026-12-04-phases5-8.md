@@ -11,6 +11,7 @@
 | Phase 6 任务 2 纯化 MPS 实时动力学 | 内核已认证；有限 q 谱形遗留 | 同上 |
 | Phase 7 受挫 J1–J2 VMC + 低温 MPS/SSE | ✅（W^II/TDVP 与 GCNN 未开展） | [2026-12-04-phase7-vmc-frustrated](2026-12-04-phase7-vmc-frustrated/README.md) |
 | Phase 8 dft2model 物理边界 | ✅（高阶仅误差量级估计） | 提交 `aa33ccb`、`f369b5d` |
+| 独立核验（task-419） | ✅ 测试 4+6 通过；SSE vs 精确 ED 在 3 个温度均 ≤1σ | [2026-12-04-independent-verification](2026-12-04-independent-verification/README.md) |
 
 ## 主要交付物
 
