@@ -16,6 +16,7 @@
 | Phase 11 真实材料 INS | ✅ SrMnO3 order0/2 的 χ(T) 与 S_perp 对比（slab 截断已注明） | [2026-12-04-phase11-real-material-ins](2026-12-04-phase11-real-material-ins/README.md) |
 | Phase 12 GPU 触发 VMC | ✅ 设备探测/上报 + `require_gpu` 拒绝路径（本机无 GPU；触发条件已文档化） | [2026-12-04-phase12-gpu-trigger](2026-12-04-phase12-gpu-trigger/README.md) |
 | Phase 13 DSQSS QMC | ✅ DSQSS v2.0.4+MPI 部署、真实晶格编码适配层（自旋刚度/动量结构因子可用）、链/2D 交叉核验 ≤2σ、SrMnO3 3D 用 L·ρ_s 交点（L=4/6/8）定 T_N=4.5±0.05 meV | [2026-12-04-phase13-dsqss](2026-12-04-phase13-dsqss/README.md) |
+| Agent kit（跨仓库编排） | ✅ `mott-agent-kit`（AGENTS.md + doctor.py + 6 skills），doctor 在本机/studio2 独立实测通过 | [2026-12-04-mott-agent-kit](2026-12-04-mott-agent-kit/README.md) |
 | Phase 14 3D INS (SAC) | ✅ SAC+MaxEnt 反演器、对精确 Lehmann 谱矩 3%、DSQSS S(k,τ) 0.5σ、SrMnO3 3D S(K,τ)+SAC 演示 | [2026-12-04-phase14-sac-ins](2026-12-04-phase14-sac-ins/README.md) |
 
 ## 主要交付物

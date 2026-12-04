@@ -6,6 +6,12 @@ See the [solver capabilities and independent benchmarks](docs/solver-capabilitie
 for the current atomic/lattice ED, DMRG, VMC, QMC and general finite-temperature
 coverage, measured errors and remaining limitations.
 
+For cross-repository agent orchestration (Wannier intake -> dft2model downfolding
+-> solver routing -> thermodynamics/INS -> cross-check reports), use the
+[mott-agent-kit](mott-agent-kit/README.md).  Probe the local backends with
+`python mott-agent-kit/scripts/doctor.py --json`; the kit's [AGENTS.md](mott-agent-kit/AGENTS.md)
+carries the fail-closed physics rules and the five-stage gates.
+
 Current classical-stage highlights:
 
 - geometry-aware shell mapping from lattice parameters plus fractional magnetic-atom coordinates
