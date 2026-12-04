@@ -61,7 +61,20 @@ Phase 6 记录的末尾；整套 `scripts/tests` 在 studio2 上 11 passed。
 原样使用（由包装器自己选择 project 与编译标志）。回归测试
 `tests/test_julia_command_override.py`（2 passed）。
 
-## 5. 由此前的核验驱动的改动
+## 5. 第三轮复核：复数/非对称键隐患（2026-12-04）
+
+核验指出的两处边缘隐患已修（详见 Phase 6 记录的"复数/非对称键加固"）：
+
+- ancilla 项改为 `conj(h)`（Hermitian 时即转置），修复复数 DMI/手性键；
+- 双站点指标序改为小端以匹配 `ITensor(A, inds...)` 的列优先约定，修复
+  站点交换反对称键；
+- 门张量在时间循环外预计算。
+
+对照精确有限温 Lehmann（复数反对称键，q=1/2 的 C(t) 距离）：修复后 1.2e-4，
+旧指标序 5.7e-2、旧 ancilla 6.3e-2。`e2e/verify_finite_t_mps.py` 现在覆盖
+Heisenberg 与复数 DMI 两种键并输出 PASS。
+
+## 6. 由此前的核验驱动的改动
 
 - 新增回归测试 `scripts/tests/test_sse_exact_consistency.py`（N=8、β=1，
   要求 SSE 与精确 ED 差不超过 3σ；studio2 实测 4.9 s 通过）；

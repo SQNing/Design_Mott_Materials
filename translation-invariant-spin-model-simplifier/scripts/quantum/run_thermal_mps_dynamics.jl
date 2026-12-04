@@ -37,6 +37,15 @@ end
 function doubled_term_matrix(h::Matrix, d::Int, k::Int)
     # h is the d^k x d^k physical operator on k sites.  The returned matrix
     # acts on the MPS basis |p_1,a_1,...>,|p_k,a_k> as h_phys - h_anc.
+    #
+    # Two details matter for complex/antisymmetric terms:
+    #  * the ancilla copy carries the conjugate amplitudes, so its operator is
+    #    conj(h) (equal to the transpose for a Hermitian h); using h itself
+    #    would be wrong for DMI/chiral bonds;
+    #  * ITensor's array constructor treats the first index as the fastest
+    #    varying axis (Julia column-major), so the local indices are encoded
+    #    little-endian (site 1 fastest) to keep the site order, which matters
+    #    for site-exchange-asymmetric pair matrices.
     physical = d^k
     total = physical * physical
     matrix = zeros(ComplexF64, total, total)
@@ -47,12 +56,12 @@ function doubled_term_matrix(h::Matrix, d::Int, k::Int)
         row = 0
         col = 0
         for i in 1:k
-            row = row * d * d + (pd[i] * d + ad[i])
-            col = col * d * d + (qd[i] * d + bd[i])
+            row += (pd[i] * d + ad[i]) * (d * d)^(i - 1)
+            col += (qd[i] * d + bd[i]) * (d * d)^(i - 1)
         end
         matrix[row + 1, col + 1] +=
             h[p + 1, q + 1] * (a == b ? 1.0 : 0.0) -
-            (p == q ? 1.0 : 0.0) * h[a + 1, b + 1]
+            (p == q ? 1.0 : 0.0) * conj(h[a + 1, b + 1])
     end
     return matrix
 end
@@ -80,14 +89,26 @@ function apply_doubled_gate!(psi, term, sites, dims, coeff, chi, cutoff)
     return apply_long_gate!(psi, gate, chi, cutoff)
 end
 
-function real_time_step!(psi, terms, sites, dims, dt, chi, cutoff)
-    # Symmetric (second order) product formula: half the terms forward, then the
-    # same half steps in reverse order.
-    for term in terms
-        apply_doubled_gate!(psi, term, sites, dims, dt / 2, chi, cutoff)
+function build_doubled_gates(terms, sites, dims, dt)
+    return [term_gate(term, sites, dims, dt / 2) for term in terms]
+end
+
+function apply_prebuilt_gate!(psi, gate, chi, cutoff)
+    if length(gate.indices) == 1
+        return apply_contiguous_gate!(psi, gate, gate.indices, chi, cutoff)
     end
-    for term in reverse(terms)
-        apply_doubled_gate!(psi, term, sites, dims, dt / 2, chi, cutoff)
+    return apply_long_gate!(psi, gate, chi, cutoff)
+end
+
+function real_time_step!(psi, gates, chi, cutoff)
+    # Symmetric (second order) product formula: half the terms forward, then the
+    # same half steps in reverse order.  The gate tensors are precomputed once
+    # per dt so the matrix exponentials are not rebuilt on every step.
+    for gate in gates
+        apply_prebuilt_gate!(psi, gate, chi, cutoff)
+    end
+    for gate in reverse(gates)
+        apply_prebuilt_gate!(psi, gate, chi, cutoff)
     end
     normalize!(psi)
     return nothing
@@ -145,8 +166,9 @@ function run_purification_dynamics(payload)
         state = copy(seed)
         correlation = ComplexF64[weight * inner(seed, state)]
         norm_steps = Float64[]
+        gates = build_doubled_gates(terms, sites, dims, dt)
         for _ in 1:steps
-            real_time_step!(state, terms, sites, dims, dt, chi, cutoff)
+            real_time_step!(state, gates, chi, cutoff)
             push!(norm_steps, abs(norm(state) - 1.0))
             push!(correlation, weight * inner(seed, state))
         end

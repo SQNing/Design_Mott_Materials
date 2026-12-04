@@ -26,11 +26,22 @@ from quantum.finite_temperature_mps_response import mps_finite_temperature_respo
 from quantum.finite_temperature_response import finite_temperature_response
 
 
-def _model():
+def _model(dmi=0.0):
+    """Four-site ring; ``dmi`` adds a complex, site-exchange-asymmetric bond.
+
+    The antisymmetric part is Hermitian but its pair matrix is not symmetric
+    under exchanging the two sites, and its entries are complex.  It exercises
+    the conjugation of the ancilla copy and the little-endian index order of the
+    doubled gates.
+    """
     sz = np.diag([0.5, -0.5])
+    sx = np.array([[0.0, 0.5], [0.5, 0.0]])
+    sy = np.array([[0.0, -0.5j], [0.5j, 0.0]])
     sp = np.array([[0.0, 1.0], [0.0, 0.0]])
     sm = sp.T
     pair = np.kron(sz, sz) + 0.5 * (np.kron(sp, sm) + np.kron(sm, sp))
+    if dmi:
+        pair = pair + dmi * (np.kron(sx, sy) - np.kron(sy, sx))
 
     def enc(matrix):
         matrix = np.asarray(matrix, complex)
@@ -58,8 +69,8 @@ def _model():
     return compile_canonical_hamiltonian(normalize_cpn_pair_model(payload))
 
 
-def main():
-    model = _model()
+def _check(label, dmi):
+    model = _model(dmi)
     shape = [4, 1, 1]
     momenta = [[0.0, 0.0, 0.0], [0.5, 0.0, 0.0]]
     grid = np.linspace(-3.0, 3.0, 241)
@@ -95,14 +106,22 @@ def main():
                                     for p in poles) for t in times])
         phase = np.angle(np.vdot(reference, correlation))
         distance = np.linalg.norm(correlation - reference * np.exp(1j * phase)) / np.linalg.norm(reference)
-        print("q=%s exact peak %.3f  mps peak %.3f  weight %.6f vs %.6f  C(t) distance %.4f"
-              % (q, peak_exact, peak_mps, point["weight"],
+        print("[%s] q=%s exact peak %.3f  mps peak %.3f  weight %.6f vs %.6f  C(t) distance %.4f"
+              % (label, q, peak_exact, peak_mps, point["weight"],
                  row["thermodynamic_weight"], distance))
         # The q=0 elastic mode is dominated by the chi=32 truncation of its
         # equal-time weight (2%), so it is only required to stay elastic; the
         # inelastic q=(1/2,0,0) correlation must match to 1%.
         inelastic = np.any(np.abs(np.asarray(q)) > 0)
         ok = ok and abs(peak_mps - peak_exact) < 0.15 and distance < (0.01 if inelastic else 0.05)
+    return ok
+
+
+def main():
+    # Real Heisenberg bonds (validated reference point) and the same cluster
+    # with a complex, site-exchange-asymmetric DMI-like bond.
+    ok = _check("heisenberg", 0.0)
+    ok = _check("complex-dmi", 0.3) and ok
     print("PASS" if ok else "FAIL")
     return 0 if ok else 1
 
