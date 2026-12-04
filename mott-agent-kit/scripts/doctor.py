@@ -2,14 +2,15 @@
 """mott-agent-kit environment doctor: one-command capability probe.
 
 Prints a JSON report describing which numerical backends are usable on this
-machine (Python stack, Julia/ITensor, NetKet/JAX/GPU, MPI, DSQSS/DLA) and what
-is missing.  Every probe degrades to ``status: "missing"`` or ``"unknown"``
-instead of raising, so the script is safe to run on a bare machine.
+machine (Python stack, spinforge, dft2model, Julia/ITensor, NetKet/JAX, MPI,
+DSQSS/DLA, GPU) and what is missing.  Every probe degrades to ``status:
+"missing"`` or ``"unknown"`` instead of raising, so the script is safe to run
+on a bare machine.
 
 Usage:
     python doctor.py            # human summary + JSON to stdout
     python doctor.py --json     # JSON only
-    python doctor.py --deep     # additionally import ITensor/NetKet (slow)
+    python doctor.py --deep     # additionally import ITensors and NetKet/JAX (slower)
     python doctor.py --strict   # exit 1 if any required backend is missing
 """
 
@@ -26,6 +27,18 @@ REQUIRED = {
     "spinforge": "canonical-model solvers",
     "dft2model": "Wannier downfolding",
 }
+
+
+def _kit_root():
+    """Return the mott-agent-kit directory (this file lives in <kit>/scripts)."""
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _first_existing(candidates):
+    for candidate in candidates:
+        if candidate and os.path.isdir(candidate):
+            return candidate
+    return candidates[0] if candidates else None
 
 
 def _run(command, timeout=20, cwd=None, env=None):
@@ -63,21 +76,28 @@ def probe_python():
 
 
 def probe_spinforge():
-    scripts = os.environ.get("SPINFORGE_SCRIPTS") or os.path.join(
-        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-        "translation-invariant-spin-model-simplifier", "scripts")
+    kit = _kit_root()
+    parent = os.path.dirname(kit)
+    candidates = [
+        os.environ.get("SPINFORGE_SCRIPTS"),
+        os.path.join(kit, "translation-invariant-spin-model-simplifier", "scripts"),
+        os.path.join(parent, "translation-invariant-spin-model-simplifier", "scripts"),
+        os.path.join(parent, "spinforge", "translation-invariant-spin-model-simplifier", "scripts"),
+    ]
+    scripts = _first_existing(candidates)
     report = {"status": "missing", "scripts": scripts,
-              "modules": {}}
+              "candidates": [candidate for candidate in candidates if candidate], "modules": {}}
     if not os.path.isdir(scripts):
         report["advice"] = "set SPINFORGE_SCRIPTS to .../spinforge/translation-invariant-spin-model-simplifier/scripts"
         return report
     report["status"] = "ok"
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
     for module in ("quantum.retained_ed", "quantum.thermal_driver",
                    "quantum.dsqss_driver", "quantum.sac", "quantum.scattering",
                    "research.adapters"):
         try:
-            sys.path.insert(0, scripts)
-            imported = __import__(module, fromlist=["*"])
+            __import__(module, fromlist=["*"])
             report["modules"][module] = "ok"
         except Exception as exc:  # collection errors must not kill the doctor
             report["modules"][module] = "error: %s" % exc
@@ -86,14 +106,22 @@ def probe_spinforge():
 
 
 def probe_dft2model():
-    root = os.environ.get("DFT2MODEL_ROOT") or "/Users/mengsu/soft/dft2model"
-    report = {"status": "missing", "root": root}
+    kit = _kit_root()
+    parent = os.path.dirname(kit)
+    candidates = [
+        os.environ.get("DFT2MODEL_ROOT"),
+        os.path.join(os.path.dirname(parent), "dft2model"),
+        os.path.join(parent, "dft2model"),
+    ]
+    root = _first_existing(candidates)
+    report = {"status": "missing", "root": root,
+              "candidates": [candidate for candidate in candidates if candidate]}
     if os.path.isdir(root):
         report["status"] = "ok"
-        report["examples"] = [name for name in ("srmno3_mott",)
+        report["examples"] = [name for name in ("srmno3_mott", "atomic_spectrum")
                               if os.path.isdir(os.path.join(root, "examples", name))]
     else:
-        report["advice"] = "clone dft2model or set DFT2MODEL_ROOT"
+        report["advice"] = "clone dft2model next to spinforge or set DFT2MODEL_ROOT"
     return report
 
 
@@ -120,16 +148,26 @@ def probe_julia(deep=False):
 
 
 def probe_netket(deep=False):
-    python = _which("python", "SPINFORGE_NETKET_PYTHON")
+    python = os.environ.get("SPINFORGE_NETKET_PYTHON")
     report = {"status": "missing", "python": python}
-    if python is None:
+    if not python:
+        report["advice"] = "create the NetKet venv and set SPINFORGE_NETKET_PYTHON"
+        return report
+    if not os.path.isfile(python):
+        report["advice"] = "SPINFORGE_NETKET_PYTHON does not point to an existing executable"
+        return report
+    if not deep:
+        version = _run([python, "--version"], timeout=20)
+        report["python_version"] = version["stdout"] or version["stderr"]
+        report["status"] = "ok" if version["returncode"] == 0 else "unknown"
+        report["note"] = "run with --deep to verify netket/jax imports and devices"
         return report
     probe = _run([python, "-c", "import netket, jax; print(netket.__version__); "
                                 "print(jax.default_backend()); "
                                 "print(jax.devices())"], timeout=180)
     if probe["returncode"] != 0:
         report["stderr"] = probe["stderr"]
-        report["advice"] = "create the NetKet venv or set SPINFORGE_NETKET_PYTHON"
+        report["advice"] = "install netket and jax in SPINFORGE_NETKET_PYTHON"
         return report
     lines = [line for line in probe["stdout"].splitlines() if line.strip()]
     report.update({"status": "ok", "netket": lines[0] if lines else None,
@@ -190,8 +228,8 @@ def probe_dsqss():
 
 
 def probe_gpu():
-    report = {"status": "missing", "cuda": shutil.which("nvidia-smi") is not None}
     nvidia = shutil.which("nvidia-smi")
+    report = {"status": "missing", "cuda": nvidia is not None}
     if nvidia:
         probe = _run([nvidia, "-L"], timeout=20)
         report["devices"] = probe["stdout"].splitlines()
@@ -205,7 +243,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="JSON only")
     parser.add_argument("--deep", action="store_true",
-                        help="also import ITensor/NetKet (may take minutes)")
+                        help="also import ITensors and NetKet/JAX (slower)")
     parser.add_argument("--strict", action="store_true",
                         help="exit 1 when a required backend is missing")
     args = parser.parse_args()

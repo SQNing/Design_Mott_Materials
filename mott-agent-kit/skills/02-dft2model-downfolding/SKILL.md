@@ -1,64 +1,62 @@
 ---
 name: 02-dft2model-downfolding
-description: 从 intake_spec.json 运行 dft2model 的局域簇 + Schrieffer–Wolff 下折叠，输出 canonical-hamiltonian/v1 有效模型和强耦合诊断；不满足局域磁绝缘体前提时 fail-closed。
+description: Run dft2model local-cluster exact diagonalization and second-order Schrieffer-Wolff downfolding from intake_spec.json to produce a canonical-hamiltonian/v1 effective model and strong-coupling diagnostics; fail-closed if the localized Mott-insulator hierarchy fails.
 ---
 
-# 02 — dft2model 下折叠
+# 02 - dft2model Downfolding
 
-**阶段**: S2（下折叠 + 强耦合诊断）
-**触发**: 已有 `intake_spec.json`（S1 通过），需要 `effective_model.json`。
+**Stage**: S2 (Downfolding + strong-coupling applicability gate)
+**Trigger**: Stage S1 produced a valid `intake_spec.json`, and a validated `effective_model.json` is needed.
 
-## 输入 / 输出
+## Inputs and Outputs
 
-| 输入 | 说明 |
+| Input | Notes |
 | --- | --- |
-| `intake_spec.json` | S1 产物（轨道、U、J_H、填充、SOC） |
-| 配置 | `examples/srmno3_mott/config.json` 式参数（U/J_H/active cutoff） |
+| `intake_spec.json` | Output from Stage S1 (orbitals, `U`, `J_H`, filling, SOC) |
+| `config.json` | Cluster/downfolding config following `examples/srmno3_mott/config.json` |
 
-产物：
+Outputs:
+- `effective_model.json`: `canonical-hamiltonian/v1` (`lattice_structure`, `local_hilbert`, `terms`, `units`, `provenance`);
+- Magnetic-moment operators: `local-observables/v1` for both `observable_order = 0` (bare moment) and `observable_order = 2` (Schrieffer-Wolff dressed moment);
+- `diagnostics.json`: local multiplet spectrum, Mott charge gap, `J_eff`, `H_2` residual, `t/U`, and basis-rotation checks.
 
-- `effective_model.json`：`canonical-hamiltonian/v1`（`lattice_structure`、
-  `local_hilbert`、`terms`、`units`、`provenance`）；
-- 磁矩算符：`local-observables/v1`（`observable_order = 0` 裸矩 / `2`
-  Schrieffer–Wolff 修饰矩）；
-- `diagnostics.json`：局域簇谱、Mott 隙、J_eff、H₂ 残余、t/U、旋转校验。
+## Workflow
 
-## 工作流
-
-1. 运行 dft2model 的公开端到端脚本（示例即模板）：
+1. Run the public `dft2model` end-to-end template (adapt `config.json` for a new material):
    ```bash
-   cd /Users/mengsu/soft/dft2model
-   python examples/srmno3_mott/run_e2e.py            # 导出 order0/order2
-   python examples/srmno3_mott/run.py                # 单次完整流程 + 报告
+   cd "${DFT2MODEL_ROOT:-../dft2model}"
+   PYTHONPATH=src python examples/srmno3_mott/run_e2e.py   # exports order0 and order2
+   PYTHONPATH=src python examples/srmno3_mott/run.py       # single-run report
    ```
-2. **强耦合诊断（gate）**——逐项检查：
-   - 局域簇多重态是否孤立：`gap_multiplet / |J_eff| ≥ 3`（或按体系定阈值）；
-   - Mott 隙（N±1 扇区）`> 0` 且 `|J_eff| / gap_Mott ≤ 0.1`（记录实际比值）；
-   - `t/U ≤ 0.3` 且 `|J_eff|` 与带宽分离；
-   - 键矩阵相对 Heisenberg 形式的残余：`‖H₂ − (c I + J ΣS·S)‖/‖H₂‖`；
-     残余 >1e-6 时报告 DMI/各向异性项，不能把它们丢掉。
-3. 导出 order0 与 order2，并验证 **Hamiltonian 逐位相同**（只有磁矩算符变化）：
-   ```python
-   # 两个 payload 的 terms 必须 bit-identical；投影/权重差异只来自 observable
-   ```
-4. 记录 J、c（pair 常数）、电荷隙、`|J_eff|/gap` 比值。
+2. **Strong-coupling applicability gate** -- verify every item:
+   - Local multiplet isolation: `gap_multiplet / |J_eff| >= 3` (or material-appropriate threshold);
+   - Mott charge gap (`N +/- 1` sectors) `> 0` and `|J_eff| / gap_Mott <= 0.1` (record exact ratio);
+   - `t / U <= 0.3` and clear scale separation between `|J_eff|` and bandwidth;
+   - Bond-matrix residual against isotropic Heisenberg form:
+     `||H_2 - (c I + J S . S)|| / ||H_2||`. If residual `> 1e-6`, report the
+     anisotropic/DMI components explicitly -- never discard them.
+3. Export both `observable_order = 0` and `observable_order = 2` and verify that
+   the **Hamiltonian terms are bit-identical** (only the observable matrices
+   change).
+4. Record `J`, pair constant `c`, Mott gap, `|J_eff| / gap`, and `t / U`.
 
-## Fail-closed 条件
+## Fail-Closed Conditions
 
-- 多重态不孤立 / Mott 隙 ≤ 0 → 停止：“超出局域磁绝缘体范围”。
-- `t/U` 或 `|J_eff|/gap` 超过阈值 → 停止并报告微扰失效。
-- order0 与 order2 的 Hamiltonian 不一致 → 停止（数据/实现问题）。
-- 键矩阵含不可忽略的非 Heisenberg 项且用户要求 QMC 求解 → 明确不支持（见 03）。
+- Unisolated low-energy multiplet or `gap_Mott <= 0` -> stop: "outside the localized Mott-insulator regime."
+- `t / U` or `|J_eff| / gap_Mott` exceeds threshold -> stop and report breakdown of second-order perturbation theory.
+- `order0` and `order2` Hamiltonians differ -> stop (implementation or export bug).
+- Non-negligible DMI/non-XXZ terms present while user requests DSQSS QMC -> reject QMC route cleanly (see Skill 03).
 
-## 验收标准
+## Acceptance Criteria
 
-- `effective_model.json` 通过 spinforge 的 canonical 校验
-  （`common.canonical_hamiltonian.compile_canonical_hamiltonian`）；
-- 报告给出 `J`、`c`、`Mott gap`、`|J_eff|/gap`、`t/U`、H₂ 残余；
-- 两套 observable（order 0/2）都导出且 provenance 完整。
+- `effective_model.json` passes `spinforge`'s canonical validator
+  (`common.canonical_hamiltonian.compile_canonical_hamiltonian`).
+- Diagnostics report `J`, `c`, `gap_Mott`, `|J_eff| / gap_Mott`, `t / U`, and
+  `H_2` residual.
+- Both `order0` and `order2` observables are exported with full provenance.
 
-## 已知限制
+## Known Limits
 
-- 只覆盖二阶 Schrieffer–Wolff（含 pair 常数 `c`）；更高阶/三体项以
-  `H_residual` 显式报告；
-- 巡游/重费米子体系不在范围内（见 AGENTS.md 第 10 条）。
+- Covers second-order Schrieffer-Wolff downfolding (including the pair constant
+  `c`); higher-order and multi-body terms are reported as `H_residual`.
+- Itinerant metals and heavy-fermion systems are out of scope (see `AGENTS.md` Rule 10).

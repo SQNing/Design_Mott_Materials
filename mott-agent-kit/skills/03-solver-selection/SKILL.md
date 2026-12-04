@@ -1,60 +1,56 @@
 ---
 name: 03-solver-selection
-description: 依据模型维度、阻挫、自旋大小、目标物理量与 doctor.py 报告选择求解器（ED/TPQ/SSE/MPS-DMRG/VMC/DSQSS/Sunny），并显式声明限制；不可用后端 fail-closed。
+description: Select the appropriate quantum solver (ED/TPQ, Python SSE, ITensor DMRG/MPS, NetKet VMC, C++/MPI DSQSS, or Sunny) from model properties and the doctor.py report, and explicitly declare solver limits; fail-closed on unsupported requests.
 ---
 
-# 03 — 求解器选择
+# 03 - Solver Selection
 
-**阶段**: S3（路由 + 能力声明）
-**触发**: 已有 `effective_model.json`，需要选择后端做基态/热力学/动力学。
+**Stage**: S3 (Routing + explicit capability declaration)
+**Trigger**: A validated `effective_model.json` is ready and a solver backend must be chosen for ground-state, thermodynamic, or dynamical calculations.
 
-## 决策树（先看模型，再看环境）
+## Decision Matrix (Model First, Then Hardware)
 
-| 条件 | 首选 | 备选 |
+| Regime / Goal | Primary Solver | Fallback / Crosscheck |
 | --- | --- | --- |
-| 维度 ≤ 12–16 站点、需要精确谱/低 T | **ED / Lanczos**（`quantum.retained_ed`） | TPQ（`thermal_driver` exact/tpq） |
-| 1D 长链（含 DMI/长程） | **DMRG**（ITensor） | MPS gate+TDVP 热力学 |
-| 2D 条带/小块、含 DMI、需有限温热力学 | **MPS gate（default）/ TDVP（opt-in）** | Python SSE |
-| 2D/3D 无阻挫 Heisenberg/XXZ + `D(Sz)²` + `h Sz`、大尺寸 QMC | **DSQSS/DLA（MPI）** | Python SSE（小尺寸） |
-| 2D/3D 阻挫基态（有 GPU） | **NetKet VMC**（`require_gpu=true` 时 fail-closed） | ED/DMRG 小簇 |
-| 经典极限/大 S | **Sunny**（Julia，环境门控） | — |
+| Small clusters (<= 12-16 sites, exact spectrum / low T) | **Blocked ED / Lanczos** (`quantum.retained_ed`) | Exact/TPQ (`quantum.thermal_driver`) |
+| 1D chains (including DMI / long-range bonds) | **DMRG** (ITensor) | Purification MPS (gate + warm-started TDVP) |
+| Quasi-2D ladders/strips, complex DMI, finite-T thermodynamics | **Purification MPS** (`gate` default, `tdvp` opt-in) | Python SSE (sign-free only) |
+| Large 2D/3D unfrustrated Heisenberg/XXZ + `D (S^z)^2` + `h S^z` | **DSQSS/DLA (MPI)** (`quantum.dsqss_driver`) | Python SSE (small clusters) / TPQ |
+| 2D/3D frustrated ground state (GPU host) | **NetKet VMC** (`require_gpu=True` fails closed on CPU) | Small-cluster ED / DMRG |
+| Classical / large-S limit | **Sunny** (Julia, environment-gated) | -- |
 
-拒绝清单（必须显式说明，不能静默降级）：
+Explicit refusal list (never silently downgrade):
+- **Frustrated geometry, DMI, Kitaev, or transverse fields -> DSQSS**: sign problem or unsupported terms; refuse cleanly and route to ED, MPS/DMRG, or VMC.
+- **Itinerant electrons / fermionic DMFT**: out of scope for this kit.
 
-- **DMFT/TRIQS**：不做（用户决定）；
-- **DSQSS 收到 DMI/Kitaev/阻挫几何**：符号问题，拒绝；
-- **DMI 项 + 纯 QMC 结论**：只允许 ED/MPS/VMC 路线；
-- 巡游电子/重费米子：当前套件不支持（未来只考虑 ALF 类 DQMC）。
+## Workflow
 
-## 工作流
-
-1. 读 `doctor.py --json`，确认候选后端 `status`：
-   ```bash
-   python mott-agent-kit/scripts/doctor.py --json
-   ```
-2. 用 spinforge 的能力接口验证模型-后端匹配（不要自己猜）：
+1. Read `python mott-agent-kit/scripts/doctor.py --json` to confirm which backends are `ok`.
+2. Query `spinforge`'s capability registry directly (do not guess support):
    ```python
    from research.adapters import capability_for
    capability_for(model, "quantum_thermodynamics", {"backend": "dsqss", ...})
    ```
-3. 声明限制：维度/尺寸上限、符号问题、T→0 的有限尺寸 gap、GPU 依赖。
-4. 对 DSQSS 额外检查：模型 pair 项是各向同性 Heisenberg / XXZ；onsite 是
-   `C + D(Sz)² + h Sz`；周期团簇每个键方向尺寸 ≥4；`SPINFORGE_DSQSS_ROOT` 可用。
-5. 记录所选 `solver_id`（如 `quantum-dsqss-dla`）与理由。
+3. Declare explicit limits: maximum cluster size, sign-problem constraints, finite-size gaps as `T -> 0`, and GPU requirements.
+4. For DSQSS specifically, verify:
+   - Pair terms are isotropic Heisenberg or XXZ (residual within tolerance);
+   - Onsite terms are `C + D (S^z)^2 + h S^z`;
+   - Periodic clusters have `L >= 4` along every bonded direction;
+   - `SPINFORGE_DSQSS_ROOT` and MPI are available.
+5. Record the selected `solver_id` (e.g., `quantum-dsqss-dla`) and rationale.
 
-## Fail-closed 条件
+## Fail-Closed Conditions
 
-- `capability_for` 返回 `unsupported` / `backend-not-connected` → 报告 blocker，
-  不得改用未声明后端。
-- 请求与后端能力冲突（如 DMI → DSQSS）→ 停止。
-- `require_gpu=true` 且宿主无 GPU → `gpu-unavailable`，停止（VMC 驱动已实现）。
+- `capability_for` returns `unsupported` or `backend-not-connected` -> report the exact blocker; do not silently substitute an unapproved backend.
+- Model terms conflict with solver assumptions (e.g., DMI sent to DSQSS) -> stop.
+- `require_gpu=True` on a CPU-only host -> return `gpu-unavailable` and stop.
 
-## 验收标准
+## Acceptance Criteria
 
-- 报告含：solver id、硬件、理由、限制、失败模式；
-- 同一结论至少有第二个后端/尺寸可用于 S5 交叉核验。
+- Selection record states `solver_id`, hardware target, rationale, limits, and failure modes.
+- At least one independent second solver or smaller exact cluster is planned for Stage S5 crosscheck.
 
-## 已知限制
+## Known Limits
 
-- MPS 3D 有限温受限（Phase 10 记录）；3D 用 DSQSS；
-- DSQSS 的 `ck.dat` 横向 G(k,τ) 仅 S=1/2；纵向 S^{zz} 任意自旋。
+- 3D finite-temperature MPS does not scale past tiny clusters; use DSQSS for unfrustrated 3D models.
+- DSQSS `ck.dat` (transverse `G(k, tau)`) supports only `S = 1/2`; longitudinal `sf.dat` (`S^{zz}(k, tau)`) supports arbitrary spin `S`.
