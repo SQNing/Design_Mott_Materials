@@ -81,45 +81,44 @@ def main():
         return 1
     kpoints = result["kpoints"]
     structure = result["rows"][0]["structure_factor"]
-    target = [0.5, 0.5, 0.5]
-    kindex = next(index for index, entry in enumerate(kpoints)
-                  if all(abs(entry["k"][axis] - target[axis]) < 1e-9 for axis in range(3)))
-    tau = np.arange(args.ntau) * (1.0 / args.temperature) / args.ntau
-    values = np.array([structure["%d,%d" % (kindex, tindex)]["value"]
-                       for tindex in range(args.ntau)])
-    errors = np.array([structure["%d,%d" % (kindex, tindex)]["stderr"]
-                       for tindex in range(args.ntau)])
     beta = 1.0 / args.temperature
+    tau = np.arange(args.ntau) * beta / args.ntau
     omega_grid = np.linspace(0.05, 3.0 * args.temperature + 2.0, 220)
-    sac = sac_solve(tau, values, errors, omega_grid, beta, seed=1, n_delta=14,
-                    n_anneal=50, sweeps_per_anneal=200, n_samples=4000,
-                    theta_end=0.02)
-    maxent = maxent_solve(tau, values, errors, omega_grid, beta)
-    payload = {
-        "model": args.model, "supercell_shape": [size, size, size],
-        "temperature_meV": args.temperature, "q": target, "ntau": args.ntau,
-        "static_weight_S_K_tau0": float(values[0]),
-        "S_K_tau": values.tolist(),
-        "omega_grid": omega_grid.tolist(),
-        "sac": {"amplitude": sac["amplitude"], "chi_square_per_point": sac["chi_square_per_point"]},
-        "maxent": {"amplitude": maxent["amplitude"],
-                   "chi_square_per_point": maxent["chi_square_per_point"]},
-        "sac_moments": moments(omega_grid, sac["amplitude"]),
-        "maxent_moments": moments(omega_grid, maxent["amplitude"]),
-        "sac_peaks": peaks(omega_grid, sac["amplitude"]),
-        "maxent_peaks": peaks(omega_grid, maxent["amplitude"]),
-    }
+    points = []
+    for kindex, entry in enumerate(kpoints):
+        values = np.array([structure["%d,%d" % (kindex, tindex)]["value"]
+                           for tindex in range(args.ntau)])
+        errors = np.array([structure["%d,%d" % (kindex, tindex)]["stderr"]
+                           for tindex in range(args.ntau)])
+        sac = sac_solve(tau, values, errors, omega_grid, beta, seed=1, n_delta=14,
+                        n_anneal=50, sweeps_per_anneal=200, n_samples=4000,
+                        theta_end=0.02)
+        maxent = maxent_solve(tau, values, errors, omega_grid, beta)
+        points.append({
+            "q": entry["k"],
+            "static_weight_S_K_tau0": float(values[0]),
+            "static_stderr": float(errors[0]),
+            "S_K_tau": values.tolist(),
+            "sac": {"amplitude": sac["amplitude"],
+                    "chi_square_per_point": sac["chi_square_per_point"]},
+            "maxent": {"amplitude": maxent["amplitude"],
+                       "chi_square_per_point": maxent["chi_square_per_point"]},
+            "sac_moments": moments(omega_grid, sac["amplitude"]),
+            "maxent_moments": moments(omega_grid, maxent["amplitude"]),
+            "sac_peaks": peaks(omega_grid, sac["amplitude"]),
+            "maxent_peaks": peaks(omega_grid, maxent["amplitude"]),
+        })
+    payload = {"model": args.model, "supercell_shape": [size, size, size],
+               "temperature_meV": args.temperature, "ntau": args.ntau,
+               "omega_grid": omega_grid.tolist(), "points": points}
     with open(args.out, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2)
-    print("S(K,tau=0) = %.4f +- %.4f  (K = %s)" % (values[0], errors[0], target))
-    print("SAC: weight %.4f  <omega> %.3f meV  peaks %s  chi2/pt %.2f"
-          % (*payload["sac_moments"], [round(p, 2) for p in payload["sac_peaks"]],
-             sac["chi_square_per_point"]))
-    print("MaxEnt: weight %.4f  <omega> %.3f meV  peaks %s  chi2/pt %.2f"
-          % (*payload["maxent_moments"], [round(p, 2) for p in payload["maxent_peaks"]],
-             maxent["chi_square_per_point"]))
+    print("T=%.2f meV  L=%d  ntau=%d" % (args.temperature, size, args.ntau))
+    for point in points:
+        print("  q=%-16s S(K,0)=%8.3f  SAC weight %.3f <w>=%.2f peaks %s"
+              % (str([round(k, 2) for k in point["q"]]), point["static_weight_S_K_tau0"],
+                 point["sac_moments"][0], point["sac_moments"][1],
+                 [round(p, 2) for p in point["sac_peaks"]]))
     return 0
-
-
 if __name__ == "__main__":
     sys.exit(main())

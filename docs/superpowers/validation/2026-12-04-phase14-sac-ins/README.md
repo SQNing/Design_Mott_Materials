@@ -63,3 +63,37 @@ PYTHONPATH=. /opt/homebrew/anaconda3/bin/python e2e/verify_sac.py
 SPINFORGE_DSQSS_ROOT=... PYTHONPATH=. python e2e/srmno3_3d_ins_sac.py \
     --model .../order0/effective_model.json --size 4 --temperature 4.3
 ```
+
+## 全 q 扫描（同一批 QMC 数据，L=4，ntau=40）
+
+`DSQSS` 的 k 网格 `ksteps=[2,2,2]` 一次性给出 8 个 q 点（q=k/L ∈ {0,0.5}³），
+对每个 q 分别做 SAC 反演。下表为 `S^{zz}(q,τ=0)` 与 SAC 谱矩：
+
+| q (r.l.u.) | T=4.3 meV S(q,0) | ⟨ω⟩ [meV] | T=8.0 meV S(q,0) | ⟨ω⟩ [meV] |
+| --- | ---: | ---: | ---: | ---: |
+| (0,0,0) | 0.356 | 0.32 | 0.656 | 0.57 |
+| (0,0,0.5) | 0.583 | 6.45 | 0.905 | 3.87 |
+| (0,0.5,0) | 0.594 | 5.40 | 0.896 | 3.77 |
+| (0,0.5,0.5) | 1.140 | 7.04 | 1.466 | 5.88 |
+| (0.5,0,0) | 0.588 | 6.15 | 0.902 | 3.67 |
+| (0.5,0,0.5) | 1.142 | 5.45 | 1.501 | 4.03 |
+| (0.5,0.5,0) | 1.119 | 6.07 | 1.508 | 3.97 |
+| (0.5,0.5,0.5) | **23.327** | **1.62** | 4.032 | 4.09 |
+
+物理上自洽的检验：
+
+- 反铁磁区角 K=(1/2,1/2,1/2) 的静结构因子在 T=4.3（≈T_N）比 T=8（顺磁）
+  大 **5.8 倍**，谱矩从 4.09 meV **软化**到 1.62 meV——顺磁振子向 T_N 软化；
+- 其余 q 点 S(q,0) 小、谱集中在 4–8 meV，符合短程 AF 关联的连续谱；
+- Γ 点仅有近零能权重（总磁化守恒），⟨ω⟩≈0.3 meV。
+
+（每个 q 的峰表由 SAC 直方图平滑得到，噪声下会给出多个小峰，定量比较以
+谱矩为准；单温度/单格子的结果用于打通流程，不是收敛的动力学结论。）
+
+**复现**：
+
+```bash
+SPINFORGE_DSQSS_ROOT=... PYTHONPATH=. python e2e/srmno3_3d_ins_sac.py \
+    --model .../order0/effective_model.json --size 4 --temperature 4.3 \
+    --ntau 40 --out /tmp/srmno3_ins_qscan_T4.3.json
+```
