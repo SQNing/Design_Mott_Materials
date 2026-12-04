@@ -138,6 +138,32 @@ DSQSS 的 `xmzu = β N Var(m)`（自旋单位）；spinforge 的 χ 用 g·S 磁
 χ_spinforge=0.2907（β·S(q=0)），DSQSS 给出 0.0695 → 比值 4.18 ≈ g²=4（5% 内），
 两次独立路线一致。
 
+## 统一求解器接入（产品化）
+
+DSQSS 已接入研究层求解器注册表与适配器，可与 ED/MPS/SSE/DMRG/VMC 并列按
+`backend`/`solver_id` 选择：
+
+- 注册表：`quantum-dsqss-dla`（`connection = environment-gated`，任务
+  `quantum_thermodynamics` / `quantum_finite_size`，`complex_projective_space`）；
+- 适配器：`research.adapters.capability_for(model, task, {"backend": "dsqss", ...})`
+  → `supported` + `solver_id=quantum-dsqss-dla`；缺 `SPINFORGE_DSQSS_ROOT`
+  时 **fail-closed** 返回 `backend-not-connected`；
+- `research.adapters.run_calculation` 对 `solver_id="quantum-dsqss-dla"` 走
+  `quantum.dsqss_driver.solve_dsqss`，输出 `grid`（`energy_per_site`、
+  `heat_capacity_per_site`、`uniform_susceptibility_per_site`、`spin_stiffness`
+  的 value/stderr）与 `diagnostics=[dsqss_sampling]`，`scientific_status`
+  为 `usable_within_scope`；
+- 端到端实测（studio2，8 站点周期链 T=0.5）：`capability=supported`、
+  `execution=succeeded`、E/N=−0.34434±0.00465（精确 −0.343209，0.24σ）、
+  χ/N=0.13575±0.00474。
+
+使用示例：
+
+```python
+from research.adapters import capability_for, run_calculation
+capability_for(model, "quantum_thermodynamics", {"backend": "dsqss", ...})
+```
+
 ## 复核意见处理小结
 
 1. **χ 峰位判据**（物理硬伤）：已废弃，改用 `L·ρ_s` 交点，T_N = 4.44 ± 0.10 meV；

@@ -54,6 +54,18 @@ def _mpirun():
     return None
 
 
+def available():
+    """True when a built DSQSS tree and an MPI launcher are both present."""
+    return _dsqss_root() is not None and _mpirun() is not None
+
+
+def backend_info():
+    root, mpirun = _dsqss_root(), _mpirun()
+    return {"name": "DSQSS", "mode": "DLA",
+            "root": str(root) if root is not None else None,
+            "mpirun": mpirun, "available": root is not None and mpirun is not None}
+
+
 def spin_operators(dimension):
     """Standard Sx, Sy, Sz, Sp, Sm for spin S = (d-1)/2 (m = S..-S order)."""
     if dimension < 2:
@@ -465,6 +477,33 @@ def solve_dsqss(model, request):
                 rows[-1]["structure_factor"] = {
                     "%d,%d" % key: {"value": value, "stderr": error}
                     for key, (value, error) in sorted(entries.items())}
+    # A thermodynamics/v1-style view of the same rows, so that the research
+    # layer can consume the result like the other thermal backends.
+    grid = []
+    for row in rows:
+        grid.append({
+            "temperature": row["temperature"], "beta": row["beta"],
+            "energy_per_site": {"value": row["energy_per_site"],
+                                "stderr": row["energy_stderr"]},
+            "energy": {"value": row["energy_per_site"] * compiled["site_count"],
+                       "stderr": row["energy_stderr"] * compiled["site_count"]},
+            "heat_capacity_per_site": {"value": row["specific_heat_per_site"],
+                                       "stderr": None},
+            "heat_capacity": {"value": (None if row["specific_heat_per_site"] is None
+                                        else row["specific_heat_per_site"] * compiled["site_count"]),
+                              "stderr": None},
+            "magnetization": {"value": row["magnetization"], "stderr": None},
+            "uniform_susceptibility_per_site": {
+                "value": row["susceptibility_uniform"],
+                "stderr": row["susceptibility_stderr"]},
+            "uniform_susceptibility": {
+                "value": (None if row["susceptibility_uniform"] is None
+                          else row["susceptibility_uniform"] * compiled["site_count"]),
+                "stderr": (None if row["susceptibility_stderr"] is None
+                           else row["susceptibility_stderr"] * compiled["site_count"])},
+            "spin_stiffness": {"value": row.get("spin_stiffness"),
+                               "stderr": row.get("spin_stiffness_stderr")},
+        })
     return {
         "status": "ok", "task": "quantum_thermodynamics",
         "method": "dsqss-dla",
@@ -485,5 +524,10 @@ def solve_dsqss(model, request):
                        for jz, jxy in zip(compiled["hamiltonian"]["Jz"],
                                           compiled["hamiltonian"]["Jxy"])],
         "rows": rows,
+        "grid": grid,
         "workdir": str(workdir),
+        "limitations": [
+            "Directed-loop SSE on one finite periodic cluster; no thermodynamic-limit claim.",
+            "Energy includes the pair-matrix Schrieffer-Wolff constant, not the dropped onsite charge-energy reference.",
+        ],
     }

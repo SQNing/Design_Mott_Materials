@@ -14,6 +14,9 @@ _DMRG_BACKENDS = {
 _VMC_BACKENDS = {
     "quantum-vmc-netket", "vmc", "netket", "python-netket",
 }
+_DSQSS_BACKENDS = {
+    "quantum-dsqss-dla", "dsqss", "dsqss-dla", "cpp-mpi-dsqss",
+}
 _NOT_CONNECTED = {}
 _SUNNY_BACKENDS = {"sunny", "julia-sunny", "sunny.jl"}
 _SUNNY_TASKS = {"classical_ground_state": "sunny-sun-classical",
@@ -129,6 +132,30 @@ def capability_for(model, task, settings):
             prepare_physical_measurement(model, {**settings, "supercell_shape": list(shape)})
         except (ValueError, TypeError, KeyError, OverflowError) as exc:
             return {"status": "unsupported", "blocker": str(exc)}
+    # DSQSS/DLA directed-loop QMC: environment-gated explicit route for large
+    # spin models (see quantum/dsqss_driver.py).
+    if backend in _DSQSS_BACKENDS or settings.get("quantum_method") in {"dsqss", "dsqss-dla"}:
+        if task not in {"quantum_thermodynamics", "quantum_finite_size"}:
+            return {"status": "unsupported", "blocker":
+                    "DSQSS requires quantum_thermodynamics or quantum_finite_size"}
+        if _model_spaces(model) != {"complex_projective_space"}:
+            return {"status": "unsupported", "blocker":
+                    "DSQSS spin route requires a retained-local canonical model"}
+        from quantum.dsqss_driver import available, backend_info, compile_dsqss_inputs
+        try:
+            compile_dsqss_inputs(model, settings)
+        except (ValueError, TypeError, KeyError, OverflowError) as exc:
+            return {"status": "unsupported", "blocker": str(exc)}
+        capability = next(cap for cap in registered_research_solver_capabilities()
+                          if cap["solver_id"] == "quantum-dsqss-dla")
+        probe = backend_info()
+        if not probe["available"]:
+            return {"status": "unsupported",
+                    "blocker": "backend-not-connected: dsqss-unavailable "
+                               "(set SPINFORGE_DSQSS_ROOT to a built DSQSS tree); "
+                               "mpirun=%s" % probe["mpirun"],
+                    "dsqss_probe": probe}
+        return {"status": "supported", **capability, "dsqss_probe": probe}
     # Stage D: the DMRG route is connected (environment-gated) for explicit
     # requests.
     if task == "quantum_finite_size" or backend in {"sse","qmc","quantum-sse-python"} or settings.get("quantum_method") in {"sse","qmc","directed_loop"}:
@@ -523,6 +550,10 @@ def run_calculation(inputs):
         from quantum.thermal_driver import solve_generic_thermodynamics
         calculation=solve_generic_thermodynamics(model,settings)
         raw={"status":calculation["status"],"calculation":calculation}
+    elif solver == "quantum-dsqss-dla":
+        from quantum.dsqss_driver import solve_dsqss
+        calculation = solve_dsqss(model, settings)
+        raw = {"status": calculation["status"], "calculation": calculation}
     elif solver == "quantum-dmrg-itensor" and _model_spaces(model) == {"complex_projective_space"}:
         from quantum.dmrg_driver import solve_quantum_dmrg
         calculation = solve_quantum_dmrg(model, settings)
@@ -625,7 +656,15 @@ def run_calculation(inputs):
             "method_selection":calculation["method_selection"]})
         scopes.append("Complete finite-model Gibbs calculation: exact spectrum, stochastic thermal vectors, verified SSE or MPS purification as recorded. "
                       "Stochastic and truncation errors are separate; no thermodynamic-limit certification.")
-    if task == "quantum_thermodynamics" and calculation and solver not in {"quantum-sse-python","quantum-thermal-python"}:
+    if task == "quantum_thermodynamics" and calculation and solver == "quantum-dsqss-dla":
+        diagnostics.append({"kind": "dsqss_sampling", "satisfied": status == "ok",
+                            "details": calculation.get("backend"),
+                            "temperatures": len(calculation.get("grid", []))})
+        scopes.append("DSQSS/DLA directed-loop QMC on the complete sign-free finite "
+                      "spin model; energies are per site in model units and include "
+                      "the pair-matrix constant, while the onsite charge-energy "
+                      "reference is dropped (reported separately).")
+    if task == "quantum_thermodynamics" and calculation and solver not in {"quantum-sse-python","quantum-thermal-python","quantum-dsqss-dla"}:
         grid = calculation.get("grid", [])
         consistency = calculation.get("consistency")
         diagnostics.append({"kind": "ftlm_tpq_consistency",
