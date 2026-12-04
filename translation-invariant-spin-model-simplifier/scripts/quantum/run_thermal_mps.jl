@@ -332,11 +332,27 @@ function one_run(payload,sites,H,observables,step_factor,chi,cutoff,run,versions
         started=time_ns();write_checkpoint(payload,run,state,versions)
         timing["checkpoint"]+=(time_ns()-started)/1e9
     end
+    backend=String(get(parameters,:backend,"gate"))
     start_index=state["beta_index"]
     for beta_index in start_index:length(betas)
         beta=betas[beta_index];previous=beta_index==1 ? 0. : betas[beta_index-1]
         already=beta_index==start_index ? state["interval_done"] : 0
         if beta>previous
+            if backend=="tdvp"
+                # Imaginary time tau=beta/2: exp(-tau H) via TDVP, which applies
+                # the long-range MPO without any swap/site-move layers.  This is
+                # the path that makes periodic ladders and 2D strips tractable.
+                tau=(beta-previous)/2
+                steps=max(1,ceil(Int,tau/Float64(parameters.beta_step)))
+                dt_tau=tau/steps
+                psi=tdvp(H,-tau,psi;time_step=-dt_tau,maxdim=chi,cutoff=cutoff,nsite=2)
+                # Mirror the gate path bookkeeping: the log partition function
+                # accumulates the log of the unnormalized state norm squared.
+                lognorm+=2*log(norm(psi))
+                normalize!(psi)
+                maxbond=max(maxbond,maxlinkdim(psi))
+                steps_done+=steps
+            else
             coarse_steps=max(1,ceil(Int,(beta-previous)/Float64(parameters.beta_step)))
             steps=coarse_steps*step_factor;delta=(beta-previous)/steps
             started=time_ns()
@@ -352,6 +368,7 @@ function one_run(payload,sites,H,observables,step_factor,chi,cutoff,run,versions
                 if !isnothing(checkpoint_path(payload,run)) && steps_done%Int(payload.runtime.checkpoint_interval)==0
                     save(beta_index,step_index)
                 end
+            end
             end
         end
         started=time_ns()

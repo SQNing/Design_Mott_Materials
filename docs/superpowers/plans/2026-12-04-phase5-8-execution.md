@@ -474,3 +474,25 @@ Phase 5–8 均已完成执行、分阶段提交并产出 validation 记录。�
 同时修正了此前 SSE“系统偏差”的误判（核验显示 SSE 与精确 ED 统计一致，
 已加回归测试并重算 N=24 对照）。除计划中的条件项（W^II/TDVP、GCNN）外，
 已无功能性遗留。
+
+## Phase 10 启动：TDVP 演化后端（WIP，2026-12-04）
+
+按核验建议接入 ITensorMPS 自带的 `tdvp`，用于消除长程键的 swap/站点移动开销：
+
+- `quantum/run_thermal_mps.jl` 的 `one_run` 新增 `parameters.backend`：
+  `"gate"`（默认，原路径）或 `"tdvp"`（每个 β 区间用
+  `tdvp(H, -Δβ/2, ψ; time_step=-δ)` 做虚时冷却，并按原路径语义累积 logZ）；
+- `quantum/thermal_mps.py` 新增 `mps_backend` 设置并透传。
+
+**当前精度状态（N=8 环，β=1，χ=64）**：
+
+| 后端 | E/N |
+| --- | ---: |
+| gate（默认，已验收） | −0.204699 |
+| 精确 ED | −0.204698 |
+| tdvp（reverse_step 默认） | −0.198748（3% 偏差） |
+| tdvp（reverse_step=false） | −0.432924（过度冷却） |
+
+TDVP 路径尚未通过精度验收，仍为实验性开关（默认不影响任何既有结果）。
+下一步：核对 ITensorMPS `tdvp` 的虚时约定与 updater 参数（nsite/reverse_step
+在虚时下的语义），用 N=8 链对照 −0.204698 校准后再做 2×4/2×8 梯子。

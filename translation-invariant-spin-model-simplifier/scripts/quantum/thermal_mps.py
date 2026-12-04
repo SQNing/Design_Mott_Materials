@@ -17,7 +17,7 @@ from quantum.thermal_hamiltonian import _center_dense
 from quantum.thermal_trace import thermal_options
 from quantum.mps_runtime import MPS_RUNTIME_SETTINGS,runtime_options,checkpoint_job
 
-MPS_SETTINGS={'mps_beta_step','mps_maxdim','mps_cutoff','mps_convergence_tolerance',
+MPS_SETTINGS={'mps_beta_step','mps_maxdim','mps_cutoff','mps_convergence_tolerance','mps_backend',
     'mps_truncation_tolerance','mps_order','mps_timeout_seconds','charge_sectors','conserved_charges'}|MPS_RUNTIME_SETTINGS
 _LOCAL_SETTINGS=MPS_SETTINGS|{'temperatures','betas','max_memory_mb','max_dimension','basis_samples','seed'}
 
@@ -151,7 +151,8 @@ def prepare_local_purification(local_dimensions,terms,request,*,observables=None
         'runtime':{**runtime,'max_checkpoint_bytes':int(memory*1024**2)},
         'parameters':{'betas':temperature['betas'].tolist(),'beta_step':step,'maxdim':chi,
             'refined_maxdim':refined,'cutoff':cutoff,'convergence_tolerance':tolerance,
-            'truncation_tolerance':truncation,'basis_samples':temperature['basis_samples'],'seed':temperature['seed']}}
+            'truncation_tolerance':truncation,'basis_samples':temperature['basis_samples'],'seed':temperature['seed'],
+            'backend':str(request.get('mps_backend','gate'))}}
 
 
 def _summary(spec,raw):
