@@ -49,7 +49,7 @@ _RETAINED_SETTINGS = {
     "vmc_n_iter", "vmc_n_samples", "vmc_final_samples", "vmc_n_chains",
     "vmc_learning_rate", "vmc_sr_diag_shift", "vmc_variance_tol", "vmc_timeout_seconds",
     "crosscheck", "crosscheck_tolerance", "observable_momenta",
-    "charge_sectors", "symmetry_sector",
+    "charge_sectors", "symmetry_sector", "vmc_device", "require_gpu",
 }
 
 _RETAINED_ANSATZE = {"rbm", "rbm_multival", "mlp", "mlp_modphase", "rbm_modphase", "gcnn"}
@@ -422,6 +422,28 @@ def _retained_crosscheck(model, request, energy_per_site, energy_stderr, n_sites
             "consistent": bool(abs(delta) <= tolerance)}
 
 
+def _vmc_device(request):
+    device = str(request.get("vmc_device", "auto"))
+    if device not in ("auto", "cpu", "gpu"):
+        raise ValueError("vmc_device must be 'auto', 'cpu' or 'gpu'")
+    return device
+
+
+def _gpu_available(python_path):
+    """Ask the NetKet/JAX interpreter which device platforms it sees."""
+    try:
+        completed = subprocess.run(
+            [python_path, "-c",
+             "import jax; print(','.join(sorted({d.platform for d in jax.devices()})))"],
+            capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    if completed.returncode != 0:
+        return False
+    platforms = {part.strip() for part in completed.stdout.strip().split(",") if part.strip()}
+    return "gpu" in platforms
+
+
 def solve_quantum_vmc(system, request):
     """Complex variational state of the supplied complete finite Hamiltonian."""
     retained = isinstance(system, dict) and system.get("schema_version") == "canonical-hamiltonian/v1"
@@ -429,6 +451,16 @@ def solve_quantum_vmc(system, request):
     python_path, netket_ok, detail = _probe_netket()
     if not netket_ok:
         return _not_connected(detail)
+    try:
+        device = _vmc_device(request)
+    except ValueError as exc:
+        return {"status": "invalid_request", "task": "quantum_vmc_ground_state",
+                "blocker": str(exc)}
+    if bool(request.get("require_gpu", False)) and not _gpu_available(python_path):
+        return {"status": "gpu-unavailable", "task": "quantum_vmc_ground_state",
+                "backend": {"name": "netket", "mode": "VMC"},
+                "blocker": "require_gpu requested but JAX reports no GPU device; "
+                           "run on a GPU host or drop require_gpu"}
 
     try:
         spec = compile_retained_vmc(system, request) if retained else compile_spin_vmc(system,request)
@@ -455,6 +487,7 @@ def solve_quantum_vmc(system, request):
         # ~1e-4..1e-3 per site; anything larger is under-optimized.
         "variance_tol": float(request.get("vmc_variance_tol", 1e-3)) * n,
         "seed": int(request.get("seed", 0)),
+        "device": device,
         "observables": (request.get("observables", True) is True or
                         "local_density_matrices" in (request.get("observables") or []))
                        if retained else bool(request.get("observables", True)),
@@ -517,6 +550,8 @@ def solve_quantum_vmc(system, request):
     return {
         "status": "ok" if blocker is None else "inconclusive",
         "schema_version": _CONTRACT,
+        "device": device,
+        "device_report": result.get("device_report"),
         "method": "vmc-netket-" + ansatz,
         "backend": {"name": "netket", "mode": "VMC",
                     "environment": str(_VENV_PYTHON.parent.parent),"python":str(_VENV_PYTHON), "versions": detail},

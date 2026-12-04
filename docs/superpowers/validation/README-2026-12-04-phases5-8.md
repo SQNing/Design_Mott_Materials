@@ -14,6 +14,7 @@
 | 独立核验（task-419） | ✅ 测试 4+6 通过；SSE vs 精确 ED 在 3 个温度均 ≤1σ | [2026-12-04-independent-verification](2026-12-04-independent-verification/README.md) |
 | Phase 10 二维/长程演化 | ✅ gate 后端 2×8/4×8 留档；TDVP 契约（开链可用、周期失败） | [2026-12-04-phase10-2d-evolution](2026-12-04-phase10-2d-evolution/README.md) |
 | Phase 11 真实材料 INS | ✅ SrMnO3 order0/2 的 χ(T) 与 S_perp 对比（slab 截断已注明） | [2026-12-04-phase11-real-material-ins](2026-12-04-phase11-real-material-ins/README.md) |
+| Phase 12 GPU 触发 VMC | ✅ 设备探测/上报 + `require_gpu` 拒绝路径（本机无 GPU；触发条件已文档化） | [2026-12-04-phase12-gpu-trigger](2026-12-04-phase12-gpu-trigger/README.md) |
 
 ## 主要交付物
 

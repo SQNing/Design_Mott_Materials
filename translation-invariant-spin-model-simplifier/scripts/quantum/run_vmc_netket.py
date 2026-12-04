@@ -365,6 +365,22 @@ def main():
         spec = json.load(handle)
     params = spec["parameters"]
     import netket as nk
+    import jax
+
+    requested_device = str(params.get("device", "auto"))
+    if requested_device not in ("auto", "cpu", "gpu"):
+        print(json.dumps({"status": "invalid_request",
+                          "blocker": "device must be 'auto', 'cpu' or 'gpu'"}))
+        return
+    platforms = sorted({device.platform for device in jax.devices()})
+    if requested_device == "gpu" and "gpu" not in platforms:
+        print(json.dumps({"status": "gpu-unavailable", "requested": "gpu",
+                          "platforms": platforms}))
+        return
+    if requested_device == "cpu":
+        jax.config.update("jax_platform_name", "cpu")
+        platforms = sorted({device.platform for device in jax.devices()})
+    device_report = {"requested": requested_device, "platforms": platforms}
 
     hilbert, ha, dtype = build_hamiltonian(nk, spec)
     n = spec["site_count"]
@@ -459,6 +475,7 @@ def main():
         "energy_trajectory": energies,
         "converged": converged,
         "optimization_converged": optimized,
+        "device_report": device_report,
         "ansatz": ansatz,
         "sampler": method,
         "n_parameters": int(vstate.n_parameters),
