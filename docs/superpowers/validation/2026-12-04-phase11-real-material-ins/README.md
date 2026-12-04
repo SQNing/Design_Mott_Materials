@@ -10,15 +10,26 @@
     `a_i·b_j = 2πδ_ij`）；动量以**分数倒格坐标**给出，投影前先乘倒格基转笛卡尔；
     立方/正交晶格方向不变，非正交晶格（六角等）才出现差异；
   - `transverse_projector(q, reciprocal_lattice=None)`：INS 横向投影 `δ_ab − q̂_a q̂_b`；
-  - `transverse_spectrum(spectra, q, reciprocal_lattice=None)`：`S_perp = Σ_a (1 − q̂_a²) S^{aa}`（自旋空间对角假设，已注明）；
+  - `transverse_spectrum(spectra, q, reciprocal_lattice=None)`：`S_perp = Σ_a (1 − q̂_a²) S^{aa}`（自旋空间对角假设）；也接受完整张量（键为 "xx"/"xy"/…），此时用精确收缩 `S_perp = Tr((1−q̂q̂ᵀ) S^{ab})`；
+  - `contract_transverse_tensor(tensor, q, reciprocal_lattice=None)`：非对角交叉项 `S^{ab}(a≠b)` 的精确收缩（含实性/共轭一致性检查）；
+  - `finite_temperature_ins(..., include_cross_terms=True)`：走张量路径，输出 `s_perp`、`s_perp_diagonal_only` 与 `cross_terms` 三项；
   - `finite_temperature_ins(model, request)`：按模型 observable 的分量（x/y/z）逐个跑
     `finite_temperature_response`，再按 q 做横向投影；q=0 默认报错（投影子无定义），
     可选 `on_zero_q="mean"` 仅作诊断；
   - `write_spectrum_table`（CSV）与 `write_ins_json` 导出，供直接作图。
+- 非对角交叉项的精确来源：新增
+  `quantum.finite_temperature_response.finite_temperature_tensor_response`，
+  返回完整 `S^{ab}(q,ω,T)`（对角项实非负、非对角项互为共轭）；
 - 测试：`tests/test_scattering.py`（投影子幂等/横截性、q∥z 与 q∥x 权重、q=0 行为、
-  组件选择、JSON 往返、**倒格基正交性、立方不变性、六角晶格旋转后的权重**），
-  studio2 全绿；`finite_temperature_ins` 会自动从 `lattice_structure.lattice_vectors`
-  推导倒格基（也可显式传 `reciprocal_lattice`），并在输出中记录所用倒格基。
+  组件选择、JSON 往返、倒格基正交性、立方不变性、六角晶格旋转后的权重、
+  **张量收缩 = Tr(P M)、非共轭张量拒绝**）与
+  `tests/test_tensor_response.py`（对角项与单分量响应一致、`S^{ab}=conj(S^{ba})`、
+  交叉项非零、收缩实时性/非负性、`finite_temperature_ins(include_cross_terms=True)`
+  端到端），studio2 全绿（53 passed）；
+- `e2e/verify_cross_ins.py`：在 `S^{ab}` 非零的模型（各向异性场打破 SU(2)）上，
+  交叉项对 `S_perp` 的贡献最大 0.6655（总强度 1.0610），对角近似的旧路径
+  与其差 0.6655——说明交叉项在破缺 SU(2) 的体系里不可忽略；对各向同性
+  Heisenberg（如 3D SrMnO₃，无外场）交叉项在收缩中抵消，旧数值不变。
 - 多维纯化 MPS：`allow_multidimensional_mps` 开关（`quantum/dynamical_response.py`），
   默认关闭、显式开启；契约测试 `e2e/verify_multidim_mps.py` 在 2×2 方格 4 站点上
   对精确有限温 Lehmann：等时权重相对差 **2.8e-5**、复数 C(t) 距离 **4e-4**。

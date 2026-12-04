@@ -79,7 +79,12 @@ T=4.3 meV（≈T_N），K=(1/2,1/2,1/2)，ntau=40，DSQSS nset=10/每条 300 swe
   估计 `2JS√6 ≈ 6.2 meV`，属预期；定量对比需更低 T 与更大格子；
 - 单个 q、单个温度为首个可复现演示；批量 q/T 扫描是后续工作；
 - 通道限制：`sf.dat` 提供纵向 `S^{zz}`（任意自旋），横向 `G(k,τ)` 的 DSQSS 输出
-  仅支持 S=1/2；`scattering.py` 的精确 INS 投影仍为对角自旋通道。
+  仅支持 S=1/2；
+- 精确 ED 路线的 INS 现已支持**非对角交叉项**：`finite_temperature_tensor_response`
+  返回完整 `S^{ab}`，`finite_temperature_ins(include_cross_terms=True)` 用
+  `S_perp = Tr((1−q̂q̂ᵀ) S^{ab})` 精确收缩（`e2e/verify_cross_ins.py` 在破缺 SU(2)
+  的模型上给出交叉项贡献 0.6655/总 1.0610）；对无外场的各向同性模型交叉项抵消，
+  SAC 路线的纵向 `S^{zz}` 与之一致。
 
 ## 复现
 

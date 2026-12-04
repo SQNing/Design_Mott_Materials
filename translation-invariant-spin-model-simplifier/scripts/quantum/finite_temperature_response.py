@@ -164,3 +164,143 @@ def finite_temperature_response(model, request):
         "component": dynamics["component"],
         "q_points": results,
     }
+
+
+def _complex_broaden(grid, weights, offsets, gamma, cutoff=1e-12):
+    """Lorentzian broadening for complex weights (returns complex spectrum)."""
+    weights = np.asarray(weights, dtype=complex)
+    if not len(weights):
+        return np.zeros_like(grid, dtype=complex)
+    scale = float(np.max(np.abs(weights)))
+    real = _broaden(grid, np.ascontiguousarray(weights.real), offsets, gamma, cutoff)
+    imag = _broaden(grid, np.ascontiguousarray(weights.imag), offsets, gamma, cutoff)
+    return real + 1j * imag if scale > 0 else np.zeros_like(grid, dtype=complex)
+
+
+def finite_temperature_tensor_response(model, request):
+    """Exact finite-temperature spectral tensor S^{ab}(q, omega, T).
+
+    Unlike :func:`finite_temperature_response`, which returns one component
+    spectrum at a time, this function returns the full 3x3 (or ``components``
+    sized) tensor, including the off-diagonal cross terms ``a != b``.  The
+    unsymmetrized Lehmann definition is
+
+        S^{ab}(q, omega, T) = (1/Z) sum_{n,m} e^{-beta E_n}
+            <n|O_a(q)|m> <m|O_b(-q)|n> delta(omega - (E_m - E_n))
+
+    with ``O_a(q) = sum_j exp(-2 pi i q . r_j) O_a,j``.  The diagonal entries
+    are real and non-negative; the off-diagonal entries are generally complex
+    Hermitian conjugates of each other and only their symmetric contraction
+    with a real polarization projector is measurable.  The INS transverse
+    intensity is
+
+        S_perp(q, omega) = sum_{a,b} (delta_ab - qhat_a qhat_b) S^{ab}(q,omega),
+
+    which is real and non-negative for the exact (unbroadened) spectrum.
+
+    The response is broadened with the same Lorentzian convention as
+    :func:`finite_temperature_response`.
+    """
+    from quantum.dynamical_response import apply_fourier_observable, prepare_dynamics
+    from quantum.retained_ed import LocalHamiltonian, prepare_retained_ed
+
+    settings = request.get("response") or request
+    shape = [int(x) for x in settings["supercell_shape"]]
+    temperatures = [float(t) for t in settings["temperatures"]]
+    momenta = np.asarray(settings["momenta"], float)
+    grid = np.asarray(settings["frequency_grid"], float)
+    components = [str(c) for c in settings.get("components", ["x", "y", "z"])]
+    if len(set(components)) != len(components) or not components:
+        raise ValueError("components must be a nonempty list of distinct component names")
+    if momenta.ndim != 2 or momenta.shape[1] != 3 or not len(momenta):
+        raise ValueError("response momenta must be a nonempty Nx3 array")
+    if grid.ndim != 1 or len(grid) < 2 or np.any(np.diff(grid) <= 0):
+        raise ValueError("response frequency_grid must be strictly increasing")
+    broadening = settings.get("broadening") or {"kind": "lorentzian", "gamma": 0.1}
+    if broadening.get("kind") != "lorentzian":
+        raise ValueError("only lorentzian broadening is supported")
+    gamma = float(broadening["gamma"])
+    memory = float(settings.get("max_memory_mb", 2048))
+    cap = int(settings.get("max_dimension", 512))
+
+    prep = {"supercell_shape": shape, "max_memory_mb": memory, "observables": []}
+    if "observable_components" in settings:
+        prep["observable_components"] = list(settings["observable_components"])
+    cluster = prepare_retained_ed(model, prep)
+    dimension = cluster.dimension
+    if dimension > cap:
+        raise ValueError(
+            "finite-temperature tensor Lehmann needs dimension <= %d (got %d); "
+            "use a smaller supercell or the Lanczos/TPQ route" % (cap, dimension))
+
+    hamiltonian = LocalHamiltonian(cluster)
+    dense = hamiltonian.toarray()
+    if float(np.max(np.abs(dense - dense.conj().T))) > 1e-10:
+        raise ValueError("retained Hamiltonian is not Hermitian")
+    eigenvalues, eigenvectors = np.linalg.eigh((dense + dense.conj().T) / 2)
+    ground = float(eigenvalues[0])
+    energies = eigenvalues - ground
+    dimension = len(energies)
+    omega = energies[None, :] - energies[:, None]
+
+    observable_id = settings.get("observable_id", "magnetic_moment")
+    plans = {}
+    for component in components:
+        dynamics = {
+            "observable_id": observable_id,
+            "component": component,
+            "momenta": momenta.tolist(),
+            "frequency_grid": grid.tolist(),
+            "broadening": {"kind": "lorentzian", "gamma": gamma},
+            "lanczos_steps": 1,
+        }
+        plans[component] = prepare_dynamics(
+            model, {"supercell_shape": shape, "max_memory_mb": memory,
+                    "dynamics": dynamics}, backend="ed", dimension=dimension)
+
+    def amplitudes(plan, q):
+        actions = np.empty((dimension, dimension), complex)
+        for n in range(dimension):
+            actions[:, n] = apply_fourier_observable(plan, q, eigenvectors[:, n])
+        return eigenvectors.conj().T @ actions
+
+    results = []
+    for q in momenta:
+        amps = {component: amplitudes(plans[component], q) for component in components}
+        per_temperature = []
+        for temperature in temperatures:
+            beta = 1.0 / temperature
+            boltzmann = np.exp(-beta * energies)
+            probabilities = boltzmann / boltzmann.sum()
+            tensor = {}
+            for first in components:
+                for second in components:
+                    weights = probabilities[:, None] * amps[first] * np.conj(amps[second])
+                    tensor[first + second] = _complex_broaden(
+                        grid, weights.ravel(), omega.ravel(), gamma)
+            diagonal_only = sum(tensor[c + c] for c in components).real
+            per_temperature.append({
+                "temperature": temperature,
+                "tensor": {key: spectrum.tolist() for key, spectrum in tensor.items()},
+                "diagonal_only_sum": diagonal_only.tolist(),
+                "thermodynamic_weight": {
+                    key: float(np.sum(np.asarray(spectrum.real) * (grid[1] - grid[0])))
+                    for key, spectrum in tensor.items()},
+            })
+        results.append({"q": list(map(float, q)), "temperatures": per_temperature})
+
+    return {
+        "status": "ok",
+        "definition": ("unsymmetrized Lehmann spectral tensor S^{ab}(q,omega,T); "
+                       "off-diagonal a!=b entries included; diagonal entries are "
+                       "real non-negative, S_perp = Tr((1-q q^T) S)"),
+        "supercell_shape": shape,
+        "site_count": cluster.site_count,
+        "dimension": dimension,
+        "ground_energy": ground,
+        "frequency_grid": grid.tolist(),
+        "broadening": {"kind": "lorentzian", "gamma": gamma},
+        "observable_id": observable_id,
+        "components": components,
+        "q_points": results,
+    }

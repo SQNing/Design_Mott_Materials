@@ -10,6 +10,7 @@ SCRIPTS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SCRIPTS))
 
 from quantum.scattering import (
+    contract_transverse_tensor,
     finite_temperature_ins,
     reciprocal_basis,
     transverse_projector,
@@ -172,3 +173,46 @@ def test_finite_temperature_ins_uses_the_model_lattice(monkeypatch):
     payload = finite_temperature_ins(model, request)
     assert abs(payload["q_points"][0]["temperatures"][0]["s_perp"][0] - 4.75) < 1e-12
     assert payload["reciprocal_lattice"] is not None
+
+
+def test_tensor_contraction_uses_the_off_diagonal_cross_terms():
+    # q along (1,1,0)/sqrt(2): the projector has off-diagonal xy entries, so the
+    # S^{xy} cross term changes the result.
+    q = [0.5, 0.5, 0.0]
+    projector = transverse_projector(q)
+    matrix = np.array([[1.0, 0.3 - 0.2j, 0.1j],
+                       [0.3 + 0.2j, 2.0, 0.0],
+                       [-0.1j, 0.0, 3.0]])
+    tensor = {"xx": np.array([1.0]), "xy": np.array([0.3 - 0.2j]),
+              "xz": np.array([0.1j]), "yx": np.array([0.3 + 0.2j]),
+              "yy": np.array([2.0]), "yz": np.array([0.0]),
+              "zx": np.array([-0.1j]), "zy": np.array([0.0]),
+              "zz": np.array([3.0])}
+    projected = contract_transverse_tensor(tensor, q)
+    expected = float(np.real(np.trace(projector @ matrix)))
+    assert abs(float(projected[0]) - expected) < 1e-12
+    diagonal_only = float(np.real(np.trace(projector @ np.diag(np.diag(matrix)))))
+    assert abs(expected - diagonal_only) > 0.1  # the cross terms matter here
+
+
+def test_tensor_contraction_rejects_non_hermitian_pairs():
+    q = [0.5, 0.5, 0.0]
+    tensor = {"xx": np.array([1.0]), "xy": np.array([0.4 + 0.0j]),
+              "yx": np.array([0.4 + 0.3j]), "yy": np.array([1.0]),
+              "zz": np.array([1.0])}
+    try:
+        contract_transverse_tensor(tensor, q)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inconsistent S^{ab}/S^{ba} must be rejected")
+
+
+def test_transverse_spectrum_accepts_a_full_tensor():
+    q = [0.0, 0.0, 0.5]
+    tensor = {"xx": np.array([1.0, 2.0]), "yy": np.array([3.0, 4.0]),
+              "zz": np.array([5.0, 6.0]), "xy": np.zeros(2), "xz": np.zeros(2),
+              "yz": np.zeros(2), "yx": np.zeros(2), "zx": np.zeros(2),
+              "zy": np.zeros(2)}
+    projected = transverse_spectrum(tensor, q)
+    assert np.allclose(projected, np.array([4.0, 6.0]))  # q along z: xx + yy
