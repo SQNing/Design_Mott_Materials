@@ -176,7 +176,7 @@ def physical_measurements(nk, state, hilbert, plan, method):
     return values, errors, checks
 
 
-def _build_model(nk, spec, params):
+def _build_model(nk, spec, params, edges=None):
     import jax
     import jax.numpy as jnp
     import flax.linen as nn
@@ -220,6 +220,18 @@ def _build_model(nk, spec, params):
 
         base = _MLPModPhase()
         holomorphic = False
+    elif ansatz == "gcnn":
+        # Group-equivariant CNN: the symmetry group is the lattice graph's
+        # automorphism group, so the ansatz is invariant by construction.
+        if edges is None:
+            raise ValueError("gcnn requires the lattice edge list")
+        graph = nk.graph.Graph(edges=[tuple(int(s) for s in e) for e in edges])
+        features = tuple(int(f) for f in params.get("gcnn_features", [spec["site_count"], spec["site_count"]]))
+        base = nk.models.GCNN(
+            symmetries=graph, features=features,
+            layers=int(params.get("gcnn_layers", 2)), dtype=np.complex128,
+        )
+        holomorphic = True
     elif ansatz == "rbm_modphase":
         base = nk.models.RBMModPhase(alpha=int(params.get("rbm_alpha", 2)), param_dtype=float)
         holomorphic = False
@@ -357,7 +369,12 @@ def main():
     hilbert, ha, dtype = build_hamiltonian(nk, spec)
     n = spec["site_count"]
     ansatz = params.get("ansatz", "rbm")
-    model, holomorphic = _build_model(nk, spec, params)
+    if spec.get("format") == "spinforge-local-operators/v1":
+        lattice_edges = [[int(term["sites"][0]), int(term["sites"][1])]
+                         for term in spec["terms"] if len(term["sites"]) == 2]
+    else:
+        lattice_edges = [[int(bond["source"]), int(bond["target"])] for bond in spec["bonds"]]
+    model, holomorphic = _build_model(nk, spec, params, lattice_edges)
 
     sampler_choice = params.get("sampler", "auto")
     exact_threshold = int(params.get("exact_threshold", 20000))

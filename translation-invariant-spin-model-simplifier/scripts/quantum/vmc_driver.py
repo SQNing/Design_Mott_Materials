@@ -45,14 +45,14 @@ _NETKET_VERSION_CACHE = None
 _RETAINED_SETTINGS = {
     "supercell_shape", "boundary", "backend", "seed", "max_memory_mb", "observables",
     "spin", "spin_length", "sz_total", "momentum", "compare_sectors", "ansatz",
-    "rbm_alpha", "mlp_hidden_dims", "vmc_restarts", "vmc_sampler", "vmc_exact_threshold",
+    "rbm_alpha", "mlp_hidden_dims", "gcnn_layers", "gcnn_features", "vmc_restarts", "vmc_sampler", "vmc_exact_threshold",
     "vmc_n_iter", "vmc_n_samples", "vmc_final_samples", "vmc_n_chains",
     "vmc_learning_rate", "vmc_sr_diag_shift", "vmc_variance_tol", "vmc_timeout_seconds",
     "crosscheck", "crosscheck_tolerance", "observable_momenta",
     "charge_sectors", "symmetry_sector",
 }
 
-_RETAINED_ANSATZE = {"rbm", "rbm_multival", "mlp", "mlp_modphase", "rbm_modphase"}
+_RETAINED_ANSATZE = {"rbm", "rbm_multival", "mlp", "mlp_modphase", "rbm_modphase", "gcnn"}
 _SPIN_ANSATZE = _RETAINED_ANSATZE | {"jastrow"}
 
 
