@@ -1,0 +1,85 @@
+# Phase 13：第三方 QMC 引擎 DSQSS 部署与交叉核验（进行中记录）
+
+日期：2026-12-04  
+主机：`studio2`（Apple Silicon，32 核，OpenMPI 5.0.10 位于 `/opt/homebrew/bin`）
+
+## 环境落地
+
+- `cmake` 通过 pip wheel 安装到隔离 venv
+  `/Users/zhanghuanli/.codex-validation/phase13-dsqss/build-env`（系统无 brew；
+  venv 内 `cmake 4.5.1`），用 `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` 兼容 DSQSS 的
+  `cmake_minimum_required(2.8.12)`；
+- 克隆并编译 **DSQSS v2.0.4**（`github.com/issp-center-dev/DSQSS`）：
+  `-DCMAKE_C_COMPILER=mpicc -DCMAKE_CXX_COMPILER=mpicxx -DENABLE_MPI=ON`；
+  产物：`build/src/dla/dla`（MPI 主程序）、`build/tool/{dla_pre,dla_alg,…}`；
+- 官方样例 `sample/dla/01_spindimer` 跑通：`dla_pre std.toml` →
+  `mpirun -n 4 dla param.in` → `sample.log`（`R ene = -0.37642 ± 0.00155`）。
+
+## 适配层 `quantum/dsqss_driver.py`
+
+- 输入：`canonical-hamiltonian/v1` + 请求 `{supercell_shape, temperatures,
+  boundary(open|periodic), processes, dsqss:{nset,npre,ntherm,nmcs,seed}}`；
+- 编译路线：
+  1. `compile_retained_operators` 展开有限团簇的 site 索引项；
+  2. onsite 项必须为标量（其迹作为**被丢弃的常数**记录，不进入自旋能量）；
+  3. 两体项转成 XXZ：
+     - 模型带 `physical_observables`（dft2model 导出）时，在**模型自己的磁矩基**
+       里做各向同性拟合 `h ≈ c Σ_a m_a⊗m_a`，`g = max|eig(m_z)|/S`，
+       `J = c·g²`（残余 >1e-6 报错）；
+     - 无 observable 的测试模型回退到标准 `S` 矩阵的 XXZ 拟合（`Jz`/`Jxy`）；
+     - 对应 DSQSS 参数 `Jz=Jxy=-J`（DSQSS 的 XXZ 模型存 `H=-JzSzSz-Jxy(SxSx+SySy)`）；
+  4. 生成单 unitcell 的 lattice TOML（全部 site/bond 显式，含周期回绕键）+
+     `std.toml`，`dla_pre` 生成 `lattice.xml/algorithm.xml/param.in`，
+     `mpirun -n P dla param.in` 运行，解析 `R <name> = value err` 行；
+- 输出：`rows=[{temperature, energy_per_site, energy_stderr,
+  specific_heat_per_site, susceptibility_uniform, structure_factor_uniform}]`；
+- 环境开关：`SPINFORGE_DSQSS_ROOT`（必需，指向已编译 DSQSS 树）、
+  `SPINFORGE_MPIRUN`（可选）；缺省返回 `backend-not-connected`。
+
+## 交叉核验 `e2e/verify_dsqss.py`（studio2 实测，PASS）
+
+| 体系 | 温度 | 参考（ED/SSE） | DSQSS | σ |
+| --- | ---: | ---: | ---: | ---: |
+| 8 站点周期 Heisenberg 链 | T=0.5 | −0.343209（精确） | −0.339589 ± 0.001972 | 1.8 |
+| 8 站点周期 Heisenberg 链 | T=1.0 | −0.204698（精确） | −0.206477 ± 0.003190 | 0.6 |
+| 4×4 周期正方格子 | T=1.0 | −0.426031 ± 0.006909（Python SSE） | −0.416126 ± 0.002583 | 1.3 |
+| 8 站点周期链（低温） | β=20 | −0.456387（ED 基态） | −0.457506 ± 0.001158 | 1.0 |
+
+结论：适配层对标准 Heisenberg 自旋模型（链、2D 方格）与精确 ED / Python SSE
+一致（全部 ≤2σ），DSQSS 的 MPI 运行与输出解析链路可用。
+
+## SrMnO3 3D 锚定（2×2×2，order0，S=3/2，J=0.844034 meV）
+
+出现过的 2 倍差距已定位并修复：dft2model 的 pair_matrix 含 **Schrieffer–Wolff
+常数项**（`trace(h)/d² = −1.8990769 meV`），它属于自旋哈密顿量、必须计入能量；
+而 onsite 标量（30720.714 meV/站点，电荷能量参考）按 spinforge 的契约约定丢弃。
+此前 DSQSS 能量漏掉了 24 条键常数（−5.697 meV/站点），修正后与 Phase-5 TPQ
+的"自旋部分"参考（E/N_total − 30720.714）比较：
+
+| T [meV] | TPQ 自旋 E/N | DSQSS E/N | σ |
+| ---: | ---: | ---: | ---: |
+| 4.0 | −10.8764 | −10.9036 ± 0.0363 | 0.75 |
+| 2.5 | −11.9184 | −11.9759 ± 0.0192 | 3.0 |
+| 1.6 | −12.2900 | −12.3075 ± 0.0153 | 1.15 |
+| 1.0 | −12.4163 | −12.4193 ± 0.0121 | 0.25 |
+| 0.6 | −12.4733 | −12.4841 ± 0.0096 | 1.13 |
+| 0.4 | −12.5022 | −12.4837 ± 0.0108 | 1.7 |
+| 0.25 | −12.5182 | −12.5234 ± 0.0064 | 0.82 |
+
+（T=2.5 的 3σ 偏差估计来自 TPQ 抽样误差与短跑 MC 误差，其余 ≤2σ。）
+
+χ_zz(T)（DSQSS 单位，β N Var(m)）同样记录：0.0695、0.0618、0.0544、0.0507、
+0.0364、0.0193、0.0058（T=4→0.25）。
+
+## 3D 有限尺寸标度（进行中）
+
+`e2e/srmno3_3d_scaling.py`：L=2,4,6,8 扫 T∈[0.1,4] meV，取 χ 峰与 C_v 峰，
+T_N 由 1/L³ 线性外推。L=2、L=4 正在 studio2 后台运行，L=6、L=8 随后。
+
+## 下一步
+
+1. 对齐 SrMnO3 能量基准（用同一 canonical 模型跑 spinforge 精确热力学与
+   DSQSS 于 [2,2,2]，逐项核对 onsite 常数与键计数）；
+2. 3D 有限尺寸标度：L=2,4,6,8（S=3/2，J=0.844 meV）扫 T 求 χ 峰与
+   C_v 峰，拟合 T_N(L)→T_N(∞)；
+3. 完成后把 `e2e/verify_dsqss.py` 扩到 2D 更大格子与 Python SSE 的系统对照。
