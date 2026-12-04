@@ -47,8 +47,8 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--sizes", type=int, nargs="+", default=[2, 4])
     parser.add_argument("--temperatures", type=float, nargs="+",
-                        default=[4.0, 3.0, 2.5, 2.0, 1.6, 1.2, 1.0, 0.8, 0.6, 0.5,
-                                 0.4, 0.3, 0.25, 0.2, 0.15, 0.1])
+                        default=[10.0, 8.0, 7.0, 6.5, 6.0, 5.5, 5.0, 4.5, 4.0,
+                                 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.6, 0.3, 0.1])
     parser.add_argument("--processes", type=int, default=8)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--nset", type=int, default=5)
