@@ -6,7 +6,12 @@ large 2D/3D spin models can be simulated far beyond the reach of the pure-Python
 SSE.  The supported model class is intentionally narrow and checked up front:
 
 * one common local dimension ``d`` per site, i.e. a spin ``S = (d-1)/2``;
-* scalar onsite terms (their trace is returned as an energy offset);
+* onsite terms of the form ``C + D (S^z)^2 + h S^z``: the single-ion
+  anisotropy ``D`` and the longitudinal field ``h`` are passed to the DSQSS
+  directed-loop model (site parameters ``D``/``h``), the scalar ``C`` is
+  reported as an energy offset (a pure scalar is treated as the charge-energy
+  reference and dropped, matching the canonical lowering);
+* transverse onsite anisotropy (e.g. ``S^x S^y``-like terms) is rejected;
 * two-body terms that are a linear combination of ``Sz Sz`` and
   ``(S+ S- + S- S+)/2`` (XXZ form), with a residual check.
 
@@ -177,6 +182,36 @@ def _member(cluster):
     return site, [int(x) for x in translation]
 
 
+def _onsite_parameters(matrix, moment_z, g_factor, dimension, cutoff=1e-6):
+    """Decompose an onsite matrix into constant + D (Sz)^2 + h Sz.
+
+    Returns ``{"constant", "D", "h", "anisotropic"}`` in DSQSS units: ``D`` and
+    ``h`` multiply the dimensionless spin ``Sz`` (DSQSS site energy is
+    ``-h * m + D * m^2`` with ``m = -S..S``), while ``constant`` is a spin-
+    independent shift that DSQSS does not include.
+    """
+    matrix = np.asarray(matrix, dtype=complex)
+    identity = np.eye(dimension, dtype=complex)
+    moment = np.asarray(moment_z, dtype=complex)
+    basis = [identity, moment, moment @ moment]
+    flat = np.asarray(matrix, dtype=complex).ravel()
+    design = np.stack([np.asarray(item, dtype=complex).ravel() for item in basis], axis=1)
+    coefficients, *_ = np.linalg.lstsq(design, flat, rcond=None)
+    residual = flat - design @ coefficients
+    scale = max(float(np.linalg.norm(flat)), 1e-30)
+    relative = float(np.linalg.norm(residual)) / scale
+    if relative > cutoff:
+        raise ValueError(
+            "DSQSS backend supports onsite terms of the form C + D (Sz)^2 + h Sz "
+            "(single-ion anisotropy and a field along z); relative residual %.2e"
+            % relative)
+    constant, linear, quadratic = (float(np.real(value)) for value in coefficients)
+    D = quadratic * g_factor * g_factor
+    h = -linear * g_factor
+    anisotropic = bool(abs(D) > 1e-9 or abs(h) > 1e-9)
+    return {"constant": constant, "D": D, "h": h, "anisotropic": anisotropic}
+
+
 def compile_dsqss_inputs(model, request):
     """Build the DSQSS std.toml dictionary for every temperature.
 
@@ -217,7 +252,8 @@ def compile_dsqss_inputs(model, request):
     else:
         g_factor = 1.0
 
-    onsite_constant = 0.0
+    onsite_by_site = {index: {"constant": 0.0, "D": 0.0, "h": 0.0, "anisotropic": False}
+                      for index in range(len(positions))}
     pair_constant = 0.0
     bond_types = {}
     bonds = []
@@ -228,10 +264,15 @@ def compile_dsqss_inputs(model, request):
         if family == "local_operator_matrix":
             if len(cluster) != 1:
                 raise ValueError("local operator term must reference one site")
-            mean = float(np.trace(matrix).real / dimension)
-            if np.linalg.norm(matrix - mean * np.eye(dimension)) > 1e-9:
-                raise ValueError("DSQSS backend supports scalar onsite terms only")
-            onsite_constant += mean
+            site, _shift = _member(cluster[0])
+            if site >= len(positions):
+                raise ValueError("onsite term references a site outside the unitcell")
+            parameters = _onsite_parameters(matrix, spin_operators_model["z"], g_factor, dimension)
+            record = onsite_by_site[site]
+            record["constant"] += parameters["constant"]
+            record["D"] += parameters["D"]
+            record["h"] += parameters["h"]
+            record["anisotropic"] = record["anisotropic"] or parameters["anisotropic"]
             continue
         if family != "pair_matrix" or len(cluster) != 2:
             raise ValueError("DSQSS backend supports one- and two-body terms only")
@@ -263,9 +304,35 @@ def compile_dsqss_inputs(model, request):
     if not bonds:
         raise ValueError("DSQSS backend requires at least one two-body term")
 
+    spin_constant = 0.0
+    charge_constant = 0.0
+    site_types = []
+    type_index = {}
+    for index, position in enumerate(positions):
+        record = onsite_by_site[index]
+        if abs(record["D"]) < 1e-10:
+            record["D"] = 0.0
+        if abs(record["h"]) < 1e-10:
+            record["h"] = 0.0
+        key = (round(record["D"], 10), round(record["h"], 10))
+        if key not in type_index:
+            type_index[key] = len(site_types)
+            site_types.append({"D": record["D"], "h": record["h"]})
+        if record["anisotropic"]:
+            # D (Sz)^2 / h Sz are part of the spin Hamiltonian (DSQSS includes
+            # their m-dependent part); the state-independent trace is reported
+            # as an energy offset.
+            spin_constant += record["constant"]
+        else:
+            # Pure scalar onsite shift is the charge-energy reference that the
+            # spin model drops, exactly as in the canonical lowering.
+            charge_constant += record["constant"]
     unitcell = {
-        "sites": [{"siteid": index, "type": 0, "coord": position}
-                  for index, position in enumerate(positions)],
+        "sites": [{"siteid": index, "type": type_index[(round(record["D"], 10),
+                                                         round(record["h"], 10))],
+                   "coord": position}
+                  for index, (position, record) in enumerate(zip(positions, [onsite_by_site[i]
+                                                                            for i in range(len(positions))]))],
         "bonds": [dict(bond, bondid=index) for index, bond in enumerate(bonds)],
     }
     repeated = [True, True, True] if boundary == "periodic" else [False, False, False]
@@ -288,7 +355,10 @@ def compile_dsqss_inputs(model, request):
         },
         "hamiltonian": {"model": "spin", "M": int(2 * spin),
                         "Jz": [jz for jz, _ in bond_types],
-                        "Jxy": [jxy for _, jxy in bond_types], "h": 0.0},
+                        "Jxy": [jxy for _, jxy in bond_types],
+                        "D": [site["D"] for site in site_types],
+                        "h": [site["h"] for site in site_types],
+                        "site_types": site_types},
         "energies": {
             "beta": [1.0 / temperature for temperature in temperatures],
             "temperatures": temperatures,
@@ -304,8 +374,10 @@ def compile_dsqss_inputs(model, request):
         # The pair-matrix identity part is a genuine constant of the spin
         # Hamiltonian (the Schrieffer-Wolff "c" term); the scalar onsite part is
         # the charge-energy reference that the spin model drops.
-        "energy_offset_meV_per_site": pair_constant / max(len(positions), 1),
-        "dropped_onsite_constant_meV_per_site": onsite_constant / max(len(positions), 1),
+        "energy_offset_meV_per_site": (pair_constant + spin_constant)
+                                      / max(len(positions), 1),
+        "dropped_onsite_constant_meV_per_site": charge_constant
+                                                / max(len(positions), 1),
     }
 
 
@@ -363,7 +435,8 @@ def _write_std_toml(path, compiled, beta, seed):
               "M = %d" % hamiltonian["M"],
               "Jz = [%s]" % ", ".join(_fmt(v) for v in hamiltonian["Jz"]),
               "Jxy = [%s]" % ", ".join(_fmt(v) for v in hamiltonian["Jxy"]),
-              "h = %s" % _fmt(hamiltonian["h"])]
+              "D = [%s]" % ", ".join(_fmt(v) for v in hamiltonian.get("D", [0.0])),
+              "h = [%s]" % ", ".join(_fmt(v) for v in hamiltonian.get("h", [0.0]))]
     if compiled.get("kpoints") is not None:
         steps = compiled["kpoints"]["ksteps"]
         lines += ["", "[kpoints]", "ksteps = [%s]" % ", ".join(str(int(v)) for v in steps)]
@@ -520,6 +593,7 @@ def solve_dsqss(model, request):
             if compiled.get("kpoints") is not None else None),
         "energy_offset_meV_per_site": compiled["energy_offset_meV_per_site"],
         "dropped_onsite_constant_meV_per_site": compiled["dropped_onsite_constant_meV_per_site"],
+        "site_types": compiled["hamiltonian"]["site_types"],
         "bond_types": [{"Jz": jz, "Jxy": jxy}
                        for jz, jxy in zip(compiled["hamiltonian"]["Jz"],
                                           compiled["hamiltonian"]["Jxy"])],

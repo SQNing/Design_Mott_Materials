@@ -10,6 +10,7 @@ SCRIPTS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SCRIPTS))
 
 from quantum.dsqss_driver import (
+    _onsite_parameters,
     compile_dsqss_inputs,
     kpoint_grid,
     parse_dsqss_log,
@@ -97,3 +98,108 @@ def test_parse_dsqss_log_reads_value_error_rows(tmp_path):
     assert abs(values["ene"][0] + 0.405159254) < 1e-9
     assert abs(values["ene"][1] - 0.00121966080) < 1e-12
     assert values["xmzu"][0] == pytest.approx(1.85744696e-33)
+
+
+def _spin_one_matrices():
+    import math
+    s = 1.0
+    m = np.array([1.0, 0.0, -1.0])
+    sz = np.diag(m)
+    sp = np.zeros((3, 3))
+    sm = np.zeros((3, 3))
+    for i in range(3):
+        if i - 1 >= 0:
+            sp[i - 1, i] = math.sqrt(s * (s + 1) - m[i] * (m[i] + 1))
+        if i + 1 < 3:
+            sm[i + 1, i] = math.sqrt(s * (s + 1) - m[i] * (m[i] - 1))
+    return {"x": 0.5 * (sp + sm), "y": -0.5j * (sp - sm), "z": sz}
+
+
+def test_onsite_parameters_recovers_single_ion_anisotropy():
+    sz = _spin_one_matrices()["z"]
+    matrix = 0.7 * np.eye(3) + 0.4 * (sz @ sz) + 0.2 * sz
+    parameters = _onsite_parameters(matrix, sz, 1.0, 3)
+    assert abs(parameters["constant"] - 0.7) < 1e-10
+    assert abs(parameters["D"] - 0.4) < 1e-10
+    assert abs(parameters["h"] + 0.2) < 1e-10  # -h*m matches +0.2*m
+    assert parameters["anisotropic"] is True
+
+
+def test_onsite_parameters_scales_with_the_g_factor():
+    sz = _spin_one_matrices()["z"]
+    moment = 2.0 * sz  # g = 2 retained-moment basis
+    matrix = 0.5 * (moment @ moment) - 0.3 * moment
+    parameters = _onsite_parameters(matrix, moment, 2.0, 3)
+    assert abs(parameters["D"] - 0.5 * 4.0) < 1e-10
+    assert abs(parameters["h"] - 0.3 * 2.0) < 1e-10
+
+
+def test_onsite_parameters_rejects_non_z_anisotropy():
+    sz = _spin_one_matrices()["z"]
+    transverse = np.zeros((3, 3))
+    transverse[0, 2] = transverse[2, 0] = 1.0  # Sx^2 - Sy^2 like term
+    try:
+        _onsite_parameters(transverse, sz, 1.0, 3)
+    except ValueError as exc:
+        assert "single-ion anisotropy" in str(exc)
+    else:
+        raise AssertionError("transverse onsite anisotropy must be rejected")
+
+
+def _spin_one_chain_model(anisotropy=0.4, field=0.1):
+    from quantum.tests.test_retained_ed import canonical, encoded, pair_model
+    spin = _spin_one_matrices()
+    kron = np.kron
+    pair = (kron(spin["x"], spin["x"]) + kron(spin["y"], spin["y"])
+            + kron(spin["z"], spin["z"]))
+    onsite = anisotropy * (spin["z"] @ spin["z"]) + field * spin["z"]
+    raw = pair_model(3, [(0, onsite)], [(0, 0, [1, 0, 0], pair)])
+    raw["physical_observables"] = {"schema_version": "local-observables/v1",
+                                   "operators": [{
+                                       "observable_id": "moment", "site": 0,
+                                       "basis_ref": "basis:retained_local",
+                                       "components": ["x", "y", "z"], "units": "mu_B",
+                                       "coordinate_frame": "input",
+                                       "matrices": [encoded(spin["x"]), encoded(spin["y"]),
+                                                    encoded(spin["z"])]}]}
+    return canonical(raw)
+
+
+def test_chain_with_single_ion_anisotropy_compiles():
+    model = _spin_one_chain_model()
+    compiled = compile_dsqss_inputs(model, {"supercell_shape": [4, 1, 1],
+                                            "temperatures": [1.0]})
+    hamiltonian = compiled["hamiltonian"]
+    assert len(hamiltonian["D"]) == 1 and len(hamiltonian["h"]) == 1
+    assert abs(hamiltonian["D"][0] - 0.4) < 1e-10
+    assert abs(hamiltonian["h"][0] + 0.1) < 1e-10  # -h*m matches +0.1*m
+    assert abs(hamiltonian["Jz"][0] + 1.0) < 1e-12
+    assert compiled["local_dimension"] == 3 and compiled["spin"] == 1.0
+    # A pure D (Sz)^2 term is stored entirely as D*m^2 by DSQSS, so no energy
+    # offset is needed; a separate scalar identity part would be reported as an
+    # offset instead (tested below).
+    assert abs(compiled["energy_offset_meV_per_site"]) < 1e-12
+
+
+def test_scalar_part_of_an_anisotropic_onsite_term_becomes_an_energy_offset():
+    from quantum.tests.test_retained_ed import canonical, encoded, pair_model
+    spin = _spin_one_matrices()
+    kron = np.kron
+    pair = (kron(spin["x"], spin["x"]) + kron(spin["y"], spin["y"])
+            + kron(spin["z"], spin["z"]))
+    # Trace-removed anisotropy: D (Sz^2 - 2/3) = D Sz^2 - (2D/3) I.
+    onsite = 0.4 * (spin["z"] @ spin["z"]) - (2.0 * 0.4 / 3.0) * np.eye(3)
+    raw = pair_model(3, [(0, onsite)], [(0, 0, [1, 0, 0], pair)])
+    raw["physical_observables"] = {"schema_version": "local-observables/v1",
+                                   "operators": [{
+                                       "observable_id": "moment", "site": 0,
+                                       "basis_ref": "basis:retained_local",
+                                       "components": ["x", "y", "z"], "units": "mu_B",
+                                       "coordinate_frame": "input",
+                                       "matrices": [encoded(spin["x"]), encoded(spin["y"]),
+                                                    encoded(spin["z"])]}]}
+    model = canonical(raw)
+    compiled = compile_dsqss_inputs(model, {"supercell_shape": [4, 1, 1],
+                                            "temperatures": [1.0]})
+    assert abs(compiled["hamiltonian"]["D"][0] - 0.4) < 1e-10
+    assert abs(compiled["energy_offset_meV_per_site"] + 2.0 * 0.4 / 3.0) < 1e-10
