@@ -7,9 +7,10 @@ script pins down where it agrees and where it does not:
 
 * open nearest-neighbour purification chains (N = 3, 4, 6): tdvp must match the
   gate backend to 1e-4 (measured ~5e-6);
-* the 8-site periodic ring: tdvp is known to miss the gate reference by ~3%
-  even at chi = 256 and dt -> 0 (documented limitation, printed but not
-  asserted, so that a future fix has a reproducible target).
+* the 8-site periodic ring: a product initial state cannot represent the
+  cross-chain long-range bond, so two-site TDVP is warmed up with a couple of
+  gate steps first (``mps_tdvp_warmup``, default 2); with that the ring matches
+  the gate reference to ~2e-5 (it missed by 3.2e-2 without the warm start).
 
 Usage (from scripts/, with SPINFORGE_JULIA_CMD pointing at a Julia wrapper):
 
@@ -67,11 +68,12 @@ def main():
     terms = _terms(8, periodic=True)
     gate = _energy(terms, 8, "gate")
     tdvp = _energy(terms, 8, "tdvp")
-    print("periodic ring N=8: gate %.9f  tdvp %.9f  |diff| %.3e  [known limitation]"
-          % (gate, tdvp, abs(tdvp - gate)))
+    difference = abs(tdvp - gate)
+    print("periodic ring N=8: gate %.9f  tdvp %.9f  |diff| %.3e"
+          % (gate, tdvp, difference))
     summary["periodic_ring"] = {"gate": gate, "tdvp": tdvp,
-                                "abs_diff": abs(tdvp - gate),
-                                "known_limitation": True}
+                                "abs_diff": difference}
+    ok = ok and difference <= 1e-3
     summary["passed"] = ok
     print("PASS" if ok else "FAIL")
     return 0 if ok else 1

@@ -6,14 +6,19 @@
 ## 交付接口
 
 - `quantum/scattering.py`：
-  - `transverse_projector(q)`：INS 横向投影 `δ_ab − q̂_a q̂_b`；
-  - `transverse_spectrum(spectra, q)`：`S_perp = Σ_a (1 − q̂_a²) S^{aa}`（自旋空间对角假设，已注明）；
+  - `reciprocal_basis(lattice_vectors)`：由实空间晶格矢量得到倒格基（满足
+    `a_i·b_j = 2πδ_ij`）；动量以**分数倒格坐标**给出，投影前先乘倒格基转笛卡尔；
+    立方/正交晶格方向不变，非正交晶格（六角等）才出现差异；
+  - `transverse_projector(q, reciprocal_lattice=None)`：INS 横向投影 `δ_ab − q̂_a q̂_b`；
+  - `transverse_spectrum(spectra, q, reciprocal_lattice=None)`：`S_perp = Σ_a (1 − q̂_a²) S^{aa}`（自旋空间对角假设，已注明）；
   - `finite_temperature_ins(model, request)`：按模型 observable 的分量（x/y/z）逐个跑
     `finite_temperature_response`，再按 q 做横向投影；q=0 默认报错（投影子无定义），
     可选 `on_zero_q="mean"` 仅作诊断；
   - `write_spectrum_table`（CSV）与 `write_ins_json` 导出，供直接作图。
 - 测试：`tests/test_scattering.py`（投影子幂等/横截性、q∥z 与 q∥x 权重、q=0 行为、
-  组件选择、JSON 往返），studio2 全绿。
+  组件选择、JSON 往返、**倒格基正交性、立方不变性、六角晶格旋转后的权重**），
+  studio2 全绿；`finite_temperature_ins` 会自动从 `lattice_structure.lattice_vectors`
+  推导倒格基（也可显式传 `reciprocal_lattice`），并在输出中记录所用倒格基。
 - 多维纯化 MPS：`allow_multidimensional_mps` 开关（`quantum/dynamical_response.py`），
   默认关闭、显式开启；契约测试 `e2e/verify_multidim_mps.py` 在 2×2 方格 4 站点上
   对精确有限温 Lehmann：等时权重相对差 **2.8e-5**、复数 C(t) 距离 **4e-4**。
@@ -68,6 +73,14 @@ q=0 的均匀磁化率对虚电荷修正不敏感（修正键在 q=0 求和相�
   是两条独立路线（T=0 谱权重、有限温 Lehmann）交叉吻合的证据；
 - 峰位在 T=4 → 2.5 meV 时由 3.375 → 1.700 meV（热布居转移），两 order 相同；
 - q=(0,0,0.5) 的修正为零是 slab 截断的直接结果，已注明。
+
+## 晶格几何说明
+
+- SrMnO3 为立方晶格（a=3.81 Å，对角），倒格基对角 ⇒ 横向投影与直接对分数坐标
+  归一化一致，本记录数值不受影响；
+- 非立方/非正交晶格必须用倒格基变换：六角晶格例子（`a1=(1,0,0)`,
+  `a2=(1/2,√3/2,0)`）下 `q=(1,0,0)` 的 q̂ 为 `(√3/2,−1/2,0)`，同一组
+  Sx=1、Sy=2、Sz=3 谱的 `S_perp` 由 5.0 变为 4.75（见单元测试）。
 
 ## 复现命令（studio2，`scripts/`）
 

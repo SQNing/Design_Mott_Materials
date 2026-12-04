@@ -339,17 +339,35 @@ function one_run(payload,sites,H,observables,step_factor,chi,cutoff,run,versions
         already=beta_index==start_index ? state["interval_done"] : 0
         if beta>previous
             if backend=="tdvp"
-                # Imaginary time tau=beta/2: exp(-tau H) via TDVP, which applies
-                # the long-range MPO without any swap/site-move layers.  This is
-                # the path that makes periodic ladders and 2D strips tractable.
+                # Imaginary time tau=beta/2: exp(-tau H) via TDVP.  The initial
+                # thermal state is a product state (bond dimension 1), which
+                # cannot represent the cross-chain long-range bond of a periodic
+                # cluster: two-site TDVP then suffers tangent-space projection
+                # starvation.  A few gate steps first grow the bond dimension,
+                # after which TDVP converges (verified in e2e/verify_tdvp.py).
                 tau=(beta-previous)/2
                 steps=max(1,ceil(Int,tau/Float64(parameters.beta_step)))
-                dt_tau=tau/steps
-                psi=tdvp(H,-tau,psi;time_step=-dt_tau,maxdim=chi,cutoff=cutoff,nsite=2)
-                # Mirror the gate path bookkeeping: the log partition function
-                # accumulates the log of the unnormalized state norm squared.
-                lognorm+=2*log(norm(psi))
-                normalize!(psi)
+                delta_beta=(beta-previous)/steps
+                warmup=min(Int(get(parameters,:tdvp_warmup_steps,2)), max(0,steps-1))
+                if warmup>0
+                    plan=build_step_plan(payload.terms,sites,dims,delta_beta,charge;real_only=real_only)
+                    for _ in 1:warmup
+                        dl,discard,discarded_sum,consistency,step_bond=evolve_step!(psi,plan,chi,cutoff)
+                        lognorm+=dl
+                        maxdiscard=max(maxdiscard,discard);cumulative+=discarded_sum
+                        norm_consistency=max(norm_consistency,consistency)
+                        maxbond=max(maxbond,step_bond)
+                    end
+                end
+                remaining=steps-warmup
+                if remaining>0
+                    psi=tdvp(H,-(remaining*delta_beta/2),psi;
+                             time_step=-delta_beta/2,maxdim=chi,cutoff=cutoff,nsite=2)
+                    # Mirror the gate path bookkeeping: the log partition
+                    # function accumulates the log of the unnormalized norm^2.
+                    lognorm+=2*log(norm(psi))
+                    normalize!(psi)
+                end
                 maxbond=max(maxbond,maxlinkdim(psi))
                 steps_done+=steps
             else

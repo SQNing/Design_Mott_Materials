@@ -11,6 +11,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 from quantum.scattering import (
     finite_temperature_ins,
+    reciprocal_basis,
     transverse_projector,
     transverse_spectrum,
     unit_wavevector,
@@ -120,3 +121,54 @@ def test_ins_json_roundtrip(tmp_path):
     import json
     assert path.exists()
     assert json.loads(path.read_text(encoding="utf-8"))["components"] == ["z"]
+
+
+def test_reciprocal_basis_is_orthonormal():
+    lattice = np.array([[1.0, 0.0, 0.0],
+                        [0.5, np.sqrt(3.0) / 2.0, 0.0],
+                        [0.0, 0.0, 1.4]])
+    reciprocal = reciprocal_basis(lattice)
+    assert np.allclose(lattice @ reciprocal.T, 2.0 * np.pi * np.eye(3), atol=1e-12)
+
+
+def test_cubic_lattice_projection_is_unchanged():
+    # For a cubic lattice the reciprocal basis is diagonal, so qhat agrees with
+    # the naive fractional-coordinate direction.
+    lattice = np.eye(3) * 3.81
+    lattice = np.diag([3.81, 3.81, 3.81])
+    reciprocal = reciprocal_basis(lattice)
+    q = [0.5, 0.0, 0.0]
+    assert np.allclose(unit_wavevector(q, reciprocal), unit_wavevector(q))
+
+
+def test_hexagonal_lattice_rotates_the_polarisation_factor():
+    lattice = np.array([[1.0, 0.0, 0.0],
+                        [0.5, np.sqrt(3.0) / 2.0, 0.0],
+                        [0.0, 0.0, 1.4]])
+    reciprocal = reciprocal_basis(lattice)
+    qhat = unit_wavevector([1.0, 0.0, 0.0], reciprocal)
+    assert np.allclose(qhat, [np.sqrt(3.0) / 2.0, -0.5, 0.0], atol=1e-12)
+    spectra = {"x": [1.0], "y": [2.0], "z": [3.0]}
+    naive = transverse_spectrum(spectra, [1.0, 0.0, 0.0])
+    rotated = transverse_spectrum(spectra, [1.0, 0.0, 0.0],
+                                  reciprocal_lattice=reciprocal)
+    assert abs(float(naive[0]) - 5.0) < 1e-12
+    assert abs(float(rotated[0]) - 4.75) < 1e-12
+
+
+def test_finite_temperature_ins_uses_the_model_lattice(monkeypatch):
+    import quantum.finite_temperature_response as module
+    grid = [0.0, 1.0]
+    monkeypatch.setattr(module, "finite_temperature_response",
+                        _fake_response(grid, {"x": [1.0, 1.0], "y": [2.0, 2.0], "z": [3.0, 3.0]}))
+    model = _fake_model()
+    model["lattice_structure"] = {"lattice_vectors": [
+        [1.0, 0.0, 0.0],
+        [0.5, np.sqrt(3.0) / 2.0, 0.0],
+        [0.0, 0.0, 1.4],
+    ]}
+    request = {"temperatures": [4.0], "momenta": [[1.0, 0.0, 0.0]],
+               "frequency_grid": grid, "observable_id": "magnetic_moment"}
+    payload = finite_temperature_ins(model, request)
+    assert abs(payload["q_points"][0]["temperatures"][0]["s_perp"][0] - 4.75) < 1e-12
+    assert payload["reciprocal_lattice"] is not None

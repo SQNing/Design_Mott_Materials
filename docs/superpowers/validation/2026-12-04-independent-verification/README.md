@@ -81,3 +81,19 @@ Heisenberg 与复数 DMI 两种键并输出 PASS。
 - Phase 7 validation 与总览中的 SSE 结论已按核验结果更正；
 - N=24 链的 MPS vs SSE 用充分采样重算：`−0.204651` vs `−0.202687 ±
   0.001508`（≈1.3σ），此前的 3.5% 差异确认为采样不足所致。
+
+
+## 7. Phase 9–12 复核意见处理（2026-12-04）
+
+复核结论：Phase 9 完全通过；Phase 10 有条件通过；Phase 11 单测通过；Phase 12
+接口通过。按其意见完成了两项收尾：
+
+1. **Phase 10 TDVP 切空间投影饥饿**（复核给出根因提示）：在 TDVP 之前先走
+   `mps_tdvp_warmup=2` 步 gate 撑开键维，再切 TDVP。周期 N=8 环与 gate 的差从
+   **3.2e-2 降到 1.9e-5**；开边界链 2e-6–9e-6；`e2e/verify_tdvp.py` 现对该项
+   断言通过（≤1e-3）。
+2. **Phase 11 非立方晶格倒格矢变换**：新增 `reciprocal_basis(lattice_vectors)`
+   与 `transverse_projector/transverse_spectrum(..., reciprocal_lattice=...)`，
+   `finite_temperature_ins` 自动从模型 `lattice_structure.lattice_vectors` 推导
+   倒格基并在输出记录；六角晶格单测中 `S_perp` 由错误的 5.0 修正为 4.75；
+   立方 SrMnO3 数值不变。`scripts/tests` 在 studio2 上 **27 passed**。

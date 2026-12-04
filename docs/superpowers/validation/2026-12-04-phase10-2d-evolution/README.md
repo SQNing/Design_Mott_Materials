@@ -8,11 +8,12 @@
 - **二维条带可由已验证的 gate 后端在预算内跑通**：2×8 周期梯子 χ=64、δβ=0.05
   用时 **489 s**（8.2 min），χ=32、δβ=0.1 用时 **76.9 s**；4×8 开边界条带
   χ=16、δβ=0.2 用时 **47.2 s**，χ=32 复测在跑。
-- **ITensorMPS `tdvp` 后端**在开边界近邻纯化链上与 gate 后端一致（N=3/4/6，
-  |ΔE| ≈ 4e-7…1e-6），但在**周期环**上系统性失败（N=8：gate −1.637583 vs
-  tdvp −1.605664，差 3.2e-2；χ=64/128/256 与更小 dt 均不收敛）。
-  因此 TDVP 保留为 opt-in 实验后端，默认仍是 gate；契约脚本
-  `scripts/e2e/verify_tdvp.py` 固化了“可用/不可用”的边界。
+- **ITensorMPS `tdvp` 后端**：开边界近邻纯化链与 gate 一致（N=3/4/6，
+  |ΔE| ≈ 2e-6…9e-6）；周期环最初差 3.2e-2（β=0 的乘积初态键维 D=1，
+  two-site TDVP 对跨链长程键的切空间投影饥饿）。**按核验建议加入 warm start
+  （先走 2 步 gate 撑开键维，再切 TDVP，`mps_tdvp_warmup=2`）后，周期环
+  N=8 与 gate 的差降到 1.9e-5**，契约脚本 `e2e/verify_tdvp.py` 现在对该项也
+  断言通过（≤1e-3）。TDVP 仍为 opt-in 加速后端，默认仍是 gate。
 
 ## 基准（`scripts/e2e/bench_2d_strips.py`，β=1，J=1）
 
@@ -36,12 +37,13 @@
 | 开链 N=3 | −0.428231406 | −0.428230424 | 9.8e-7 |
 | 开链 N=4 | −0.633021833 | −0.633021210 | 6.2e-7 |
 | 开链 N=6 | −1.042314900 | −1.042314538 | 3.6e-7 |
-| 周期环 N=8 | −1.637583316 | −1.605664233 | 3.2e-2（已知限制） |
+| 周期环 N=8（warm start） | −1.637583316 | −1.637602650 | **1.9e-5** |
 
-附加排查（N=8 周期环，均不匹配参考）：`order=1`、`normalize=true`、
-`updater_backend="applyexp"`、`reverse_step=false`（过度冷却到 −3.46）；
-`maxdim` 64/128/256 与 `dt` −0.05/−0.025/−0.0125 不收敛；ITensorMPS
-`applyexp` 直接作用于 MPO 会报 `zero(::Any)`，不能作为替代路径。
+排查记录（N=8 周期环，未加 warm start 时）：`order=1`、`normalize=true`、
+`updater_backend="applyexp"`、`reverse_step=false`（过度冷却到 −3.46）均不匹配；
+`maxdim` 64/128/256 与 `dt` −0.05/−0.025/−0.0125 不收敛；ITensorMPS `applyexp`
+直接作用于 MPO 会报 `zero(::Any)`。根因是初态键维 D=1 的切空间投影饥饿，
+warm start 后问题消失。
 
 ## 复现命令（studio2，`scripts/`）
 
@@ -54,6 +56,5 @@ PYTHONPATH=. SPINFORGE_JULIA_CMD=.../julia-fast.sh \
 
 ## 遗留
 
-- 周期/长程 MPO 的 TDVP 正确性未解决（已用契约脚本固化失败边界）；
-  若后续需要真正的长程 MPO-TDVP，需要自实现 two-site TDVP sweep 或等待
-  ITensorMPS 修复。
+- TDVP 的 warm start 参数（`mps_tdvp_warmup`，默认 2）可按体系调节；更长程/
+  更高纠缠的体系建议扫描该参数并用 `e2e/verify_tdvp.py` 复核。

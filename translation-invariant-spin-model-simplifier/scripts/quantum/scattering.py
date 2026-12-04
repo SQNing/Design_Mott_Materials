@@ -20,28 +20,48 @@ import numpy as np
 SPIN_AXES = ("x", "y", "z")
 
 
-def unit_wavevector(q):
-    q = np.asarray(q, dtype=float)
-    norm = float(np.linalg.norm(q))
+def reciprocal_basis(lattice_vectors):
+    """Rows of the reciprocal basis for real-space lattice vectors (rows).
+
+    ``b_i`` satisfies ``a_i . b_j = 2 pi delta_ij``.  The momentum arguments of
+    the response modules are fractional reciprocal coordinates, so the INS
+    polarisation factor must convert them to Cartesian before normalising --
+    only for an orthogonal lattice does the naive direction coincide.
+    """
+    lattice = np.asarray(lattice_vectors, dtype=float)
+    if lattice.shape != (3, 3) or not np.isfinite(lattice).all():
+        raise ValueError("lattice_vectors must be a finite 3x3 matrix")
+    return 2.0 * np.pi * np.linalg.inv(lattice).T
+
+
+def unit_wavevector(q, reciprocal_lattice=None):
+    values = np.asarray(q, dtype=float)
+    if reciprocal_lattice is not None:
+        reciprocal = np.asarray(reciprocal_lattice, dtype=float)
+        if reciprocal.shape != (3, 3) or not np.isfinite(reciprocal).all():
+            raise ValueError("reciprocal_lattice must be a finite 3x3 matrix")
+        # rows of ``reciprocal`` are the reciprocal basis vectors
+        values = reciprocal.T @ values
+    norm = float(np.linalg.norm(values))
     if norm == 0.0:
         raise ValueError("the INS polarisation factor is undefined at q = 0")
-    return q / norm
+    return values / norm
 
 
-def transverse_projector(q):
-    """delta_ab - qhat_a qhat_b for the three spin axes."""
-    qhat = unit_wavevector(q)
+def transverse_projector(q, reciprocal_lattice=None):
+    """delta_ab - qhat_a qhat_b for the three spin axes (Cartesian qhat)."""
+    qhat = unit_wavevector(q, reciprocal_lattice)
     return np.eye(3) - np.outer(qhat, qhat)
 
 
-def transverse_spectrum(spectra, q, components=SPIN_AXES):
+def transverse_spectrum(spectra, q, components=SPIN_AXES, reciprocal_lattice=None):
     """S_perp(q, w) from the diagonal component spectra.
 
     ``spectra`` maps a component name ("x"/"y"/"z") to an array over the
     frequency grid.  The result is ``sum_a (1 - qhat_a^2) S^{aa}``, which is
     exact as long as the response is diagonal in spin space.
     """
-    projector = transverse_projector(q)
+    projector = transverse_projector(q, reciprocal_lattice)
     total = None
     for index, component in enumerate(SPIN_AXES):
         if component not in spectra:
@@ -84,7 +104,8 @@ def _observable_components(model, observable_id):
     return []
 
 
-def finite_temperature_ins(model, request, components=None, on_zero_q="raise"):
+def finite_temperature_ins(model, request, components=None, on_zero_q="raise",
+                           reciprocal_lattice=None):
     """INS transverse structure factor from the finite-temperature Lehmann module.
 
     Runs ``finite_temperature_response`` once per spin component and combines the
@@ -99,6 +120,9 @@ def finite_temperature_ins(model, request, components=None, on_zero_q="raise"):
 
     settings = dict(request)
     observable_id = settings.get("observable_id")
+    if reciprocal_lattice is None:
+        lattice = ((model or {}).get("lattice_structure") or {}).get("lattice_vectors")
+        reciprocal_lattice = reciprocal_basis(lattice) if lattice else None
     available = _observable_components(model, observable_id)
     if components is None:
         chosen = [component for component in available if component in SPIN_AXES]
@@ -132,7 +156,8 @@ def finite_temperature_ins(model, request, components=None, on_zero_q="raise"):
                     raise ValueError("the INS polarisation factor is undefined at q = 0")
                 projected = np.mean(np.stack([spectra[component] for component in chosen]), axis=0)
             else:
-                projected = transverse_spectrum(spectra, q)
+                projected = transverse_spectrum(spectra, q,
+                                                reciprocal_lattice=reciprocal_lattice)
             rows.append({
                 "temperature": temperature,
                 "components": {component: spectra[component].tolist() for component in chosen},
@@ -144,7 +169,9 @@ def finite_temperature_ins(model, request, components=None, on_zero_q="raise"):
             })
         q_points.append({"q": list(q), "temperatures": rows})
     return {"observable_id": observable_id, "components": chosen,
-            "frequency_grid": grid.tolist(), "q_points": q_points}
+            "frequency_grid": grid.tolist(), "q_points": q_points,
+            "reciprocal_lattice": (np.asarray(reciprocal_lattice).tolist()
+                                   if reciprocal_lattice is not None else None)}
 
 
 def write_ins_json(path, payload):
